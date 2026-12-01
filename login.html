@@ -43,7 +43,8 @@
     </div>
     <div class="field">
       <label>Mot de passe</label>
-      <input type="password" id="password" placeholder="••••••••" minlength="6" required>
+      <input type="password" id="password" placeholder="••••••••" required>
+      <div class="field-hint" id="password-hint" style="display:none;"></div>
     </div>
     <label class="legal-check" id="legal-check" style="display:none;">
       <input type="checkbox" id="accept-terms">
@@ -66,6 +67,11 @@
     document.getElementById("tab-signup").classList.toggle("active", m === "signup");
     document.getElementById("name-field").style.display = m === "signup" ? "block" : "none";
     document.getElementById("legal-check").style.display = m === "signup" ? "flex" : "none";
+    // Règles du mot de passe affichées seulement à la création du compte
+    const hint = document.getElementById("password-hint");
+    hint.textContent = PASSWORD_RULES_TEXT;
+    hint.style.display = m === "signup" ? "block" : "none";
+    document.getElementById("password").autocomplete = m === "signup" ? "new-password" : "current-password";
     document.getElementById("submit-btn").textContent = m === "signup" ? "Créer mon compte" : "Se connecter";
     document.getElementById("msg").textContent = "";
   }
@@ -82,9 +88,8 @@
     try{
       if (mode === "signup"){
         // Mot de passe plus solide exigé à la création du compte (les comptes existants ne changent pas)
-        if (password.length < 12 || !/[A-Za-zÀ-ÿ]/.test(password) || !/[0-9]/.test(password)){
-          throw new Error("Choisis un mot de passe d'au moins 12 caractères, avec au moins une lettre et un chiffre.");
-        }
+        const pwProblem = passwordProblem(password);
+        if (pwProblem) throw new Error(pwProblem);
         if (!document.getElementById("accept-terms").checked){
           throw new Error("Coche la case pour accepter les conditions d'utilisation avant de créer ton compte.");
         }
@@ -103,7 +108,7 @@
         window.location.href = "index.html";
       }
     } catch(err){
-      msg.textContent = err.message || "Une erreur est survenue.";
+      msg.textContent = passwordErrorMessage(err);
       msg.className = "msg error";
     } finally {
       btn.disabled = false;

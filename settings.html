@@ -350,6 +350,7 @@
     <div class="field">
       <label>Nouveau mot de passe</label>
       <input type="password" id="new-password-input" autocomplete="new-password">
+      <div class="field-hint" id="new-password-hint"></div>
     </div>
     <div class="field">
       <label>Confirmer le mot de passe</label>
@@ -469,14 +470,16 @@
     document.getElementById("new-password-input").value = "";
     document.getElementById("confirm-password-input").value = "";
     document.getElementById("password-msg").textContent = "";
+    document.getElementById("new-password-hint").textContent = PASSWORD_RULES_TEXT;
     openModal("password-overlay");
   }
   async function savePassword(){
     const pass = document.getElementById("new-password-input").value;
     const confirm = document.getElementById("confirm-password-input").value;
     const msg = document.getElementById("password-msg");
-    if (pass.length < 12 || !/[A-Za-zÀ-ÿ]/.test(pass) || !/[0-9]/.test(pass)){
-      msg.textContent = "12 caractères minimum, avec au moins une lettre et un chiffre.";
+    const pwProblem = passwordProblem(pass);
+    if (pwProblem){
+      msg.textContent = pwProblem;
       msg.className = "modal-msg";
       return;
     }
@@ -487,7 +490,7 @@
     }
     const { error } = await supabaseClient.auth.updateUser({ password: pass });
     if (error){
-      msg.textContent = "Erreur : " + error.message;
+      msg.textContent = "Erreur : " + passwordErrorMessage(error);
       msg.className = "modal-msg";
       return;
     }
