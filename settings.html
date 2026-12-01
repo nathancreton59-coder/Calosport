@@ -258,6 +258,15 @@
       </div>
     </div>
 
+    <!-- ===== ACCUEIL ===== -->
+    <div class="settings-group">
+      <div class="settings-group-header">🏠 Accueil</div>
+      <div class="settings-card">
+        <div id="home-blocks-list"></div>
+        <div class="settings-note">Choisis les blocs affichés sur l'accueil et leur ordre (flèches). Réglage propre à cet appareil.</div>
+      </div>
+    </div>
+
     <!-- ===== CONFIDENTIALITE ===== -->
     <div class="settings-group">
       <div class="settings-group-header">🔒 Confidentialité</div>
@@ -560,6 +569,36 @@
       sub.textContent = "Échec : " + (e.message || e);
     }
   }
+
+  // ---------- blocs de l'accueil ----------
+  function renderHomeBlocksList(){
+    const pref = homeBlocksPref();
+    const label = (k) => HOME_BLOCKS.find(b => b.key === k).label;
+    const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+    const down = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    document.getElementById("home-blocks-list").innerHTML = pref.order.map((k, i) => `
+      <div class="settings-row home-block-row">
+        <div class="settings-row-body"><div class="settings-row-label">${label(k)}</div></div>
+        <button type="button" class="order-btn" onclick="moveHomeBlock('${k}', -1)" ${i === 0 ? "disabled" : ""} aria-label="Monter « ${label(k)} »">${up}</button>
+        <button type="button" class="order-btn" onclick="moveHomeBlock('${k}', 1)" ${i === pref.order.length - 1 ? "disabled" : ""} aria-label="Descendre « ${label(k)} »">${down}</button>
+        <label class="switch"><input type="checkbox" ${pref.hidden.includes(k) ? "" : "checked"} onchange="toggleHomeBlock('${k}', this.checked)" aria-label="Afficher « ${label(k)} »"><span class="slider"></span></label>
+      </div>`).join("");
+  }
+  function moveHomeBlock(key, dir){
+    const pref = homeBlocksPref();
+    const i = pref.order.indexOf(key), j = i + dir;
+    if (j < 0 || j >= pref.order.length) return;
+    [pref.order[i], pref.order[j]] = [pref.order[j], pref.order[i]];
+    saveHomeBlocksPref(pref);
+    renderHomeBlocksList();
+  }
+  function toggleHomeBlock(key, shown){
+    const pref = homeBlocksPref();
+    pref.hidden = pref.hidden.filter(k => k !== key);
+    if (!shown) pref.hidden.push(key);
+    saveHomeBlocksPref(pref);
+  }
+  renderHomeBlocksList();
 
   // ---------- installation de l'appli ----------
   function refreshInstallRow(){

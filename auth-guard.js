@@ -349,3 +349,27 @@ if (window.matchMedia){
     if (cachedPref === "auto") applyTheme("auto");
   });
 }
+
+// ---------- blocs de l'accueil (choix et ordre, par appareil) ----------
+// Réglés dans Réglages → Accueil, appliqués par index.html. Clé localStorage « calosport-home-blocks ».
+const HOME_BLOCKS = [
+  { key: "reminders", label: "Rappels" },
+  { key: "week",      label: "Ta semaine" },
+  { key: "today",     label: "Aujourd'hui (calories, activité, score)" },
+  { key: "workout",   label: "Prochaine séance" },
+  { key: "water",     label: "Hydratation" },
+  { key: "sleep",     label: "Sommeil" },
+];
+const HOME_BLOCKS_KEY = "calosport-home-blocks";
+function homeBlocksPref(){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(HOME_BLOCKS_KEY) || "null"); } catch (e) {}
+  const known = HOME_BLOCKS.map(b => b.key);
+  const order = (saved && Array.isArray(saved.order) ? saved.order.filter(k => known.includes(k)) : []);
+  for (const k of known) if (!order.includes(k)) order.push(k);   // bloc ajouté plus tard : à la fin
+  const hidden = (saved && Array.isArray(saved.hidden) ? saved.hidden.filter(k => known.includes(k)) : []);
+  return { order, hidden };
+}
+function saveHomeBlocksPref(pref){
+  try { localStorage.setItem(HOME_BLOCKS_KEY, JSON.stringify(pref)); } catch (e) {}
+}

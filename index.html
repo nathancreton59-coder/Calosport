@@ -96,6 +96,26 @@
   </button>
 </nav>
 
+<!-- Bouton « + » : actions rapides sans avoir à faire défiler l'accueil -->
+<button type="button" class="quick-fab" onclick="openQuickAdd()" aria-label="Ajouter rapidement">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+<div class="quick-overlay" id="quick-overlay" onclick="if (event.target === this) closeQuickAdd()">
+  <div class="quick-sheet" role="dialog" aria-label="Ajouter rapidement">
+    <div class="quick-title">Ajouter rapidement</div>
+    <div class="quick-grid">
+      <a class="quick-item" href="calories.html"><span class="qi">🍽️</span>Un repas</a>
+      <button type="button" class="quick-item" onclick="quickWater(250)"><span class="qi">💧</span>+250 ml d'eau</button>
+      <button type="button" class="quick-item" onclick="quickWater(500)"><span class="qi">🥤</span>+500 ml d'eau</button>
+      <a class="quick-item" href="progress.html"><span class="qi">⚖️</span>Ma pesée</a>
+      <a class="quick-item" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
+      <button type="button" class="quick-item" onclick="quickSleep()"><span class="qi">😴</span>Ma nuit</button>
+    </div>
+    <button type="button" class="more-close" onclick="closeQuickAdd()">Fermer</button>
+  </div>
+</div>
+<div class="quick-toast" id="quick-toast" role="status" aria-live="polite"></div>
+
 <div class="more-overlay" id="more-overlay">
   <div class="more-sheet">
     <div class="more-sheet-title">Plus</div>
@@ -116,70 +136,56 @@
       </div>
     </div>
 
-    <div id="reminders"></div>
-    <div id="week-recap"></div>
-
-    <div class="score-card">
-      <div class="score-ring">
-        <svg viewBox="0 0 112 112">
-          <circle class="bg" cx="56" cy="56" r="50"></circle>
-          <circle class="fg" id="score-ring-fg" cx="56" cy="56" r="50" stroke="#D4F252"></circle>
-        </svg>
-        <div class="score-ring-center">
-          <div class="num" id="score-num">—</div>
-          <div class="lbl">/ 100</div>
-        </div>
-      </div>
-      <div class="score-body">
-        <div class="score-title">Score du jour</div>
-        <div class="score-breakdown" id="score-breakdown"></div>
-        <div class="score-tip" id="score-tip">Chargement…</div>
-      </div>
-    </div>
-
-    <div class="dashboard-grid">
-      <div class="col-stack">
+    <div class="home-blocks" id="home-blocks">
+      <section class="home-block wide" data-block="reminders"><div id="reminders"></div></section>
+      <section class="home-block wide" data-block="week"><div id="week-recap"></div></section>
+      <section class="home-block wide" data-block="today">
         <div class="today-card">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 112 112">
-              <circle class="ring-bg" cx="56" cy="56" r="50"></circle>
-              <circle class="ring-fg" id="ring-fg" cx="56" cy="56" r="50"></circle>
-            </svg>
-            <div class="ring-center">
-              <div class="num" id="ring-pct">—</div>
-              <div class="lbl">de l'objectif</div>
+          <div class="today-main">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 112 112">
+                <circle class="ring-bg" cx="56" cy="56" r="50"></circle>
+                <circle class="ring-fg" id="ring-fg" cx="56" cy="56" r="50"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="num" id="ring-pct">—</div>
+                <div class="lbl">de l'objectif</div>
+              </div>
+            </div>
+            <div class="today-info">
+              <div class="title">Aujourd'hui</div>
+              <div class="sub" id="today-sub">Chargement…</div>
             </div>
           </div>
-          <div class="today-info">
-            <div class="title">Ton énergie du jour</div>
-            <div class="sub" id="today-sub">Chargement…</div>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-title">Aujourd'hui en un coup d'œil</div>
-          <div class="stat-row">
-            <div class="stat-card cal">
-              <div class="stat-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
-              </div>
-              <div class="stat-value" id="cal-value">—</div>
-              <div class="stat-label">Calories consommées</div>
+          <div class="today-stats">
+            <div class="mini cal">
+              <div class="l">Calories</div>
+              <div class="v" id="cal-value">—</div>
               <div class="stat-bar"><i id="cal-bar" style="width:0%"></i></div>
             </div>
-            <div class="stat-card sport">
-              <div class="stat-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6FA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/><path d="M9 4l1.5-1.5M15 20l1.5-1.5M4 20l1.5-1.5M20 4l-1.5 1.5"/></svg>
-              </div>
-              <div class="stat-value" id="active-value">— min</div>
-              <div class="stat-label">Activité physique</div>
+            <div class="mini sport">
+              <div class="l">Activité</div>
+              <div class="v" id="active-value">— min</div>
               <div class="stat-bar"><i id="active-bar" style="width:0%"></i></div>
             </div>
+            <button type="button" class="mini score" onclick="toggleScoreDetails()" aria-expanded="false" id="score-toggle">
+              <div class="l">Score du jour</div>
+              <div class="score-mini">
+                <svg viewBox="0 0 112 112" aria-hidden="true">
+                  <circle class="bg" cx="56" cy="56" r="50"></circle>
+                  <circle class="fg" id="score-ring-fg" cx="56" cy="56" r="50" stroke="#D4F252"></circle>
+                </svg>
+                <span class="v"><span id="score-num">—</span><small>/100</small></span>
+              </div>
+            </button>
+          </div>
+          <div class="score-details" id="score-details" hidden>
+            <div class="score-breakdown" id="score-breakdown"></div>
+            <div class="score-tip" id="score-tip">Chargement…</div>
           </div>
         </div>
-      </div>
-
-      <div>
+      </section>
+      <section class="home-block" data-block="workout" id="block-workout">
         <div class="section-title">Prochaine séance</div>
         <div class="workout-card" id="next-workout-card">
           <div class="workout-thumb">
@@ -199,8 +205,9 @@
             </button>
           </div>
         </div>
-
-        <div class="section-title" style="margin-top:24px;">Hydratation</div>
+      </section>
+      <section class="home-block" data-block="water" id="block-water">
+        <div class="section-title">Hydratation</div>
         <div class="water-card">
           <div class="water-top">
             <div class="t">Aujourd'hui</div>
@@ -226,8 +233,9 @@
             Annuler le dernier ajout
           </button>
         </div>
-
-        <div class="section-title" style="margin-top:24px;">Sommeil</div>
+      </section>
+      <section class="home-block" data-block="sleep" id="block-sleep">
+        <div class="section-title">Sommeil</div>
         <div class="sleep-card">
           <div class="sleep-top">
             <div class="t">Cette nuit</div>
@@ -253,7 +261,7 @@
           </div>
           <button class="sleep-save-btn" onclick="logSleep()">Enregistrer ma nuit</button>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </div>
@@ -263,6 +271,46 @@
 <script src="auth-guard.js"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
+
+  // ---------- blocs de l'accueil : ordre et blocs masqués (Réglages → Accueil) ----------
+  function applyHomeBlocks(){
+    const box = document.getElementById("home-blocks");
+    const pref = homeBlocksPref();
+    for (const key of pref.order){
+      const el = box.querySelector(`[data-block="${key}"]`);
+      if (!el) continue;
+      box.appendChild(el);
+      el.hidden = pref.hidden.includes(key);
+    }
+  }
+  applyHomeBlocks();
+
+  // ---------- détail du score (replié par défaut) ----------
+  function toggleScoreDetails(){
+    const d = document.getElementById("score-details");
+    d.hidden = !d.hidden;
+    document.getElementById("score-toggle").setAttribute("aria-expanded", String(!d.hidden));
+  }
+
+  // ---------- bouton « + » : actions rapides ----------
+  function openQuickAdd(){ document.getElementById("quick-overlay").classList.add("open"); }
+  function closeQuickAdd(){ document.getElementById("quick-overlay").classList.remove("open"); }
+  async function quickWater(ml){
+    closeQuickAdd();
+    await addWater(ml);
+    showQuickToast(`💧 +${ml} ml ajoutés`);
+  }
+  function quickSleep(){
+    closeQuickAdd();
+    const el = document.getElementById("block-sleep");
+    el.hidden = false;                                   // même si le bloc est masqué dans les réglages
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function showQuickToast(text){
+    const t = document.getElementById("quick-toast");
+    t.textContent = text; t.classList.add("show");
+    clearTimeout(window._qtT); window._qtT = setTimeout(() => t.classList.remove("show"), 2200);
+  }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <script>
