@@ -221,6 +221,20 @@ body{ display:flex; min-height:100vh; }
 .water-bar-track{ height:10px; border-radius:6px; background:#2A323B; overflow:hidden; margin-bottom:16px; }
 .water-bar-fill{ height:100%; background: var(--volt); border-radius:6px; transition: width .3s ease; }
 .water-quick{ display:flex; gap:8px; }
+.water-custom{ margin-top:12px; }
+.water-custom-label{ display:block; font-size:11px; font-weight:600; color: var(--text-muted); margin-bottom:6px; }
+.water-custom-row{ display:flex; align-items:center; gap:8px; }
+.water-custom-row input{
+  flex:1; min-width:0; background: var(--bg); border:1px solid var(--line); border-radius:12px;
+  padding:11px 12px; font-size:14px; color: var(--text); font-family:'Inter';
+}
+.water-custom-row input:focus{ outline:none; border-color: var(--volt); }
+.water-custom-unit{ font-size:13px; font-weight:600; color: var(--text-muted); }
+.water-custom-btn{
+  background: var(--volt); color:#12161B; border:none; border-radius:12px; padding:0 16px; min-height:44px;
+  font-family:'Inter'; font-weight:700; font-size:13px; cursor:pointer;
+}
+.water-custom-msg{ font-size:11.5px; color: var(--volt); min-height:16px; margin-top:6px; }
 .water-btn{
   flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
   background: var(--volt-dim); border:1px solid var(--line); border-radius:14px;

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="index.css?v=20261201b">
+<link rel="stylesheet" href="index.css?v=20261201c">
 </head>
 <body>
 
@@ -106,7 +106,7 @@
     <div class="quick-grid">
       <a class="quick-item" href="calories.html"><span class="qi">🍽️</span>Un repas</a>
       <button type="button" class="quick-item" onclick="quickWater(250)"><span class="qi">💧</span>+250 ml d'eau</button>
-      <button type="button" class="quick-item" onclick="quickWater(500)"><span class="qi">🥤</span>+500 ml d'eau</button>
+      <button type="button" class="quick-item" onclick="quickWaterCustom()"><span class="qi">🥤</span>Eau : autre quantité</button>
       <a class="quick-item" href="progress.html"><span class="qi">⚖️</span>Ma pesée</a>
       <a class="quick-item" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
       <button type="button" class="quick-item" onclick="quickSleep()"><span class="qi">😴</span>Ma nuit</button>
@@ -228,6 +228,15 @@
               +1 L
             </button>
           </div>
+          <form class="water-custom" onsubmit="event.preventDefault(); addCustomWater();">
+            <label for="water-custom-input" class="water-custom-label">Autre quantité</label>
+            <div class="water-custom-row">
+              <input type="number" id="water-custom-input" inputmode="numeric" placeholder="ex. 330">
+              <span class="water-custom-unit">ml</span>
+              <button type="submit" class="water-custom-btn">Ajouter</button>
+            </div>
+            <div class="water-custom-msg" id="water-custom-msg" role="status"></div>
+          </form>
           <button class="water-undo" id="water-undo" onclick="undoLastWater()" disabled>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-6.7L3 9"/></svg>
             Annuler le dernier ajout
@@ -266,9 +275,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261201b"></script>
-<script src="pwa.js?v=20261201b"></script>
-<script src="auth-guard.js?v=20261201b"></script>
+<script src="config.js?v=20261201c"></script>
+<script src="pwa.js?v=20261201c"></script>
+<script src="auth-guard.js?v=20261201c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -299,6 +308,13 @@
     closeQuickAdd();
     await addWater(ml);
     showQuickToast(`💧 +${ml} ml ajoutés`);
+  }
+  function quickWaterCustom(){
+    closeQuickAdd();
+    const el = document.getElementById("block-water");
+    el.hidden = false;                                   // même si le bloc est masqué dans les réglages
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => document.getElementById("water-custom-input").focus(), 400);
   }
   function quickSleep(){
     closeQuickAdd();
@@ -831,6 +847,23 @@
     window.lastWaterLogId = list.length ? list[list.length - 1].id : null;
     document.getElementById("water-undo").disabled = !window.lastWaterLogId;
     return totalMl;
+  }
+
+  // Quantité d'eau saisie à la main (entre 10 ml et 3 L par ajout)
+  async function addCustomWater(){
+    const input = document.getElementById("water-custom-input");
+    const msg = document.getElementById("water-custom-msg");
+    const ml = Math.round(Number(String(input.value).replace(",", ".")));
+    if (!ml || ml < 10 || ml > 3000){
+      msg.textContent = "Indique une quantité entre 10 et 3000 ml.";
+      input.focus();
+      return;
+    }
+    msg.textContent = "";
+    await addWater(ml);
+    input.value = "";
+    msg.textContent = `+${ml} ml ajoutés ✓`;
+    clearTimeout(window._wcT); window._wcT = setTimeout(() => { msg.textContent = ""; }, 2500);
   }
 
   async function addWater(ml){
