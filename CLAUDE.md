@@ -43,8 +43,9 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 
 - Renseigner le nom et le contact de l'éditeur dans `legal-texts.js` et dans `docs/registre-des-traitements.md` (ainsi que l'hébergeur du site). Nathan veut le faire plus tard.
 - Supabase → Authentication : activer la protection contre les mots de passe piratés et fixer la longueur minimale à 12 (à faire par Nathan dans le tableau de bord, pas possible depuis Claude).
-- PWA + notifications faites (branche `pwa-notifications-registre`) : à tester sur un vrai téléphone Android et iPhone. Si ça fonctionne bien, étape suivante : publication sur les stores (Capacitor ; Mac nécessaire pour iPhone, comptes développeur Apple 99 €/an et Google 25 €). Refaire alors le point sur l'analyse d'impact RGPD (AIPD).
-- Restylisation : pistes proposées le 1er déc. 2026, en attente du choix de Nathan.
+- PWA + notifications faites et fusionnées dans `main` le 1er déc. 2026 : à tester sur un vrai téléphone Android et iPhone. Si ça fonctionne bien, étape suivante : publication sur les stores (Capacitor ; Mac nécessaire pour iPhone, comptes développeur Apple 99 €/an et Google 25 €). Refaire alors le point sur l'analyse d'impact RGPD (AIPD).
+- Restylisation : 10 pistes (A à J) proposées le 1er déc. 2026 sur un canevas Claude (https://claude.ai/artifact/C3rKwVo1rzL86Q131ZNQHF), en attente du choix de Nathan.
+- Fait aussi : le nom « Calosport » (C majuscule) remplace « Suivi fitness » dans les titres et le menu.
 - Apple Health / Google Fit : probablement abandonné.
 - Fait : comptes sans profil (plus aucun), registre des traitements, vérification des fonctions SECURITY DEFINER (toutes contrôlent l'utilisateur ; aucune n'est appelable sans être connecté).
 - Annulé : score Lift Off, photo IA des repas, suivi nutritionnel détaillé.
