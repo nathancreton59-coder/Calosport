@@ -25,7 +25,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - Tables utilisées par le code : `profiles`, `workouts`, `workout_blocks`, `exercises`, `workout_sets`, `exercise_library`, `favorite_exercises`, `meals`, `food_library`, `favorite_meals`, `recipes`, `recipe_items`, `weight_logs`, `water_logs`, `sleep_logs`, `body_measurements`, `progress_photos`, `user_supplements`, `supplement_logs`, `xp_events`, `friendships`.
 - Fonctions RPC : `accept_friend_request`, `send_friend_request`, `delete_friendship`, `search_users_by_username`, `get_friends_list`, `get_friends_weekly_xp`, `get_feed`, `add_workout_comment`, `get_workout_comments`, `toggle_workout_reaction`, `award_xp`, `delete_user`.
 - Storage : bucket `progress-photos`.
-- Les fichiers de migration SQL ne sont pas dans ce dépôt. Les migrations jusqu'à `schema_v25` ont été exécutées ; la **prochaine est `schema_v26.sql`**. Vérifier avec `list_migrations` (outil Supabase) avant d'en créer une, et ne jamais réutiliser un numéro.
+- Les fichiers de migration SQL ne sont pas dans ce dépôt. Les migrations jusqu'à `schema_v27` ont été exécutées (v26 = `can_view_workouts_self_only`, v27 = `performance_rls_fk_indexes`) ; la **prochaine est `schema_v28.sql`**. Les anciennes (v1 à v25) ont été lancées à la main dans Supabase et n'apparaissent pas dans `list_migrations`, qui ne montre que les plus récentes : vérifier avec cet outil avant d'en créer une, et ne jamais réutiliser un numéro.
 - Toute nouvelle migration : la sauvegarder dans `supabase/migrations/` (à créer) sous le nom `schema_vNN.sql`, puis l'exécuter via Supabase. Penser à activer RLS et à écrire les règles sur chaque nouvelle table.
 
 ## Règles de travail
