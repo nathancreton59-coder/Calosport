@@ -11,6 +11,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 
 ## Organisation du code
 
+- **Version des fichiers** : chaque `.css` et `.js` du site est chargé avec `?v=AAAAMMJJx` (ex. `index.css?v=20261201b`) pour que les navigateurs prennent la nouvelle version. **À chaque modification d'un .css ou .js, changer ce numéro partout** : `sed -i -E 's/\?v=[0-9a-z]+"/?v=NOUVEAU"/g' *.html`.
 - Une page = un `.html` + son `.css` du même nom (`calories.html` / `calories.css`, `sport.html` / `sport.css`, etc.).
 - Pages : `index`, `calories`, `sport`, `progress`, `objectifs`, `calendar`, `library`, `social`, `monthly-report`, `settings`, `onboarding`, `consent`, `legal`, `login`.
 - Chaque page charge dans cet ordre : `vendor/supabase.js`, `config.js`, `pwa.js`, `auth-guard.js`, puis ses propres scripts.

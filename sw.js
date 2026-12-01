@@ -4,7 +4,7 @@
 // arrivent donc tout de suite) ; la copie en cache ne sert que si le réseau est coupé.
 // Seuls les fichiers du site sont mis en cache, jamais les appels à Supabase ni à Open Food Facts.
 
-const CACHE = "calosport-v1";
+const CACHE = "calosport-v2";
 const SHELL = [
   "index.html", "calories.html", "sport.html", "progress.html", "objectifs.html", "calendar.html",
   "library.html", "social.html", "monthly-report.html", "settings.html", "login.html",
@@ -28,8 +28,13 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // cache: "no-cache" : on redemande toujours au site si le fichier a changé (sinon le navigateur
+  // peut servir une ancienne feuille de style avec une nouvelle page)
+  const fresh = req.mode === "navigate"
+    ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+    : fetch(req, { cache: "no-cache" });
   event.respondWith(
-    fetch(req)
+    fresh
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
