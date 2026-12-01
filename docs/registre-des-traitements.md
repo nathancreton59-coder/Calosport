@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 1er décembre 2026
+- **Dernière mise à jour** : 1er décembre 2026 (ajout de la connexion avec Google)
 
 ## Responsable du traitement
 
@@ -23,6 +23,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 | Supabase Inc. | Base de données, comptes, stockage des photos, fonctions serveur, tâches planifiées | Toutes les données de l'application | Union européenne (Irlande, région eu-west-1) | Contrat de sous-traitance (DPA) Supabase, clauses contractuelles types de la Commission européenne (société américaine) |
 | Hébergeur du site **[À compléter : ex. GitHub Pages, Netlify…]** | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
 | Services de notifications des navigateurs (Google FCM, Apple Push, Mozilla) | Acheminement des notifications | Adresse d'abonnement de l'appareil, texte du rappel | Monde (selon le navigateur) | Pas de donnée chiffrée de santé transmise : les textes restent génériques (« Pense à noter ton poids ») et le contenu est chiffré de bout en bout par le protocole Web Push |
+| Google (Google Ireland Ltd) | Connexion « Continuer avec Google », si l'utilisateur la choisit | Google sait que la personne se connecte à Calosport ; Calosport reçoit nom, e-mail et photo de profil | UE / monde | Connexion standard OAuth (OpenID Connect) ; aucune donnée de suivi envoyée à Google |
 | Open Food Facts (association) | Base publique de produits alimentaires | Code-barres scanné, adresse IP | France / UE | Aucune donnée de compte transmise |
 
 Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de mesure d'audience.
@@ -36,8 +37,8 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Créer et sécuriser le compte, permettre la connexion, gérer la suppression du compte |
 | **Base légale** | Exécution du contrat (conditions d'utilisation acceptées à l'inscription) |
 | **Personnes concernées** | Utilisateurs de 15 ans et plus |
-| **Données** | Adresse e-mail, mot de passe (haché, illisible), prénom, pseudo facultatif, dates d'acceptation des conditions et de l'accord santé |
-| **Destinataires** | L'éditeur (accès technique), Supabase (sous-traitant) |
+| **Données** | Adresse e-mail, mot de passe (haché, illisible), prénom, pseudo facultatif, dates d'acceptation des conditions et de l'accord santé ; pour une connexion Google : nom, e-mail et photo de profil transmis par Google (pas de mot de passe) |
+| **Destinataires** | L'éditeur (accès technique), Supabase (sous-traitant) ; Google pour les personnes qui choisissent de se connecter avec Google |
 | **Transferts hors UE** | Non (hébergement en Irlande) ; Supabase étant américaine, un accès depuis les États-Unis reste possible dans le cadre des clauses contractuelles types |
 | **Durée de conservation** | Tant que le compte existe ; suppression possible à tout moment par l'utilisateur ; un compte inactif depuis 2 ans peut être supprimé |
 | **Sécurité** | Connexion chiffrée (HTTPS), mot de passe de 12 caractères minimum, règles RLS en base (chacun n'accède qu'à ses données), clé publique côté navigateur seulement |
