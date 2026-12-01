@@ -244,6 +244,16 @@
           </div>
         </div>
         <div class="settings-note">"Auto" suit le réglage clair/sombre de ton appareil.</div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Affichage sur cet appareil</div>
+            <div class="settings-row-sub">Si l'appli s'affiche comme sur un ordinateur sur ton téléphone, choisis « Toujours mobile ».</div>
+          </div>
+          <select id="layout-pref" aria-label="Affichage sur cet appareil" onchange="setLayoutPref(this.value)">
+            <option value="auto">Automatique</option>
+            <option value="mobile">Toujours mobile</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -821,6 +831,7 @@
     }
     refreshInstallRow();
     refreshPushState();
+    document.getElementById("layout-pref").value = layoutPref();
   })();
 </script>
 </body>

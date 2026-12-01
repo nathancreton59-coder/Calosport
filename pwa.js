@@ -1,6 +1,88 @@
 // Calosport — application installable (PWA) et abonnement aux notifications.
 // Chargé par toutes les pages, après config.js.
 
+// ---------- version mobile forcée ----------
+// Sur certains téléphones (option « Version pour ordinateur » de Chrome, y compris dans
+// l'appli installée), la page reçoit une largeur d'ordinateur (≈ 980 px) : la mise en page
+// ordinateur s'affiche, toute petite. Ici, si on détecte un téléphone (écran tactile, petit
+// écran) ou si l'utilisateur a choisi « Toujours la version mobile » dans les Réglages :
+//  1. on recopie les règles CSS « mobile » (@media max-width) sous la classe html.force-mobile ;
+//  2. on agrandit la page (zoom) pour qu'elle ait la largeur réelle du téléphone.
+// Préférence (par appareil) : localStorage « calosport-layout » = "auto" (défaut) ou "mobile".
+const LAYOUT_PREF_KEY = "calosport-layout";
+function layoutPref(){
+  try { return localStorage.getItem(LAYOUT_PREF_KEY) || "auto"; } catch (e) { return "auto"; }
+}
+function setLayoutPref(v){
+  try { localStorage.setItem(LAYOUT_PREF_KEY, v); } catch (e) {}
+  location.reload();
+}
+function deviceLooksLikePhone(){
+  const touch = (navigator.maxTouchPoints || 0) > 0 || window.matchMedia("(pointer: coarse)").matches;
+  const shortSide = Math.min(screen.width || 9999, screen.height || 9999);
+  return touch && shortSide <= 600;
+}
+(function forceMobileLayout(){
+  const pref = layoutPref();
+  const phone = deviceLooksLikePhone();
+  if (pref !== "mobile" && !phone) return;
+  // Règles mobiles à recopier : celles prévues pour la largeur du téléphone tenu droit
+  const target = phone ? Math.min(screen.width, screen.height) : 412;
+  // Largeur à retrouver par le zoom : celle de l'écran dans le sens actuel (droit ou couché)
+  const zoomTarget = () => phone ? (screen.width || target) : target;
+  let copied = false;
+
+  function prefixSelector(sel){
+    return sel.split(",").map((s) => {
+      s = s.trim();
+      if (s.startsWith(":root")) return "html.force-mobile" + s.slice(5);
+      if (s.startsWith("html")) return "html.force-mobile" + s.slice(4);
+      return "html.force-mobile " + s;
+    }).join(", ");
+  }
+  function copyMobileRules(){
+    if (copied) return;
+    copied = true;
+    for (const sheet of document.styleSheets){
+      let rules;
+      try { rules = sheet.cssRules; } catch (e) { continue; } // feuille d'un autre site : ignorée
+      if (!rules) continue;
+      const toAdd = [];
+      for (const rule of rules){
+        if (!(rule instanceof CSSMediaRule)) continue;
+        const media = rule.media.mediaText;
+        const max = media.match(/max-width:\s*(\d+)px/);
+        if (!max || /min-width|print/.test(media) || Number(max[1]) < target) continue;
+        for (const inner of rule.cssRules){
+          if (inner instanceof CSSStyleRule){
+            toAdd.push(`${prefixSelector(inner.selectorText)}{${inner.style.cssText}}`);
+          }
+        }
+      }
+      for (const css of toAdd){
+        try { sheet.insertRule(css, sheet.cssRules.length); } catch (e) {}
+      }
+    }
+  }
+  function apply(){
+    const html = document.documentElement;
+    html.style.zoom = "";
+    if (window.innerWidth <= 768){          // la page a déjà une largeur de téléphone : rien à faire
+      html.classList.remove("force-mobile");
+      return;
+    }
+    copyMobileRules();
+    html.classList.add("force-mobile");
+    const zoom = window.innerWidth / zoomTarget();
+    if (zoom > 1.05) html.style.zoom = String(zoom);
+  }
+  window.calosportForcedMobile = true;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  window.addEventListener("load", apply);    // au cas où une feuille de style arrive en dernier
+  window.addEventListener("resize", () => { clearTimeout(window._fmT); window._fmT = setTimeout(apply, 150); });
+})();
+
 // ---------- enregistrement du service worker ----------
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
