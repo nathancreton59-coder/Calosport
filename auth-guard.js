@@ -97,6 +97,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
 });
 
 async function logout() {
+  // Cet appareil ne doit plus recevoir les rappels du compte qui se déconnecte
+  try { if (typeof pushDisable === "function") await pushDisable(); } catch (e) {}
   await supabaseClient.auth.signOut();
   window.location.href = "login.html";
 }

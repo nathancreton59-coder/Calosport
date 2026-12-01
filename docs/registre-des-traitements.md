@@ -1,0 +1,116 @@
+# Registre des activités de traitement — Calosport
+
+Document tenu au titre de l'article 30 du RGPD, établi sur le modèle de la CNIL.
+Il n'est pas publié dans l'application : il doit pouvoir être présenté à la CNIL sur demande.
+À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
+
+- **Créé le** : 1er décembre 2026
+- **Dernière mise à jour** : 1er décembre 2026
+
+## Responsable du traitement
+
+| | |
+|---|---|
+| Nom | **[À compléter : nom et prénom de l'éditeur]** |
+| Statut | Personne physique, à titre non professionnel |
+| Contact | **[À compléter : adresse e-mail de contact]** |
+| Délégué à la protection des données (DPO) | Aucun (non obligatoire : pas d'organisme public, pas de traitement à grande échelle) |
+
+## Sous-traitants et destinataires techniques
+
+| Prestataire | Rôle | Données concernées | Localisation | Garanties |
+|---|---|---|---|---|
+| Supabase Inc. | Base de données, comptes, stockage des photos, fonctions serveur, tâches planifiées | Toutes les données de l'application | Union européenne (Irlande, région eu-west-1) | Contrat de sous-traitance (DPA) Supabase, clauses contractuelles types de la Commission européenne (société américaine) |
+| Hébergeur du site **[À compléter : ex. GitHub Pages, Netlify…]** | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
+| Services de notifications des navigateurs (Google FCM, Apple Push, Mozilla) | Acheminement des notifications | Adresse d'abonnement de l'appareil, texte du rappel | Monde (selon le navigateur) | Pas de donnée chiffrée de santé transmise : les textes restent génériques (« Pense à noter ton poids ») et le contenu est chiffré de bout en bout par le protocole Web Push |
+| Open Food Facts (association) | Base publique de produits alimentaires | Code-barres scanné, adresse IP | France / UE | Aucune donnée de compte transmise |
+
+Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de mesure d'audience.
+
+---
+
+## Traitement n° 1 — Gestion des comptes utilisateurs
+
+| | |
+|---|---|
+| **Finalité** | Créer et sécuriser le compte, permettre la connexion, gérer la suppression du compte |
+| **Base légale** | Exécution du contrat (conditions d'utilisation acceptées à l'inscription) |
+| **Personnes concernées** | Utilisateurs de 15 ans et plus |
+| **Données** | Adresse e-mail, mot de passe (haché, illisible), prénom, pseudo facultatif, dates d'acceptation des conditions et de l'accord santé |
+| **Destinataires** | L'éditeur (accès technique), Supabase (sous-traitant) |
+| **Transferts hors UE** | Non (hébergement en Irlande) ; Supabase étant américaine, un accès depuis les États-Unis reste possible dans le cadre des clauses contractuelles types |
+| **Durée de conservation** | Tant que le compte existe ; suppression possible à tout moment par l'utilisateur ; un compte inactif depuis 2 ans peut être supprimé |
+| **Sécurité** | Connexion chiffrée (HTTPS), mot de passe de 12 caractères minimum, règles RLS en base (chacun n'accède qu'à ses données), clé publique côté navigateur seulement |
+
+## Traitement n° 2 — Suivi nutrition, sport et progression (données de santé)
+
+| | |
+|---|---|
+| **Finalité** | Fournir le service : calcul des objectifs, journal des repas, de l'eau, des compléments, séances de sport, pesées, mensurations, photos, sommeil, statistiques et bilans |
+| **Base légale** | Consentement explicite (art. 9-2-a RGPD), recueilli séparément sur l'écran d'accord avant tout usage ; retirable dans Réglages → Confidentialité |
+| **Personnes concernées** | Utilisateurs ayant donné leur accord |
+| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments, recettes, eau, compléments ; séances, exercices, séries, charges, ressenti (RPE) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
+| **Catégorie particulière** | **Oui : données de santé** |
+| **Destinataires** | L'utilisateur seul ; l'éditeur (accès technique, engagement de ne pas consulter sans nécessité) ; Supabase (sous-traitant) |
+| **Transferts hors UE** | Non (voir traitement n° 1) |
+| **Durée de conservation** | Tant que le compte existe ; effacement définitif, photos comprises, à la suppression du compte |
+| **Sécurité** | Règles RLS sur chaque table ; photos dans un espace privé propre à chaque compte (bucket `progress-photos`) ; aucune décision automatisée produisant un effet juridique |
+
+## Traitement n° 3 — Fonctions sociales
+
+| | |
+|---|---|
+| **Finalité** | Ajouter des amis, voir leurs séances terminées, réagir et commenter, classement hebdomadaire de points |
+| **Base légale** | Exécution du contrat (fonction facultative, activée par l'utilisateur en choisissant un pseudo et en ajoutant des amis) |
+| **Données** | Pseudo, prénom, liste d'amis, séances terminées (exercices, volume, durée, calories brûlées, records), niveau et points, réactions, commentaires |
+| **Destinataires** | Tout utilisateur recherchant le pseudo (pseudo et prénom seulement) ; les amis acceptés (séances terminées, niveau, points) |
+| **Données jamais partagées** | Repas, poids, mensurations, sommeil, photos |
+| **Durée de conservation** | Jusqu'au retrait de l'ami ou à la suppression du compte |
+| **Sécurité** | Fonctions serveur qui vérifient l'identité et le lien d'amitié avant toute lecture ou écriture (`can_view_workouts`) |
+
+## Traitement n° 4 — Notifications de rappel
+
+| | |
+|---|---|
+| **Finalité** | Envoyer des rappels utiles sur l'appareil : pesée, séance prévue, repas non notés, eau |
+| **Base légale** | Consentement : activation volontaire par appareil (autorisation du navigateur), désactivable à tout moment ; rappels réservés aux comptes ayant donné l'accord santé |
+| **Données** | Adresse d'abonnement de l'appareil et clés de chiffrement associées (table `push_subscriptions`), type de navigateur ; journal des rappels envoyés (table `reminder_sends`) |
+| **Destinataires** | Supabase (envoi) ; service de notifications du navigateur (acheminement) |
+| **Durée de conservation** | Abonnement : jusqu'à la désactivation, la déconnexion, la désinstallation ou la suppression du compte. Journal : 7 jours, effacé automatiquement chaque nuit |
+| **Sécurité** | Clés d'envoi (VAPID) générées et conservées dans le coffre chiffré de Supabase, jamais exposées ; contenu chiffré de bout en bout ; textes génériques sans chiffres de santé |
+
+## Traitement n° 5 — Scan de codes-barres
+
+| | |
+|---|---|
+| **Finalité** | Retrouver les valeurs nutritionnelles d'un produit |
+| **Base légale** | Exécution du contrat (fonction facultative) |
+| **Données** | Code-barres du produit ; adresse IP transmise à Open Food Facts |
+| **Traitement local** | L'image de la caméra est analysée sur l'appareil et n'est jamais envoyée |
+| **Durée de conservation** | Rien n'est conservé par Calosport hors du repas ajouté par l'utilisateur |
+
+---
+
+## Droits des personnes : comment ils s'exercent
+
+| Droit | Moyen |
+|---|---|
+| Accès, portabilité | Réglages → Confidentialité → Exporter toutes mes données (fichier JSON complet + liens vers les photos) ; exports CSV repas et séances |
+| Rectification | Directement dans l'application |
+| Effacement | Réglages → Supprimer mon compte (effacement immédiat et définitif, photos comprises) |
+| Retrait du consentement santé | Réglages → Confidentialité |
+| Arrêt des notifications | Réglages → Notifications |
+| Opposition, limitation, questions | Contact de l'éditeur (voir plus haut) |
+| Réclamation | CNIL — cnil.fr |
+
+## Analyse d'impact (AIPD)
+
+Le traitement n° 2 porte sur des données de santé. Une AIPD est en principe requise quand au moins deux critères de la liste CNIL sont réunis (données sensibles, grande échelle, suivi systématique, personnes vulnérables…). À ce jour, l'application est utilisée à petite échelle, à titre non professionnel, avec consentement explicite. **À réévaluer avant toute ouverture au grand public ou publication sur les stores** : une AIPD deviendra alors probablement nécessaire.
+
+## Violations de données
+
+En cas de fuite ou d'accès non autorisé : noter l'incident (date, nature, données et personnes touchées, mesures prises) dans ce document, notifier la CNIL sous 72 h si un risque existe pour les personnes, et prévenir les utilisateurs concernés si le risque est élevé (données de santé : le cas le plus probable).
+
+### Journal des incidents
+
+_Aucun incident à ce jour._

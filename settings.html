@@ -8,6 +8,10 @@
 <link rel="icon" type="image/svg+xml" href="calosport-icon.svg">
 <link rel="alternate icon" href="calosport-icon-32.png">
 <link rel="apple-touch-icon" href="calosport-icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <link rel="stylesheet" href="settings.css">
@@ -152,8 +156,28 @@
 
     <!-- ===== NOTIFICATIONS ===== -->
     <div class="settings-group">
-      <div class="settings-group-header">🔔 Notifications <span class="badge">Préférences seulement</span></div>
+      <div class="settings-group-header">🔔 Notifications</div>
       <div class="settings-card">
+        <div class="settings-row" id="install-row" style="display:none;">
+          <div class="settings-row-body">
+            <div class="settings-row-label">📲 Installer l'application</div>
+            <div class="settings-row-sub" id="install-sub">Ajoute Calosport à ton écran d'accueil, comme une vraie appli.</div>
+          </div>
+          <button type="button" class="theme-pill active" id="install-btn" onclick="installApp()">Installer</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Recevoir les rappels sur cet appareil</div>
+            <div class="settings-row-sub" id="push-sub">Vérification…</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="push-device" onchange="togglePushDevice(this)"><span class="slider"></span></label>
+        </div>
+        <div class="settings-row clickable" id="push-test-row" style="display:none;" onclick="sendTestPush()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Envoyer une notification d'essai</div>
+            <div class="settings-row-sub" id="push-test-sub">Pour vérifier que tout fonctionne.</div>
+          </div>
+        </div>
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Notifications activées</div></div>
           <label class="switch"><input type="checkbox" id="notif-master" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
@@ -174,7 +198,7 @@
           <div class="settings-row-body"><div class="settings-row-label">Rappel de pesée</div></div>
           <label class="switch"><input type="checkbox" id="notif-weighin" onchange="saveNotifPref('notif_weighin', this.checked)"><span class="slider"></span></label>
         </div>
-        <div class="settings-note">Ces préférences sont enregistrées mais aucune notification n'est envoyée pour l'instant — la fonctionnalité d'envoi arrivera plus tard.</div>
+        <div class="settings-note">Horaires (heure de Paris) : pesée et séance du jour à 9 h, repas à 13 h et 20 h s'ils ne sont pas notés, eau à 11 h, 15 h et 18 h si tu es en retard sur ton objectif. Un rappel n'est envoyé que si c'est utile, au plus une fois par jour.</div>
       </div>
     </div>
 
@@ -403,6 +427,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="pwa.js"></script>
 <script src="legal-texts.js"></script>
 <script src="auth-guard.js"></script>
 <script>
@@ -471,7 +496,80 @@
     setTimeout(() => closeModal("password-overlay"), 900);
   }
 
-  // ---------- notifications (preferences enregistrees, pas d'envoi reel) ----------
+  // ---------- notifications ----------
+  // Préférences (quels rappels) en base ; abonnement de l'appareil géré par pwa.js
+  async function refreshPushState(){
+    const sub = document.getElementById("push-sub");
+    const box = document.getElementById("push-device");
+    const testRow = document.getElementById("push-test-row");
+    if (!pushSupported()){
+      box.checked = false; box.disabled = true; testRow.style.display = "none";
+      sub.textContent = pwaIsIos() && !pwaIsInstalled()
+        ? "Sur iPhone, installe d'abord l'appli : bouton Partager ⬆️ puis « Sur l'écran d'accueil »."
+        : "Ce navigateur ne gère pas les notifications.";
+      return;
+    }
+    const current = await pushCurrentSubscription();
+    const on = !!current && Notification.permission === "granted";
+    box.checked = on; box.disabled = false;
+    testRow.style.display = on ? "" : "none";
+    sub.textContent = Notification.permission === "denied"
+      ? "Notifications bloquées : autorise-les dans les réglages du navigateur."
+      : on ? "Activé ✓" : "Désactivé sur cet appareil.";
+  }
+  async function togglePushDevice(box){
+    const sub = document.getElementById("push-sub");
+    box.disabled = true;
+    try {
+      if (box.checked){
+        sub.textContent = "Activation…";
+        await pushEnable();
+        if (!document.getElementById("notif-master").checked){
+          document.getElementById("notif-master").checked = true;
+          await saveNotifPref("notifications_enabled", true);
+        }
+      } else {
+        await pushDisable();
+      }
+    } catch (e){
+      alert(e.message || e);
+    }
+    await refreshPushState();
+  }
+  async function sendTestPush(){
+    const sub = document.getElementById("push-test-sub");
+    sub.textContent = "Envoi…";
+    try {
+      const r = await pushSendTest();
+      sub.textContent = r.sent ? "Envoyée ✓ Elle devrait apparaître dans quelques secondes." : "Aucun appareil abonné : réactive les rappels ci-dessus.";
+    } catch (e){
+      sub.textContent = "Échec : " + (e.message || e);
+    }
+  }
+
+  // ---------- installation de l'appli ----------
+  function refreshInstallRow(){
+    const row = document.getElementById("install-row");
+    const btn = document.getElementById("install-btn");
+    const sub = document.getElementById("install-sub");
+    if (pwaIsInstalled()){ row.style.display = "none"; return; }
+    if (window.calosportInstallPrompt){
+      row.style.display = ""; btn.style.display = "";
+      sub.textContent = "Ajoute Calosport à ton écran d'accueil, comme une vraie appli.";
+    } else if (pwaIsIos()){
+      row.style.display = ""; btn.style.display = "none";
+      sub.textContent = "Dans Safari : bouton Partager ⬆️ puis « Sur l'écran d'accueil ».";
+    } else {
+      row.style.display = "none";
+    }
+  }
+  async function installApp(){
+    await pwaInstall();
+    refreshInstallRow();
+  }
+  document.addEventListener("calosport-installable", refreshInstallRow);
+  window.addEventListener("appinstalled", refreshInstallRow);
+
   async function saveNotifPref(column, value){
     await supabaseClient.from("profiles").update({ [column]: value }).eq("id", currentUser.id);
   }
@@ -551,7 +649,7 @@
       out.profil = (await own("profiles", "id"))[0] || null;
       for (const t of ["meals", "favorite_meals", "food_library", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
-                       "sleep_logs", "xp_events", "workout_comments", "workout_reactions"]){
+                       "sleep_logs", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions"]){
         out[t] = await own(t);
       }
       out.recipe_items = await byIds("recipe_items", "recipe_id", out.recipes.map(r => r.id));
@@ -718,6 +816,8 @@
       document.getElementById("unit-energy").value = profile.energy_unit || "kcal";
       markActiveThemePill(profile.theme_preference || "dark");
     }
+    refreshInstallRow();
+    refreshPushState();
   })();
 </script>
 </body>

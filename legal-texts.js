@@ -2,7 +2,7 @@
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
-const LEGAL_UPDATED = "14 novembre 2026";
+const LEGAL_UPDATED = "1er décembre 2026";
 
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
@@ -14,6 +14,7 @@ const LEGAL_POLICY_HTML = `
   <ul>
     <li><b>Compte</b> : adresse e-mail, mot de passe (enregistré sous forme chiffrée, illisible par l'éditeur), prénom, pseudo si tu en choisis un.</li>
     <li><b>Profil</b> : sexe, âge, taille, poids, niveau d'activité, objectif, préférences d'unités, de thème et de rappels.</li>
+    <li><b>Notifications</b> : si tu les actives, l'adresse technique d'abonnement de chaque appareil (fournie par ton navigateur) et l'historique des rappels envoyés sur les 7 derniers jours.</li>
     <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments.</li>
     <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris.</li>
     <li><b>Progression</b> : pesées, mensurations, photos de progression, sommeil, points d'expérience et succès.</li>
@@ -26,7 +27,7 @@ const LEGAL_POLICY_HTML = `
 
   <h4>4. Pourquoi ces données sont utilisées</h4>
   <ul>
-    <li>Te fournir le service : calcul de tes objectifs, suivi, historique, statistiques, rappels affichés dans l'application (base : exécution du service que tu as demandé ; pour les données de santé : ton accord explicite).</li>
+    <li>Te fournir le service : calcul de tes objectifs, suivi, historique, statistiques, rappels dans l'application et, si tu les actives, notifications sur ton appareil (base : exécution du service que tu as demandé ; pour les données de santé : ton accord explicite).</li>
     <li>Faire fonctionner les fonctions sociales, si tu ajoutes des amis.</li>
     <li>Assurer la sécurité et le bon fonctionnement de l'application.</li>
   </ul>
@@ -39,11 +40,12 @@ const LEGAL_POLICY_HTML = `
     <li><b>L'éditeur</b> a un accès technique à la base de données pour la maintenance. Il s'engage à ne pas consulter tes données sans nécessité.</li>
     <li><b>Supabase</b>, le prestataire qui héberge la base de données et les photos, sur des serveurs situés dans l'Union européenne (Irlande). Supabase est une société américaine qui agit comme sous-traitant.</li>
     <li><b>L'hébergeur du site</b> reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
+    <li><b>Le service de notifications de ton navigateur</b> (Google pour Chrome et Android, Apple pour Safari et iPhone, Mozilla pour Firefox), si tu actives les rappels : il achemine le texte du rappel jusqu'à ton appareil (par exemple « Pense à noter ton poids »), sans tes chiffres de poids ni tes repas.</li>
     <li><b>Open Food Facts</b> reçoit le code-barres (et ton adresse IP) lorsque tu scannes un produit, pour en renvoyer les valeurs nutritionnelles. L'image de la caméra est analysée sur ton appareil et n'est pas envoyée.</li>
   </ul>
 
   <h4>6. Ce qui est stocké sur ton appareil</h4>
-  <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage et quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif).</p>
+  <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage, quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif) et, pour que l'application s'ouvre même sans réseau, une copie des pages du site (jamais tes données).</p>
 
   <h4>7. Combien de temps elles sont conservées</h4>
   <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, elles sont effacées de façon définitive, photos comprises. Un compte resté inactif pendant deux ans pourra être supprimé par l'éditeur.</p>
@@ -54,6 +56,7 @@ const LEGAL_POLICY_HTML = `
     <li><b>consulter et corriger</b> tes données directement dans l'application ;</li>
     <li><b>en obtenir une copie</b> : Réglages → Confidentialité → Exporter toutes mes données ;</li>
     <li><b>retirer ton accord</b> sur les données de santé : Réglages → Confidentialité ;</li>
+    <li><b>arrêter les notifications</b> à tout moment : Réglages → Notifications ;</li>
     <li><b>tout effacer</b> : Réglages → Confidentialité → Supprimer mes données ;</li>
     <li>demander la limitation d'un traitement ou t'y opposer, en contactant l'éditeur.</li>
   </ul>

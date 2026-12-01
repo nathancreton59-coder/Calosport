@@ -13,7 +13,9 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 
 - Une page = un `.html` + son `.css` du même nom (`calories.html` / `calories.css`, `sport.html` / `sport.css`, etc.).
 - Pages : `index`, `calories`, `sport`, `progress`, `objectifs`, `calendar`, `library`, `social`, `monthly-report`, `settings`, `onboarding`, `consent`, `legal`, `login`.
-- Chaque page charge dans cet ordre : `vendor/supabase.js`, `config.js`, `auth-guard.js`, puis ses propres scripts.
+- Chaque page charge dans cet ordre : `vendor/supabase.js`, `config.js`, `pwa.js`, `auth-guard.js`, puis ses propres scripts.
+- Application installable (PWA) : `manifest.webmanifest`, `sw.js` (service worker : cache « réseau d'abord » + affichage des notifications ; changer `CACHE` si on veut forcer le vidage), `pwa.js` (installation, abonnement push : `pushEnable`, `pushDisable`, `pushSendTest`). Le réglage se fait dans la page Réglages → Notifications.
+- Registre RGPD des traitements : `docs/registre-des-traitements.md` (à tenir à jour à chaque nouvelle donnée collectée).
 - `auth-guard.js` : `requireAuth()` redirige vers `login.html` sans session, vers `consent.html` sans accord santé (RGPD), vers `onboarding.html` si le profil n'est pas terminé. Gère aussi unités et thème.
 - La page Sport est découpée : `sport-main.js` (chargement, **à charger en dernier**), `sport-live.js` (séance en cours), `sport-planning.js`, `sport-history.js`, `sport-programs.js` (programmes préconstruits).
 - `nutrition-calc.js` : calculs nutritionnels / caloriques partagés. `legal-texts.js` : textes légaux (CGU, confidentialité) affichés par `legal.html` et `consent.html`.
@@ -22,11 +24,12 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 ## Base Supabase
 
 - Projet : ref `chudgiyvesnjftggbpyx` (région eu-west-1). Il peut être **en pause** (offre gratuite) : si les appels échouent, vérifier son statut et le relancer depuis le tableau de bord Supabase avant de chercher un bug.
-- Tables utilisées par le code : `profiles`, `workouts`, `workout_blocks`, `exercises`, `workout_sets`, `exercise_library`, `favorite_exercises`, `meals`, `food_library`, `favorite_meals`, `recipes`, `recipe_items`, `weight_logs`, `water_logs`, `sleep_logs`, `body_measurements`, `progress_photos`, `user_supplements`, `supplement_logs`, `xp_events`, `friendships`.
+- Tables utilisées par le code : `push_subscriptions`, `reminder_sends` (serveur seulement), `profiles`, `workouts`, `workout_blocks`, `exercises`, `workout_sets`, `exercise_library`, `favorite_exercises`, `meals`, `food_library`, `favorite_meals`, `recipes`, `recipe_items`, `weight_logs`, `water_logs`, `sleep_logs`, `body_measurements`, `progress_photos`, `user_supplements`, `supplement_logs`, `xp_events`, `friendships`.
 - Fonctions RPC : `accept_friend_request`, `send_friend_request`, `delete_friendship`, `search_users_by_username`, `get_friends_list`, `get_friends_weekly_xp`, `get_feed`, `add_workout_comment`, `get_workout_comments`, `toggle_workout_reaction`, `award_xp`, `delete_user`.
 - Storage : bucket `progress-photos`.
-- Les fichiers de migration SQL ne sont pas dans ce dépôt. Les migrations jusqu'à `schema_v27` ont été exécutées (v26 = `can_view_workouts_self_only`, v27 = `performance_rls_fk_indexes`) ; la **prochaine est `schema_v28.sql`**. Les anciennes (v1 à v25) ont été lancées à la main dans Supabase et n'apparaissent pas dans `list_migrations`, qui ne montre que les plus récentes : vérifier avec cet outil avant d'en créer une, et ne jamais réutiliser un numéro.
-- Toute nouvelle migration : la sauvegarder dans `supabase/migrations/` (à créer) sous le nom `schema_vNN.sql`, puis l'exécuter via Supabase. Penser à activer RLS et à écrire les règles sur chaque nouvelle table.
+- Notifications : fonction Supabase `send-reminders` (code dans `supabase/functions/send-reminders/`, déployée sans vérification JWT car elle fait sa propre vérification). Appelée toutes les heures par la tâche pg_cron `calosport-send-reminders` ; rappels à 9 h, 11 h, 13 h, 15 h, 18 h et 20 h (heure de Paris). Clés VAPID et secret de la tâche dans le coffre Supabase (vault), lus via `get_push_config()` (réservé au serveur). Ne jamais afficher ni copier ces clés.
+- Les migrations jusqu'à `schema_v29` ont été exécutées (v26 = `can_view_workouts_self_only`, v27 = `performance_rls_fk_indexes`, v28 = `push_notifications`, v29 = `pg_net_schema_extensions`) ; la **prochaine est `schema_v30.sql`**. Seules v28 et suivantes sont dans `supabase/migrations/`. Les anciennes (v1 à v25) ont été lancées à la main dans Supabase et n'apparaissent pas dans `list_migrations`, qui ne montre que les plus récentes : vérifier avec cet outil avant d'en créer une, et ne jamais réutiliser un numéro.
+- Toute nouvelle migration : la sauvegarder dans `supabase/migrations/` sous le nom `schema_vNN.sql`, puis l'exécuter via Supabase. Penser à activer RLS et à écrire les règles sur chaque nouvelle table.
 
 ## Règles de travail
 
@@ -36,12 +39,12 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - L'application doit respecter la CNIL / RGPD (données de santé, consentement, suppression de compte).
 - Garder le style existant : français dans l'interface, commentaires en français, un `.css` par page.
 
-## Reste à faire (état au 14 nov. 2026)
+## Reste à faire (état au 1er déc. 2026)
 
-- 3 comptes sans profil à traiter (créer les profils ou supprimer les comptes).
-- Renseigner le nom et le contact de l'éditeur dans `legal-texts.js`.
-- Régler la politique de mot de passe dans Supabase.
-- Rédiger le registre des traitements (RGPD).
-- Passer l'application web en application native, puis ajouter les notifications push (VAPID + service worker + fonction Supabase). Apple Health / Google Fit : probablement abandonné.
-- Restylisation de l'app évoquée, pas décidée.
+- Renseigner le nom et le contact de l'éditeur dans `legal-texts.js` et dans `docs/registre-des-traitements.md` (ainsi que l'hébergeur du site). Nathan veut le faire plus tard.
+- Supabase → Authentication : activer la protection contre les mots de passe piratés et fixer la longueur minimale à 12 (à faire par Nathan dans le tableau de bord, pas possible depuis Claude).
+- PWA + notifications faites (branche `pwa-notifications-registre`) : à tester sur un vrai téléphone Android et iPhone. Si ça fonctionne bien, étape suivante : publication sur les stores (Capacitor ; Mac nécessaire pour iPhone, comptes développeur Apple 99 €/an et Google 25 €). Refaire alors le point sur l'analyse d'impact RGPD (AIPD).
+- Restylisation : pistes proposées le 1er déc. 2026, en attente du choix de Nathan.
+- Apple Health / Google Fit : probablement abandonné.
+- Fait : comptes sans profil (plus aucun), registre des traitements, vérification des fonctions SECURITY DEFINER (toutes contrôlent l'utilisateur ; aucune n'est appelable sans être connecté).
 - Annulé : score Lift Off, photo IA des repas, suivi nutritionnel détaillé.
