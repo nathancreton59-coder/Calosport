@@ -220,7 +220,7 @@ body{ display:flex; min-height:100vh; }
 .modal-btn.save:disabled{ opacity:0.4; }
 
 .food-results{
-  margin-top:8px; max-height:200px; overflow-y:auto; border-radius:12px;
+  margin-top:8px; max-height:300px; overflow-y:auto; border-radius:12px;
   background: var(--surface); border:1px solid var(--line);
 }
 .food-results:empty{ display:none; border:none; margin-top:0; }

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261201d">
+<link rel="stylesheet" href="calories.css?v=20261201e">
 </head>
 <body>
 
@@ -384,9 +384,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261201d"></script>
-<script src="pwa.js?v=20261201d"></script>
-<script src="auth-guard.js?v=20261201d"></script>
+<script src="config.js?v=20261201e"></script>
+<script src="pwa.js?v=20261201e"></script>
+<script src="auth-guard.js?v=20261201e"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -409,10 +409,46 @@
   let html5QrScanner = null;
   let pendingBarcode = null;
 
+  // La base renvoie 1 000 lignes au maximum par appel : on charge par paquets
   async function loadFoodLibrary(){
-    const { data } = await supabaseClient
-      .from("food_library").select("*").order("name", { ascending: true });
-    FOOD_LIBRARY = data || [];
+    const all = [];
+    for (let from = 0; ; from += 1000){
+      const { data, error } = await supabaseClient
+        .from("food_library").select("*").order("name", { ascending: true }).range(from, from + 999);
+      if (error || !data) break;
+      all.push(...data);
+      if (data.length < 1000) break;
+    }
+    FOOD_LIBRARY = all;
+  }
+
+  // Recherche tolérante : sans accents ni majuscules (« bechamel » trouve « Sauce béchamel »),
+  // mots dans n'importe quel ordre (« poulet pane » trouve « Escalope de poulet panée »)
+  function normalizeFoodText(s){
+    return String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9%]+/g, " ").trim();
+  }
+  function escapeFoodHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function searchFoods(query){
+    const q = normalizeFoodText(query);
+    const words = q.split(" ").filter(Boolean);
+    if (!words.length) return [];
+    const scored = [];
+    for (const f of FOOD_LIBRARY){
+      const n = normalizeFoodText(f.name);
+      if (!words.every(w => n.includes(w))) continue;
+      const nameWords = n.split(" ");
+      let score = 0;
+      if (n === q) score += 100;
+      if (n.startsWith(q)) score += 50;
+      score += words.filter(w => nameWords.some(nw => nw.startsWith(w))).length * 10;
+      if (f.user_id) score += 5;                                  // ses propres aliments d'abord à égalité
+      score -= n.length / 100;                                    // puis les noms les plus courts
+      scored.push({ f, score });
+    }
+    return scored.sort((a, b) => b.score - a.score).map(x => x.f);
   }
 
   async function loadFavorites(){
@@ -550,17 +586,17 @@
   }
 
   function onFoodSearchInput(){
-    const query = document.getElementById("food-search").value.trim().toLowerCase();
+    const query = document.getElementById("food-search").value.trim();
     const resultsEl = document.getElementById("food-results");
     if (!query){ resultsEl.innerHTML = ""; return; }
 
-    const matches = FOOD_LIBRARY.filter(f => f.name.toLowerCase().includes(query)).slice(0, 8);
+    const matches = searchFoods(query).slice(0, 12);
     resultsEl.innerHTML = "";
 
     matches.forEach(f => {
       const row = document.createElement("div");
       row.className = "food-result-item";
-      row.innerHTML = `<div class="food-result-name">${f.name}</div><div class="food-result-kcal">${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()}/100g</div>`;
+      row.innerHTML = `<div class="food-result-name">${escapeFoodHtml(f.name)}</div><div class="food-result-kcal">${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()}/100g</div>`;
       row.onclick = () => selectFood(f);
       resultsEl.appendChild(row);
     });
