@@ -1,19 +1,34 @@
 /* Calosport — styles de la page login.html */
 
 :root{
-  --bg: #12161B; --surface: #1B2128; --text: #F2F0EA; --text-muted: #8A93A0; --line: #2A323B;
-  --lime: #D4F252; --flame: #FF7A59;
+  /* Style Nature — version sombre (forêt de nuit) */
+  --bg: #141A15; --surface: #1C241D; --surface-2: #243026;
+  --text: #EFE9DC; --text-muted: #A9B19E; --line: #314032;
+  --lime: #A8CC93; --lime-dim: #2A3A2C;
+  --flame: #E39A73; --flame-dim: #3D2B22;
+  --volt: #93B6D4; --volt-dim: #22303B;
+  --grape: #C6A9D9; --grape-dim: #30283A;
+  --gold: #E9C46A;
+  --on-accent: #141A15;   /* texte posé sur une couleur d'accent */
+  --overlay: rgba(10, 14, 11, 0.7);
 }
 *{ box-sizing:border-box; }
 
 /* ---------- mode clair ---------- */
 :root[data-theme="light"]{
-  --bg: #EFF1EA; --surface: #FFFFFF;
-  --text: #14181D; --text-muted: #667085; --line: #E1E3DC;
-  --lime: #6F9A16; --flame: #D9522E;
+  /* Style Nature — version claire (crème, vert forêt, terracotta) */
+  --bg: #EFE9DC; --surface: #F8F4EB; --surface-2: #E9E2D2;
+  --text: #20291F; --text-muted: #555D4E; --line: #DDD3BF;
+  --lime: #2F5A3E; --lime-dim: #DCE6D3;
+  --flame: #8C4A2F; --flame-dim: #F1DFD3;
+  --volt: #2E4A62; --volt-dim: #DDE5EC;
+  --grape: #6B4E7A; --grape-dim: #EAE1EE;
+  --gold: #B8862B;
+  --on-accent: #F5F0E4;
+  --overlay: rgba(32, 41, 31, 0.45);
 }
 html[data-theme="light"], html[data-theme="light"] body{ background: var(--bg); }
-html,body{ margin:0; padding:0; background:#0A0C0F; font-family:'Inter',sans-serif; color:var(--text); -webkit-font-smoothing:antialiased; }
+html,body{ margin:0; padding:0; background:var(--bg); font-family:'Work Sans',sans-serif; color:var(--text); -webkit-font-smoothing:antialiased; }
 body{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 12px; }
 
 .auth-card{
@@ -28,25 +43,25 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
   width:56px; height:56px; border-radius:18px; background:var(--lime);
   display:flex; align-items:center; justify-content:center; margin: 0 auto 18px;
 }
-.brand h1{ font-family:'Unbounded'; font-size:20px; font-weight:700; margin:0 0 6px; }
+.brand h1{ font-family:'Fraunces'; font-size:20px; font-weight:700; margin:0 0 6px; }
 .brand p{ font-size:13px; color:var(--text-muted); margin:0; }
 
 .tabs{ display:flex; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:4px; margin-bottom:24px; }
 .tab{ flex:1; text-align:center; padding:10px; font-size:13.5px; font-weight:600; color:var(--text-muted); border-radius:12px; cursor:pointer; }
-.tab.active{ background:var(--lime); color:#12161B; }
+.tab.active{ background:var(--lime); color: var(--on-accent); }
 
 .field{ margin-bottom:14px; }
 .field label{ display:block; font-size:12px; color:var(--text-muted); margin-bottom:7px; font-weight:600; }
 .field input{
   width:100%; background:var(--surface); border:1px solid var(--line); border-radius:14px;
-  padding:14px; font-size:14px; color:var(--text); font-family:'Inter';
+  padding:14px; font-size:14px; color:var(--text); font-family:'Work Sans';
 }
 .field-hint{ font-size:11.5px; color:var(--text-muted); line-height:1.5; margin-top:6px; }
 .field input:focus{ outline:none; border-color:var(--lime); }
 
 .submit-btn{
-  width:100%; border:none; border-radius:16px; background:var(--lime); color:#12161B;
-  font-family:'Inter'; font-weight:700; font-size:14.5px; padding:15px; margin-top:10px;
+  width:100%; border:none; border-radius:16px; background:var(--lime); color: var(--on-accent);
+  font-family:'Work Sans'; font-weight:700; font-size:14.5px; padding:15px; margin-top:10px;
 }
 .submit-btn:disabled{ opacity:0.6; }
 
@@ -65,7 +80,7 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 .google-btn{
   width:100%; min-height:48px; display:flex; align-items:center; justify-content:center; gap:10px;
   background:#FFFFFF; color:#1F1F1F; border:1px solid #DADCE0; border-radius:14px;
-  font-family:'Inter', sans-serif; font-weight:600; font-size:14px; cursor:pointer;
+  font-family:'Work Sans', sans-serif; font-weight:600; font-size:14px; cursor:pointer;
 }
 .google-btn:hover{ background:#F7F8F8; }
 .google-btn:disabled{ opacity:.6; cursor:default; }

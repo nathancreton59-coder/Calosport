@@ -1,3 +1,12 @@
+// Couleur du thème en cours (variables CSS du style Nature), pour les graphiques et dessins en JS.
+function themeColor(name){
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+    if (v) return v;
+  } catch(e){}
+  return { lime: "#2F5A3E", volt: "#2E4A62", flame: "#8C4A2F", grape: "#6B4E7A", text: "#20291F", "text-muted": "#555D4E", bg: "#EFE9DC", surface: "#F8F4EB", line: "#DDD3BF", "on-accent": "#F5F0E4" }[name] || "#888";
+}
+
 // Calosport — application installable (PWA) et abonnement aux notifications.
 // Chargé par toutes les pages, après config.js.
 

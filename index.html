@@ -9,20 +9,20 @@
 <link rel="alternate icon" href="calosport-icon-32.png">
 <link rel="apple-touch-icon" href="calosport-icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12161B">
+<meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="index.css?v=20261202b">
+<link rel="stylesheet" href="index.css?v=20261202d">
 </head>
 <body>
 
 <div class="sidebar">
   <div class="sidebar-brand">
     <div class="brand-mark">
-      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" stroke="#12161B" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="#12161B"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
+      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" style="stroke: var(--on-accent)" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" style="fill: var(--on-accent)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
     </div>
     <div class="brand-name">Calosport<span>Calories & sport</span></div>
   </div>
@@ -173,7 +173,7 @@
               <div class="score-mini">
                 <svg viewBox="0 0 112 112" aria-hidden="true">
                   <circle class="bg" cx="56" cy="56" r="50"></circle>
-                  <circle class="fg" id="score-ring-fg" cx="56" cy="56" r="50" stroke="#D4F252"></circle>
+                  <circle class="fg" id="score-ring-fg" cx="56" cy="56" r="50" style="stroke: var(--lime)"></circle>
                 </svg>
                 <span class="v"><span id="score-num">—</span><small>/100</small></span>
               </div>
@@ -189,7 +189,7 @@
         <div class="section-title">Prochaine séance</div>
         <div class="workout-card" id="next-workout-card">
           <div class="workout-thumb">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6FA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg>
           </div>
           <div class="workout-meta">
             <div class="t" id="next-workout-title">Chargement…</div>
@@ -198,7 +198,7 @@
           <div class="workout-actions">
             <a class="workout-cta" href="sport.html">
               Voir sur Sport
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#12161B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="stroke: var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <button class="workout-delete" id="next-workout-delete" onclick="deleteNextWorkout()" title="Supprimer" style="display:none;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
@@ -275,9 +275,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202b"></script>
-<script src="pwa.js?v=20261202b"></script>
-<script src="auth-guard.js?v=20261202b"></script>
+<script src="config.js?v=20261202d"></script>
+<script src="pwa.js?v=20261202d"></script>
+<script src="auth-guard.js?v=20261202d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -725,7 +725,7 @@
     const global = Math.round((nutritionScore + sportScore + waterScore + regularityScore + sleepScore) / 5);
 
     // Rendu
-    const color = global >= 80 ? "#D4F252" : global >= 50 ? "#FF7A59" : "#FF5C5C";
+    const color = global >= 80 ? themeColor("lime") : global >= 50 ? themeColor("flame") : themeColor("flame");
     document.getElementById("score-ring-fg").style.stroke = color;
     document.getElementById("score-ring-fg").style.strokeDashoffset = SCORE_RING_CIRC * (1 - global / 100);
     document.getElementById("score-num").textContent = global;

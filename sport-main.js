@@ -89,7 +89,7 @@ async function renderTodayWorkout(user){
       <div class="title">${todays.name}</div>
       <div class="meta">${time} · ${todays.duration_min || "?"} min · ${currentWorkoutExercises.length} exercices</div>
       <button class="start-btn" onclick="launchLiveSession()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#12161B"><path d="M8 5v14l11-7z"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         Démarrer la séance
       </button>
     </div>`;
@@ -232,7 +232,7 @@ function renderHistory(workouts){
     el.style.cursor = "pointer";
     el.onclick = () => viewWorkoutDetail(w.id);
     el.innerHTML = `
-      <div class="history-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6FA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg></div>
+      <div class="history-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg></div>
       <div class="history-meta">
         <div class="history-name">${w.name}</div>
         <div class="history-date">${date}</div>

@@ -181,8 +181,8 @@ function exoHistoryChart(sessions){
   return `<div class="eh-chart">
     <div class="k"><span>1RM estimé au fil des séances</span><span>${Math.round(min)} → ${Math.round(max)} ${weightUnitLabel()}</span></div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-      <path d="${line}" fill="none" stroke="#D4F252" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3" fill="#D4F252"/>
+      <path d="${line}" fill="none" stroke="${themeColor('lime')}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3" fill="${themeColor('lime')}"/>
     </svg>
   </div>`;
 }

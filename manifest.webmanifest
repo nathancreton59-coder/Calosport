@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#12161B",
-  "theme_color": "#12161B",
+  "background_color": "#EFE9DC",
+  "theme_color": "#2F5A3E",
   "icons": [
     { "src": "calosport-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "calosport-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -9,20 +9,20 @@
 <link rel="alternate icon" href="calosport-icon-32.png">
 <link rel="apple-touch-icon" href="calosport-icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12161B">
+<meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="progress.css?v=20261202b">
+<link rel="stylesheet" href="progress.css?v=20261202d">
 </head>
 <body>
 
 <div class="sidebar">
   <div class="sidebar-brand">
     <div class="brand-mark">
-      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" stroke="#12161B" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="#12161B"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
+      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" style="stroke: var(--on-accent)" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" style="fill: var(--on-accent)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
     </div>
     <div class="brand-name">Calosport<span>Calories & sport</span></div>
   </div>
@@ -148,7 +148,7 @@
       <div class="card report-link-card\" onclick="window.location.href='monthly-report.html'">
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="report-link-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6FA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V9M13 17v-5M17 17v-9M4 4h16v16H4z"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V9M13 17v-5M17 17v-9M4 4h16v16H4z"/></svg>
           </div>
           <div>
             <div class="card-title">Bilan mensuel</div>
@@ -159,7 +159,7 @@
       </div>
       <div class="card streak-card">
         <div class="streak-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--flame)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
         </div>
         <div>
           <div class="card-title">Série en cours</div>
@@ -192,10 +192,10 @@
         <span style="margin-left:auto;">Moins</span>
         <div class="cells">
           <div class="heatmap-cell" style="background:var(--line);"></div>
-          <div class="heatmap-cell" style="background:#1B3A5C;"></div>
-          <div class="heatmap-cell" style="background:#2C5C8F;"></div>
-          <div class="heatmap-cell" style="background:#4C89C4;"></div>
-          <div class="heatmap-cell" style="background:#6FA8FF;"></div>
+          <div class="heatmap-cell" style="background:color-mix(in srgb, var(--volt) 30%, var(--surface-2));"></div>
+          <div class="heatmap-cell" style="background:color-mix(in srgb, var(--volt) 55%, var(--surface-2));"></div>
+          <div class="heatmap-cell" style="background:color-mix(in srgb, var(--volt) 80%, var(--surface-2));"></div>
+          <div class="heatmap-cell" style="background: var(--volt);"></div>
         </div>
         <span>Plus</span>
       </div>
@@ -212,7 +212,7 @@
       <div class="trends-grid">
         <div class="trend-card">
           <div class="trend-icon" style="background:var(--volt-dim);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6FA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
           </div>
           <div>
             <div class="trend-val" id="trend-duration">—</div>
@@ -221,7 +221,7 @@
         </div>
         <div class="trend-card">
           <div class="trend-icon" style="background:var(--lime-dim);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4F252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18M3 8h6M3 16h6M15 8h6M15 16h6"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--lime)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18M3 8h6M3 16h6M15 8h6M15 16h6"/></svg>
           </div>
           <div>
             <div class="trend-val" id="trend-volume">—</div>
@@ -230,7 +230,7 @@
         </div>
         <div class="trend-card">
           <div class="trend-icon" style="background:var(--flame-dim);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--flame)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
           </div>
           <div>
             <div class="trend-val" id="trend-energy">—</div>
@@ -238,8 +238,8 @@
           </div>
         </div>
         <div class="trend-card">
-          <div class="trend-icon" style="background:#2E2440;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C892FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m18-6h-4a2 2 0 0 1-2-2m6 8V5a2 2 0 0 0-2-2M3 15v4a2 2 0 0 0 2 2h4m10-6v4a2 2 0 0 1-2 2h-4"/></svg>
+          <div class="trend-icon" style="background:var(--grape-dim);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--grape)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m18-6h-4a2 2 0 0 1-2-2m6 8V5a2 2 0 0 0-2-2M3 15v4a2 2 0 0 0 2 2h4m10-6v4a2 2 0 0 1-2 2h-4"/></svg>
           </div>
           <div>
             <div class="trend-val" id="trend-sets">—</div>
@@ -371,9 +371,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202b"></script>
-<script src="pwa.js?v=20261202b"></script>
-<script src="auth-guard.js?v=20261202b"></script>
+<script src="config.js?v=20261202d"></script>
+<script src="pwa.js?v=20261202d"></script>
+<script src="auth-guard.js?v=20261202d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -410,8 +410,8 @@
         <path d="${areaPath}" fill="${color}" fill-opacity="0.12" stroke="none"/>
         <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
         ${dots}
-        <text x="${padX}" y="${h+16}" font-size="10.5" fill="#8A93A0" font-family="Inter">${firstLbl}</text>
-        <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="#8A93A0" font-family="Inter" text-anchor="end">${lastLbl}</text>
+        <text x="${padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans">${firstLbl}</text>
+        <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans" text-anchor="end">${lastLbl}</text>
       </svg>`;
   }
 
@@ -432,7 +432,7 @@
 
     const goalLine = goal ? (() => {
       const y = h - padY - (goal / max) * (h - padY * 2);
-      return `<line x1="${padX}" y1="${y.toFixed(1)}" x2="${w-padX}" y2="${y.toFixed(1)}" stroke="#D4F252" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+      return `<line x1="${padX}" y1="${y.toFixed(1)}" x2="${w-padX}" y2="${y.toFixed(1)}" stroke="${themeColor('lime')}" stroke-width="1.5" stroke-dasharray="5,4"/>`;
     })() : "";
 
     const firstLbl = points[0].label, lastLbl = points[points.length-1].label;
@@ -441,8 +441,8 @@
       <svg viewBox="0 0 ${w} ${h + 20}" style="width:100%; height:auto; display:block;">
         ${bars}
         ${goalLine}
-        <text x="${padX}" y="${h+16}" font-size="10.5" fill="#8A93A0" font-family="Inter">${firstLbl}</text>
-        <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="#8A93A0" font-family="Inter" text-anchor="end">${lastLbl}</text>
+        <text x="${padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans">${firstLbl}</text>
+        <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans" text-anchor="end">${lastLbl}</text>
       </svg>`;
   }
 
@@ -457,7 +457,7 @@
     weightLogsCache = logs;
     const points = logs.map(l => ({ label: shortDate(l.logged_at), value: kgToDisplayWeight(parseFloat(l.weight_kg)) }));
 
-    document.getElementById("weight-chart").innerHTML = lineChartSvg(points, "#D4F252");
+    document.getElementById("weight-chart").innerHTML = lineChartSvg(points, themeColor("lime"));
     document.getElementById("weight-input").placeholder = `Ton poids aujourd'hui (${weightUnitLabel()})`;
 
     if (logs.length){
@@ -662,7 +662,7 @@
       document.getElementById("measure-delta").textContent =
         `${type.label} · ${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${type.unit} depuis le ${shortDate(list[0].measured_at)}`;
       document.getElementById("measure-chart").innerHTML =
-        lineChartSvg(list.map(m => ({ label: shortDate(m.measured_at), value: parseFloat(m.value) })), "#6FA8FF");
+        lineChartSvg(list.map(m => ({ label: shortDate(m.measured_at), value: parseFloat(m.value) })), themeColor("volt"));
     } else {
       document.getElementById("measure-delta").textContent = `${type.label} · première mesure le ${shortDate(list[0].measured_at)}`;
       document.getElementById("measure-chart").innerHTML = "";
@@ -881,7 +881,7 @@
     });
 
     const points = Object.keys(byDay).sort().map(k => ({ label: shortDate(k), value: byDay[k] }));
-    document.getElementById("cal-chart").innerHTML = barChartSvg(points, "#FF7A59", goal);
+    document.getElementById("cal-chart").innerHTML = barChartSvg(points, themeColor("flame"), goal);
 
     const withData = points.filter(p => p.value > 0);
     const avg = withData.length ? Math.round(withData.reduce((s, p) => s + p.value, 0) / withData.length) : 0;
@@ -946,7 +946,7 @@
     const name = document.getElementById("exo-progress-select").value;
     const rawPoints = exerciseHistoryData[name] || [];
     const points = rawPoints.map(p => ({ label: p.label, value: kgToDisplayWeight(p.value) }));
-    document.getElementById("exo-chart").innerHTML = lineChartSvg(points, "#6FA8FF");
+    document.getElementById("exo-chart").innerHTML = lineChartSvg(points, themeColor("volt"));
     if (points.length){
       const max = Math.max(...points.map(p => p.value));
       document.getElementById("exo-max").textContent = max.toFixed(1) + " " + weightUnitLabel();
@@ -1029,7 +1029,7 @@
     const muscle = document.getElementById("muscle-progress-select").value;
     const rawPoints = muscleHistoryData[muscle] || [];
     const points = rawPoints.map(p => ({ label: p.label, value: kgToDisplayWeight(p.value) }));
-    document.getElementById("muscle-chart").innerHTML = lineChartSvg(points, "#A78BFA");
+    document.getElementById("muscle-chart").innerHTML = lineChartSvg(points, themeColor("grape"));
     if (points.length){
       const max = Math.max(...points.map(p => p.value));
       document.getElementById("muscle-max").textContent = Math.round(max).toLocaleString("fr-FR") + " " + weightUnitLabel();
@@ -1175,7 +1175,7 @@
     const totalDays = Math.floor((today - gridStart) / 86400000) + 1;
     const weeksCount = Math.ceil(totalDays / 7);
 
-    const COLORS = ["#1B3A5C", "#2C5C8F", "#4C89C4", "#6FA8FF"];
+    const COLORS = ["color-mix(in srgb, var(--volt) 30%, var(--surface-2))", "color-mix(in srgb, var(--volt) 55%, var(--surface-2))", "color-mix(in srgb, var(--volt) 80%, var(--surface-2))", "var(--volt)"];
     const weeksContainer = document.getElementById("heatmap-weeks");
     const monthsContainer = document.getElementById("heatmap-months");
     weeksContainer.innerHTML = "";
@@ -1447,53 +1447,53 @@
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const lvlColor = (currentLevelInfo && currentLevelInfo.color) || "#D4F252";
+    const lvlColor = (currentLevelInfo && currentLevelInfo.color) || themeColor("lime");
 
-    ctx.fillStyle = "#12161B"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#D4F252"; ctx.fillRect(0, 0, W, 14);
+    ctx.fillStyle = themeColor("bg"); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = themeColor("lime"); ctx.fillRect(0, 0, W, 14);
 
-    ctx.fillStyle = "#D4F252"; ctx.font = "700 34px Unbounded, sans-serif"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = themeColor("lime"); ctx.font = "700 34px Fraunces, sans-serif"; ctx.textBaseline = "alphabetic";
     ctx.fillText("CALOSPORT", 80, 120);
-    ctx.fillStyle = "#8A93A0"; ctx.font = "500 28px Inter, sans-serif";
+    ctx.fillStyle = themeColor("text-muted"); ctx.font = "500 28px 'Work Sans', sans-serif";
     ctx.fillText(new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), 80, 166);
 
-    ctx.fillStyle = "#F2F0EA"; ctx.font = "700 76px Unbounded, sans-serif";
+    ctx.fillStyle = themeColor("text"); ctx.font = "700 76px Fraunces, sans-serif";
     ctx.fillText("Ma progression", 80, 300);
 
     // Niveau
-    canvasRoundRect(ctx, 80, 350, 920, 170, 36); ctx.fillStyle = "#1B2128"; ctx.fill();
+    canvasRoundRect(ctx, 80, 350, 920, 170, 36); ctx.fillStyle = themeColor("surface"); ctx.fill();
     canvasRoundRect(ctx, 110, 380, 110, 110, 28); ctx.fillStyle = lvlColor; ctx.fill();
-    ctx.fillStyle = "#12161B"; ctx.font = "800 44px Unbounded, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = themeColor("bg"); ctx.font = "800 44px Fraunces, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(String(badgeStats.level || "—"), 165, 452);
-    ctx.textAlign = "left"; ctx.fillStyle = "#8A93A0"; ctx.font = "600 26px Inter, sans-serif";
+    ctx.textAlign = "left"; ctx.fillStyle = themeColor("text-muted"); ctx.font = "600 26px 'Work Sans', sans-serif";
     ctx.fillText("Niveau", 252, 420);
-    ctx.fillStyle = "#F2F0EA"; ctx.font = "700 42px Unbounded, sans-serif";
+    ctx.fillStyle = themeColor("text"); ctx.font = "700 42px Fraunces, sans-serif";
     ctx.fillText((currentLevelInfo && currentLevelInfo.name) || "—", 252, 474);
 
     // 4 statistiques
     const tonnes = badgeStats.volume / 1000;
     const tiles = [
-      [badgeStats.workouts.toLocaleString("fr-FR"), "séances terminées", "#6FA8FF"],
-      [(tonnes >= 100 ? Math.round(tonnes) : Math.round(tonnes * 10) / 10).toLocaleString("fr-FR") + " t", "soulevées au total", "#D4F252"],
-      [badgeStats.bestStreak + " j", "meilleure série", "#FF7A59"],
-      [badgeStats.records.toLocaleString("fr-FR"), "records battus", "#C892FF"],
+      [badgeStats.workouts.toLocaleString("fr-FR"), "séances terminées", themeColor("volt")],
+      [(tonnes >= 100 ? Math.round(tonnes) : Math.round(tonnes * 10) / 10).toLocaleString("fr-FR") + " t", "soulevées au total", themeColor("lime")],
+      [badgeStats.bestStreak + " j", "meilleure série", themeColor("flame")],
+      [badgeStats.records.toLocaleString("fr-FR"), "records battus", themeColor("grape")],
     ];
     tiles.forEach((t, i) => {
       const x = 80 + (i % 2) * 470, y = 560 + Math.floor(i / 2) * 250;
-      canvasRoundRect(ctx, x, y, 450, 220, 36); ctx.fillStyle = "#1B2128"; ctx.fill();
-      ctx.fillStyle = t[2]; ctx.font = "700 72px Unbounded, sans-serif"; ctx.fillText(t[0], x + 40, y + 115);
-      ctx.fillStyle = "#8A93A0"; ctx.font = "600 30px Inter, sans-serif"; ctx.fillText(t[1], x + 40, y + 170);
+      canvasRoundRect(ctx, x, y, 450, 220, 36); ctx.fillStyle = themeColor("surface"); ctx.fill();
+      ctx.fillStyle = t[2]; ctx.font = "700 72px Fraunces, sans-serif"; ctx.fillText(t[0], x + 40, y + 115);
+      ctx.fillStyle = themeColor("text-muted"); ctx.font = "600 30px 'Work Sans', sans-serif"; ctx.fillText(t[1], x + 40, y + 170);
     });
 
     // Succès
     const unlocked = badgeResults.filter(b => b.unlocked);
-    canvasRoundRect(ctx, 80, 1070, 920, 170, 36); ctx.fillStyle = "#1B2128"; ctx.fill();
-    ctx.fillStyle = "#F2F0EA"; ctx.font = "700 34px Inter, sans-serif";
+    canvasRoundRect(ctx, 80, 1070, 920, 170, 36); ctx.fillStyle = themeColor("surface"); ctx.fill();
+    ctx.fillStyle = themeColor("text"); ctx.font = "700 34px 'Work Sans', sans-serif";
     ctx.fillText(`${unlocked.length} / ${badgeResults.length} succès débloqués`, 120, 1130);
     ctx.font = "52px sans-serif";
     unlocked.slice(-10).forEach((b, i) => ctx.fillText(b.icon, 120 + i * 84, 1205));
 
-    ctx.fillStyle = "#8A93A0"; ctx.font = "500 26px Inter, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = themeColor("text-muted"); ctx.font = "500 26px 'Work Sans', sans-serif"; ctx.textAlign = "center";
     ctx.fillText("Suivi calories & sport — Calosport", W / 2, 1300);
     ctx.textAlign = "left";
 
