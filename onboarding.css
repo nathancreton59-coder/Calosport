@@ -93,3 +93,12 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
   .grid{ grid-template-columns: 1fr; }
   .preview-card{ position:static; }
 }
+
+/* ---------- garde-fous du calcul (sèche interdite, messages) ---------- */
+.pill.disabled{ opacity:0.45; }
+.plan-warnings{
+  display:none; margin-top:14px; padding:12px 14px; border-radius:12px;
+  background: var(--surface-2); border:1px solid var(--line);
+  font-size:12px; line-height:1.45; color: var(--text);
+}
+.plan-warnings div + div{ margin-top:6px; }

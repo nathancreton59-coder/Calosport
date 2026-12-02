@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="objectifs.css?v=20261202a">
+<link rel="stylesheet" href="objectifs.css?v=20261202b">
 </head>
 <body>
 
@@ -165,8 +165,8 @@
           <div id="seche-field" style="display:none;">
             <div class="range-field">
               <label>Déficit calorique <b id="seche-val">550</b> <span id="seche-unit">kcal</span>/jour</label>
-              <input type="range" id="seche-range" min="550" max="700" step="10" value="550" oninput="onAdjustmentChange()">
-              <div class="field hint" id="seche-hint">Recommandé entre 550 et 700 kcal/jour. Au-delà, risque de perte de muscle.</div>
+              <input type="range" id="seche-range" min="550" max="700" step="10" value="550" oninput="this.dataset.touched = 1; onAdjustmentChange()">
+              <div class="field hint" id="seche-hint">Recommandé : 15 à 20 % de ta dépense par jour. Au-delà, risque de perte de muscle.</div>
             </div>
           </div>
 
@@ -256,10 +256,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202a"></script>
-<script src="pwa.js?v=20261202a"></script>
-<script src="nutrition-calc.js?v=20261202a"></script>
-<script src="auth-guard.js?v=20261202a"></script>
+<script src="config.js?v=20261202b"></script>
+<script src="pwa.js?v=20261202b"></script>
+<script src="nutrition-calc.js?v=20261202b"></script>
+<script src="auth-guard.js?v=20261202b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -312,7 +312,11 @@
   }
 
   function getAdjustment(){
-    if (goal === "seche") return parseInt(document.getElementById("seche-range").value) || SECHE_DEFAULT;
+    if (goal === "seche"){
+      // Tant que le curseur n'a pas été touché, on laisse le calcul choisir 20 % de la dépense
+      const r = document.getElementById("seche-range");
+      return r.dataset.touched ? parseInt(r.value) : undefined;
+    }
     if (goal === "prise_masse") return parseInt(document.getElementById("masse-range").value) || 300;
     return 0;
   }
@@ -343,8 +347,9 @@
 
     const plan = computeNutritionPlan({
       sex, weight, height, age, activityLevel, goal,
-      goalAdjustment: getAdjustment(), proteinPerKg, fatPerKg
+      goalAdjustment: getAdjustment(), proteinPerKg, fatPerKg, targetWeight: window.profileTargetWeightKg
     });
+    syncGoalControls(plan, kcalToDisplayEnergy, energyUnitLabel());
 
     document.getElementById("prev-calories").textContent = Math.round(kcalToDisplayEnergy(plan.calorieGoal)).toLocaleString("fr-FR");
     document.getElementById("prev-mb").textContent = formatEnergy(plan.mb);
@@ -380,8 +385,8 @@
       height_cm: parseFloat(document.getElementById("height").value),
       age: parseInt(document.getElementById("age").value),
       activity_level: document.getElementById("activity-level").value,
-      goal,
-      goal_adjustment_kcal: getAdjustment(),
+      goal: plan.goal,                      // peut être « maintien » si la sèche n'est pas autorisée
+      goal_adjustment_kcal: plan.adjustment, // valeur réellement appliquée
       protein_per_kg: parseFloat(document.getElementById("protein-range").value),
       fat_per_kg: parseFloat(document.getElementById("fat-range").value),
       water_goal_ml: Math.round(waterGoalL * 1000),
@@ -416,6 +421,7 @@
 
     const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", user.id).single();
     if (!profile) return;
+    window.profileTargetWeightKg = profile.target_weight_kg || null;
 
     if (profile.sex) setSex(profile.sex);
     if (profile.weight_kg) document.getElementById("weight").value = kgToDisplayWeight(profile.weight_kg).toFixed(1);
@@ -434,6 +440,7 @@
       // Reconstituer la position du curseur déficit/surplus avant setGoal (qui recalcule l'aperçu)
       if (profile.goal === "seche"){
         document.getElementById("seche-range").value = profile.goal_adjustment_kcal || 550;
+        if (profile.goal_adjustment_kcal) document.getElementById("seche-range").dataset.touched = 1;
         document.getElementById("seche-val").textContent = Math.round(kcalToDisplayEnergy(profile.goal_adjustment_kcal || 550));
       } else if (profile.goal === "prise_masse"){
         document.getElementById("masse-range").value = profile.goal_adjustment_kcal || 300;
