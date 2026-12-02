@@ -272,3 +272,6 @@ body{ display:flex; min-height:100vh; }
   .month-nav{ flex:1; min-width:0; }
   .month-label{ min-width:0; flex:1; font-size:16px; }
 }
+
+/* lien d'action dans un texte (vrai bouton, aspect de lien) */
+.link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

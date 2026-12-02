@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="progress.css?v=20261202f">
+<link rel="stylesheet" href="progress.css?v=20261202g">
 </head>
 <body>
 
@@ -145,7 +145,7 @@
     </div>
 
     <div class="quick-row">
-      <button type="button" class="card report-link-card\ btn-reset btn-block" onclick="window.location.href='monthly-report.html'">
+      <button type="button" class="card report-link-card btn-reset btn-block" onclick="window.location.href='monthly-report.html'">
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="report-link-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V9M13 17v-5M17 17v-9M4 4h16v16H4z"/></svg>
@@ -371,9 +371,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202f"></script>
-<script src="pwa.js?v=20261202f"></script>
-<script src="auth-guard.js?v=20261202f"></script>
+<script src="config.js?v=20261202g"></script>
+<script src="pwa.js?v=20261202g"></script>
+<script src="auth-guard.js?v=20261202g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -631,7 +631,7 @@
         const d = lastV - parseFloat(list[0].value);
         delta = `${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${t.unit}`;
       }
-      return `<button type="button" class="measure-chip ${t.key === currentMeasure ?  btn-reset"active" : ""}" onclick="selectMeasure('${t.key}')">
+      return `<button type="button" class="measure-chip btn-reset ${t.key === currentMeasure ? "active" : ""}" onclick="selectMeasure('${t.key}')">
         <div class="l">${t.label}</div>
         <div class="v">${lastV != null ? fmt(lastV) + " " + t.unit : "—"}</div>
         <div class="d">${delta || "&nbsp;"}</div>

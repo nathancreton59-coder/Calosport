@@ -87,3 +87,6 @@ body{ padding:24px 12px 48px; }
   :where(button:not(.btn-block)){ min-width: 44px; }
   :where(a[href]:not(p a, li a, .bottom-nav a, .sidebar a)){ display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* lien d'action dans un texte (vrai bouton, aspect de lien) */
+.link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

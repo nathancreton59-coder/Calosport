@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261202f">
+<link rel="stylesheet" href="calories.css?v=20261202g">
 </head>
 <body>
 
@@ -384,9 +384,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202f"></script>
-<script src="pwa.js?v=20261202f"></script>
-<script src="auth-guard.js?v=20261202f"></script>
+<script src="config.js?v=20261202g"></script>
+<script src="pwa.js?v=20261202g"></script>
+<script src="auth-guard.js?v=20261202g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -932,7 +932,7 @@
           const done = TODAY_SUPP_LOGS.has(`${s.id}|${time}`);
           return `
           <div class="dose-row">
-            <button type="button" class="dose-check ${done ?  btn-reset"done" : ""}" onclick="toggleDose('${s.id}', '${time}')">${done ? "✓" : ""}</button>
+            <button type="button" class="dose-check btn-reset ${done ? "done" : ""}" onclick="toggleDose('${s.id}', '${time}')">${done ? "✓" : ""}</button>
             <div class="dose-body">
               <div class="dose-name ${done ? "done" : ""}">${escapeMealHtml(s.name)}</div>
               ${s.dosage ? `<div class="dose-dosage">${escapeMealHtml(s.dosage)}</div>` : ""}

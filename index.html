@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="index.css?v=20261202f">
+<link rel="stylesheet" href="index.css?v=20261202g">
 </head>
 <body>
 
@@ -100,7 +100,7 @@
 <button type="button" class="quick-fab" onclick="openQuickAdd()" aria-label="Ajouter rapidement">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 </button>
-<div class="quick-overlay" id="quick-overlay" onclick="if (event.target === this) closeQuickAdd()">
+<div class="quick-overlay" id="quick-overlay">
   <div class="quick-sheet" role="dialog" aria-label="Ajouter rapidement">
     <div class="quick-title">Ajouter rapidement</div>
     <div class="quick-grid">
@@ -275,9 +275,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202f"></script>
-<script src="pwa.js?v=20261202f"></script>
-<script src="auth-guard.js?v=20261202f"></script>
+<script src="config.js?v=20261202g"></script>
+<script src="pwa.js?v=20261202g"></script>
+<script src="auth-guard.js?v=20261202g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -889,6 +889,14 @@
   }
 
   loadHome();
+</script>
+<script>
+  // Fond de la fenêtre : un clic à côté la ferme, et la touche Échap aussi (clavier)
+  (function(){
+    const ov = document.getElementById("quick-overlay");
+    ov.addEventListener("click", e => { if (e.target === ov) closeQuickAdd(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && getComputedStyle(ov).display !== "none" && ov.classList.contains("open")) closeQuickAdd(); });
+  })();
 </script>
 </body>
 </html>

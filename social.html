@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="social.css?v=20261202f">
+<link rel="stylesheet" href="social.css?v=20261202g">
 </head>
 <body>
 
@@ -167,9 +167,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202f"></script>
-<script src="pwa.js?v=20261202f"></script>
-<script src="auth-guard.js?v=20261202f"></script>
+<script src="config.js?v=20261202g"></script>
+<script src="pwa.js?v=20261202g"></script>
+<script src="auth-guard.js?v=20261202g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -221,7 +221,7 @@
     if (!data || !data.length){
       listEl.innerHTML = feedScope === "self"
         ? `<div class="empty-state">Termine une séance pour la voir apparaître ici.</div>`
-        : `<div class="empty-state">Aucune activité pour l'instant.<br><a onclick="switchSocialTab('amis')">Ajoute des amis →</a></div>`;
+        : `<div class="empty-state">Aucune activité pour l'instant.<br><button type="button" class="link-btn btn-reset" onclick="switchSocialTab('amis')">Ajoute des amis →</button></div>`;
       return;
     }
 
@@ -462,7 +462,7 @@
     const listEl = document.getElementById("rank-list");
 
     if (!LB_FRIENDS_ACCEPTED.length){
-      listEl.innerHTML = `<div class="empty-state">Ajoute des amis pour démarrer un classement.<br><a onclick="switchSocialTab('amis')">Aller dans Amis →</a></div>`;
+      listEl.innerHTML = `<div class="empty-state">Ajoute des amis pour démarrer un classement.<br><button type="button" class="link-btn btn-reset" onclick="switchSocialTab('amis')">Aller dans Amis →</button></div>`;
       return;
     }
 
