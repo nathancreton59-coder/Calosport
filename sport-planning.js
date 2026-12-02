@@ -72,12 +72,12 @@ function exerciseSelectOptionsHtml(){
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
   if (favorites.length){
     html += `<optgroup label="⭐ Favoris">`;
-    favorites.forEach(ex => { html += `<option value="${ex.id}">${ex.name}</option>`; });
+    favorites.forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(ex.name)}</option>`; });
     html += `</optgroup>`;
   }
   Object.keys(groups).forEach(g => {
     html += `<optgroup label="${g}">`;
-    groups[g].forEach(ex => { html += `<option value="${ex.id}">${ex.name}</option>`; });
+    groups[g].forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(ex.name)}</option>`; });
     html += `</optgroup>`;
   });
   html += `<option value="__custom__">➕ Créer un nouvel exercice…</option>`;

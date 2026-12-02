@@ -86,7 +86,7 @@ async function renderTodayWorkout(user){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
       </button>
       <div class="eyebrow">${todays.workout_type || "Séance"}</div>
-      <div class="title">${todays.name}</div>
+      <div class="title">${escHtml(todays.name)}</div>
       <div class="meta">${time} · ${todays.duration_min || "?"} min · ${currentWorkoutExercises.length} exercices</div>
       <button class="start-btn" onclick="launchLiveSession()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -105,7 +105,7 @@ async function renderTodayWorkout(user){
     el.innerHTML = `
       <div class="exo-num">${String(i + 1).padStart(2, "0")}</div>
       <div class="exo-meta">
-        <div class="exo-name">${ex.name}</div>
+        <div class="exo-name">${escHtml(ex.name)}</div>
         <div class="exo-detail">${detail}</div>
       </div>
       <button class="exo-delete" onclick="deleteExercise('${ex.id}')" title="Supprimer l'exercice">
@@ -234,7 +234,7 @@ function renderHistory(workouts){
     el.innerHTML = `
       <div class="history-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg></div>
       <div class="history-meta">
-        <div class="history-name">${w.name}</div>
+        <div class="history-name">${escHtml(w.name)}</div>
         <div class="history-date">${date}</div>
       </div>
       <div class="history-dur">${w.duration_min || "?"} min</div>

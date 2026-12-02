@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261202g">
+<link rel="stylesheet" href="calories.css?v=20261202h">
 </head>
 <body>
 
@@ -348,7 +348,7 @@
     <div class="modal-field">
       <label>Horaires de prise</label>
       <div class="times-list" id="times-list"></div>
-      <span class="add-time-link" onclick="addTimeRow()">+ Ajouter un horaire</span>
+      <button type="button" class="add-time-link btn-reset" onclick="addTimeRow()">+ Ajouter un horaire</button>
     </div>
     <div class="modal-field">
       <label>Notes (optionnel)</label>
@@ -384,9 +384,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202g"></script>
-<script src="pwa.js?v=20261202g"></script>
-<script src="auth-guard.js?v=20261202g"></script>
+<script src="config.js?v=20261202h"></script>
+<script src="pwa.js?v=20261202h"></script>
+<script src="auth-guard.js?v=20261202h"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1126,7 +1126,7 @@
       <div class="suggest-item">
         <div class="suggest-item-title">${title}</div>
         <div class="suggest-item-macros">${Math.round(kcalToDisplayEnergy(s.totals.cal))} ${energyUnitLabel()} · ${Math.round(s.totals.protein)}g P · ${Math.round(s.totals.carbs)}g G · ${Math.round(s.totals.fat)}g L</div>
-        <button class="suggest-add-btn" onclick='logSuggestion(${JSON.stringify(s.items)})'>+ Ajouter ${s.items.length > 1 ? "au journal" : ""}</button>
+        <button class="suggest-add-btn" data-items="${escHtml(JSON.stringify(s.items))}" onclick="logSuggestion(JSON.parse(this.dataset.items))">+ Ajouter ${s.items.length > 1 ? "au journal" : ""}</button>
       </div>`;
     }).join("");
   }

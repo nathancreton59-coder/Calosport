@@ -1,3 +1,8 @@
+// Protège un texte avant de l'insérer dans du HTML (noms saisis par l'utilisateur ou ses amis).
+function escHtml(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 // Couleur du thème en cours (variables CSS du style Nature), pour les graphiques et dessins en JS.
 function themeColor(name){
   try {

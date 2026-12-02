@@ -511,7 +511,7 @@ function renderLiveBody(){
   if (live.phase === "rest"){
     body.innerHTML = `
       ${rpePromptHtml()}
-      <div class="live-exo-name">${exo.name}</div>
+      <div class="live-exo-name">${escHtml(exo.name)}</div>
       <div class="live-exo-meta">${live.restLabel || "Repos avant la série suivante"}</div>
       <div class="rest-card">
         <div class="rest-label">Temps de repos</div>
@@ -563,7 +563,7 @@ function renderLiveBody(){
     ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — vise environ 40% de charge en moins que d\'habitude</div>' : ""}
     ${rpePromptHtml()}
     ${blockBanner}
-    <div class="live-exo-name">${exo.name}</div>
+    <div class="live-exo-name">${escHtml(exo.name)}</div>
     <div class="live-exo-meta" style="margin-bottom:12px;">${exo.loggedSets.length} séries cibles · ${block ? `${block.rest}s de repos entre les tours` : `${exo.rest_seconds}s de repos`} · ⏱ <span class="live-exo-clock" id="live-exo-clock">${liveClockFmt(liveExoMs(live.currentExoIndex))}</span></div>
     ${liveLastHtml(exo)}
     ${liveSuggestHtml(exo)}
