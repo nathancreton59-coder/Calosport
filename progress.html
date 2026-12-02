@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="progress.css?v=20261201e">
+<link rel="stylesheet" href="progress.css?v=20261202a">
 </head>
 <body>
 
@@ -371,9 +371,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261201e"></script>
-<script src="pwa.js?v=20261201e"></script>
-<script src="auth-guard.js?v=20261201e"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="pwa.js?v=20261202a"></script>
+<script src="auth-guard.js?v=20261202a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -873,10 +873,10 @@
     const byDay = {};
     for (let i = 0; i < calRangeDays; i++){
       const d = new Date(start); d.setDate(d.getDate() + i);
-      byDay[d.toISOString().slice(0, 10)] = 0;
+      byDay[localISODate(d)] = 0;
     }
     (meals || []).forEach(m => {
-      const key = new Date(m.logged_at).toISOString().slice(0, 10);
+      const key = localISODate(new Date(m.logged_at));
       if (key in byDay) byDay[key] += (m.calories || 0);
     });
 
@@ -1071,7 +1071,7 @@
 
     COMPLETED_WORKOUTS = list.filter(w => w.scheduled_at).map(w => ({
       id: w.id,
-      date: w.scheduled_at.slice(0, 10),
+      date: localISODate(w.scheduled_at),
       duration_min: w.duration_min || 0,
       calories_burned: w.calories_burned || 0,
       volume: volumeByWorkout[w.id] || 0,
@@ -1205,7 +1205,7 @@
         if (date < yearStart || date > today){
           cell.style.background = "transparent";
         } else {
-          const key = date.toISOString().slice(0, 10);
+          const key = localISODate(date);
           const vol = volumeByDate[key] || 0;
           if (vol > 0){
             const level = Math.min(3, Math.ceil((vol / maxVolume) * 4) - 1);
@@ -1240,11 +1240,11 @@
 
   function renderTrends(){
     const today = new Date();
-    const endIso = today.toISOString().slice(0, 10);
+    const endIso = localISODate(today);
     const startDate = new Date(today); startDate.setDate(startDate.getDate() - trendRangeDays);
-    const startIso = startDate.toISOString().slice(0, 10);
+    const startIso = localISODate(startDate);
     const prevStartDate = new Date(startDate); prevStartDate.setDate(prevStartDate.getDate() - trendRangeDays);
-    const prevStartIso = prevStartDate.toISOString().slice(0, 10);
+    const prevStartIso = localISODate(prevStartDate);
 
     const curDuration = sumInRange(COMPLETED_WORKOUTS, startIso, endIso, "duration_min");
     const prevDuration = sumInRange(COMPLETED_WORKOUTS, prevStartIso, startIso, "duration_min");
@@ -1302,11 +1302,11 @@
   async function renderStreak(){
     const datesSet = new Set(COMPLETED_WORKOUTS.map(w => w.date));
     let cursor = new Date();
-    if (!datesSet.has(cursor.toISOString().slice(0, 10))){
+    if (!datesSet.has(localISODate(cursor))){
       cursor.setDate(cursor.getDate() - 1);
     }
     let streak = 0;
-    while (datesSet.has(cursor.toISOString().slice(0, 10))){
+    while (datesSet.has(localISODate(cursor))){
       streak++;
       cursor.setDate(cursor.getDate() - 1);
     }
@@ -1320,7 +1320,7 @@
       ? `Objectif : ${target} jours d'affilée`
       : `${Math.min(streak, target)} / ${target} — ${streak >= target ? "objectif atteint 🔥" : "continue !"}`;
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = localISODate();
     if (streak === 3) awardXp("streak_3", todayStr, 25);
     else if (streak === 7) awardXp("streak_7", todayStr, 50);
     else if (streak === 30) awardXp("streak_30", todayStr, 100);

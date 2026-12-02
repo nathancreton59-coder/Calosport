@@ -6,7 +6,9 @@ const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
 const between = (a, b) => a + rnd() * (b - a);
 const int = (a, b) => Math.floor(between(a, b + 1));
 const chance = (p) => rnd() < p;
-const uuid = () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.floor(rnd() * 16); return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+// Identifiants uniques (un compteur) : le générateur pseudo-aléatoire ci-dessus produisait des doublons.
+let uidN = 0;
+const uuid = () => "00000000-0000-4000-8000-" + (++uidN).toString(16).padStart(12, "0");
 
 const TYPES = [
   // nom, part, âge, poids, objectif, activité, nutrition?, sport?, séances/sem, jours d'historique

@@ -94,8 +94,13 @@ body{ display:flex; min-height:100vh; }
   color: var(--text-muted); font-weight:700; margin: 0 0 14px;
 }
 
-.dashboard-grid{ display:grid; grid-template-columns: 1.4fr 1fr; gap:24px; align-items:start; }
-.col-stack{ display:flex; flex-direction:column; gap:28px; }
+/* minmax(0, …) : les colonnes peuvent rétrécir, sinon leur contenu fait déborder la page (tablette) */
+.dashboard-grid{ display:grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap:24px; align-items:start; }
+.col-stack{ display:flex; flex-direction:column; gap:28px; min-width:0; }
+.suggest-card{ min-width:0; max-width:100%; box-sizing:border-box; }
+@media (max-width: 1024px){
+  .dashboard-grid{ grid-template-columns: minmax(0, 1fr); }
+}
 
 /* grand anneau calories */
 .ring-card{

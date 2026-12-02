@@ -184,7 +184,7 @@ async function editWorkout(workoutId){
   document.getElementById("w-deload").checked = !!workout.is_deload;
   if (workout.scheduled_at){
     const d = new Date(workout.scheduled_at);
-    document.getElementById("w-date").value = d.toISOString().slice(0,10);
+    document.getElementById("w-date").value = localISODate(d);
     document.getElementById("w-time").value = d.toTimeString().slice(0,5);
   }
 
@@ -257,7 +257,7 @@ async function duplicateWorkout(workoutId){
   document.getElementById("workout-modal-title").textContent = "Dupliquer la séance";
   document.getElementById("workout-modal-submit").textContent = "Créer la séance";
   const today = new Date();
-  document.getElementById("w-date").value = today.toISOString().slice(0, 10);
+  document.getElementById("w-date").value = localISODate(today);
   document.getElementById("w-time").value = today.toTimeString().slice(0, 5);
 }
 

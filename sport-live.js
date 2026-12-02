@@ -306,7 +306,7 @@ function validateSet(setIdx){
     const prior = live.priorRecords[exo.name] || 0;
     if (weight > prior && !live.newRecordAwarded[exo.name]){
       live.newRecordAwarded[exo.name] = true;
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = localISODate();
       awardXp("personal_record", `${exo.name}:${todayStr}`, 40);
       showPRToast(`🏆 Nouveau record sur ${exo.name} !`);
     }

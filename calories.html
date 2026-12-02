@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261201e">
+<link rel="stylesheet" href="calories.css?v=20261202a">
 </head>
 <body>
 
@@ -384,9 +384,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261201e"></script>
-<script src="pwa.js?v=20261201e"></script>
-<script src="auth-guard.js?v=20261201e"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="pwa.js?v=20261202a"></script>
+<script src="auth-guard.js?v=20261202a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -467,7 +467,7 @@
     FAVORITE_MEALS.forEach(f => {
       const chip = document.createElement("div");
       chip.className = "fav-chip";
-      chip.innerHTML = `<div class="fc-name">${f.name}</div><div class="fc-detail">${f.weight_g}g · ${formatEnergy(f.calories)}</div>`;
+      chip.innerHTML = `<div class="fc-name">${escapeMealHtml(f.name)}</div><div class="fc-detail">${f.weight_g}g · ${formatEnergy(f.calories)}</div>`;
       chip.onclick = () => selectFavorite(f);
       row.appendChild(chip);
     });
@@ -741,7 +741,7 @@
         foodEl.innerHTML = `
           <div class="food-icon a">🍽️</div>
           <div class="food-meta">
-            <div class="food-name">${m.name}</div>
+            <div class="food-name">${escapeMealHtml(m.name)}</div>
             <div class="food-detail">${weightLabel}</div>
           </div>
           <div class="food-kcal">${formatEnergy(m.calories)}</div>
@@ -825,7 +825,7 @@
   // ---------- compléments alimentaires ----------
   let SUPPLEMENTS = [];
   let TODAY_SUPP_LOGS = new Set(); // clés "supplementId|time" déjà prises aujourd'hui
-  const suppTodayStr = new Date().toISOString().slice(0, 10);
+  const suppTodayStr = localISODate();
 
   function closeSuppOverlay(){ document.getElementById("supp-overlay").classList.remove("open"); }
   function openSuppOverlay(){ document.getElementById("supp-overlay").classList.add("open"); }

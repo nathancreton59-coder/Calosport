@@ -241,20 +241,27 @@ function weeklyChallengeDefs(weekKey, workoutGoal){
   });
 }
 
+// Date locale au format AAAA-MM-JJ. toISOString() donne la date UTC, qui est
+// encore la veille entre minuit et 1 h (2 h en été) en France.
+function localISODate(d = new Date()){
+  d = d instanceof Date ? d : new Date(d);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
 // Date (lundi) du début de la semaine en cours, utilisée comme clé de période.
 function getWeekKey(){
   const d = new Date();
   const day = (d.getDay() + 6) % 7; // lundi = 0
   d.setDate(d.getDate() - day);
   d.setHours(0, 0, 0, 0);
-  return d.toISOString().slice(0, 10);
+  return localISODate(d);
 }
 
 // Calcule l'état de toutes les quêtes et attribue automatiquement l'XP bonus
 // des quêtes qui viennent d'être validées (la contrainte unique de xp_events
 // empêche tout doublon même si cette fonction est appelée plusieurs fois).
 async function evaluateQuests(){
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localISODate();
   const weekKey = getWeekKey();
 
   const { data: todayEvents } = await supabaseClient

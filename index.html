@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="index.css?v=20261201e">
+<link rel="stylesheet" href="index.css?v=20261202a">
 </head>
 <body>
 
@@ -275,9 +275,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261201e"></script>
-<script src="pwa.js?v=20261201e"></script>
-<script src="auth-guard.js?v=20261201e"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="pwa.js?v=20261202a"></script>
+<script src="auth-guard.js?v=20261202a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -551,7 +551,7 @@
   // ---------- rappels intelligents ----------
   // Affichés selon le moment de la journée et tes données ; ils respectent les réglages de notifications.
   function reminderDismissKey(code){
-    return `calosport-reminder:${code}:${new Date().toISOString().slice(0, 10)}`;
+    return `calosport-reminder:${code}:${localISODate()}`;
   }
   function dismissReminder(code){
     try { localStorage.setItem(reminderDismissKey(code), "1"); } catch (e) {}
@@ -682,8 +682,8 @@
       .from("workouts").select("completed, scheduled_at")
       .eq("user_id", user.id)
       .gte("scheduled_at", startOfWeek().toISOString());
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const doneToday = (weekWorkouts || []).some(w => w.completed && w.scheduled_at && w.scheduled_at.slice(0, 10) === todayStr);
+    const todayStr = localISODate();
+    const doneToday = (weekWorkouts || []).some(w => w.completed && w.scheduled_at && localISODate(w.scheduled_at) === todayStr);
     const completedThisWeek = (weekWorkouts || []).filter(w => w.completed).length;
     const sportScore = doneToday ? 100 : Math.round(Math.min(1, completedThisWeek / weeklyGoal) * 70);
 
@@ -704,12 +704,12 @@
     const { data: recentMeals } = await supabaseClient.from("meals").select("logged_at").eq("user_id", user.id).gte("logged_at", since.toISOString());
     const { data: recentWorkouts } = await supabaseClient.from("workouts").select("scheduled_at, completed").eq("user_id", user.id).gte("scheduled_at", since.toISOString());
     const activeDays = new Set();
-    (recentMeals || []).forEach(m => activeDays.add(m.logged_at.slice(0, 10)));
-    (recentWorkouts || []).forEach(w => { if (w.completed && w.scheduled_at) activeDays.add(w.scheduled_at.slice(0, 10)); });
+    (recentMeals || []).forEach(m => activeDays.add(localISODate(m.logged_at)));
+    (recentWorkouts || []).forEach(w => { if (w.completed && w.scheduled_at) activeDays.add(localISODate(w.scheduled_at)); });
     let streak = 0;
     for (let i = 0; i < 14; i++){
       const d = new Date(); d.setDate(d.getDate() - i);
-      if (activeDays.has(d.toISOString().slice(0, 10))) streak++;
+      if (activeDays.has(localISODate(d))) streak++;
       else break;
     }
     const regularityScore = Math.min(100, Math.round((streak / 7) * 100));
@@ -794,7 +794,7 @@
     const { data } = await supabaseClient
       .from("sleep_logs").select("*")
       .eq("user_id", currentUser.id)
-      .eq("sleep_date", new Date().toISOString().slice(0, 10))
+      .eq("sleep_date", localISODate())
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
 
     const { data: profile } = await supabaseClient.from("profiles").select("sleep_goal_hours").eq("id", currentUser.id).single();
@@ -820,7 +820,7 @@
 
     await supabaseClient.from("sleep_logs").upsert({
       user_id: currentUser.id,
-      sleep_date: new Date().toISOString().slice(0, 10),
+      sleep_date: localISODate(),
       bedtime: dates.bed.toISOString(),
       wake_time: dates.wake.toISOString(),
       duration_min: durationMin,

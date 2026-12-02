@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="library.css?v=20261201e">
+<link rel="stylesheet" href="library.css?v=20261202a">
 </head>
 <body>
 
@@ -123,10 +123,16 @@
   </div>
 </div>
 
-<script src="config.js?v=20261201e"></script>
-<script src="pwa.js?v=20261201e"></script>
-<script src="auth-guard.js?v=20261201e"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="pwa.js?v=20261202a"></script>
+<script src="auth-guard.js?v=20261202a"></script>
 <script>
+// Protège un texte saisi par l'utilisateur avant de l'insérer dans du HTML ou un attribut
+// (sinon un guillemet coupe le nom dans le champ de modification).
+function escAttr(str){
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
@@ -164,7 +170,7 @@
       if (activeTab === "food"){
         row.innerHTML = `
           <div class="lib-main">
-            <div class="lib-name">${item.name}</div>
+            <div class="lib-name">${escAttr(item.name)}</div>
             <div class="lib-detail">${Math.round(kcalToDisplayEnergy(item.calories_per_100g))} ${energyUnitLabel()} · ${item.protein_per_100g}g P · ${item.carbs_per_100g}g G · ${item.fat_per_100g}g L (/100g)${item.barcode ? " · scanné" : ""}</div>
           </div>
           <div class="lib-actions">
@@ -178,7 +184,7 @@
       } else {
         row.innerHTML = `
           <div class="lib-main">
-            <div class="lib-name">${item.name}</div>
+            <div class="lib-name">${escAttr(item.name)}</div>
             <div class="lib-detail">${item.muscle_group || "Perso"}${item.equipment ? " · " + item.equipment : ""}</div>
           </div>
           <div class="lib-actions">
@@ -199,7 +205,7 @@
     const row = document.getElementById("lib-row-" + id);
     row.innerHTML = `
       <div class="lib-edit-row">
-        <input class="name-input" id="ef-name-${id}" value="${item.name}">
+        <input class="name-input" id="ef-name-${id}" value="${escAttr(item.name)}">
         <input class="num-input" id="ef-cal-${id}" type="number" step="0.1" value="${Math.round(kcalToDisplayEnergy(item.calories_per_100g) * 10) / 10}" title="${energyUnitLabel()}/100g">
         <input class="num-input" id="ef-protein-${id}" type="number" step="0.1" value="${item.protein_per_100g}" title="Protéines/100g">
         <input class="num-input" id="ef-carbs-${id}" type="number" step="0.1" value="${item.carbs_per_100g}" title="Glucides/100g">
@@ -242,9 +248,9 @@
     const row = document.getElementById("lib-row-" + id);
     row.innerHTML = `
       <div class="lib-edit-row">
-        <input class="name-input" id="ee-name-${id}" value="${item.name}">
-        <input class="num-input" id="ee-muscle-${id}" value="${item.muscle_group || ""}" placeholder="Muscle" style="width:110px;">
-        <input class="num-input" id="ee-equip-${id}" value="${item.equipment || ""}" placeholder="Matériel" style="width:110px;">
+        <input class="name-input" id="ee-name-${id}" value="${escAttr(item.name)}">
+        <input class="num-input" id="ee-muscle-${id}" value="${escAttr(item.muscle_group || "")}" placeholder="Muscle" style="width:110px;">
+        <input class="num-input" id="ee-equip-${id}" value="${escAttr(item.equipment || "")}" placeholder="Matériel" style="width:110px;">
       </div>
       <div class="lib-actions">
         <button class="lib-btn edit" onclick="saveEditExo('${id}')" title="Enregistrer">
