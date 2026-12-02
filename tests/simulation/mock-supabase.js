@@ -1,0 +1,179 @@
+// Fausse base Supabase pour la simulation : tout reste dans le navigateur (localStorage « simdb »).
+// Imite l'API supabase-js utilisée par Calosport et vérifie colonnes et tables contre le vrai schéma.
+(function(){
+  const SCHEMA = __SCHEMA__;
+  const RELS = { workout_sets: { exercises: "exercise_id" }, exercises: { workouts: "workout_id" } };
+  const log = (window.__simLog = window.__simLog || []);
+  const note = (kind, msg) => { log.push({ kind, msg: String(msg).slice(0, 300) }); };
+
+  let CACHE = null;   // la base est lue une fois par page, puis gardée en mémoire
+  function load(){ if (CACHE) return CACHE; try { CACHE = JSON.parse(localStorage.getItem("simdb") || "{}"); } catch(e){ CACHE = {}; } return CACHE; }
+  function save(db){ CACHE = db; try { localStorage.setItem("simdb", JSON.stringify(db)); } catch(e){ note("storage", "localStorage plein : " + e.message); } }
+  const uuid = () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === "x" ? r : (r&3|8)).toString(16); });
+  const isDateLike = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v);
+  function cmp(a, b){
+    if (a == null || b == null) return a == null && b == null ? 0 : (a == null ? -1 : 1);
+    if (isDateLike(a) && isDateLike(b)) return Date.parse(a) - Date.parse(b);
+    if (typeof a === "number" || typeof b === "number") return Number(a) - Number(b);
+    if (typeof a === "boolean") return (a === b) ? 0 : (a ? 1 : -1);
+    return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0;
+  }
+  const get = (row, path) => path.split(".").reduce((o, k) => o == null ? undefined : o[k], row);
+  function checkCols(table, cols, where){
+    const known = SCHEMA[table]; if (!known) return null;
+    for (const c of cols){
+      const base = c.split(".")[0];
+      if (RELS[table] && RELS[table][base]) continue;
+      if (!known.includes(base)){ const m = `column ${table}.${base} does not exist`; note("db-error", `${where}: ${m}`); return { message: m, code: "42703" }; }
+    }
+    return null;
+  }
+  function parseSelect(sel){
+    // "a, b, rel!inner(x, y, sub!inner(z))" -> { cols:[...], rels:{rel:{inner, sel}} }
+    const out = { cols: [], rels: {} }; let depth = 0, cur = "";
+    const parts = [];
+    for (const ch of (sel || "*")){ if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0){ parts.push(cur); cur = ""; } else cur += ch; }
+    if (cur.trim()) parts.push(cur);
+    for (let p of parts){
+      p = p.trim(); const m = p.match(/^([a-z_]+)(!inner)?\((.*)\)$/s);
+      if (m) out.rels[m[1]] = { inner: !!m[2], sel: m[3] };
+      else if (p && p !== "*") out.cols.push(p.split(":").pop().trim());
+    }
+    return out;
+  }
+  function expand(db, table, rows, sel){
+    const ps = parseSelect(sel);
+    return rows.map(r => {
+      const o = { ...r };
+      for (const [rel, spec] of Object.entries(ps.rels)){
+        const fk = RELS[table] && RELS[table][rel];
+        const target = (db[rel] || []).find(x => x.id === r[fk]);
+        o[rel] = target ? expand(db, rel, [target], spec.sel)[0] : null;
+      }
+      return o;
+    });
+  }
+
+  class Query {
+    constructor(table){ this.t = table; this.f = []; this.op = "select"; this.sel = "*"; this.ord = []; this.lim = null; this.rng = null; this.one = null; this.opts = {}; this.ret = false; }
+    select(s = "*", opts = {}){ if (this.op === "select") this.sel = s; else this.ret = true; this.opts = opts || {}; if (this.op !== "select") this.retSel = s; return this; }
+    insert(v){ this.op = "insert"; this.vals = Array.isArray(v) ? v : [v]; return this; }
+    upsert(v, o){ this.op = "upsert"; this.vals = Array.isArray(v) ? v : [v]; this.conflict = (o && o.onConflict) || "id"; return this; }
+    update(v){ this.op = "update"; this.patch = v; return this; }
+    delete(){ this.op = "delete"; return this; }
+    _f(fn, col){ this.f.push({ fn, col }); return this; }
+    eq(c, v){ return this._f(r => cmp(get(r, c), v) === 0 && get(r, c) != null || (v === null && get(r, c) == null), c); }
+    neq(c, v){ return this._f(r => cmp(get(r, c), v) !== 0, c); }
+    gt(c, v){ return this._f(r => get(r, c) != null && cmp(get(r, c), v) > 0, c); }
+    gte(c, v){ return this._f(r => get(r, c) != null && cmp(get(r, c), v) >= 0, c); }
+    lt(c, v){ return this._f(r => get(r, c) != null && cmp(get(r, c), v) < 0, c); }
+    lte(c, v){ return this._f(r => get(r, c) != null && cmp(get(r, c), v) <= 0, c); }
+    in(c, arr){ const s = new Set(arr || []); return this._f(r => s.has(get(r, c)), c); }
+    is(c, v){ return this._f(r => v === null ? get(r, c) == null : get(r, c) === v, c); }
+    not(c, op, v){ const q = new Query(this.t); q[op](c, v); const fn = q.f[0].fn; return this._f(r => !fn(r), c); }
+    ilike(c, pat){ const re = new RegExp("^" + String(pat).replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i"); return this._f(r => re.test(String(get(r, c) ?? "")), c); }
+    like(c, pat){ return this.ilike(c, pat); }
+    contains(c, v){ return this._f(r => { const x = get(r, c); return Array.isArray(x) ? [].concat(v).every(i => x.includes(i)) : false; }, c); }
+    match(obj){ for (const [k, v] of Object.entries(obj)) this.eq(k, v); return this; }
+    or(expr){
+      const conds = expr.split(",").map(p => { const [c, op, ...rest] = p.split("."); return { c, op, v: rest.join(".") }; });
+      return this._f(r => conds.some(({ c, op, v }) => { const x = get(r, c); if (op === "eq") return String(x) === v; if (op === "is") return v === "null" ? x == null : String(x) === v; if (op === "gte") return cmp(x, v) >= 0; if (op === "lte") return cmp(x, v) <= 0; return false; }), null);
+    }
+    filter(c, op, v){ return this[op] ? this[op](c, v) : this; }
+    order(c, o = {}){ this.ord.push({ c, asc: o.ascending !== false }); return this; }
+    limit(n){ this.lim = n; return this; }
+    range(a, b){ this.rng = [a, b]; return this; }
+    single(){ this.one = "single"; return this; }
+    maybeSingle(){ this.one = "maybe"; return this; }
+    then(res, rej){ return Promise.resolve().then(() => this._run()).then(res, rej); }
+    _run(){
+      const t0 = performance.now();
+      const db = load(); const t = this.t;
+      if (!SCHEMA[t]){ const m = `relation public.${t} does not exist`; note("db-error", m); return { data: null, error: { message: m } }; }
+      db[t] = db[t] || [];
+      const colErr = checkCols(t, this.f.map(x => x.col).filter(Boolean).concat(this.ord.map(o => o.c)), `${this.op} ${t}`);
+      if (colErr) return { data: null, error: colErr };
+      const match = r => this.f.every(x => x.fn(r));
+      let out;
+      if (this.op === "insert" || this.op === "upsert"){
+        const added = [];
+        for (const v of this.vals){
+          const e = checkCols(t, Object.keys(v), `${this.op} ${t}`); if (e) return { data: null, error: e };
+          const row = { ...v };
+          if (SCHEMA[t].includes("id") && !row.id) row.id = uuid();
+          for (const c of ["created_at", "logged_at", "measured_at"]) if (SCHEMA[t].includes(c) && row[c] == null) row[c] = new Date().toISOString();
+          if (this.op === "upsert"){
+            const keys = this.conflict.split(",");
+            const i = db[t].findIndex(r => keys.every(k => r[k] === row[k]));
+            if (i >= 0){ db[t][i] = { ...db[t][i], ...row }; added.push(db[t][i]); continue; }
+          }
+          db[t].push(row); added.push(row);
+        }
+        save(db); out = added;
+      } else if (this.op === "update"){
+        const e = checkCols(t, Object.keys(this.patch), `update ${t}`); if (e) return { data: null, error: e };
+        out = []; db[t] = db[t].map(r => { if (match(r)){ const n = { ...r, ...this.patch }; out.push(n); return n; } return r; }); save(db);
+      } else if (this.op === "delete"){
+        out = db[t].filter(match); db[t] = db[t].filter(r => !match(r)); save(db);
+      } else {
+        const ps = parseSelect(this.sel);
+        const e = checkCols(t, ps.cols, `select ${t}`); if (e) return { data: null, error: e };
+        let rows = expand(db, t, db[t], this.sel);
+        for (const [rel, spec] of Object.entries(ps.rels)) if (spec.inner) rows = rows.filter(r => r[rel]);
+        rows = rows.filter(match);
+        for (const o of [...this.ord].reverse()) rows.sort((a, b) => (o.asc ? 1 : -1) * cmp(get(a, o.c), get(b, o.c)));
+        const count = rows.length;
+        if (this.rng) rows = rows.slice(this.rng[0], this.rng[1] + 1);
+        else rows = rows.slice(0, 1000);                 // limite par défaut de Supabase
+        if (this.lim != null) rows = rows.slice(0, this.lim);
+        if (this.opts.head) return { data: null, count, error: null };
+        out = rows; if (this.opts.count) { this._count = count; }
+      }
+      const ms = performance.now() - t0; if (ms > 150) note("slow-query", `${this.op} ${t} ${Math.round(ms)} ms`);
+      if (this.one){
+        if (out.length === 0) return this.one === "maybe" ? { data: null, error: null } : (note("single-empty", `${t}: .single() sans résultat`), { data: null, error: { message: "JSON object requested, multiple (or no) rows returned", code: "PGRST116" } });
+        if (out.length > 1 && this.op === "select"){ note("db-error", `${t}: .single() avec ${out.length} lignes`); return { data: null, error: { message: "multiple rows", code: "PGRST116" } }; }
+        return { data: out[0], error: null };
+      }
+      return { data: (this.op === "select" || this.ret) ? out : (this.op === "insert" ? null : null), count: this._count, error: null };
+    }
+  }
+
+  const uid = () => (load().__session || {}).id;
+  const RPC = {
+    award_xp: (a) => { const db = load(); db.xp_events = db.xp_events || []; const dup = a.p_related_key && db.xp_events.some(e => e.source === a.p_source && e.related_key === a.p_related_key); if (!dup){ db.xp_events.push({ id: uuid(), user_id: uid(), source: a.p_source, related_key: a.p_related_key || null, amount: a.p_amount || 0, created_at: new Date().toISOString() }); const p = (db.profiles || []).find(x => x.id === uid()); if (p) p.xp_total = (p.xp_total || 0) + (a.p_amount || 0); save(db); } return { awarded: !dup }; },
+    get_friends_list: () => (load().__friends || []),
+    get_friends_weekly_xp: () => (load().__friends || []).filter(f => f.status === "accepted").map(f => ({ user_id: f.friend_id, weekly_xp: f.weekly_xp || 0 })),
+    get_feed: () => (load().__feed || []),
+    search_users_by_username: (a) => (load().__friends || []).filter(f => (f.username || "").includes(a.p_query || "")).map(f => ({ id: f.friend_id, username: f.username, full_name: f.full_name })),
+    send_friend_request: () => ({ ok: true }), accept_friend_request: () => true, delete_friendship: () => true,
+    add_workout_comment: () => ({ ok: true }), get_workout_comments: () => [], toggle_workout_reaction: () => true,
+    delete_user: () => { const db = load(); db.__deleted = true; save(db); return null; },
+  };
+
+  const client = {
+    from: (t) => new Query(t),
+    rpc: async (name, args) => { if (!RPC[name]){ note("db-error", `rpc ${name} inconnue`); return { data: null, error: { message: "function not found" } }; } try { return { data: RPC[name](args || {}), error: null }; } catch(e){ note("db-error", `rpc ${name}: ${e.message}`); return { data: null, error: e }; } },
+    auth: {
+      getSession: async () => { const s = load().__session; return { data: { session: s && !s.signedOut ? { user: s, access_token: "sim" } : null } }; },
+      getUser: async () => { const s = load().__session; return { data: { user: s && !s.signedOut ? s : null } }; },
+      onAuthStateChange: (cb) => ({ data: { subscription: { unsubscribe(){} } } }),
+      signInWithPassword: async () => { const db = load(); if (db.__session) db.__session.signedOut = false; save(db); return { data: { session: {} }, error: null }; },
+      signUp: async ({ email, options }) => { const db = load(); db.__session = db.__session || { ...(db.__pending || { id: uuid() }), email };
+        // comme le déclencheur handle_new_user de la vraie base : un profil vide est créé à l'inscription
+        db.profiles = db.profiles || []; if (!db.profiles.some(p => p.id === db.__session.id)) db.profiles.push({ id: db.__session.id, full_name: options && options.data ? options.data.full_name : null, created_at: new Date().toISOString(), onboarding_completed: false, xp_total: 0 });
+        save(db); return { data: { user: db.__session, session: { user: db.__session } }, error: null }; },
+      signInWithOAuth: async () => ({ data: {}, error: null }),
+      signOut: async () => { const db = load(); if (db.__session) db.__session.signedOut = true; save(db); return { error: null }; },
+      updateUser: async () => ({ data: {}, error: null }),
+      resetPasswordForEmail: async () => ({ data: {}, error: null }),
+    },
+    storage: { from: () => ({
+      list: async () => ({ data: [], error: null }), remove: async () => ({ data: [], error: null }),
+      upload: async () => ({ data: { path: "sim" }, error: null }),
+      createSignedUrl: async () => ({ data: { signedUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }, error: null }),
+      getPublicUrl: () => ({ data: { publicUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" } }),
+    }) },
+  };
+  window.supabase = { createClient: () => client };
+})();

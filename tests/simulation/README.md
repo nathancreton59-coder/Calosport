@@ -1,0 +1,34 @@
+# Simulation d'utilisateurs (tests)
+
+Fait tourner le **vrai code de Calosport** dans un navigateur automatique (Playwright), branché sur une
+**fausse base Supabase** (`mock-supabase.js`) : aucun compte réel n'est créé, rien n'est écrit dans la vraie base.
+Ce dossier n'est pas chargé par l'application.
+
+- `personas.js` : 1 060 profils (14 types d'utilisateurs × 9 appareils, unités, thèmes, texte agrandi) et leur historique.
+- `run.js` : chaque profil fait un parcours (4 à 6 pages, actions principales + clics au hasard et saisies piégées).
+  Relève erreurs JS, textes « NaN/undefined », débordements d'écran, boutons trop petits, requêtes vers des colonnes
+  inexistantes (le schéma réel est dans `schema.json`), lenteurs.
+- `calc.js` : vérifie le calcul des objectifs (`nutrition-calc.js`) sur tous les profils.
+- `resume.js` : résumé des résultats, problème par problème.
+- `ref.json` : aliments et exercices communs (copie de la base, données de référence non personnelles).
+- `resultats/` : sorties (non versionnées). La simulation **reprend où elle s'était arrêtée** (`done.txt`) ;
+  supprimer `resultats/` pour repartir de zéro.
+
+## Lancer
+
+Depuis la racine du dépôt, dans deux terminaux :
+
+```bash
+python3 -m http.server 8765
+```
+
+```bash
+SCALE=1 WORKERS=4 node tests/simulation/run.js && node tests/simulation/resume.js
+```
+
+- `SCALE` : multiplie le nombre de profils (1 = 1 060, 10 = 10 600).
+- `WORKERS` : profils joués en parallèle (≈ nombre de processeurs).
+- `ONLY=0-9,1000-1003` : ne jouer que ces profils (essai rapide).
+- Durée mesurée : ≈ 4,7 s par profil avec 4 processeurs → 1 060 profils ≈ 1 h 25.
+
+Si `schema.json` ou `ref.json` deviennent anciens (nouvelle colonne, nouveaux aliments), les régénérer depuis Supabase.
