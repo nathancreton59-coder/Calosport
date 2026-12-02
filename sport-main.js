@@ -13,14 +13,14 @@ let currentWorkoutExercises = [];
 let currentWorkoutBlocks = {}; // { blockId: { type, rounds, rest, letter } }
 
 async function deleteWorkout(workoutId){
-  if (!confirm("Supprimer cette séance et tout ce qu'elle contient (exercices, séries loggées) ?")) return;
+  if (!await appConfirm("Supprimer cette séance et tout ce qu'elle contient (exercices, séries loggées) ?", { ok: "Supprimer", danger: true })) return;
   const { error } = await supabaseClient.from("workouts").delete().eq("id", workoutId);
   if (error){ alert("Erreur : " + error.message); return; }
   loadSport();
 }
 
 async function deleteExercise(exerciseId){
-  if (!confirm("Supprimer cet exercice de la séance ?")) return;
+  if (!await appConfirm("Supprimer cet exercice de la séance ?", { ok: "Supprimer", danger: true })) return;
   const { error } = await supabaseClient.from("exercises").delete().eq("id", exerciseId);
   if (error){ alert("Erreur : " + error.message); return; }
   loadSport();

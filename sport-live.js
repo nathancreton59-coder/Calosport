@@ -449,8 +449,8 @@ function goToSummary(){
   renderLiveBody();
 }
 
-function confirmExitLive(){
-  if (confirm("Quitter la séance ? Les séries déjà validées restent enregistrées.")){
+async function confirmExitLive(){
+  if (await appConfirm("Quitter la séance ? Les séries déjà validées restent enregistrées.", { ok: "Quitter" })){
     if (live.timer) clearInterval(live.timer);
     stopLiveClock();
     document.getElementById("live-overlay").classList.remove("open");

@@ -119,7 +119,7 @@ body{ display:flex; min-height:100vh; }
   padding:11px 14px; font-size:13px; color:var(--text); font-family:'Work Sans';
 }
 .quick-log button{
-  background: var(--lime); color: var(--on-accent); border:none; border-radius:12px;
+  background: var(--lime); color: var(--on-accent); border:none; border-radius:999px;
   padding:11px 18px; font-weight:700; font-size:13px; cursor:pointer; font-family:'Work Sans';
 }
 
@@ -219,7 +219,7 @@ body{ display:flex; min-height:100vh; }
 .photo-actions{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; align-items:center; }
 .photo-actions input[type="date"]{ width:auto; flex:1; min-width:130px; }
 .photo-add-btn{
-  flex:2; min-width:160px; background: var(--lime); color: var(--on-accent); border:none; border-radius:12px;
+  flex:2; min-width:160px; background: var(--lime); color: var(--on-accent); border:none; border-radius:999px;
   padding:11px 14px; font-weight:700; font-size:13px; cursor:pointer; font-family:'Work Sans'; text-align:center;
 }
 
@@ -304,3 +304,17 @@ body{ display:flex; min-height:100vh; }
 .bw-fill{ height:100%; background: var(--lime); border-radius:999px; transition: width .4s ease; }
 .bw-fill.record{ background: var(--flame); }
 .bw-sub{ font-size:11.5px; color: var(--text-muted); margin-top:4px; }
+
+/* Zones cliquables devenues de vrais boutons : on retire l'apparence par défaut du navigateur
+   (:where = aucune priorité, les règles de la page s'appliquent par-dessus) */
+:where(button.btn-reset){ font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+:where(button.btn-block){ display: block; width: 100%; }
+:where(button):focus-visible{ outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* Écrans tactiles : zones de toucher d'au moins 44 px (recommandation Apple / Google).
+   :where = aucune priorité, une règle de la page peut toujours préciser. */
+@media (pointer: coarse){
+  :where(button, select, input[type="range"]){ min-height: 44px; }
+  :where(button:not(.btn-block)){ min-width: 44px; }
+  :where(a[href]:not(p a, li a, .bottom-nav a, .sidebar a)){ display: inline-flex; align-items: center; min-height: 44px; }
+}

@@ -157,3 +157,17 @@ body{ display:flex; min-height:100vh; }
   .main-inner{ max-width:none; }
   .bottom-nav{ display:flex; }
 }
+
+/* Zones cliquables devenues de vrais boutons : on retire l'apparence par défaut du navigateur
+   (:where = aucune priorité, les règles de la page s'appliquent par-dessus) */
+:where(button.btn-reset){ font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+:where(button.btn-block){ display: block; width: 100%; }
+:where(button):focus-visible{ outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* Écrans tactiles : zones de toucher d'au moins 44 px (recommandation Apple / Google).
+   :where = aucune priorité, une règle de la page peut toujours préciser. */
+@media (pointer: coarse){
+  :where(button, select, input[type="range"]){ min-height: 44px; }
+  :where(button:not(.btn-block)){ min-width: 44px; }
+  :where(a[href]:not(p a, li a, .bottom-nav a, .sidebar a)){ display: inline-flex; align-items: center; min-height: 44px; }
+}

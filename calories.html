@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261202d">
+<link rel="stylesheet" href="calories.css?v=20261202f">
 </head>
 <body>
 
@@ -384,9 +384,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -711,7 +711,7 @@
   }
 
   async function deleteMeal(mealId){
-    if (!confirm("Supprimer cet aliment ?")) return;
+    if (!await appConfirm("Supprimer cet aliment ?", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("meals").delete().eq("id", mealId);
     if (error){ alert("Erreur : " + error.message); return; }
     loadCalories();
@@ -886,7 +886,7 @@
   }
 
   async function deleteSupplement(id){
-    if (!confirm("Supprimer ce complément et son historique de prise ?")) return;
+    if (!await appConfirm("Supprimer ce complément et son historique de prise ?", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("user_supplements").delete().eq("id", id);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadSupplements();
@@ -932,7 +932,7 @@
           const done = TODAY_SUPP_LOGS.has(`${s.id}|${time}`);
           return `
           <div class="dose-row">
-            <div class="dose-check ${done ? "done" : ""}" onclick="toggleDose('${s.id}', '${time}')">${done ? "✓" : ""}</div>
+            <button type="button" class="dose-check ${done ?  btn-reset"done" : ""}" onclick="toggleDose('${s.id}', '${time}')">${done ? "✓" : ""}</button>
             <div class="dose-body">
               <div class="dose-name ${done ? "done" : ""}">${escapeMealHtml(s.name)}</div>
               ${s.dosage ? `<div class="dose-dosage">${escapeMealHtml(s.dosage)}</div>` : ""}
@@ -1259,7 +1259,7 @@
   }
 
   async function deleteRecipe(recipeId){
-    if (!confirm("Supprimer cette recette ?")) return;
+    if (!await appConfirm("Supprimer cette recette ?", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("recipes").delete().eq("id", recipeId);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadRecipes();

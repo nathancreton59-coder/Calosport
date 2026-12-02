@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="library.css?v=20261202d">
+<link rel="stylesheet" href="library.css?v=20261202f">
 </head>
 <body>
 
@@ -113,8 +113,8 @@
     <div class="page-sub">Retrouve, modifie ou supprime les aliments et exercices que tu as créés toi-même.</div>
 
     <div class="tabs">
-      <div class="tab active cal" id="tab-food" onclick="switchTab('food')">🍽️ Aliments</div>
-      <div class="tab sport" id="tab-exo" onclick="switchTab('exo')">🏋️ Exercices</div>
+      <button type="button" class="tab active cal btn-reset" id="tab-food" onclick="switchTab('food')">🍽️ Aliments</button>
+      <button type="button" class="tab sport btn-reset" id="tab-exo" onclick="switchTab('exo')">🏋️ Exercices</button>
     </div>
 
     <input type="text" class="search-input" id="lib-search" placeholder="Rechercher…" oninput="renderList()">
@@ -123,9 +123,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
 // Protège un texte saisi par l'utilisateur avant de l'insérer dans du HTML ou un attribut
 // (sinon un guillemet coupe le nom dans le champ de modification).
@@ -236,7 +236,7 @@ function escAttr(str){
   }
 
   async function deleteFood(id){
-    if (!confirm("Supprimer cet aliment de ta bibliothèque ? Les repas déjà loggés avec ne seront pas affectés.")) return;
+    if (!await appConfirm("Supprimer cet aliment de ta bibliothèque ? Les repas déjà loggés avec ne seront pas affectés.", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("food_library").delete().eq("id", id);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadLibraries();
@@ -275,7 +275,7 @@ function escAttr(str){
   }
 
   async function deleteExo(id){
-    if (!confirm("Supprimer cet exercice de ta bibliothèque ? Les séances passées qui l'utilisent ne seront pas affectées.")) return;
+    if (!await appConfirm("Supprimer cet exercice de ta bibliothèque ? Les séances passées qui l'utilisent ne seront pas affectées.", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("exercise_library").delete().eq("id", id);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadLibraries();

@@ -99,11 +99,11 @@ function closeProgramsOverlay(){
 function renderProgramList(){
   document.getElementById("programs-title").textContent = "Programmes préconstruits";
   document.getElementById("programs-body").innerHTML = PROGRAMS.map((p, pi) => `
-    <div class="prog-card" onclick="renderProgramDetail(${pi})">
+    <button type="button" class="prog-card btn-reset btn-block" onclick="renderProgramDetail(${pi})">
       <div class="prog-name">${p.name}</div>
       <div class="prog-meta">${p.desc}</div>
       <span class="prog-tag">${p.level}</span><span class="prog-tag">${p.freq}</span><span class="prog-tag">${p.goal}</span>
-    </div>`).join("");
+    </button>`).join("");
 }
 
 function renderProgramDetail(pi){
@@ -179,7 +179,7 @@ async function repeatWorkout(workoutId){
   try {
     const { data: src } = await supabaseClient.from("workouts").select("*").eq("id", workoutId).single();
     if (!src){ alert("Séance introuvable."); return; }
-    if (currentWorkout && !confirm(`Tu as déjà une séance prévue aujourd'hui (« ${currentWorkout.name} »). Ajouter quand même « ${src.name} » ?`)) return;
+    if (currentWorkout && !await appConfirm(`Tu as déjà une séance prévue aujourd'hui (« ${currentWorkout.name} »). Ajouter quand même « ${src.name} » ?`, { ok: "Ajouter" })) return;
 
     const { data: exercises } = await supabaseClient
       .from("exercises").select("*").eq("workout_id", workoutId).order("position", { ascending: true });

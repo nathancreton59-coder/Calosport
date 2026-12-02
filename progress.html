@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="progress.css?v=20261202d">
+<link rel="stylesheet" href="progress.css?v=20261202f">
 </head>
 <body>
 
@@ -145,7 +145,7 @@
     </div>
 
     <div class="quick-row">
-      <div class="card report-link-card\" onclick="window.location.href='monthly-report.html'">
+      <button type="button" class="card report-link-card\ btn-reset btn-block" onclick="window.location.href='monthly-report.html'">
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="report-link-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--volt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V9M13 17v-5M17 17v-9M4 4h16v16H4z"/></svg>
@@ -156,7 +156,7 @@
           </div>
         </div>
         <svg class="report-link-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-      </div>
+      </button>
       <div class="card streak-card">
         <div class="streak-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke: var(--flame)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
@@ -205,8 +205,8 @@
       <div class="card-top">
         <div class="card-title">Tendances</div>
         <div class="toggle-group">
-          <div class="toggle-btn active" id="trend-7d" onclick="setTrendRange(7)">7 jours</div>
-          <div class="toggle-btn" id="trend-30d" onclick="setTrendRange(30)">30 jours</div>
+          <button type="button" class="toggle-btn active btn-reset" id="trend-7d" onclick="setTrendRange(7)">7 jours</button>
+          <button type="button" class="toggle-btn btn-reset" id="trend-30d" onclick="setTrendRange(30)">30 jours</button>
         </div>
       </div>
       <div class="trends-grid">
@@ -334,8 +334,8 @@
           <div class="card-delta" id="cal-avg-label">Moyenne quotidienne</div>
         </div>
         <div class="toggle-group">
-          <div class="toggle-btn active" id="cal-7d" onclick="setCalRange(7)">7 jours</div>
-          <div class="toggle-btn" id="cal-30d" onclick="setCalRange(30)">30 jours</div>
+          <button type="button" class="toggle-btn active btn-reset" id="cal-7d" onclick="setCalRange(7)">7 jours</button>
+          <button type="button" class="toggle-btn btn-reset" id="cal-30d" onclick="setCalRange(30)">30 jours</button>
         </div>
       </div>
       <div class="chart-wrap" id="cal-chart"></div>
@@ -371,9 +371,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -631,11 +631,11 @@
         const d = lastV - parseFloat(list[0].value);
         delta = `${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${t.unit}`;
       }
-      return `<div class="measure-chip ${t.key === currentMeasure ? "active" : ""}" onclick="selectMeasure('${t.key}')">
+      return `<button type="button" class="measure-chip ${t.key === currentMeasure ?  btn-reset"active" : ""}" onclick="selectMeasure('${t.key}')">
         <div class="l">${t.label}</div>
         <div class="v">${lastV != null ? fmt(lastV) + " " + t.unit : "—"}</div>
         <div class="d">${delta || "&nbsp;"}</div>
-      </div>`;
+      </button>`;
     }).join("");
 
     const type = MEASURE_TYPES.find(t => t.key === currentMeasure);
@@ -684,7 +684,7 @@
     if (!list.length) return;
     const last = list[list.length - 1];
     const type = MEASURE_TYPES.find(t => t.key === currentMeasure);
-    if (!confirm(`Supprimer la dernière mesure « ${type.label} » (${last.value} ${type.unit}) ?`)) return;
+    if (!await appConfirm(`Supprimer la dernière mesure « ${type.label} » (${last.value} ${type.unit}) ?`, { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("body_measurements").delete().eq("id", last.id);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadMeasures();
@@ -831,7 +831,7 @@
     const id = document.getElementById("photo-select-b").value;
     const p = progressPhotos.find(x => x.id === id);
     if (!p) return;
-    if (!confirm(`Supprimer définitivement la photo du ${photoLabel(p)} ?`)) return;
+    if (!await appConfirm(`Supprimer définitivement la photo du ${photoLabel(p)} ?`, { ok: "Supprimer", danger: true })) return;
     await supabaseClient.storage.from(PHOTO_BUCKET).remove([p.storage_path]);
     const { error } = await supabaseClient.from("progress_photos").delete().eq("id", p.id);
     if (error){ alert("Erreur : " + error.message); return; }

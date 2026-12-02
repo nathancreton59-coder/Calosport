@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="settings.css?v=20261202d">
+<link rel="stylesheet" href="settings.css?v=20261202f">
 </head>
 <body>
 
@@ -116,25 +116,25 @@
     <div class="settings-group">
       <div class="settings-group-header">👤 Compte</div>
       <div class="settings-card">
-        <div class="settings-row clickable" onclick="openEditProfileModal()">
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openEditProfileModal()">
           <div class="settings-row-body">
             <div class="settings-row-label">Modifier mon profil</div>
             <div class="settings-row-sub" id="profile-name-preview">—</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="openPasswordModal()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPasswordModal()">
           <div class="settings-row-body"><div class="settings-row-label">Modifier mon mot de passe</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="logout()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="logout()">
           <div class="settings-row-body"><div class="settings-row-label">Déconnexion</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable danger" onclick="openDeleteAccountModal()">
+        </button>
+        <button type="button" class="settings-row clickable danger btn-reset btn-block" onclick="openDeleteAccountModal()">
           <div class="settings-row-body"><div class="settings-row-label">Supprimer mon compte</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -142,7 +142,7 @@
     <div class="settings-group">
       <div class="settings-group-header">🎯 Objectifs</div>
       <div class="settings-card">
-        <div class="settings-row clickable" onclick="window.location.href='objectifs.html'">
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='objectifs.html'">
           <div class="settings-row-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--lime)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" style="fill: var(--lime)"/></svg>
           </div>
@@ -151,7 +151,7 @@
             <div class="settings-row-sub">Profil physique, objectif calorique, hydratation…</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -173,12 +173,12 @@
           </div>
           <label class="switch"><input type="checkbox" id="push-device" onchange="togglePushDevice(this)"><span class="slider"></span></label>
         </div>
-        <div class="settings-row clickable" id="push-test-row" style="display:none;" onclick="sendTestPush()">
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="push-test-row" style="display:none;" onclick="sendTestPush()">
           <div class="settings-row-body">
             <div class="settings-row-label">Envoyer une notification d'essai</div>
             <div class="settings-row-sub" id="push-test-sub">Pour vérifier que tout fonctionne.</div>
           </div>
-        </div>
+        </button>
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Notifications activées</div></div>
           <label class="switch"><input type="checkbox" id="notif-master" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
@@ -271,49 +271,49 @@
     <div class="settings-group">
       <div class="settings-group-header">🔒 Confidentialité</div>
       <div class="settings-card">
-        <div class="settings-row clickable" onclick="openPrivacyInfoModal()">
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPrivacyInfoModal()">
           <div class="settings-row-body"><div class="settings-row-label">Gestion des données personnelles</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="exportAllData()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="exportAllData()">
           <div class="settings-row-body">
             <div class="settings-row-label">Exporter toutes mes données</div>
             <div class="settings-row-sub" id="export-all-sub">Fichier JSON complet (profil, nutrition, sport, progression, social)</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4-4m4 4 4-4M4 21h16"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="exportMealsCsv()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="exportMealsCsv()">
           <div class="settings-row-body">
             <div class="settings-row-label">Exporter mes repas</div>
             <div class="settings-row-sub">Fichier CSV</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4-4m4 4 4-4M4 21h16"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="exportWorkoutsCsv()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="exportWorkoutsCsv()">
           <div class="settings-row-body">
             <div class="settings-row-label">Exporter mes séances</div>
             <div class="settings-row-sub">Fichier CSV</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4-4m4 4 4-4M4 21h16"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="openModal('withdraw-consent-overlay')">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openModal('withdraw-consent-overlay')">
           <div class="settings-row-body">
             <div class="settings-row-label">Accord sur mes données de santé</div>
             <div class="settings-row-sub">Voir ou retirer mon accord</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable danger" onclick="openDeleteAccountModal()">
+        </button>
+        <button type="button" class="settings-row clickable danger btn-reset btn-block" onclick="openDeleteAccountModal()">
           <div class="settings-row-body">
             <div class="settings-row-label">Supprimer mes données</div>
             <div class="settings-row-sub">Équivalent à la suppression du compte</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="openPolicyModal()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPolicyModal()">
           <div class="settings-row-body"><div class="settings-row-label">Politique de confidentialité</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -325,18 +325,18 @@
           <div class="settings-row-body"><div class="settings-row-label">Version de l'application</div></div>
           <div class="settings-row-value">1.0.0</div>
         </div>
-        <div class="settings-row clickable" onclick="window.location.href='mailto:contact@example.com'">
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='mailto:contact@example.com'">
           <div class="settings-row-body"><div class="settings-row-label">Nous contacter</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="window.location.href='mailto:contact@example.com?subject=Probl%C3%A8me%20rencontr%C3%A9'">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='mailto:contact@example.com?subject=Probl%C3%A8me%20rencontr%C3%A9'">
           <div class="settings-row-body"><div class="settings-row-label">Signaler un problème</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-        <div class="settings-row clickable" onclick="openTermsModal()">
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openTermsModal()">
           <div class="settings-row-body"><div class="settings-row-label">Conditions d'utilisation</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -447,10 +447,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="legal-texts.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="legal-texts.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

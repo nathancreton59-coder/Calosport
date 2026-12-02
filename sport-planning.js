@@ -297,11 +297,11 @@ function addExoRow(){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <div class="exo-last" onclick="openExerciseHistory(this.dataset.name)"></div>
-    <div class="exo-config-toggle" onclick="toggleExoConfig('${id}')">
+    <button type="button" class="exo-last btn-reset btn-block" onclick="openExerciseHistory(this.dataset.name)"></button>
+    <button type="button" class="exo-config-toggle btn-reset btn-block" onclick="toggleExoConfig('${id}')">
       <span id="exo-summary-${id}">3 séries efficaces · 90s repos</span>
       <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </div>
+    </button>
     <div class="exo-config-panel" id="exo-config-${id}">
       <div class="ecp-rest-row">
         <label>Repos entre séries</label>

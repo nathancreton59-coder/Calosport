@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="index.css?v=20261202d">
+<link rel="stylesheet" href="index.css?v=20261202f">
 </head>
 <body>
 
@@ -262,11 +262,11 @@
             </div>
           </div>
           <div class="sleep-quality-row" id="sleep-quality-row">
-            <div class="sleep-quality-btn" data-q="1" onclick="selectSleepQuality(1)">😫</div>
-            <div class="sleep-quality-btn" data-q="2" onclick="selectSleepQuality(2)">😐</div>
-            <div class="sleep-quality-btn" data-q="3" onclick="selectSleepQuality(3)">🙂</div>
-            <div class="sleep-quality-btn active" data-q="4" onclick="selectSleepQuality(4)">😴</div>
-            <div class="sleep-quality-btn" data-q="5" onclick="selectSleepQuality(5)">🤩</div>
+            <button type="button" class="sleep-quality-btn btn-reset" data-q="1" onclick="selectSleepQuality(1)">😫</button>
+            <button type="button" class="sleep-quality-btn btn-reset" data-q="2" onclick="selectSleepQuality(2)">😐</button>
+            <button type="button" class="sleep-quality-btn btn-reset" data-q="3" onclick="selectSleepQuality(3)">🙂</button>
+            <button type="button" class="sleep-quality-btn active btn-reset" data-q="4" onclick="selectSleepQuality(4)">😴</button>
+            <button type="button" class="sleep-quality-btn btn-reset" data-q="5" onclick="selectSleepQuality(5)">🤩</button>
           </div>
           <button class="sleep-save-btn" onclick="logSleep()">Enregistrer ma nuit</button>
         </div>
@@ -275,9 +275,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -882,7 +882,7 @@
 
   async function deleteNextWorkout(){
     if (!window.nextWorkoutId) return;
-    if (!confirm("Supprimer cette séance ?")) return;
+    if (!await appConfirm("Supprimer cette séance ?", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("workouts").delete().eq("id", window.nextWorkoutId);
     if (error){ alert("Erreur : " + error.message); return; }
     loadHome();

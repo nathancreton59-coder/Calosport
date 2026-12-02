@@ -11,9 +11,17 @@
   --gold: #E9C46A;
   --on-accent: #141A15;   /* texte posé sur une couleur d'accent */
   --overlay: rgba(10, 14, 11, 0.7);
+  --hero: #24432F; --on-hero: #EFE9DC; --hero-muted: #BFD0B6;
 }
 
 *{ box-sizing: border-box; }
+
+/* Zones cliquables devenues de vrais boutons : on retire l'apparence par défaut du navigateur
+   (:where = aucune priorité, les règles de la page s'appliquent par-dessus) */
+:where(button.btn-reset){ font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+:where(button.btn-block){ display: block; width: 100%; }
+:where(button):focus-visible{ outline: 2px solid var(--lime); outline-offset: 2px; }
+
 
 /* ---------- mode clair ---------- */
 :root[data-theme="light"]{
@@ -27,6 +35,7 @@
   --gold: #B8862B;
   --on-accent: #F5F0E4;
   --overlay: rgba(32, 41, 31, 0.45);
+  --hero: #2F5A3E; --on-hero: #F5F0E4; --hero-muted: #D9E3D2;
 }
 html[data-theme="light"], html[data-theme="light"] body{ background: var(--bg); }
 html,body{
@@ -81,6 +90,11 @@ body{ display:flex; min-height:100vh; }
 .main-inner{ max-width: 900px; }
 
 .page-head{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:32px; }
+/* Style Nature : bandeau vert arrondi en haut de l'accueil */
+.page-head{ background: var(--hero); color: var(--on-hero); border-radius: 28px; padding: 26px 28px 28px; }
+.page-head .greeting-eyebrow{ color: var(--hero-muted); }
+.page-head .greeting{ font-weight: 600; }
+.page-head .greeting span{ color: var(--gold); }
 .greeting-eyebrow{
   font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--text-muted); font-weight: 600; margin: 0 0 6px;
@@ -207,7 +221,7 @@ body{ display:flex; min-height:100vh; }
 }
 .workout-delete:hover{ color: var(--flame); background: var(--flame-dim); }
 .workout-cta{
-  flex:1; height:38px; border-radius:12px;
+  flex:1; height:38px; border-radius:999px;
   background: var(--lime); display:flex; align-items:center; justify-content:center; gap:8px;
   color: var(--on-accent); text-decoration:none; font-weight:700; font-size:13px;
 }
@@ -232,7 +246,7 @@ body{ display:flex; min-height:100vh; }
 .water-custom-row input:focus{ outline:none; border-color: var(--volt); }
 .water-custom-unit{ font-size:13px; font-weight:600; color: var(--text-muted); }
 .water-custom-btn{
-  background: var(--volt); color: var(--on-accent); border:none; border-radius:12px; padding:0 16px; min-height:44px;
+  background: var(--volt); color: var(--on-accent); border:none; border-radius:999px; padding:0 16px; min-height:44px;
   font-family:'Work Sans'; font-weight:700; font-size:13px; cursor:pointer;
 }
 .water-custom-msg{ font-size:11.5px; color: var(--volt); min-height:16px; margin-top:6px; }
@@ -326,6 +340,7 @@ body{ display:flex; min-height:100vh; }
   .today-stats .mini{ padding:10px; }
   .today-stats .mini .v{ font-size:13px; }
   .main{ padding: 24px 16px 90px; }
+  .page-head{ margin: -24px -16px 24px; border-radius: 0 0 32px 32px; padding: calc(30px + env(safe-area-inset-top, 0px)) 22px 26px; }
   .main-inner{ max-width:none; }
   .bottom-nav{ display:flex; }
 }
@@ -343,7 +358,7 @@ body{ display:flex; min-height:100vh; }
 .reminder-row .rt{ flex:1; min-width:0; line-height:1.4; }
 .reminder-row .rc{
   flex-shrink:0; background: var(--lime); color: var(--on-accent); text-decoration:none; font-weight:700; font-size:11.5px;
-  border-radius:9px; padding:6px 10px;
+  border-radius:999px; padding:6px 10px;
 }
 .reminder-row .rx{
   flex-shrink:0; background:none; border:none; color: var(--text-muted); font-size:18px; cursor:pointer; padding:0 2px; line-height:1;
@@ -405,4 +420,12 @@ body{ display:flex; min-height:100vh; }
 @media (max-width: 768px){
   .quick-fab{ right:18px; bottom: calc(84px + env(safe-area-inset-bottom)); width:56px; height:56px; }
   .quick-toast{ bottom: calc(152px + env(safe-area-inset-bottom)); }
+}
+
+/* Écrans tactiles : zones de toucher d'au moins 44 px (recommandation Apple / Google).
+   :where = aucune priorité, une règle de la page peut toujours préciser. */
+@media (pointer: coarse){
+  :where(button, select, input[type="range"]){ min-height: 44px; }
+  :where(button:not(.btn-block)){ min-width: 44px; }
+  :where(a[href]:not(p a, li a, .bottom-nav a, .sidebar a)){ display: inline-flex; align-items: center; min-height: 44px; }
 }

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="objectifs.css?v=20261202d">
+<link rel="stylesheet" href="objectifs.css?v=20261202f">
 </head>
 <body>
 
@@ -122,8 +122,8 @@
         <div class="card">
           <div class="card-title">Profil</div>
           <div class="pill-group">
-            <div class="pill" id="pill-homme" onclick="setSex('homme')">Homme</div>
-            <div class="pill" id="pill-femme" onclick="setSex('femme')">Femme</div>
+            <button type="button" class="pill btn-reset" id="pill-homme" onclick="setSex('homme')">Homme</button>
+            <button type="button" class="pill btn-reset" id="pill-femme" onclick="setSex('femme')">Femme</button>
           </div>
           <div class="row">
             <div class="field">
@@ -157,9 +157,9 @@
         <div class="card">
           <div class="card-title">Objectif</div>
           <div class="pill-group">
-            <div class="pill" id="pill-seche" onclick="setGoal('seche')">Sèche</div>
-            <div class="pill" id="pill-maintien" onclick="setGoal('maintien')">Maintien</div>
-            <div class="pill" id="pill-masse" onclick="setGoal('prise_masse')">Prise de masse</div>
+            <button type="button" class="pill btn-reset" id="pill-seche" onclick="setGoal('seche')">Sèche</button>
+            <button type="button" class="pill btn-reset" id="pill-maintien" onclick="setGoal('maintien')">Maintien</button>
+            <button type="button" class="pill btn-reset" id="pill-masse" onclick="setGoal('prise_masse')">Prise de masse</button>
           </div>
 
           <div id="seche-field" style="display:none;">
@@ -256,10 +256,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="nutrition-calc.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="nutrition-calc.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

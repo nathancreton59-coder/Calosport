@@ -193,3 +193,57 @@ async function pushDisable() {
 async function pushSendTest() {
   return callPushFunction("test");
 }
+
+// ---------- fenêtres de l'appli (remplacent alert / confirm / prompt du navigateur) ----------
+// appAlert(message), await appConfirm(message, { ok, danger }), await appPrompt(message, valeur)
+// Les fenêtres suivent le thème (variables CSS de la page) et se ferment avec Échap.
+(function(){
+  let styled = false;
+  function addStyle(){
+    if (styled) return; styled = true;
+    const st = document.createElement("style");
+    st.textContent = `
+      .app-dialog{ border:1px solid var(--line); border-radius:22px; padding:0; max-width:min(420px, calc(100vw - 32px)); width:100%;
+        background: var(--surface); color: var(--text); font-family:'Work Sans', system-ui, sans-serif; box-shadow:0 20px 50px rgba(0,0,0,0.25); }
+      .app-dialog::backdrop{ background: var(--overlay, rgba(20,26,21,0.55)); }
+      .app-dialog form{ padding:22px 22px 18px; display:flex; flex-direction:column; gap:16px; margin:0; }
+      .app-dialog p{ margin:0; font-size:15px; line-height:1.5; white-space:pre-line; }
+      .app-dialog input{ font:inherit; font-size:15px; color:var(--text); background:var(--surface-2, var(--bg)); border:1px solid var(--line);
+        border-radius:12px; padding:12px 14px; min-height:44px; }
+      .app-dialog .row{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+      .app-dialog button{ font:inherit; font-weight:700; font-size:14px; min-height:44px; padding:0 18px; border-radius:999px; cursor:pointer;
+        border:1px solid var(--line); background:transparent; color:var(--text); }
+      .app-dialog button.ok{ background: var(--lime); border-color: var(--lime); color: var(--on-accent, #fff); }
+      .app-dialog button.ok.danger{ background: var(--flame); border-color: var(--flame); }
+      .app-dialog button:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }`;
+    document.head.appendChild(st);
+  }
+  function open({ message, ok = "OK", cancel = null, danger = false, input = null }){
+    return new Promise(resolve => {
+      addStyle();
+      const d = document.createElement("dialog");
+      d.className = "app-dialog";
+      d.setAttribute("aria-label", cancel ? "Confirmation" : "Information");
+      const f = document.createElement("form"); f.method = "dialog";
+      const p = document.createElement("p"); p.textContent = String(message ?? ""); f.appendChild(p);
+      let field = null;
+      if (input !== null){ field = document.createElement("input"); field.type = "text"; field.value = input || ""; field.setAttribute("aria-label", String(message ?? "")); f.appendChild(field); }
+      const row = document.createElement("div"); row.className = "row";
+      if (cancel){ const c = document.createElement("button"); c.type = "button"; c.textContent = cancel; c.onclick = () => d.close("cancel"); row.appendChild(c); }
+      const b = document.createElement("button"); b.type = "submit"; b.value = "ok"; b.className = "ok" + (danger ? " danger" : ""); b.textContent = ok; row.appendChild(b);
+      f.appendChild(row); d.appendChild(f); document.body.appendChild(d);
+      d.addEventListener("close", () => {
+        const yes = d.returnValue === "ok";
+        resolve(input !== null ? (yes ? field.value : null) : yes);
+        d.remove();
+      });
+      d.showModal();
+      (field || b).focus();
+    });
+  }
+  window.appAlert = (message) => open({ message });
+  window.appConfirm = (message, opts = {}) => open({ message, ok: opts.ok || "Confirmer", cancel: opts.cancel || "Annuler", danger: !!opts.danger });
+  window.appPrompt = (message, value = "") => open({ message, ok: "Valider", cancel: "Annuler", input: value });
+  // Les anciens alert() du code passent par la fenêtre de l'appli (elle ne bloque pas la page)
+  window.alert = (message) => { window.appAlert(message); };
+})();

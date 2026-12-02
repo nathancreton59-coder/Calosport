@@ -15,6 +15,13 @@
 
 *{ box-sizing: border-box; }
 
+/* Zones cliquables devenues de vrais boutons : on retire l'apparence par défaut du navigateur
+   (:where = aucune priorité, les règles de la page s'appliquent par-dessus) */
+:where(button.btn-reset){ font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+:where(button.btn-block){ display: block; width: 100%; }
+:where(button):focus-visible{ outline: 2px solid var(--lime); outline-offset: 2px; }
+
+
 /* ---------- mode clair ---------- */
 :root[data-theme="light"]{
   /* Style Nature — version claire (crème, vert forêt, terracotta) */
@@ -88,7 +95,7 @@ body{ display:flex; min-height:100vh; }
 .page-header .date{ font-size:13px; color:var(--text-muted); margin-top:8px; text-transform:capitalize; }
 .goal-btn{
   display:flex; align-items:center; gap:8px; background: var(--volt); color: var(--on-accent);
-  border:none; border-radius:13px; padding:12px 18px; font-family:'Work Sans'; font-weight:700; font-size:13.5px; cursor:pointer;
+  border:none; border-radius:999px; padding:12px 18px; font-family:'Work Sans'; font-weight:700; font-size:13.5px; cursor:pointer;
 }
 
 /* ---------- grille desktop ---------- */
@@ -150,7 +157,7 @@ body{ display:flex; min-height:100vh; }
 .workout-hero .title{ font-family:'Fraunces'; font-weight:700; font-size:19px; margin-bottom:6px; }
 .workout-hero .meta{ font-size:12.5px; color:var(--text-muted); }
 .start-btn{
-  margin-top:16px; width:100%; border:none; border-radius:16px;
+  margin-top:16px; width:100%; border:none; border-radius:999px;
   background: var(--lime); color: var(--on-accent); font-family:'Work Sans'; font-weight:700;
   font-size:14px; padding:14px; display:flex; align-items:center; justify-content:center; gap:8px;
 }
@@ -492,7 +499,7 @@ body{ display:flex; min-height:100vh; }
 .live-suggest.up{ border-left-color: var(--lime); }
 .live-suggest b{ color: var(--text); }
 .live-suggest button{
-  display:block; margin-top:9px; background: var(--lime); color: var(--on-accent); border:none; border-radius:10px;
+  display:block; margin-top:9px; background: var(--lime); color: var(--on-accent); border:none; border-radius:999px;
   padding:9px 14px; font-family:'Work Sans'; font-weight:700; font-size:12.5px; cursor:pointer;
 }
 .live-suggest .applied{ display:block; margin-top:6px; color: var(--lime); font-weight:700; font-size:11.5px; }
@@ -560,7 +567,7 @@ body{ display:flex; min-height:100vh; }
 }
 .prog-day-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
 .prog-day-add{
-  background: var(--volt); color: var(--on-accent); border:none; border-radius:10px; padding:7px 11px;
+  background: var(--volt); color: var(--on-accent); border:none; border-radius:999px; padding:7px 11px;
   font-family:'Work Sans'; font-weight:700; font-size:11.5px; cursor:pointer; flex-shrink:0;
 }
 .prog-exo{ display:flex; justify-content:space-between; gap:10px; font-size:12px; padding:5px 0; border-top:1px solid var(--line); }
@@ -633,7 +640,7 @@ body{ display:flex; min-height:100vh; }
 
 .live-footer{ padding: 12px 22px 26px; max-width:520px; margin:0 auto; width:100%; }
 .live-next-btn{
-  width:100%; border:none; border-radius:16px; background: var(--lime); color: var(--on-accent);
+  width:100%; border:none; border-radius:999px; background: var(--lime); color: var(--on-accent);
   font-family:'Work Sans'; font-weight:700; font-size:14.5px; padding:15px;
 }
 .live-next-btn:disabled{ opacity:0.4; }
@@ -710,7 +717,7 @@ body{ display:flex; min-height:100vh; }
 .pr-toast{
   position:fixed; top:24px; left:50%; transform: translateX(-50%) translateY(-30px);
   background: var(--lime); color: var(--on-accent); font-family:'Fraunces'; font-weight:700; font-size:14px;
-  padding:14px 24px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); z-index:200;
+  padding:14px 24px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,0.4); z-index:200;
   opacity:0; transition: opacity .3s ease, transform .3s ease; pointer-events:none; white-space:nowrap;
 }
 .pr-toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
@@ -730,3 +737,11 @@ body{ display:flex; min-height:100vh; }
 /* ---------- créneau habituel ---------- */
 .usual-slot-btn{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border-radius:12px; border:1px dashed var(--volt); background:transparent; color:var(--text); font-size:13px; cursor:pointer; text-align:left; }
 .usual-slot-btn b{ color: var(--volt); font-weight:700; white-space:nowrap; }
+
+/* Écrans tactiles : zones de toucher d'au moins 44 px (recommandation Apple / Google).
+   :where = aucune priorité, une règle de la page peut toujours préciser. */
+@media (pointer: coarse){
+  :where(button, select, input[type="range"]){ min-height: 44px; }
+  :where(button:not(.btn-block)){ min-width: 44px; }
+  :where(a[href]:not(p a, li a, .bottom-nav a, .sidebar a)){ display: inline-flex; align-items: center; min-height: 44px; }
+}

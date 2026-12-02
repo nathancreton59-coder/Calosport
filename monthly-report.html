@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="monthly-report.css?v=20261202d">
+<link rel="stylesheet" href="monthly-report.css?v=20261202f">
 </head>
 <body>
 
@@ -152,8 +152,8 @@
           <div class="card-sub" style="margin-bottom:0;">Volume et séries par groupe musculaire ce mois-ci</div>
         </div>
         <div class="toggle-group">
-          <div class="toggle-btn active" id="metric-sets" onclick="setMetric('sets')">Séries</div>
-          <div class="toggle-btn" id="metric-volume" onclick="setMetric('volume')">Volume</div>
+          <button type="button" class="toggle-btn active btn-reset" id="metric-sets" onclick="setMetric('sets')">Séries</button>
+          <button type="button" class="toggle-btn btn-reset" id="metric-volume" onclick="setMetric('volume')">Volume</button>
         </div>
       </div>
       <div class="muscle-table" id="muscle-table"></div>
@@ -162,9 +162,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202d"></script>
-<script src="pwa.js?v=20261202d"></script>
-<script src="auth-guard.js?v=20261202d"></script>
+<script src="config.js?v=20261202f"></script>
+<script src="pwa.js?v=20261202f"></script>
+<script src="auth-guard.js?v=20261202f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

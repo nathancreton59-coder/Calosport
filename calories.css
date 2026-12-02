@@ -15,6 +15,13 @@
 
 *{ box-sizing: border-box; }
 
+/* Zones cliquables devenues de vrais boutons : on retire l'apparence par défaut du navigateur
+   (:where = aucune priorité, les règles de la page s'appliquent par-dessus) */
+:where(button.btn-reset){ font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+:where(button.btn-block){ display: block; width: 100%; }
+:where(button):focus-visible{ outline: 2px solid var(--lime); outline-offset: 2px; }
+
+
 /* ---------- mode clair ---------- */
 :root[data-theme="light"]{
   /* Style Nature — version claire (crème, vert forêt, terracotta) */
@@ -85,7 +92,7 @@ body{ display:flex; min-height:100vh; }
 .page-header .date{ font-size:13px; color:var(--text-muted); margin-top:8px; text-transform:capitalize; }
 .add-meal-header-btn{
   display:flex; align-items:center; gap:8px; background: var(--flame); color: var(--on-accent);
-  border:none; border-radius:13px; padding:12px 18px; font-family:'Work Sans'; font-weight:700; font-size:13.5px; cursor:pointer;
+  border:none; border-radius:999px; padding:12px 18px; font-family:'Work Sans'; font-weight:700; font-size:13.5px; cursor:pointer;
 }
 
 .section-title{
@@ -384,7 +391,7 @@ body{ display:flex; min-height:100vh; }
 .suggest-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
 .suggest-btn{
   border:none; background: var(--lime); color: var(--on-accent); font-family:'Work Sans'; font-weight:700;
-  font-size:13px; padding:11px 18px; border-radius:13px; cursor:pointer; white-space:nowrap; flex-shrink:0;
+  font-size:13px; padding:11px 18px; border-radius:999px; cursor:pointer; white-space:nowrap; flex-shrink:0;
 }
 .suggest-remaining{
   display:flex; gap:16px; flex-wrap:wrap; margin-top:16px; padding:14px; background: var(--surface-2);
@@ -430,4 +437,12 @@ body{ display:flex; min-height:100vh; }
   .big-ring{ align-self:center; }
   .ring-footer{ width:100%; }
   .ring-footer .item .v{ white-space:nowrap; }
+}
+
+/* Écrans tactiles : zones de toucher d'au moins 44 px (recommandation Apple / Google).
+   :where = aucune priorité, une règle de la page peut toujours préciser. */
+@media (pointer: coarse){
+  :where(button, select, input[type="range"]){ min-height: 44px; }
+  :where(button:not(.btn-block)){ min-width: 44px; }
+  :where(a[href]:not(p a, li a, .bottom-nav a, .sidebar a)){ display: inline-flex; align-items: center; min-height: 44px; }
 }
