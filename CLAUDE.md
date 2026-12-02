@@ -47,17 +47,14 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 ## Tests : simulation d'utilisateurs
 
 - Dossier `tests/simulation/` (voir son README) : fait tourner le vrai code dans un navigateur automatique avec une fausse base Supabase (aucun compte réel). 1 060 profils (14 types × 9 appareils), `SCALE=10` pour 10 600. ≈ 4,7 s par profil avec 4 processeurs (1 060 ≈ 1 h 25 ; 10 600 ≈ 14 h). Reprend où elle s'est arrêtée. Résumé : `node tests/simulation/resume.js`. Consomme peu de tokens : la simulation tourne seule, ne lire que le résumé.
-- Rapport de la nuit du 1er au 2 déc. 2026 : https://claude.ai/artifact/SrwWqEQV73vBsY4qNR5a3o (67 profils « débutant » parcourus avant un redémarrage du serveur ; calcul des objectifs vérifié sur les 1 060).
+- Rapport : https://claude.ai/artifact/SrwWqEQV73vBsY4qNR5a3o (1 060 profils parcourus le 2 déc. 2026, 1 h 29 ; calcul des objectifs vérifié sur les 1 060).
 
 ## Reste à faire (état au 2 déc. 2026)
 
 **À corriger en priorité (trouvé par la simulation, voir le rapport)**
 - Calcul des objectifs (`nutrition-calc.js`, onboarding, objectifs) : protéines et lipides calculés sur le poids total → pour les personnes en surpoids, ils dépassent l'objectif calorique et les glucides tombent à 0 g (27 profils sur 1 060), glucides < 50 g pour 14 %. Proposé : protéines/lipides sur le poids visé (ou poids « sain » si IMC > 30) avec plafond, plancher de 100 g de glucides, déficit en % (15-20 %) au lieu de 550 kcal fixes, plancher 1 200 kcal femmes / 1 500 hommes, pas de sèche avant 18 ans ni si IMC < 18,5, prise de masse limitée à « propre » avant 18 ans, alerte si objectif > 4 500 kcal.
-- Dates en UTC : 21 endroits utilisent `toISOString().slice(0, 10)` pour « aujourd'hui » (index, progress, calories…) → entre minuit et 1 h (2 h en été), les saisies sont rangées sur la veille. Utiliser la date locale.
-- Page Nutrition : débordement horizontal d'environ 155 px sur tablette (≈ 820 px) à cause des cartes `.suggest-card` (« Que manger ? ») ; `objectifs.html` `.preview-card` déborde de 10 px.
-- `library.html` : `value="${item.name}"` sans échappement → un nom avec guillemet est coupé à la modification. Noms affichés sans échappement aussi dans `calories.html` (favoris, liste du jour).
 - Accessibilité : nombreux `div` cliquables au lieu de boutons, boutons icône sans `aria-label`, zones de toucher < 30 px (« × » des rappels, « Ajouter », « Planifier », suppression d'exercice). Créer un exercice libre dans une séance déclenche une alerte au lieu de proposer de le créer. Remplacer `alert/confirm` par des fenêtres de l'appli.
-- Relancer la simulation sur les 1 060 profils (seuls les « débutants » ont été parcourus), puis 10 600 avant une publication sur les stores.
+- Relancer la simulation sur 10 600 profils avant une publication sur les stores.
 
 **Décidé, pas encore fait**
 - Restylisation : Nathan aime la **piste F Nature** (prototype envoyé le 1er déc.), à appliquer plus tard, sur une branche, à toute l'appli (en profiter pour l'accessibilité). 20 pistes sur le canevas https://claude.ai/artifact/C3rKwVo1rzL86Q131ZNQHF.
@@ -68,6 +65,6 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - Tester les notifications sur un vrai téléphone (Android et iPhone).
 - Mots de passe : 12 caractères + minuscule/majuscule/chiffre/symbole déjà réglés dans Supabase ; la protection contre les mots de passe piratés demande l'offre Pro (non activée).
 
-**Fait récemment** : PWA + notifications, version mobile forcée, accueil compact (bouton « + », bloc Aujourd'hui, blocs au choix), eau en quantité libre, connexion Google (fonctionne), 505 aliments communs + recherche sans accents, règles de mot de passe alignées sur Supabase, nom « Calosport » partout, comptes sans profil traités, registre RGPD, fonctions SECURITY DEFINER vérifiées.
+**Fait récemment** : corrections du 2 déc. (dates en heure locale via `localISODate()` dans `auth-guard.js`, noms protégés dans Bibliothèques/Nutrition, débordements tablette Nutrition/Objectifs/Calendrier, identifiants uniques dans la simulation : la « séance en double » venait du générateur de test), PWA + notifications, version mobile forcée, accueil compact (bouton « + », bloc Aujourd'hui, blocs au choix), eau en quantité libre, connexion Google (fonctionne), 505 aliments communs + recherche sans accents, règles de mot de passe alignées sur Supabase, nom « Calosport » partout, comptes sans profil traités, registre RGPD, fonctions SECURITY DEFINER vérifiées.
 
 **Abandonné / annulé** : Apple Health / Google Fit (probablement), score Lift Off, photo IA des repas, suivi nutritionnel détaillé.
