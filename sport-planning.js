@@ -293,11 +293,11 @@ function addExoRow(){
       <select class="exo-select" onchange="onExoSelectChange(this)">${exerciseSelectOptionsHtml()}</select>
       <input type="text" class="exo-custom-input" placeholder="Nom du nouvel exercice" onchange="refreshExoLastLines()">
       <button type="button" class="exo-fav" onclick="toggleFavoriteExercise(this)" title="Ajouter aux favoris">☆</button>
-      <button type="button" class="exo-remove" onclick="removeExoRow('${id}')">
+      <button aria-label="Retirer cet exercice" type="button" class="exo-remove" onclick="removeExoRow('${id}')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <button type="button" class="exo-last btn-reset btn-block" onclick="openExerciseHistory(this.dataset.name)"></button>
+    <button aria-label="Voir l'historique de cet exercice" type="button" class="exo-last btn-reset btn-block" onclick="openExerciseHistory(this.dataset.name)"></button>
     <button type="button" class="exo-config-toggle btn-reset btn-block" onclick="toggleExoConfig('${id}')">
       <span id="exo-summary-${id}">3 séries efficaces · 90s repos</span>
       <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -513,7 +513,7 @@ function renderPlannedSetRows(id, isWarmup){
       ${(!isWarmup && i > 0)
         ? `<button type="button" class="dropset-toggle ${s.noRestBefore ? "active" : ""}" title="Dropset : enchaîner cette série sans repos après la précédente" onclick="toggleDropset('${id}', ${i})">⚡</button>`
         : `<div></div>`}
-      <button type="button" class="ecp-set-remove" onclick="removePlannedSet('${id}', ${isWarmup}, ${i})">
+      <button aria-label="Retirer cette série" type="button" class="ecp-set-remove" onclick="removePlannedSet('${id}', ${isWarmup}, ${i})">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>`;
     container.appendChild(row);
