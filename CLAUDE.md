@@ -48,6 +48,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 ## Tests : simulation d'utilisateurs
 
 - Dossier `tests/simulation/` (voir son README) : fait tourner le vrai code dans un navigateur automatique avec une fausse base Supabase (aucun compte réel). 1 060 profils (14 types × 9 appareils), `SCALE=10` pour 10 600. ≈ 4,7 s par profil avec 4 processeurs (1 060 ≈ 1 h 25 ; 10 600 ≈ 14 h). Reprend où elle s'est arrêtée. Résumé : `node tests/simulation/resume.js`. Consomme peu de tokens : la simulation tourne seule, ne lire que le résumé.
+- Tuto : `node tests/simulation/tuto-check.js` (serveur local sur le port 8765) vérifie chaque bulle sur les 9 appareils (cadre sur l'élément, bulle visible, élément non caché) ; à relancer après toute modification du tuto ou des pages qu'il montre (252 contrôles OK le 3 déc.).
 - Rapport : https://claude.ai/artifact/SrwWqEQV73vBsY4qNR5a3o (1 060 profils parcourus le 2 déc. 2026, 1 h 29 ; calcul des objectifs vérifié sur les 1 060).
 
 ## Reste à faire (état au 2 déc. 2026)
