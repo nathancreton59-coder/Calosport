@@ -53,7 +53,8 @@
     document.head.appendChild(st);
   }
 
-  function clear(){ document.querySelectorAll(".tuto-intro, .tuto-spot, .tuto-bubble, .tuto-block").forEach(e => e.remove()); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); document.removeEventListener("keydown", onKey); }
+  let follow = null;   // recalage régulier : la page peut encore bouger (polices, données qui arrivent)
+  function clear(){ clearInterval(follow); follow = null; document.querySelectorAll(".tuto-intro, .tuto-spot, .tuto-bubble, .tuto-block").forEach(e => e.remove()); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); document.removeEventListener("keydown", onKey); }
   function onKey(e){ if (e.key === "Escape") finish(); }
 
   // Enregistre « tuto vu » sur le compte (et en local si la colonne n'existe pas encore)
@@ -119,6 +120,7 @@
 
   // Attend que l'élément apparaisse (la page charge ses données), sinon passe à la suite
   function showStep(n, tries = 0){
+    if (tries === 0 && document.fonts && document.fonts.status !== "loaded"){ document.fonts.ready.then(() => showStep(n, 1)); return; }
     const st = STEPS[n], el = document.querySelector(st.sel);
     if (!visible(el)){
       if (tries < 25){ setTimeout(() => showStep(n, tries + 1), 120); return; }
@@ -147,6 +149,7 @@
     window.addEventListener("scroll", place, true);
     document.addEventListener("keydown", onKey);
     place();
+    follow = setInterval(place, 200);
     bubble.querySelector(".tuto-next").focus({ preventScroll: true });
   }
 
