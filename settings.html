@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="settings.css?v=20261202h">
+<link rel="stylesheet" href="settings.css?v=20261203b">
 </head>
 <body>
 
@@ -245,6 +245,9 @@
           </div>
         </div>
         <div class="settings-note">"Auto" suit le réglage clair/sombre de ton appareil.</div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="restartTuto()">
+          <div class="settings-row-body"><div class="settings-row-label">Revoir le tuto</div><div class="settings-row-sub">La présentation de l'appli, comme à l'inscription</div></div>
+        </button>
         <div class="settings-row">
           <div class="settings-row-body">
             <div class="settings-row-label">Affichage sur cet appareil</div>
@@ -447,10 +450,11 @@
   </div>
 </div>
 
-<script src="config.js?v=20261202h"></script>
-<script src="pwa.js?v=20261202h"></script>
-<script src="legal-texts.js?v=20261202h"></script>
-<script src="auth-guard.js?v=20261202h"></script>
+<script src="config.js?v=20261203b"></script>
+<script src="pwa.js?v=20261203b"></script>
+<script src="legal-texts.js?v=20261203b"></script>
+<script src="auth-guard.js?v=20261203b"></script>
+<script src="tuto.js?v=20261203b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

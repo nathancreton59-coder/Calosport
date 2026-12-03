@@ -37,7 +37,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Créer et sécuriser le compte, permettre la connexion, gérer la suppression du compte |
 | **Base légale** | Exécution du contrat (conditions d'utilisation acceptées à l'inscription) |
 | **Personnes concernées** | Utilisateurs de 15 ans et plus |
-| **Données** | Adresse e-mail, mot de passe (haché, illisible), prénom, pseudo facultatif, dates d'acceptation des conditions et de l'accord santé ; pour une connexion Google : nom, e-mail et photo de profil transmis par Google (pas de mot de passe) |
+| **Données** | Adresse e-mail, mot de passe (haché, illisible), prénom, pseudo facultatif, dates d'acceptation des conditions et de l'accord santé, date à laquelle le tuto de présentation a été vu ; pour une connexion Google : nom, e-mail et photo de profil transmis par Google (pas de mot de passe) |
 | **Destinataires** | L'éditeur (accès technique), Supabase (sous-traitant) ; Google pour les personnes qui choisissent de se connecter avec Google |
 | **Transferts hors UE** | Non (hébergement en Irlande) ; Supabase étant américaine, un accès depuis les États-Unis reste possible dans le cadre des clauses contractuelles types |
 | **Durée de conservation** | Tant que le compte existe ; suppression possible à tout moment par l'utilisateur ; un compte inactif depuis 2 ans peut être supprimé |

@@ -1,0 +1,199 @@
+// Tuto des nouveaux inscrits : quelques écrans de présentation, puis des bulles
+// posées sur les vrais éléments de l'appli, d'une page à l'autre.
+// Vu une fois par compte (profiles.tutorial_done_at), relançable depuis Réglages → « Revoir le tuto ».
+// L'étape en cours est gardée dans sessionStorage pour passer d'une page à l'autre.
+
+(function(){
+  const KEY = "calosport-tuto";        // étape en cours (sessionStorage)
+  const INTRO = [
+    { icon: "🌿", title: "Bienvenue sur Calosport", text: "Ton carnet pour suivre ce que tu manges, tes séances de sport et tes progrès, au même endroit." },
+    { icon: "🍽️", title: "Nutrition", text: "Note tes repas en quelques secondes : recherche d'aliments, code-barres, repas favoris. Tes calories et macros se calculent toutes seules." },
+    { icon: "🏋️", title: "Sport", text: "Prépare tes séances ou pars d'un programme tout prêt, puis suis-les en direct : séries, repos, records." },
+    { icon: "📈", title: "Progrès et amis", text: "Poids, mensurations, photos, niveau… et tes amis pour se motiver ensemble. On fait le tour ?" },
+  ];
+  const STEPS = [
+    { page: "index.html",     sel: ".quick-fab",        title: "Le bouton « + »", text: "Ajoute un repas, de l'eau, ton poids ou une séance depuis n'importe où." },
+    { page: "index.html",     sel: ".today-card",       title: "Aujourd'hui", text: "Ton résumé du jour : calories restantes, séance prévue et petites habitudes." },
+    { page: "calories.html",  sel: ".suggest-btn",      title: "Que manger ?", text: "Pas d'idée ? L'appli te propose des repas qui rentrent dans ce qu'il te reste pour la journée." },
+    { page: "sport.html",     sel: ".goal-btn",         title: "Nouvelle séance", text: "Crée ta séance, puis lance-la en direct : l'appli compte tes séries et ton temps de repos." },
+    { page: "sport.html",     sel: ".programs-btn",     title: "Programmes", text: "Pas envie de tout préparer ? Prends une séance toute prête en un clic." },
+    { page: "objectifs.html", sel: ".page-head",        title: "Objectifs", text: "Ton poids, ton activité et ton objectif (sèche, maintien, prise de masse) : tes calories et macros sont recalculées ici." },
+    { page: "social.html",    sel: "#social-tab-amis",  title: "Amis", text: "Ajoute tes amis pour voir leurs séances, réagir et vous comparer au classement de la semaine." },
+  ];
+
+  const here = () => (location.pathname.split("/").pop() || "index.html");
+  const getStep = () => { try { const v = sessionStorage.getItem(KEY); return v === null ? null : v; } catch(e){ return null; } };
+  const setStep = (v) => { try { v === null ? sessionStorage.removeItem(KEY) : sessionStorage.setItem(KEY, String(v)); } catch(e){} };
+
+  // ---------- Styles (injectés : le tuto sert sur plusieurs pages) ----------
+  function injectStyles(){
+    if (document.getElementById("tuto-style")) return;
+    const st = document.createElement("style");
+    st.id = "tuto-style";
+    st.textContent = `
+      .tuto-intro{ position:fixed; inset:0; z-index:9000; background: var(--overlay, rgba(10,14,11,.7)); display:flex; align-items:center; justify-content:center; padding:16px; }
+      .tuto-card{ background: var(--surface, #F8F4EB); color: var(--text, #20291F); border:1px solid var(--line, #DDD3BF); border-radius:24px; max-width:400px; width:100%; padding:28px 24px 20px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+      .tuto-icon{ font-size:44px; line-height:1; margin-bottom:12px; }
+      .tuto-card h2{ font-family:'Fraunces', serif; font-size:24px; margin:0 0 10px; }
+      .tuto-card p{ color: var(--text-muted, #555D4E); font-size:15px; line-height:1.5; margin:0 0 20px; }
+      .tuto-dots{ display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
+      .tuto-dots span{ width:8px; height:8px; border-radius:50%; background: var(--line, #DDD3BF); }
+      .tuto-dots span.on{ background: var(--lime, #2F5A3E); width:20px; border-radius:4px; }
+      .tuto-actions{ display:flex; gap:10px; justify-content:space-between; align-items:center; }
+      .tuto-skip{ font:inherit; background:none; border:0; color: var(--text-muted, #555D4E); text-decoration:underline; cursor:pointer; padding:10px 6px; min-height:44px; }
+      .tuto-next{ font:inherit; font-weight:700; background: var(--lime, #2F5A3E); color: var(--on-accent, #F5F0E4); border:0; border-radius:999px; padding:12px 22px; min-height:44px; cursor:pointer; }
+      .tuto-next:focus-visible, .tuto-skip:focus-visible{ outline:2px solid var(--lime, #2F5A3E); outline-offset:2px; }
+      .tuto-spot{ position:fixed; z-index:9000; border-radius:16px; box-shadow:0 0 0 9999px var(--overlay, rgba(10,14,11,.7)); outline:3px solid var(--gold, #E9C46A); pointer-events:none; transition: all .2s ease; }
+      .tuto-block{ position:fixed; inset:0; z-index:8999; }
+      .tuto-bubble{ position:fixed; z-index:9001; background: var(--surface, #F8F4EB); color: var(--text, #20291F); border:1px solid var(--line, #DDD3BF); border-radius:18px; padding:16px 16px 10px; width:min(320px, calc(100vw - 32px)); box-shadow:0 12px 40px rgba(0,0,0,.3); }
+      .tuto-bubble h3{ font-family:'Fraunces', serif; font-size:18px; margin:0 0 6px; }
+      .tuto-bubble p{ font-size:14px; line-height:1.45; color: var(--text-muted, #555D4E); margin:0 0 8px; }
+      .tuto-count{ font-size:12px; color: var(--text-muted, #555D4E); }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function clear(){ document.querySelectorAll(".tuto-intro, .tuto-spot, .tuto-bubble, .tuto-block").forEach(e => e.remove()); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); document.removeEventListener("keydown", onKey); }
+  function onKey(e){ if (e.key === "Escape") finish(); }
+
+  // Enregistre « tuto vu » sur le compte (et en local si la colonne n'existe pas encore)
+  async function markDone(){
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+      try { localStorage.setItem("calosport-tuto-done-" + session.user.id, "1"); } catch(e){}
+      await supabaseClient.from("profiles").update({ tutorial_done_at: new Date().toISOString() }).eq("id", session.user.id);
+    } catch(e){}
+  }
+  function finish(){ clear(); setStep(null); markDone(); }
+
+  // ---------- Écrans de présentation ----------
+  function showIntro(i = 0){
+    clear(); injectStyles();
+    const s = INTRO[i], last = i === INTRO.length - 1;
+    const wrap = document.createElement("div");
+    wrap.className = "tuto-intro";
+    wrap.innerHTML = `
+      <div class="tuto-card" role="dialog" aria-modal="true" aria-labelledby="tuto-title">
+        <div class="tuto-icon" aria-hidden="true">${s.icon}</div>
+        <h2 id="tuto-title">${s.title}</h2>
+        <p>${s.text}</p>
+        <div class="tuto-dots" aria-hidden="true">${INTRO.map((_, k) => `<span class="${k === i ? "on" : ""}"></span>`).join("")}</div>
+        <div class="tuto-actions">
+          <button type="button" class="tuto-skip">Passer</button>
+          <button type="button" class="tuto-next">${last ? "Faire le tour" : "Suivant"}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector(".tuto-skip").onclick = finish;
+    wrap.querySelector(".tuto-next").onclick = () => last ? goStep(0) : showIntro(i + 1);
+    document.addEventListener("keydown", onKey);
+    wrap.querySelector(".tuto-next").focus();
+  }
+
+  // ---------- Bulles ----------
+  let target = null, spot = null, bubble = null;
+  function place(){
+    if (!target || !spot || !bubble) return;
+    // « Version mobile forcée » (pwa.js) zoome toute la page : on ramène les mesures à l'échelle de la page
+    const z = parseFloat(document.documentElement.style.zoom) || 1;
+    const b = target.getBoundingClientRect(), pad = 6;
+    const r = { left: b.left / z, top: b.top / z, width: b.width / z, height: b.height / z, bottom: b.bottom / z };
+    Object.assign(spot.style, { left: (r.left - pad) + "px", top: (r.top - pad) + "px", width: (r.width + pad * 2) + "px", height: (r.height + pad * 2) + "px" });
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight, vw = innerWidth / z, vh = innerHeight / z;
+    let top = r.bottom + 14;
+    if (top + bh > vh - 8) top = Math.max(8, r.top - bh - 14);   // pas de place dessous : au-dessus
+    let left = Math.min(Math.max(16, r.left + r.width / 2 - bw / 2), vw - bw - 16);
+    Object.assign(bubble.style, { top: top + "px", left: left + "px" });
+  }
+
+  // Élément visible ? (certains n'existent qu'en version ordinateur ou mobile)
+  const visible = (el) => el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden";
+
+  function goStep(n){
+    if (n >= STEPS.length){ showEnd(); return; }
+    setStep(n);
+    if (STEPS[n].page !== here()){ location.href = STEPS[n].page; return; }
+    showStep(n);
+  }
+
+  // Attend que l'élément apparaisse (la page charge ses données), sinon passe à la suite
+  function showStep(n, tries = 0){
+    const st = STEPS[n], el = document.querySelector(st.sel);
+    if (!visible(el)){
+      if (tries < 25){ setTimeout(() => showStep(n, tries + 1), 120); return; }
+      goStep(n + 1); return;
+    }
+    clear(); injectStyles();
+    target = el;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    const block = document.createElement("div"); block.className = "tuto-block";   // empêche les clics à côté pendant le tour
+    spot = document.createElement("div"); spot.className = "tuto-spot";
+    bubble = document.createElement("div"); bubble.className = "tuto-bubble";
+    bubble.setAttribute("role", "dialog"); bubble.setAttribute("aria-labelledby", "tuto-b-title");
+    const last = n === STEPS.length - 1;
+    bubble.innerHTML = `
+      <h3 id="tuto-b-title">${st.title}</h3>
+      <p>${st.text}</p>
+      <div class="tuto-actions">
+        <button type="button" class="tuto-skip">Passer</button>
+        <span class="tuto-count">${n + 1} / ${STEPS.length}</span>
+        <button type="button" class="tuto-next">${last ? "Terminer" : "Suivant"}</button>
+      </div>`;
+    document.body.append(block, spot, bubble);
+    bubble.querySelector(".tuto-skip").onclick = finish;
+    bubble.querySelector(".tuto-next").onclick = () => goStep(n + 1);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    document.addEventListener("keydown", onKey);
+    place();
+    bubble.querySelector(".tuto-next").focus({ preventScroll: true });
+  }
+
+  function showEnd(){
+    if (here() !== "index.html"){ setStep("end"); location.href = "index.html"; return; }
+    clear(); injectStyles(); setStep(null); markDone();
+    const wrap = document.createElement("div");
+    wrap.className = "tuto-intro";
+    wrap.innerHTML = `
+      <div class="tuto-card" role="dialog" aria-modal="true" aria-labelledby="tuto-title">
+        <div class="tuto-icon" aria-hidden="true">🎉</div>
+        <h2 id="tuto-title">C'est parti !</h2>
+        <p>Tu connais l'essentiel. Tu pourras revoir ce tuto à tout moment dans Réglages.</p>
+        <div class="tuto-actions" style="justify-content:center;"><button type="button" class="tuto-next">Commencer</button></div>
+      </div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector(".tuto-next").onclick = clear;
+    document.addEventListener("keydown", onKey);
+    wrap.querySelector(".tuto-next").focus();
+  }
+
+  // ---------- Démarrage ----------
+  // Relancer depuis Réglages
+  window.restartTuto = function(){ setStep("intro"); location.href = "index.html"; };
+
+  async function start(){
+    const step = getStep();
+    if (step === "intro"){ if (here() === "index.html") showIntro(0); return; }
+    if (step === "end"){ showEnd(); return; }
+    if (step !== null){
+      const n = parseInt(step, 10);
+      if (!isNaN(n) && STEPS[n]){ STEPS[n].page === here() ? showStep(n) : setStep(null); }
+      return;
+    }
+    // Première visite de l'accueil : le compte a-t-il déjà vu le tuto ?
+    if (here() !== "index.html") return;
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+      try { if (localStorage.getItem("calosport-tuto-done-" + session.user.id)) return; } catch(e){}
+      const { data, error } = await supabaseClient.from("profiles").select("onboarding_completed, tutorial_done_at").eq("id", session.user.id).single();
+      if (error || !data || !data.onboarding_completed || data.tutorial_done_at) return;
+      showIntro(0);
+    } catch(e){}
+  }
+
+  // Laisser la page se charger (et auth-guard rediriger si besoin) avant d'afficher quoi que ce soit
+  const go = () => setTimeout(start, 600);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();

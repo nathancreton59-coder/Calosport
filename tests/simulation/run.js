@@ -138,6 +138,28 @@ async function targeted(page, p, url, rec){
   } catch (e) { rec("parcours", url, "Étape impossible : " + e.message.split("\n")[0].slice(0, 140)); }
 }
 
+// Tuto : les profils « nouveau » font le tour complet (une fois), les autres cliquent sur « Passer ».
+async function handleTuto(page, p, url, rec){
+  const sel = ".tuto-intro, .tuto-bubble";
+  if (!await page.waitForSelector(sel, { timeout: 2000 }).then(() => true).catch(() => false)) return;
+  if (p.type === "nouveau" && !p.__tutoDone){
+    p.__tutoDone = true;
+    let ok = false;
+    for (let i = 0; i < 25; i++){
+      if (await page.locator("#tuto-title", { hasText: "C'est parti" }).count()){ ok = true; break; }
+      await page.locator(".tuto-next").first().click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(400);
+      await page.waitForSelector(sel, { timeout: 4000 }).catch(() => {});
+    }
+    if (!ok) rec("tuto", url, `Tour incomplet (bloqué sur ${page.url().split("/").pop()})`);
+    await page.locator(".tuto-next").first().click({ timeout: 2000 }).catch(() => {});
+    if (!page.url().includes(url)){ await page.goto(BASE + url, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(700); }
+  } else {
+    await page.locator(".tuto-skip").first().click({ timeout: 2000 }).catch(() => {});
+  }
+  if (await page.locator(sel).count()) rec("tuto", url, "Le tuto ne se ferme pas");
+}
+
 async function runPersona(browser, p){
   const findings = [];
   const rec = (kind, page, msg, soft = false, extra = {}) => findings.push({ kind, page, msg, soft, type: p.type, device: p.device.key, idx: p.idx, ...("persona" in extra ? { persona: { sex: p.sex, age: p.age, height: p.height, weight: p.weight, goal: p.goal, act: p.act, bmi: p.bmi } } : {}) });
@@ -164,6 +186,7 @@ async function runPersona(browser, p){
     const t0 = Date.now();
     await page.goto(BASE + url, { waitUntil: "load", timeout: 20000 }).catch(e => rec("chargement", url, e.message.slice(0, 100)));
     await page.waitForTimeout(700);
+    await handleTuto(page, p, url, rec);
     const loadMs = Date.now() - t0;
     if (loadMs > 3500) rec("lenteur", url, `Page affichée en ${(loadMs / 1000).toFixed(1)} s`, true);
     const landed = await pageChecks(page, p, url, rec);
