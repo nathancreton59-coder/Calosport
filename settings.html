@@ -370,13 +370,17 @@
 <div class="modal-overlay" id="password-overlay">
   <div class="modal-sheet">
     <div class="modal-title">Modifier mon mot de passe</div>
+    <div class="field" id="current-password-field">
+      <label for="current-password-input">Mot de passe actuel</label>
+      <input type="password" id="current-password-input" autocomplete="current-password">
+    </div>
     <div class="field">
-      <label>Nouveau mot de passe</label>
+      <label for="new-password-input">Nouveau mot de passe</label>
       <input type="password" id="new-password-input" autocomplete="new-password">
       <div class="field-hint" id="new-password-hint"></div>
     </div>
     <div class="field">
-      <label>Confirmer le mot de passe</label>
+      <label for="confirm-password-input">Confirmer le nouveau mot de passe</label>
       <input type="password" id="confirm-password-input" autocomplete="new-password">
     </div>
     <div class="modal-actions">
@@ -490,7 +494,14 @@
   }
 
   // ---------- mot de passe ----------
-  function openPasswordModal(){
+  // Compte créé avec Google : pas encore de mot de passe, donc rien à vérifier
+  let passwordUser = null;
+  async function openPasswordModal(){
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    passwordUser = user;
+    const hasPassword = !!(user && (user.identities || []).some(i => i.provider === "email"));
+    document.getElementById("current-password-field").style.display = hasPassword ? "" : "none";
+    document.getElementById("current-password-input").value = "";
     document.getElementById("new-password-input").value = "";
     document.getElementById("confirm-password-input").value = "";
     document.getElementById("password-msg").textContent = "";
@@ -501,6 +512,7 @@
     const pass = document.getElementById("new-password-input").value;
     const confirm = document.getElementById("confirm-password-input").value;
     const msg = document.getElementById("password-msg");
+    msg.textContent = "";
     const pwProblem = passwordProblem(pass);
     if (pwProblem){
       msg.textContent = pwProblem;
@@ -512,6 +524,28 @@
       msg.className = "modal-msg";
       return;
     }
+    // Vérifier le mot de passe actuel (s'il y en a un)
+    const needCurrent = document.getElementById("current-password-field").style.display !== "none";
+    if (needCurrent){
+      const current = document.getElementById("current-password-input").value;
+      if (!current){
+        msg.textContent = "Indique ton mot de passe actuel.";
+        msg.className = "modal-msg";
+        return;
+      }
+      if (current === pass){
+        msg.textContent = "Le nouveau mot de passe doit être différent de l'actuel.";
+        msg.className = "modal-msg";
+        return;
+      }
+      const { error: checkError } = await supabaseClient.auth.signInWithPassword({ email: passwordUser && passwordUser.email, password: current });
+      if (checkError){
+        msg.textContent = "Mot de passe actuel incorrect.";
+        msg.className = "modal-msg";
+        return;
+      }
+    }
+    if (!await appConfirm("Changer ton mot de passe ? Tu devras utiliser le nouveau à ta prochaine connexion, sur tous tes appareils.", { ok: "Changer" })) return;
     const { error } = await supabaseClient.auth.updateUser({ password: pass });
     if (error){
       msg.textContent = "Erreur : " + passwordErrorMessage(error);
