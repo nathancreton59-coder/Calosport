@@ -242,3 +242,6 @@ body{ display:flex; min-height:100vh; }
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Textes saisis très longs (recherche, commentaires) : on coupe le mot plutôt que de faire déborder la page */
+.search-msg, .comment-row, .empty-state{ overflow-wrap:anywhere; }

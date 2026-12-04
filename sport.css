@@ -693,6 +693,12 @@ body{ display:flex; min-height:100vh; }
   .main-inner{ max-width:none; }
   .bottom-nav{ display:flex; }
 }
+/* Très petit écran (Galaxy Fold plié…) : la liste des exercices prend toute la ligne, assez haute pour le doigt */
+@media (max-width: 400px){
+  .exo-row-top{ flex-wrap:wrap; }
+  .exo-row select.exo-select{ flex:1 1 100%; order:-1; min-height:44px; font-size:14px; }
+  .exo-row .exo-custom-input{ flex:1 1 100%; order:-1; min-height:44px; }
+}
 /* ---------- semaine de decharge ---------- */
 .deload-toggle-row{
   display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:12.5px;
