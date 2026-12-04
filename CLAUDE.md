@@ -54,8 +54,8 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 ## Reste à faire (état au 3 déc. 2026)
 
 **À corriger en priorité (trouvé par la simulation, voir le rapport)**
-- Accessibilité : il reste 1-2 éléments créés en JS dans Nutrition/Sport sans bouton ou sans étiquette, et la liste « Choisir un exercice » est petite sur Galaxy Fold plié.
-- Relancer la simulation sur 10 600 profils avant une publication sur les stores.
+- Rien de bloquant. Simulation 10 600 profils faite le 4 déc. (rapport https://claude.ai/artifact/KhqsNtgD8BKLQmHqemJFJ6) ; ses 4 points corrigés le même jour (étiquettes Nutrition/Sport, liste d'exercices sur Galaxy Fold, clic pendant le chargement de l'accueil/onboarding, débordement Social). La relancer avant une publication sur les stores si de gros changements ont eu lieu.
+- Simulation longue : les tâches de fond sont coupées à 2 h ; lancer `run.js` avec `timeout -s KILL 6900` et relancer, sinon les profils en cours au moment de la coupure sont marqués « faits » à tort (erreurs « robot … has been closed » à retirer de `done.txt`).
 
 **Décidé, pas encore fait**
 - Gagner de l'argent (rien de mis en place) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
