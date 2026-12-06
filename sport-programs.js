@@ -151,8 +151,7 @@ function applyProgramDay(pi, di){
     } else {
       // Absent de la bibliothèque : il y sera ajouté à l'enregistrement de la séance
       select.value = "__custom__";
-      customInput.style.display = "block";
-      customInput.value = def.name;
+      setCustomExo(row, true, def.name, def.group);
       row.dataset.muscle = def.group;
     }
     const plan = plannedSetsByRow[id];

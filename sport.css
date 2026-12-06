@@ -319,7 +319,7 @@ body{ display:flex; min-height:100vh; }
   display:flex; flex-direction:column; gap:8px;
   background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px; margin-bottom:8px;
 }
-.exo-row-top{ display:flex; gap:8px; align-items:center; }
+.exo-row-top{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .exo-row-bottom{ display:flex; gap:8px; align-items:center; }
 .exo-row input{
   background: var(--bg); border:1px solid var(--line); border-radius:10px;
@@ -329,7 +329,12 @@ body{ display:flex; min-height:100vh; }
   flex:1; min-width:0; background: var(--bg); border:1px solid var(--line); border-radius:10px;
   padding:9px; font-size:12.5px; color:var(--text); font-family:'Work Sans';
 }
-.exo-row .exo-custom-input{ flex:1; min-width:0; display:none; }
+.exo-row .exo-custom-input{ flex:1 1 100%; order:5; min-width:0; display:none; }
+/* Nouvel exercice : choix du muscle travaillé (sous le nom) */
+.exo-row select.exo-muscle-select{
+  flex:1 1 100%; order:6; min-width:0; display:none; background: var(--bg); border:1px solid var(--line); border-radius:10px;
+  padding:9px; font-size:12.5px; color:var(--text); font-family:'Work Sans';
+}
 .exo-row .exo-sets-input, .exo-row .exo-reps-input, .exo-row .exo-rest-input{ width:100%; text-align:center; }
 .exo-row .exo-mini{ flex:1; text-align:center; }
 .exo-row .exo-mini .u{ font-size:9px; color:var(--text-muted); display:block; margin-bottom:3px; }

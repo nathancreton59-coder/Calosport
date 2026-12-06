@@ -59,6 +59,26 @@ async function toggleFavoriteExercise(btn){
   refreshFavButtons();
 }
 
+// Muscles proposés quand on crée un exercice (mêmes noms que les exercices communs)
+const MUSCLE_GROUPS = ["Pectoraux", "Dos", "Épaules", "Biceps", "Triceps", "Avant-bras", "Abdominaux",
+  "Jambes", "Quadriceps", "Ischios", "Fessiers", "Mollets", "Cardio", "Autre"];
+
+function muscleOptionsHtml(selected){
+  const list = selected && !MUSCLE_GROUPS.includes(selected) ? [selected, ...MUSCLE_GROUPS] : MUSCLE_GROUPS;
+  return `<option value="" disabled ${selected ? "" : "selected"}>Muscle travaillé…</option>` +
+    list.map(m => `<option value="${escHtml(m)}" ${m === selected ? "selected" : ""}>${escHtml(m)}</option>`).join("");
+}
+
+// Affiche (ou cache) le nom et le muscle d'un nouvel exercice dans une ligne
+function setCustomExo(row, show, name, muscle){
+  const input = row.querySelector(".exo-custom-input");
+  const muscleSel = row.querySelector(".exo-muscle-select");
+  input.style.display = show ? "block" : "none";
+  muscleSel.style.display = show ? "block" : "none";
+  if (name !== undefined) input.value = name;
+  if (muscle !== undefined) muscleSel.innerHTML = muscleOptionsHtml(muscle);
+}
+
 function exerciseSelectOptionsHtml(){
   const groups = {};
   EXERCISE_LIBRARY.forEach(ex => {
@@ -204,8 +224,7 @@ async function editWorkout(workoutId){
       select.value = ex.exercise_library_id;
     } else {
       select.value = "__custom__";
-      customInput.style.display = "block";
-      customInput.value = ex.name || "";
+      setCustomExo(row, true, ex.name || "");
     }
 
     const { data: existingSets } = await supabaseClient
@@ -275,8 +294,7 @@ function defaultPlanForRow(){
 function onExoSelectChange(selectEl){
   const row = selectEl.closest(".exo-row");
   delete row.dataset.muscle; // choix manuel : on oublie le groupe musculaire proposé par un programme
-  const customInput = row.querySelector(".exo-custom-input");
-  customInput.style.display = selectEl.value === "__custom__" ? "block" : "none";
+  setCustomExo(row, selectEl.value === "__custom__");
   refreshFavButtons();
 }
 
@@ -291,7 +309,8 @@ function addExoRow(){
     <div class="exo-row-top">
       <input type="checkbox" class="exo-select-check" title="Cocher pour grouper en superset / circuit">
       <select class="exo-select" onchange="onExoSelectChange(this)">${exerciseSelectOptionsHtml()}</select>
-      <input type="text" class="exo-custom-input" placeholder="Nom du nouvel exercice" onchange="refreshExoLastLines()">
+      <input type="text" class="exo-custom-input" placeholder="Nom du nouvel exercice" aria-label="Nom du nouvel exercice" onchange="refreshExoLastLines()">
+      <select class="exo-muscle-select" aria-label="Muscle travaillé">${muscleOptionsHtml("")}</select>
       <button type="button" class="exo-fav" onclick="toggleFavoriteExercise(this)" title="Ajouter aux favoris">☆</button>
       <button aria-label="Retirer cet exercice" type="button" class="exo-remove" onclick="removeExoRow('${id}')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -589,7 +608,7 @@ async function submitWorkout(e){
       if (!exName) continue;
       const { data: newLib, error: libErr } = await supabaseClient
         .from("exercise_library")
-        .insert({ user_id: currentUser.id, name: exName, muscle_group: row.dataset.muscle || "Perso" })
+        .insert({ user_id: currentUser.id, name: exName, muscle_group: row.querySelector(".exo-muscle-select").value || row.dataset.muscle || "Autre" })
         .select().single();
       if (libErr){ alert("Erreur création exercice : " + libErr.message); continue; }
       libraryId = newLib.id;
