@@ -315,7 +315,7 @@ function addExoRow(){
           <button type="button" class="ecp-toggle-visibility" onclick="toggleWarmupVisibility('${id}')" id="warmup-toggle-${id}">Afficher</button>
         </div>
         <div id="warmup-table-${id}" style="display:none;">
-          <div class="ecp-table-head"><div>Série</div><div>Répétitions</div><div>Kg</div><div></div><div></div></div>
+          <div class="ecp-table-head"><div>Série</div><div>Reps</div><div>Kg</div><div></div><div></div></div>
           <div id="warmup-rows-${id}"></div>
           <button type="button" class="ecp-add-set" onclick="addPlannedSet('${id}', true)">+ Ajouter une série d'échauffement</button>
         </div>
@@ -323,7 +323,7 @@ function addExoRow(){
 
       <div class="ecp-section">
         <div class="ecp-section-head"><div class="ecp-section-title">Séries efficaces</div></div>
-        <div class="ecp-table-head"><div>Série</div><div>Répétitions</div><div>Kg</div><div></div><div></div></div>
+        <div class="ecp-table-head"><div>Série</div><div>Reps</div><div>Kg</div><div></div><div></div></div>
         <div id="working-rows-${id}"></div>
         <div class="ecp-hint">⚡ = dropset : la série s'enchaîne sans repos après la précédente</div>
         <button type="button" class="ecp-add-set" onclick="addPlannedSet('${id}', false)">+ Ajouter une série</button>

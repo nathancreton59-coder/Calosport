@@ -192,13 +192,12 @@ body{ display:flex; min-height:100vh; }
 .exo-delete, .history-delete, .exo-edit, .history-edit, .history-duplicate{ width:26px; height:26px; border-radius:8px; }
 .exo-delete:hover, .history-delete:hover{ color: var(--flame); background: var(--flame-dim); }
 .exo-edit:hover, .history-edit:hover, .history-duplicate:hover{ color: var(--volt); background: var(--volt-dim); }
+/* Boutons Dupliquer / Modifier / Supprimer : une rangée en haut à droite, au-dessus du titre (jamais superposés) */
+.hero-actions{ display:flex; justify-content:flex-end; gap:8px; margin:-12px -12px 6px 0; }
 .hero-delete, .hero-edit, .hero-duplicate{
-  position:absolute; top:16px; width:30px; height:30px; border-radius:10px;
-  background: rgba(0,0,0,0.25);
+  width:36px; height:36px; border-radius:12px;
+  background: var(--surface); border:1px solid var(--line);
 }
-.hero-delete{ right:16px; }
-.hero-edit{ right:54px; }
-.hero-duplicate{ right:92px; }
 .hero-delete:hover{ color: var(--flame); background: var(--flame-dim); }
 .hero-edit:hover, .hero-duplicate:hover{ color: var(--volt); background: var(--volt-dim); }
 .history-actions{ display:flex; gap:4px; flex-shrink:0; }
@@ -367,20 +366,20 @@ body{ display:flex; min-height:100vh; }
 .ecp-toggle-visibility{ background:none; border:none; color: var(--volt); font-weight:700; font-size:11.5px; cursor:pointer; font-family:'Work Sans'; }
 
 .ecp-table-head{
-  display:grid; grid-template-columns: 44px 1fr 1fr 26px 26px; gap:8px;
+  display:grid; grid-template-columns: 40px minmax(0,1fr) minmax(0,1fr) 44px 44px; gap:6px;
   font-size:10px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
   padding:0 2px; margin-bottom:6px;
 }
 .ecp-set-row{
-  display:grid; grid-template-columns: 44px 1fr 1fr 26px 26px; gap:8px; align-items:center; margin-bottom:6px;
+  display:grid; grid-template-columns: 40px minmax(0,1fr) minmax(0,1fr) 44px 44px; gap:6px; align-items:center; margin-bottom:6px;
 }
 .ecp-set-num{
-  width:44px; height:34px; border-radius:10px; background: var(--bg); border:1px solid var(--line);
+  width:40px; height:34px; border-radius:10px; background: var(--bg); border:1px solid var(--line);
   display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12.5px; color: var(--text-muted);
 }
 .ecp-set-row input{ width:100%; text-align:center; padding:8px 6px; }
 .ecp-set-remove{
-  background:none; border:none; color: var(--text-muted); cursor:pointer; width:26px; height:26px;
+  background:none; border:none; color: var(--text-muted); cursor:pointer; width:44px; height:44px;
   display:flex; align-items:center; justify-content:center;
 }
 .ecp-add-set{
@@ -425,7 +424,7 @@ body{ display:flex; min-height:100vh; }
 }
 .bcp-btn.primary{ background: var(--volt); border-color: var(--volt); color: var(--on-accent); }
 .dropset-toggle{
-  width:26px; height:26px; border-radius:8px; border:1px solid var(--line); background: var(--bg);
+  width:44px; height:44px; border-radius:8px; border:1px solid var(--line); background: var(--bg);
   font-size:12px; cursor:pointer; padding:0; opacity:.45; filter: grayscale(1);
 }
 .dropset-toggle.active{ opacity:1; filter:none; border-color: var(--flame); background: color-mix(in srgb, var(--flame) 16%, transparent); }
@@ -695,7 +694,7 @@ body{ display:flex; min-height:100vh; }
   .bottom-nav{ display:flex; }
 }
 /* Très petit écran (Galaxy Fold plié…) : la liste des exercices prend toute la ligne, assez haute pour le doigt */
-@media (max-width: 400px){
+@media (max-width: 340px){
   .exo-row-top{ flex-wrap:wrap; }
   .exo-row select.exo-select{ flex:1 1 100%; order:-1; min-height:44px; font-size:14px; }
   .exo-row .exo-custom-input{ flex:1 1 100%; order:-1; min-height:44px; }
@@ -703,7 +702,9 @@ body{ display:flex; min-height:100vh; }
   .modal-overlay{ padding:8px; }
   .modal-sheet{ padding:18px 14px; }
   .exo-row{ padding:8px; }
-  .ecp-table-head, .ecp-set-row{ grid-template-columns: 28px minmax(0,1fr) minmax(0,1fr) auto auto; gap:4px; }
+  .ecp-table-head, .ecp-set-row{ grid-template-columns: 28px minmax(0,1fr) minmax(0,1fr) 44px 44px; gap:4px; }
+  .ecp-table-head > div:first-child{ font-size:0; }
+  .ecp-table-head > div:first-child::after{ content:"N°"; font-size:10px; }
   .ecp-set-num{ width:28px; }
   .ecp-set-row input{ min-height:40px; padding:8px 2px; }
 }

@@ -76,6 +76,7 @@ async function renderTodayWorkout(user){
 
   heroContainer.innerHTML = `
     <div class="workout-hero">
+      <div class="hero-actions">
       <button class="hero-duplicate" onclick="duplicateWorkout('${todays.id}')" title="Dupliquer la séance">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       </button>
@@ -85,6 +86,7 @@ async function renderTodayWorkout(user){
       <button class="hero-delete" onclick="deleteWorkout('${todays.id}')" title="Supprimer la séance">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
       </button>
+      </div>
       <div class="eyebrow">${todays.workout_type || "Séance"}</div>
       <div class="title">${escHtml(todays.name)}</div>
       <div class="meta">${time} · ${todays.duration_min || "?"} min · ${currentWorkoutExercises.length} exercices</div>
