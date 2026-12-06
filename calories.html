@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261204c">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261204c">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261204c">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261206a">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261206a">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261206a">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261204c">
+<link rel="stylesheet" href="calories.css?v=20261206a">
 </head>
 <body>
 
@@ -204,8 +204,8 @@
       </div>
 
       <div class="recipe-header-row">
-        <div class="section-title" style="margin:0;">Mes recettes</div>
-        <button class="recipe-create-btn" onclick="openCreateRecipeModal()">+ Créer depuis les repas du jour</button>
+        <div class="section-title" style="margin:0;">Mes repas</div>
+        <button class="recipe-create-btn" onclick="openCreateRecipeModal()">+ Enregistrer un repas du jour</button>
       </div>
       <div class="card-list" id="recipes-list">
         <div class="empty-state">Chargement…</div>
@@ -364,12 +364,12 @@
 
 <div class="modal-overlay" id="recipe-overlay">
   <div class="modal-sheet">
-    <div class="modal-title">Créer une recette</div>
+    <div class="modal-title">Enregistrer un repas</div>
     <p style="font-size:12px; color:var(--text-muted); margin:0 0 16px; line-height:1.5;">
       Choisis les repas d'aujourd'hui à regrouper sous un nom réutilisable.
     </p>
     <div class="modal-field">
-      <label>Nom de la recette</label>
+      <label>Nom du repas</label>
       <input type="text" id="recipe-name" placeholder="Ex. Mon petit-déj protéiné">
     </div>
     <div class="modal-field">
@@ -384,10 +384,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261204c"></script>
-<script src="pwa.js?v=20261204c"></script>
-<script src="auth-guard.js?v=20261204c"></script>
-<script src="tuto.js?v=20261204c"></script>
+<script src="config.js?v=20261206a"></script>
+<script src="pwa.js?v=20261206a"></script>
+<script src="auth-guard.js?v=20261206a"></script>
+<script src="tuto.js?v=20261206a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -722,7 +722,8 @@
     const container = document.getElementById("meals-container");
     container.innerHTML = "";
     MEAL_GROUPS.forEach(group => {
-      const items = meals.filter(m => m.meal_type === group.key);
+      // Les aliments d'une catégorie inconnue (anciens ajouts « Recette ») s'affichent dans Collation
+      const items = meals.filter(m => m.meal_type === group.key || (group.key === "collation" && !MEAL_GROUPS.some(g => g.key === m.meal_type)));
       const totalKcal = items.reduce((s, m) => s + (m.calories || 0), 0);
 
       const groupEl = document.createElement("div");
@@ -1162,7 +1163,7 @@
     const picker = document.getElementById("recipe-meal-picker");
 
     if (!TODAYS_MEALS.length){
-      picker.innerHTML = `<div class="empty-state">Ajoute d'abord des repas aujourd'hui pour pouvoir en faire une recette.</div>`;
+      picker.innerHTML = `<div class="empty-state">Ajoute d'abord des repas aujourd'hui pour pouvoir les enregistrer comme repas.</div>`;
     } else {
       picker.innerHTML = TODAYS_MEALS.map(m => `
         <div class="picker-row">
@@ -1179,7 +1180,7 @@
     const msg = document.getElementById("recipe-msg");
     const checked = [...document.querySelectorAll("#recipe-meal-picker input[type=checkbox]:checked")].map(c => c.value);
 
-    if (!name){ msg.textContent = "Donne un nom à ta recette."; return; }
+    if (!name){ msg.textContent = "Donne un nom à ton repas."; return; }
     if (!checked.length){ msg.textContent = "Sélectionne au moins un repas."; return; }
 
     const items = TODAYS_MEALS.filter(m => checked.includes(m.id));
@@ -1224,7 +1225,7 @@
   function renderRecipes(){
     const el = document.getElementById("recipes-list");
     if (!RECIPES.length){
-      el.innerHTML = `<div class="empty-state">Aucune recette pour l'instant — regroupe les repas d'une journée pour en créer une.</div>`;
+      el.innerHTML = `<div class="empty-state">Aucun repas enregistré pour l'instant — regroupe les aliments d'une journée (ex. ton petit-déjeuner habituel) pour le réutiliser en un clic.</div>`;
       return;
     }
     el.innerHTML = RECIPES.map(r => `
@@ -1248,11 +1249,14 @@
   async function logRecipe(recipeId){
     const recipe = RECIPES.find(r => r.id === recipeId);
     if (!recipe) return;
+    // Range les aliments dans le repas correspondant à l'heure actuelle
+    const h = new Date().getHours();
+    const mealType = h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
     for (const it of recipe.items){
       await supabaseClient.from("meals").insert({
         user_id: currentUser.id,
         food_library_id: it.food_library_id,
-        name: it.name, weight_g: it.weight_g, meal_type: "Recette",
+        name: it.name, weight_g: it.weight_g, meal_type: mealType,
         calories: it.calories, protein_g: it.protein_g, carbs_g: it.carbs_g, fat_g: it.fat_g,
       });
     }
@@ -1260,7 +1264,7 @@
   }
 
   async function deleteRecipe(recipeId){
-    if (!await appConfirm("Supprimer cette recette ?", { ok: "Supprimer", danger: true })) return;
+    if (!await appConfirm("Supprimer ce repas enregistré ?", { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("recipes").delete().eq("id", recipeId);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadRecipes();
