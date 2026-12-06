@@ -4,7 +4,7 @@
 // arrivent donc tout de suite) ; la copie en cache ne sert que si le réseau est coupé.
 // Seuls les fichiers du site sont mis en cache, jamais les appels à Supabase ni à Open Food Facts.
 
-const CACHE = "calosport-v5";
+const CACHE = "calosport-v6";
 const SHELL = [
   "index.html", "calories.html", "sport.html", "progress.html", "objectifs.html", "calendar.html",
   "library.html", "social.html", "monthly-report.html", "settings.html", "login.html",
@@ -51,7 +51,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || "Calosport", {
       body: data.body || "",
       icon: "calosport-icon-192.png",
-      badge: "calosport-icon-192.png",
+      badge: "calosport-badge-96.png", // forme blanche sur fond transparent (barre d'état Android)
       tag: data.tag || "calosport",
       data: { url: data.url || "index.html" },
     })

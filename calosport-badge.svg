@@ -1,0 +1,13 @@
+<svg width="96" height="96" viewBox="28 28 150 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icône de notification Android : forme blanche sur fond transparent (sinon Android affiche un carré blanc).
+       Un espace est découpé autour de la flamme pour la distinguer du « C ». -->
+  <defs>
+    <path id="flamme" d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+    <mask id="trou">
+      <rect x="0" y="0" width="200" height="200" fill="#fff"/>
+      <use href="#flamme" transform="translate(124,99) scale(2.25)" fill="#000" stroke="#000" stroke-width="4.5" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <circle cx="100" cy="100" r="62" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)" mask="url(#trou)"/>
+  <use href="#flamme" transform="translate(124,99) scale(2.25)" fill="#FFFFFF"/>
+</svg>
