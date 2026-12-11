@@ -606,6 +606,10 @@ async function submitWorkout(e){
     if (select.value === "__custom__"){
       exName = customInput.value.trim();
       if (!exName) continue;
+      // Un exercice du même nom existe déjà : on le réutilise au lieu d'en créer un double
+      const same = EXERCISE_LIBRARY.find(e => e.name.trim().toLowerCase() === exName.toLowerCase());
+      if (same){ libraryId = same.id; exName = same.name; }
+      else {
       const { data: newLib, error: libErr } = await supabaseClient
         .from("exercise_library")
         .insert({ user_id: currentUser.id, name: exName, muscle_group: row.querySelector(".exo-muscle-select").value || row.dataset.muscle || "Autre" })
@@ -613,6 +617,7 @@ async function submitWorkout(e){
       if (libErr){ alert("Erreur création exercice : " + libErr.message); continue; }
       libraryId = newLib.id;
       EXERCISE_LIBRARY.push(newLib);
+      }
     } else if (select.value){
       libraryId = select.value;
       const found = EXERCISE_LIBRARY.find(e => e.id === libraryId);
