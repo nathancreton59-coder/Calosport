@@ -701,7 +701,7 @@ body{ display:flex; min-height:100vh; }
 /* Très petit écran (Galaxy Fold plié…) : la liste des exercices prend toute la ligne, assez haute pour le doigt */
 @media (max-width: 340px){
   .exo-row-top{ flex-wrap:wrap; }
-  .exo-row select.exo-select{ flex:1 1 100%; order:-1; min-height:44px; font-size:14px; }
+  .exo-row .exo-pick{ flex:1 1 100%; order:-1; }
   .exo-row .exo-custom-input{ flex:1 1 100%; order:-1; min-height:44px; }
   /* tableau des séries : colonnes resserrées pour laisser de la place aux cases répétitions / kg */
   .modal-overlay{ padding:8px; }
@@ -771,3 +771,81 @@ body{ display:flex; min-height:100vh; }
 
 /* Progression : séries proposées d'après la dernière séance */
 .exo-last .prog-hint{ display:block; margin-top:3px; color: var(--lime); font-weight:700; }
+
+/* ---------- Menu de choix d'exercice ---------- */
+.exo-row .exo-pick{
+  flex:1; min-width:0; display:flex; align-items:center; gap:10px; text-align:left; cursor:pointer;
+  background: var(--bg); border:1px solid var(--line); border-radius:12px; padding:7px 10px; min-height:48px;
+  color: var(--text); font-family:'Work Sans';
+}
+.exo-pick-ic, .xp-ic{
+  width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center;
+  background: var(--volt-dim); color: var(--volt); font-weight:700; font-size:11px; letter-spacing:.02em;
+}
+.exo-pick.empty .exo-pick-ic{ background: var(--lime-dim); color: var(--lime); font-size:18px; }
+.exo-pick-txt, .xp-txt{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.exo-pick-name{ font-weight:700; font-size:13.5px; line-height:1.25; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
+.exo-pick.empty .exo-pick-name{ color: var(--text-muted); font-weight:600; }
+.exo-pick-sub{ font-size:11.5px; color: var(--text-muted); }
+.exo-pick-sub:empty{ display:none; }
+.exo-pick svg{ color: var(--text-muted); flex:none; }
+
+.xp-overlay{ z-index:60; }
+.xp-sheet{
+  width:100%; max-width:480px; height:min(720px, 88vh); display:flex; flex-direction:column;
+  background: var(--bg); border:1px solid var(--line); border-radius:24px; padding:18px 16px 10px;
+}
+.xp-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.xp-title{ font-family:'Fraunces'; font-weight:700; font-size:20px; letter-spacing:-.02em; }
+.xp-close{
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background: var(--surface);
+  color: var(--text-muted); display:grid; place-items:center;
+}
+.xp-search{
+  display:flex; align-items:center; gap:8px; background: var(--surface); border:1px solid var(--line);
+  border-radius:14px; padding:0 12px; height:48px; color: var(--text-muted); flex:none;
+}
+.xp-search:focus-within{ border-color: var(--lime); }
+.xp-search input{ border:0; background:none; font:16px 'Work Sans'; color: var(--text); flex:1; min-width:0; outline:none; }
+.xp-filters{ display:flex; gap:6px; overflow-x:auto; padding:10px 0 6px; scrollbar-width:none; flex:none; }
+.xp-filters::-webkit-scrollbar{ display:none; }
+.xp-filters button{
+  flex:none; border:1px solid var(--line); background: var(--surface); color: var(--text); border-radius:99px;
+  padding:8px 13px; font:600 13px 'Work Sans'; min-height:38px; cursor:pointer;
+}
+.xp-filters button[aria-pressed="true"]{ background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
+.xp-list{ flex:1; overflow-y:auto; margin:0 -4px; padding:0 4px 8px; overscroll-behavior:contain; }
+.xp-item{ display:flex; align-items:center; border-bottom:1px solid var(--line); }
+.xp-item.current{ background: var(--lime-dim); border-radius:12px; border-bottom-color:transparent; }
+.xp-pick{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:10px 6px; min-height:60px; text-align:left; cursor:pointer; }
+.xp-nm{ font-weight:700; font-size:14px; }
+.xp-sub{ font-size:12.5px; color: var(--text-muted); }
+.xp-star{ width:44px; height:44px; flex:none; font-size:20px; color: var(--text-muted); cursor:pointer; }
+.xp-star[aria-pressed="true"]{ color: var(--gold); }
+.xp-empty{ color: var(--text-muted); font-size:14px; padding:16px 6px; }
+.xp-hint{ color: var(--text-muted); font-size:12.5px; padding:14px 6px 4px; }
+.xp-create{ margin-top:12px; background: var(--surface); border:1.5px dashed var(--lime); border-radius:16px; padding:12px; }
+.xp-create-t{ color: var(--lime); font-weight:700; }
+.xp-musc{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.xp-musc button{
+  border:1px solid var(--line); background: var(--bg); border-radius:99px; padding:6px 11px;
+  font:600 12.5px 'Work Sans'; color: var(--text); min-height:36px; cursor:pointer;
+}
+.xp-musc button[aria-pressed="true"]{ background: var(--lime); color: var(--on-accent); border-color: var(--lime); }
+.xp-create-btn{
+  width:100%; margin-top:10px; border:0; border-radius:999px; padding:12px; background: var(--lime);
+  color: var(--on-accent); font:700 14px 'Work Sans'; cursor:pointer;
+}
+.xp-create-btn:disabled{ opacity:.45; cursor:default; }
+
+/* Téléphone : le menu monte du bas de l'écran et prend presque toute la hauteur */
+@media (max-width: 700px){
+  .xp-overlay{ align-items:flex-end; padding:0; }
+  .xp-sheet{ max-width:none; height:92vh; height:92dvh; border-radius:24px 24px 0 0; border-bottom:0;
+    padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+/* Téléphone étroit : on retire la pastille du muscle dans la ligne pour laisser la place au nom */
+@media (max-width: 500px){
+  .exo-row .exo-pick .exo-pick-ic{ display:none; }
+  .exo-row .exo-pick{ padding:7px 8px 7px 12px; }
+}

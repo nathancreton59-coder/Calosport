@@ -22,6 +22,7 @@ let FAVORITE_EXERCISE_IDS = new Set();
 
 function refreshFavButtons(){
   document.querySelectorAll("#exo-rows .exo-row").forEach(row => {
+    syncExoPick(row);
     const btn = row.querySelector(".exo-fav");
     if (!btn) return;
     const isFav = FAVORITE_EXERCISE_IDS.has(row.querySelector(".exo-select").value);
@@ -36,9 +37,13 @@ async function toggleFavoriteExercise(btn){
   const row = btn.closest(".exo-row");
   const libId = row.querySelector(".exo-select").value;
   if (!libId || libId === "__custom__"){
-    alert("Choisis d'abord un exercice dans la liste. Un nouvel exercice pourra être mis en favori une fois la séance enregistrée.");
+    appAlert("Choisis d'abord un exercice dans la liste. Un nouvel exercice pourra être mis en favori une fois la séance enregistrée.");
     return;
   }
+  await toggleFavoriteById(libId);
+}
+
+async function toggleFavoriteById(libId){
   if (FAVORITE_EXERCISE_IDS.has(libId)){
     const { error } = await supabaseClient.from("favorite_exercises").delete()
       .eq("user_id", currentUser.id).eq("exercise_library_id", libId);
@@ -308,8 +313,13 @@ function addExoRow(){
     <div class="block-badge" id="block-badge-${id}"></div>
     <div class="exo-row-top">
       <input type="checkbox" class="exo-select-check" title="Cocher pour grouper en superset / circuit">
-      <select class="exo-select" onchange="onExoSelectChange(this)">${exerciseSelectOptionsHtml()}</select>
-      <input type="text" class="exo-custom-input" placeholder="Nom du nouvel exercice" aria-label="Nom du nouvel exercice" onchange="refreshExoLastLines()">
+      <select class="exo-select" hidden onchange="onExoSelectChange(this)">${exerciseSelectOptionsHtml()}</select>
+      <button type="button" class="exo-pick" onclick="openExoPicker('${id}')">
+        <span class="exo-pick-ic" aria-hidden="true">+</span>
+        <span class="exo-pick-txt"><span class="exo-pick-name">Choisir un exercice…</span><span class="exo-pick-sub"></span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <input type="text" class="exo-custom-input" placeholder="Nom du nouvel exercice" aria-label="Nom du nouvel exercice" onchange="refreshFavButtons()">
       <select class="exo-muscle-select" aria-label="Muscle travaillé">${muscleOptionsHtml("")}</select>
       <button type="button" class="exo-fav" onclick="toggleFavoriteExercise(this)" title="Ajouter aux favoris">☆</button>
       <button aria-label="Retirer cet exercice" type="button" class="exo-remove" onclick="removeExoRow('${id}')">
@@ -746,6 +756,7 @@ async function saveWorkoutForm(){
     }
   }
 
+  EXO_LAST_DONE = null; // les « récents » du menu d'exercices seront recalculés
   // Tout est bien enregistré : on retire l'ancienne version des exercices
   if (oldExerciseIds.length) await supabaseClient.from("exercises").delete().in("id", oldExerciseIds);
   if (oldBlockIds.length) await supabaseClient.from("workout_blocks").delete().in("id", oldBlockIds);
@@ -757,3 +768,202 @@ async function saveWorkoutForm(){
   closeWorkoutModal();
   loadSport();
 }
+
+
+// ---------- MENU DE CHOIX D'EXERCICE (fenêtre aux couleurs de l'appli) ----------
+// La liste déroulante d'origine reste cachée dans chaque ligne : elle garde la valeur choisie
+// (le reste du code continue de la lire). Ce menu ne fait que la remplir joliment.
+let pickerRowId = null;
+let pickerFilter = "Récents";
+let pickerNewMuscle = "";
+let EXO_LAST_DONE = null; // { nom en minuscules : Date de la dernière séance faite }
+
+const pickerNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+// Libellé du bouton d'une ligne : nom de l'exercice + son muscle
+function syncExoPick(row){
+  const btn = row.querySelector(".exo-pick");
+  if (!btn) return;
+  const val = row.querySelector(".exo-select").value;
+  const nameEl = btn.querySelector(".exo-pick-name");
+  const subEl = btn.querySelector(".exo-pick-sub");
+  const ic = btn.querySelector(".exo-pick-ic");
+  const ex = val && val !== "__custom__" ? EXERCISE_LIBRARY.find(e => e.id === val) : null;
+  btn.classList.toggle("empty", !val);
+  if (ex){
+    nameEl.textContent = ex.name;
+    subEl.textContent = ex.muscle_group || "";
+    ic.textContent = muscleAbbr(ex.muscle_group);
+  } else if (val === "__custom__"){
+    nameEl.textContent = (row.querySelector(".exo-custom-input").value || "").trim() || "Nouvel exercice";
+    subEl.textContent = "Nouvel exercice";
+    ic.textContent = "+";
+  } else {
+    nameEl.textContent = "Choisir un exercice…";
+    subEl.textContent = "";
+    ic.textContent = "+";
+  }
+}
+
+function muscleAbbr(m){
+  if (!m) return "•";
+  return m.normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 3).toUpperCase();
+}
+
+// Date de la dernière séance faite pour chaque exercice (une seule requête, gardée en mémoire)
+async function loadExoLastDone(){
+  if (EXO_LAST_DONE) return EXO_LAST_DONE;
+  const { data } = await supabaseClient
+    .from("exercises")
+    .select("name, workouts!inner(scheduled_at, completed, user_id)")
+    .eq("workouts.user_id", currentUser.id)
+    .eq("workouts.completed", true);
+  const map = {};
+  (data || []).forEach(e => {
+    const d = e.workouts && e.workouts.scheduled_at ? new Date(e.workouts.scheduled_at) : null;
+    const k = pickerNorm(e.name);
+    if (d && (!map[k] || d > map[k])) map[k] = d;
+  });
+  EXO_LAST_DONE = map;
+  return map;
+}
+
+// Un exercice par nom (les doublons d'un même nom ne s'affichent qu'une fois, le tien en priorité)
+function pickerLibrary(){
+  const byName = {};
+  EXERCISE_LIBRARY.forEach(ex => {
+    const k = pickerNorm(ex.name);
+    if (!byName[k] || (!byName[k].user_id && ex.user_id) || FAVORITE_EXERCISE_IDS.has(ex.id)) byName[k] = ex;
+  });
+  return Object.values(byName);
+}
+
+function openExoPicker(rowId){
+  pickerRowId = rowId;
+  pickerNewMuscle = "";
+  const q = document.getElementById("exo-picker-q");
+  q.value = "";
+  pickerFilter = EXO_LAST_DONE && !Object.keys(EXO_LAST_DONE).length ? "Tous" : "Récents";
+  document.getElementById("exo-picker-overlay").classList.add("open");
+  drawExoPicker();
+  loadExoLastDone().then(() => {
+    if (!EXO_LAST_DONE || !Object.keys(EXO_LAST_DONE).length){ if (pickerFilter === "Récents") pickerFilter = "Tous"; }
+    drawExoPicker();
+  });
+  // Sur ordinateur, on peut taper tout de suite ; sur téléphone on évite d'ouvrir le clavier d'office
+  if (window.matchMedia("(hover: hover)").matches) setTimeout(() => q.focus(), 50);
+}
+
+function closeExoPicker(){
+  document.getElementById("exo-picker-overlay").classList.remove("open");
+  pickerRowId = null;
+}
+
+function drawExoPicker(){
+  const lib = pickerLibrary();
+  const last = EXO_LAST_DONE || {};
+  const present = new Set(lib.map(e => e.muscle_group || "Autre"));
+  const muscles = [...MUSCLE_GROUPS.filter(m => present.has(m)), ...[...present].filter(m => !MUSCLE_GROUPS.includes(m)).sort()];
+  const filters = ["Récents", "⭐ Favoris", "Tous", ...muscles];
+  document.getElementById("exo-picker-filters").innerHTML = filters.map(f =>
+    `<button type="button" aria-pressed="${f === pickerFilter}" data-f="${escHtml(f)}">${escHtml(f)}</button>`).join("");
+
+  const raw = document.getElementById("exo-picker-q").value.trim();
+  const q = pickerNorm(raw);
+  const words = q.split(/\s+/).filter(Boolean);
+  let list;
+  if (words.length){
+    list = lib.filter(e => words.every(w => pickerNorm(e.name + " " + (e.muscle_group || "")).includes(w)));
+    list.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  } else if (pickerFilter === "Récents"){
+    list = lib.filter(e => last[pickerNorm(e.name)]).sort((a, b) => last[pickerNorm(b.name)] - last[pickerNorm(a.name)]).slice(0, 15);
+  } else if (pickerFilter === "⭐ Favoris"){
+    list = lib.filter(e => FAVORITE_EXERCISE_IDS.has(e.id)).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  } else if (pickerFilter === "Tous"){
+    list = lib.slice().sort((a, b) => (a.muscle_group || "").localeCompare(b.muscle_group || "", "fr") || a.name.localeCompare(b.name, "fr"));
+  } else {
+    list = lib.filter(e => (e.muscle_group || "Autre") === pickerFilter).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  }
+
+  const currentVal = pickerRowId ? (document.querySelector(`#${pickerRowId} .exo-select`) || {}).value : "";
+  let html = list.map(e => {
+    const d = last[pickerNorm(e.name)];
+    const isFav = FAVORITE_EXERCISE_IDS.has(e.id);
+    return `<div class="xp-item${e.id === currentVal ? " current" : ""}">
+      <button type="button" class="xp-pick btn-reset" data-id="${escHtml(e.id)}">
+        <span class="xp-ic" aria-hidden="true">${escHtml(muscleAbbr(e.muscle_group))}</span>
+        <span class="xp-txt"><span class="xp-nm">${escHtml(e.name)}</span>
+        <span class="xp-sub">${escHtml(e.muscle_group || "Autre")}${d ? " · Dernière fois : " + escHtml(histShortDate(d)) : ""}</span></span>
+      </button>
+      <button type="button" class="xp-star btn-reset" data-fav="${escHtml(e.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"} : ${escHtml(e.name)}">${isFav ? "★" : "☆"}</button>
+    </div>`;
+  }).join("");
+  if (!list.length){
+    html = `<div class="xp-empty">${words.length ? "Aucun exercice ne correspond."
+      : pickerFilter === "⭐ Favoris" ? "Pas encore de favori : touche l'étoile ☆ d'un exercice."
+      : pickerFilter === "Récents" ? "Aucun exercice fait pour l'instant." : "Aucun exercice."}</div>`;
+  }
+  // Créer un exercice à partir de ce qui est tapé (s'il n'existe pas déjà)
+  if (raw && !lib.some(e => pickerNorm(e.name) === q)){
+    html += `<div class="xp-create">
+      <div class="xp-create-t">+ Créer « ${escHtml(raw)} »</div>
+      <div class="xp-sub">Quel muscle travaille-t-il ?</div>
+      <div class="xp-musc">${MUSCLE_GROUPS.map(m => `<button type="button" data-m="${escHtml(m)}" aria-pressed="${m === pickerNewMuscle}">${escHtml(m)}</button>`).join("")}</div>
+      <button type="button" class="xp-create-btn" data-create="1" ${pickerNewMuscle ? "" : "disabled"}>Ajouter cet exercice</button>
+    </div>`;
+  } else if (!raw){
+    html += `<div class="xp-hint">Ton exercice n'est pas dans la liste ? Tape son nom dans la recherche pour le créer.</div>`;
+  }
+  document.getElementById("exo-picker-list").innerHTML = html;
+}
+
+function pickExercise(libId){
+  const row = pickerRowId && document.getElementById(pickerRowId);
+  if (!row) return closeExoPicker();
+  const select = row.querySelector(".exo-select");
+  select.value = libId;
+  closeExoPicker();
+  onExoSelectChange(select);
+}
+
+function pickNewExercise(name, muscle){
+  const row = pickerRowId && document.getElementById(pickerRowId);
+  if (!row) return closeExoPicker();
+  const select = row.querySelector(".exo-select");
+  select.value = "__custom__";
+  closeExoPicker();
+  onExoSelectChange(select);
+  setCustomExo(row, true, name, muscle);
+  refreshFavButtons();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const ov = document.getElementById("exo-picker-overlay");
+  if (!ov) return;
+  ov.addEventListener("click", e => { if (e.target === ov) closeExoPicker(); });
+  document.getElementById("exo-picker-q").addEventListener("input", () => { pickerNewMuscle = ""; drawExoPicker(); });
+  document.getElementById("exo-picker-filters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    pickerFilter = b.dataset.f;
+    document.getElementById("exo-picker-q").value = "";
+    drawExoPicker();
+  });
+  document.getElementById("exo-picker-list").addEventListener("click", async e => {
+    const star = e.target.closest("[data-fav]");
+    if (star){
+      await toggleFavoriteById(star.dataset.fav);
+      drawExoPicker();
+      return;
+    }
+    const pick = e.target.closest("[data-id]");
+    if (pick){ pickExercise(pick.dataset.id); return; }
+    const m = e.target.closest("[data-m]");
+    if (m){ pickerNewMuscle = m.dataset.m; drawExoPicker(); return; }
+    if (e.target.closest("[data-create]") && pickerNewMuscle){
+      pickNewExercise(document.getElementById("exo-picker-q").value.trim(), pickerNewMuscle);
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && ov.classList.contains("open")) closeExoPicker();
+  });
+});
