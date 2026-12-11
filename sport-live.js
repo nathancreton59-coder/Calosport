@@ -64,10 +64,11 @@ async function launchLiveSession(){
   }
 
   // Dernière séance de chaque exercice (hors séance en cours), affichée sous le nom de l'exercice
-  const lastByName = {};
+  const lastByName = {}, pastByName = {};
   await Promise.all(exercisesData.map(async e => {
     const sessions = await loadExerciseHistory(e.name);
-    lastByName[e.name] = sessions.find(s => s.workoutId !== currentWorkout.id) || null;
+    pastByName[e.name] = sessions.filter(s => s.workoutId !== currentWorkout.id);
+    lastByName[e.name] = pastByName[e.name][0] || null;
   }));
 
   live = {
@@ -93,23 +94,28 @@ async function launchLiveSession(){
     const plannedReps = exo.loggedSets.filter(s => !s.isWarmup && s.reps != null).map(s => s.reps);
     // Si tu as déjà prévu plus lourd que la dernière fois, la suggestion n'a plus lieu d'être
     const plannedTop = Math.max(0, ...exo.loggedSets.filter(s => !s.isWarmup && s.weight_kg != null).map(s => s.weight_kg));
+    // Progression automatique (reps puis poids), sauf en semaine de décharge
+    let sug = null;
     if (!isDeload){
-      const sug = computeLoadSuggestion(last, plannedReps);
-      if (sug && plannedTop <= sug.topKg + 0.01) live.suggestions[exo.name] = sug;
+      sug = computeProgression(pastByName[exo.name], muscleOfExercise(exo.name));
+      if (sug && plannedTop > sug.topKg + 0.01) sug = null; // tu as déjà prévu plus lourd : pas de conseil
+      if (sug) live.suggestions[exo.name] = sug;
     }
 
     let rank = 0; // rang parmi les séries efficaces
     exo.loggedSets.forEach(s => {
       if (s.isWarmup) return;
       const ref = last.sets[Math.min(rank, last.sets.length - 1)];
+      const sugReps = sug ? sug.reps[Math.min(rank, sug.reps.length - 1)] : null;
       rank++;
       if (s.completed || !ref) return;
       if (s.weight_kg == null && ref.kg != null){
-        // Semaine de décharge : 60 % de la dernière charge, arrondi au demi-kilo
-        s.weight_kg = isDeload ? Math.round(ref.kg * 0.6 * 2) / 2 : ref.kg;
+        // Semaine de décharge : 60 % de la dernière charge, arrondi au demi-kilo ; sinon la charge proposée
+        s.weight_kg = isDeload ? Math.round(ref.kg * 0.6 * 2) / 2 : (sug && sug.kg > 0 ? sug.kg : ref.kg);
         exo.prefilled = true;
+        if (sug && (sug.type === "up" || sug.type === "down")) sug.applied = true;
       }
-      if (s.reps == null && ref.reps != null) s.reps = ref.reps;
+      if (s.reps == null) s.reps = sugReps != null ? sugReps : ref.reps;
     });
   });
 
@@ -118,42 +124,7 @@ async function launchLiveSession(){
   startLiveClock();
 }
 
-// ---------- suggestion de charge ----------
-// Pas d'augmentation en dessous de ces paliers : +2,5 kg dès 30 kg, +1 kg dès 12 kg, +0,5 kg en dessous.
-function loadStepKg(kg){ return kg >= 30 ? 2.5 : kg >= 12 ? 1 : 0.5; }
-
-// Compare la dernière séance à l'objectif de reps : si toutes les séries à la charge de travail
-// ont atteint l'objectif, on propose de monter ; sinon de garder la charge.
-function computeLoadSuggestion(last, plannedReps){
-  const work = last.sets.filter(s => s.kg > 0 && s.reps > 0);
-  if (!work.length) return null;
-  const topKg = Math.max(...work.map(s => s.kg));
-  const top = work.filter(s => Math.abs(s.kg - topKg) < 0.01);
-  const reps = top.map(s => s.reps);
-  const fromPlan = plannedReps.length > 0;
-  const target = fromPlan ? Math.max(...plannedReps) : Math.max(...reps);
-  const hit = reps.every(r => r >= target) && (fromPlan || top.length >= 2);
-  const rpes = top.map(s => s.rpe).filter(v => v != null);
-  const avgRpe = rpes.length ? rpes.reduce((t, v) => t + v, 0) / rpes.length : null;
-  const load = `${histWeight(topKg)} ${weightUnitLabel()}`;
-  const setsTxt = `${top.length > 1 ? "tes " + top.length + " séries" : "ta série"} à ${load}`;
-
-  if (hit && avgRpe != null && avgRpe >= 9.5){
-    return { type: "keep", topKg, kg: topKg,
-      text: `tu as tenu ${target} reps sur ${setsTxt}, mais au maximum (RPE ${avgRpe.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}). Refais cette charge avant de monter.` };
-  }
-  if (hit){
-    const step = loadStepKg(topKg);
-    return { type: "up", topKg, kg: topKg + step, step, text: `tu as tenu ${target} reps sur ${setsTxt} la dernière fois.` };
-  }
-  if (!fromPlan && top.length < 2){
-    return { type: "keep", topKg, kg: topKg,
-      text: `une seule série à ${load} la dernière fois (${reps[0]} reps). Vise ${reps[0] + 1} reps, ou une série de plus à cette charge, avant de monter.` };
-  }
-  return { type: "keep", topKg, kg: topKg,
-    text: `dernière fois : ${reps.join(", ")} reps à ${load}. Vise ${target} reps sur chaque série avant de monter.` };
-}
-
+// ---------- suggestion de charge : voir computeProgression() dans sport-history.js ----------
 function liveSuggestHtml(exo){
   const sug = live.suggestions ? live.suggestions[exo.name] : null;
   if (!sug) return "";
@@ -166,7 +137,15 @@ function liveSuggestHtml(exo){
         : `<button type="button" onclick="applyLoadSuggestion()">Appliquer ${histWeight(sug.kg)} ${unit}</button>`}
     </div>`;
   }
-  return `<div class="live-suggest" id="live-suggest"><b>💡 Garde ${histWeight(sug.kg)} ${unit}</b> — ${sug.text}</div>`;
+  if (sug.type === "down"){
+    return `<div class="live-suggest" id="live-suggest">
+      <b>💡 Allège à ${histWeight(sug.kg)} ${unit}</b> — ${sug.text}
+      ${sug.applied ? '<span class="applied">✓ Appliquée aux séries restantes</span>'
+        : `<button type="button" onclick="applyLoadSuggestion()">Passer à ${histWeight(sug.kg)} ${unit}</button>`}
+    </div>`;
+  }
+  const what = sug.kg > 0 ? `Garde ${histWeight(sug.kg)} ${unit}` : "Vise plus de reps";
+  return `<div class="live-suggest" id="live-suggest"><b>💡 ${what} · ${sug.reps.join(", ")} reps</b> — ${sug.text}</div>`;
 }
 
 // Remplace la charge de travail par la charge suggérée sur les séries pas encore validées
@@ -175,7 +154,7 @@ function applyLoadSuggestion(){
   const exo = live.exercises[live.currentExoIndex];
   const sug = live.suggestions[exo.name];
   const last = live.lastByName[exo.name];
-  if (!sug || sug.type !== "up" || !last) return;
+  if (!sug || (sug.type !== "up" && sug.type !== "down") || !last) return;
   let rank = 0;
   exo.loggedSets.forEach((s, i) => {
     if (s.isWarmup) return;
