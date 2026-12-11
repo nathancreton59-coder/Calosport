@@ -129,7 +129,9 @@ function refreshExoLastLines(){
         el.innerHTML = "Jamais fait jusqu'ici : l'historique apparaîtra après ta première séance.";
         return;
       }
+      const filled = applyProgressionToRow(row, past, name);
       el.innerHTML = `Dernière fois (${histShortDate(past[0].date)}) : <b>${histSetsSummary(past[0])}</b>
+        ${filled ? `<span class="prog-hint">↗ Séries proposées pour progresser : ${escHtml(filled)}</span>` : ""}
         <span class="more">Historique (${past.length}) ›</span>`;
     });
   });
@@ -239,4 +241,101 @@ function renderExerciseHistory(){
     « Record » : la séance a battu ton meilleur 1RM estimé d'avant.
     ${hasEstimate ? "<br>* Intensité estimée en comparant la séance à ton meilleur niveau d'avant, faute de RPE saisi. Renseigne le RPE pendant la séance pour une intensité basée sur ton ressenti." : ""}</div>`;
   body.innerHTML = html;
+}
+
+// Formulaire de séance : si les séries de cet exercice sont encore vides, on les remplit avec la progression.
+// Des séries déjà saisies (ou une séance qu'on modifie) ne sont jamais écrasées. Renvoie le résumé affiché.
+function applyProgressionToRow(row, past, name){
+  if (typeof plannedSetsByRow === "undefined") return "";
+  const plan = plannedSetsByRow[row.id];
+  if (!plan || plan.working.some(st => st.reps !== "" || st.weight !== "")) return "";
+  const p = computeProgression(past, muscleOfExercise(name));
+  if (!p) return "";
+  plan.working = p.reps.map((r, i) => ({ reps: r, weight: p.kg > 0 ? p.kg : "", noRestBefore: false }));
+  renderPlannedSetRows(row.id, false);
+  updateExoSummary(row.id);
+  const unit = weightUnitLabel();
+  return p.reps.join(" · ") + " reps" + (p.kg > 0 ? ` à ${histWeight(p.kg)} ${unit}` : "") + (p.type === "up" ? " (charge augmentée)" : p.type === "down" ? " (charge allégée)" : "");
+}
+
+// ---------- progression automatique (reps puis poids) ----------
+// Règle choisie par Nathan (déc. 2026) :
+// - on vise une fourchette de reps (8-12 par défaut) ; tant que toutes les séries n'atteignent pas le haut :
+//   même poids, +1 rep ; quand c'est atteint : poids augmenté et retour au bas de la fourchette ;
+// - hausse : +2,5 kg (barre, grosses machines), +1 kg (haltères, petits muscles) ;
+// - séance ratée (moins de reps qu'avant au même poids) : même poids ; ratée 2 fois de suite : environ -10 %.
+const SMALL_MUSCLES = ["biceps", "triceps", "épaules", "epaules", "avant-bras", "abdominaux", "mollets"];
+
+function progressionStepKg(kg, muscle){
+  const small = SMALL_MUSCLES.some(m => (muscle || "").toLowerCase().includes(m));
+  if (kg < 5) return 0.5;
+  if (small || kg < 20) return 1;
+  return 2.5;
+}
+
+function repRange(reps){
+  if (reps <= 6) return [4, 6];
+  if (reps >= 13) return [12, 15];
+  return [8, 12];
+}
+
+// Séries de travail d'une séance : celles faites à la charge la plus lourde
+function workSets(se){
+  const sets = se.sets.filter(s => s.reps > 0);
+  if (!sets.length) return [];
+  const top = Math.max(0, ...sets.map(s => s.kg || 0));
+  return sets.filter(s => Math.abs((s.kg || 0) - top) < 0.01);
+}
+
+// sessions : historique de l'exercice, la plus récente en premier. Renvoie null si jamais fait.
+function computeProgression(sessions, muscle){
+  if (!sessions || !sessions.length) return null;
+  const last = workSets(sessions[0]);
+  if (!last.length) return null;
+  const kg = last[0].kg || 0;
+  const reps = last.map(s => s.reps);
+  const [low, high] = repRange(Math.max(...reps));
+  const nSets = Math.max(last.length, 1);
+  const total = r => r.reduce((t, v) => t + v, 0);
+
+  // Combien de séances ratées d'affilée (moins de reps au total qu'à la séance d'avant, au même poids)
+  let fails = 0;
+  for (let i = 0; i < sessions.length - 1 && i < 2; i++){
+    const a = workSets(sessions[i]), b = workSets(sessions[i + 1]);
+    if (!a.length || !b.length || Math.abs((a[0].kg || 0) - (b[0].kg || 0)) > 0.01) break;
+    if (total(a.map(s => s.reps)) < total(b.map(s => s.reps))) fails++; else break;
+  }
+  const unit = weightUnitLabel();
+  const load = kg > 0 ? `à ${histWeight(kg)} ${unit}` : "au poids du corps";
+
+  if (kg > 0 && fails >= 2){
+    const down = Math.max(0.5, Math.round(kg * 0.9 * 2) / 2);
+    return { type: "down", kg: down, reps: Array(nSets).fill(low), topKg: kg,
+      text: `2 séances de suite en dessous de la précédente ${load} : on redescend un peu pour repartir.` };
+  }
+  if (fails === 1){
+    const prev = workSets(sessions[1]).map(s => s.reps);
+    const target = reps.map((r, i) => Math.max(r, prev[Math.min(i, prev.length - 1)] || r));
+    return { type: "keep", kg, reps: target, topKg: kg,
+      text: `un peu moins de reps que la fois d'avant ${load} : même poids, vise ${target.join(", ")} reps.` };
+  }
+  if (reps.every(r => r >= high)){
+    if (kg > 0){
+      const step = progressionStepKg(kg, muscle);
+      return { type: "up", kg: kg + step, step, reps: Array(nSets).fill(low), topKg: kg,
+        text: `${high} reps atteintes sur toutes les séries ${load} : on monte et on repart à ${low} reps.` };
+    }
+    return { type: "reps", kg: 0, reps: Array(nSets).fill(high + 1), topKg: 0,
+      text: `${high} reps atteintes partout : vise ${high + 1} reps (ou ajoute du lest).` };
+  }
+  const target = reps.map(r => Math.min(high, Math.max(r + 1, low)));
+  return { type: "reps", kg, reps: target, topKg: kg,
+    text: `dernière fois : ${reps.join(", ")} reps ${load}. ${kg > 0 ? "Même poids, " : ""}+1 rep par série (objectif ${high}).` };
+}
+
+// Muscle d'un exercice d'après la bibliothèque (pour choisir la hausse de poids)
+function muscleOfExercise(name){
+  const key = (name || "").trim().toLowerCase();
+  const ex = (typeof EXERCISE_LIBRARY !== "undefined" ? EXERCISE_LIBRARY : []).find(e => (e.name || "").trim().toLowerCase() === key);
+  return ex ? ex.muscle_group : "";
 }
