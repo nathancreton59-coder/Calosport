@@ -506,9 +506,9 @@ function renderPlannedSetRows(id, isWarmup){
     row.className = "ecp-set-row";
     row.innerHTML = `
       <div class="ecp-set-num">${i + 1}</div>
-      <input type="number" min="0" placeholder="10" value="${s.reps}"
+      <input type="number" min="0" inputmode="numeric" placeholder="10" value="${s.reps}"
              onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'reps', this.value)">
-      <input type="number" min="0" step="0.1" placeholder="0" value="${s.weight}"
+      <input type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="${s.weight}"
              onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'weight', this.value)">
       ${(!isWarmup && i > 0)
         ? `<button type="button" class="dropset-toggle ${s.noRestBefore ? "active" : ""}" title="Dropset : enchaîner cette série sans repos après la précédente" onclick="toggleDropset('${id}', ${i})">⚡</button>`
@@ -530,8 +530,30 @@ function updateExoSummary(id){
   el.textContent = `${warmupTxt}${plan.working.length} série${plan.working.length > 1 ? "s" : ""} efficace${plan.working.length > 1 ? "s" : ""} · ${plan.rest}s repos${drops ? ` · ⚡ ${drops} dropset` : ""}`;
 }
 
+// Empêche un double envoi et affiche toujours un message en cas de souci
+// (avant : une erreur imprévue laissait le bouton sans effet, sans rien dire)
+let workoutSubmitting = false;
 async function submitWorkout(e){
   e.preventDefault();
+  if (workoutSubmitting) return;
+  const btn = document.getElementById("workout-modal-submit");
+  const btnLabel = btn.textContent;
+  workoutSubmitting = true;
+  btn.disabled = true;
+  btn.textContent = "Enregistrement…";
+  try {
+    await saveWorkoutForm();
+  } catch (err){
+    console.error(err);
+    appAlert("La séance n'a pas pu être enregistrée : " + (err && err.message ? err.message : err) + ". Vérifie ta connexion puis réessaie : ce que tu as saisi est toujours là.");
+  } finally {
+    workoutSubmitting = false;
+    btn.disabled = false;
+    btn.textContent = btnLabel;
+  }
+}
+
+async function saveWorkoutForm(){
   const editId = document.getElementById("w-id").value;
   const name = document.getElementById("w-name").value.trim();
   const type = document.getElementById("w-type").value.trim();
@@ -540,23 +562,30 @@ async function submitWorkout(e){
   const calories = caloriesInput != null ? Math.round(displayEnergyToKcal(caloriesInput)) : null;
   const date = document.getElementById("w-date").value;
   const time = document.getElementById("w-time").value;
-  const scheduledAt = new Date(`${date}T${time}`).toISOString();
+  const when = new Date(`${date}T${time || "12:00"}`);
+  if (!date || isNaN(when)){ appAlert("Indique une date valide pour la séance."); return; }
+  const scheduledAt = when.toISOString();
   const isDeload = document.getElementById("w-deload").checked;
   const isCompleted = document.getElementById("w-completed").checked;
 
   let workout;
+  let oldExerciseIds = [], oldBlockIds = [];
   if (editId){
     const { data, error } = await supabaseClient
       .from("workouts")
       .update({ name, workout_type: type || null, duration_min: duration, calories_burned: calories, scheduled_at: scheduledAt, is_deload: isDeload, completed: isCompleted })
       .eq("id", editId)
       .select().single();
-    if (error){ alert("Erreur : " + error.message); return; }
+    if (error){ appAlert("Erreur : " + error.message); return; }
     workout = data;
-    // On repart des exercices actuels du formulaire : on supprime les anciens puis on réinsère
-    // (les séries déjà loggées sur cette séance seront donc réinitialisées)
-    await supabaseClient.from("exercises").delete().eq("workout_id", editId);
-    await supabaseClient.from("workout_blocks").delete().eq("workout_id", editId);
+    // On repart des exercices actuels du formulaire. Les anciens ne sont supprimés
+    // qu'une fois les nouveaux bien enregistrés (sinon une coupure réseau vidait la séance).
+    const [{ data: oldEx }, { data: oldBlocks }] = await Promise.all([
+      supabaseClient.from("exercises").select("id").eq("workout_id", editId),
+      supabaseClient.from("workout_blocks").select("id").eq("workout_id", editId),
+    ]);
+    oldExerciseIds = (oldEx || []).map(x => x.id);
+    oldBlockIds = (oldBlocks || []).map(x => x.id);
   } else {
     const { data, error } = await supabaseClient
       .from("workouts")
@@ -651,7 +680,8 @@ async function submitWorkout(e){
     const { data: insertedExercises, error: exoError } = await supabaseClient
       .from("exercises").insert(exercisesToInsert).select();
     if (exoError){
-      alert("Séance créée, mais erreur sur les exercices : " + exoError.message);
+      if (!editId) await supabaseClient.from("workouts").delete().eq("id", workout.id);
+      throw new Error("exercices non enregistrés (" + exoError.message + ")");
     } else {
       const setsToInsert = [];
       insertedExercises.forEach((ex, idx) => {
@@ -682,10 +712,19 @@ async function submitWorkout(e){
       if (!setsToInsert.some(s => s.no_rest_before)) setsToInsert.forEach(s => { delete s.no_rest_before; });
       if (setsToInsert.length){
         const { error: setsError } = await supabaseClient.from("workout_sets").insert(setsToInsert);
-        if (setsError) alert("Séance créée, mais erreur sur les séries planifiées : " + setsError.message);
+        if (setsError){
+          // On retire les exercices tout juste ajoutés : l'ancienne version de la séance reste intacte
+          await supabaseClient.from("exercises").delete().in("id", insertedExercises.map(x => x.id));
+          if (!editId) await supabaseClient.from("workouts").delete().eq("id", workout.id);
+          throw new Error("séries non enregistrées (" + setsError.message + ")");
+        }
       }
     }
   }
+
+  // Tout est bien enregistré : on retire l'ancienne version des exercices
+  if (oldExerciseIds.length) await supabaseClient.from("exercises").delete().in("id", oldExerciseIds);
+  if (oldBlockIds.length) await supabaseClient.from("workout_blocks").delete().in("id", oldBlockIds);
 
   if (isCompleted){
     awardXp("workout_completed", workout.id, 50);
