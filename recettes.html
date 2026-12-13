@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Recettes — Calosport</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261213d">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261213d">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261213d">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="stylesheet" href="vendor/fonts.css">
+<script src="vendor/supabase.js"></script>
+<link rel="stylesheet" href="recettes.css?v=20261213d">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" style="stroke: var(--on-accent)" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" style="fill: var(--on-accent)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
+    </div>
+    <div class="brand-name">Calosport<span>Calories & sport</span></div>
+  </div>
+
+  <div class="sidebar-nav">
+    <a class="sidebar-link home" href="index.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
+      Accueil
+    </a>
+    <a class="sidebar-link cal" href="calories.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+      Nutrition
+    </a>
+    <a class="sidebar-link sport" href="sport.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg>
+      Sport
+    </a>
+    <a class="sidebar-link calendar" href="calendar.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Calendrier
+    </a>
+    <a class="sidebar-link progress" href="progress.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      Progression
+    </a>
+    <a class="sidebar-link social" href="social.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Social
+    </a>
+    <a class="sidebar-link recettes active" href="recettes.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+      Recettes
+    </a>
+    <a class="sidebar-link library" href="library.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Bibliothèques
+    </a>
+    <a class="sidebar-link settings" href="settings.html">
+      <div class="dot"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+      Réglages
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="sidebar-logout" onclick="logout()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Déconnexion
+    </button>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a class="bn-item" href="index.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
+    Accueil
+  </a>
+  <a class="bn-item" href="calories.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+    Nutrition
+  </a>
+  <a class="bn-item" href="sport.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg>
+    Sport
+  </a>
+  <a class="bn-item" href="social.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Social
+  </a>
+  <button class="bn-item active" onclick="openMoreMenu()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    Plus
+  </button>
+</nav>
+
+<div class="more-overlay" id="more-overlay">
+  <div class="more-sheet">
+    <div class="more-sheet-title">Plus</div>
+    <a class="more-item" href="calendar.html">📅 Calendrier</a>
+    <a class="more-item" href="progress.html">📈 Progression</a>
+    <a class="more-item" href="recettes.html">🍳 Recettes</a>
+    <a class="more-item" href="library.html">📚 Bibliothèques</a>
+    <a class="more-item" href="settings.html">⚙️ Réglages</a>
+    <button class="more-close" onclick="closeMoreMenu()">Fermer</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="main-inner">
+    <div class="page-title">Recettes</div>
+    <div class="page-sub">Des recettes simples pour sportifs, avec les calories et macros par part. Un clic sur « J'ai mangé ça » l'ajoute à ton journal.</div>
+
+    <input type="search" class="search-input" id="rec-search" placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher une recette" oninput="renderRecipes()">
+    <div class="rec-filters" id="rec-cats" role="group" aria-label="Type de recette"></div>
+    <div class="rec-filters" id="rec-tags" role="group" aria-label="Filtres"></div>
+    <div class="rec-count" id="rec-count"></div>
+    <div class="rec-grid" id="rec-list"></div>
+  </div>
+</div>
+
+<!-- Fiche recette -->
+<div class="rec-overlay" id="rec-overlay">
+  <div class="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="rec-title">
+    <button type="button" class="rec-close btn-reset" onclick="closeRecipe()" aria-label="Fermer">✕</button>
+    <div id="rec-detail"></div>
+  </div>
+</div>
+
+<script src="config.js?v=20261213d"></script>
+<script src="pwa.js?v=20261213d"></script>
+<script src="auth-guard.js?v=20261213d"></script>
+<script src="recettes-data.js?v=20261213d"></script>
+<script>
+  const CATS = [["all", "Toutes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
+  const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
+  const TAG_LABEL = { seche: "Sèche", masse: "Prise de masse", maintien: "Maintien", vegetarien: "Végétarien", budget: "Petit budget" };
+  let curCat = "all";
+  const curTags = new Set();
+  let openId = null, portions = 1;
+
+  const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const isQuick = r => r.temps <= 15;
+
+  function renderFilters(){
+    document.getElementById("rec-cats").innerHTML = CATS.map(([k, l]) =>
+      `<button type="button" class="rec-chip" aria-pressed="${curCat === k}" onclick="setCat('${k}')">${l}</button>`).join("");
+    document.getElementById("rec-tags").innerHTML = TAGS.map(([k, l]) =>
+      `<button type="button" class="rec-chip small" aria-pressed="${curTags.has(k)}" onclick="toggleTag('${k}')">${l}</button>`).join("");
+  }
+  function setCat(k){ curCat = k; renderFilters(); renderRecipes(); }
+  function toggleTag(k){ curTags.has(k) ? curTags.delete(k) : curTags.add(k); renderFilters(); renderRecipes(); }
+
+  function renderRecipes(){
+    const words = norm(document.getElementById("rec-search").value.trim()).split(/\s+/).filter(Boolean);
+    const list = RECIPES.filter(r => {
+      if (curCat !== "all" && r.cat !== curCat) return false;
+      for (const t of curTags){ if (t === "rapide" ? !isQuick(r) : !r.tags.includes(t)) return false; }
+      const hay = norm(r.nom + " " + r.ing.map(i => i[2]).join(" "));
+      return words.every(w => hay.includes(w));
+    });
+    document.getElementById("rec-count").textContent = `${list.length} recette${list.length > 1 ? "s" : ""}`;
+    document.getElementById("rec-list").innerHTML = list.length ? list.map(r => {
+      const m = recipePerPortion(r);
+      return `<button type="button" class="rec-card btn-reset" onclick="openRecipe('${r.id}')">
+        <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>
+        <span class="rec-body">
+          <span class="rec-name">${escHtml(r.nom)}</span>
+          <span class="rec-meta">${r.temps} min${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"}</span>
+          <span class="rec-tags">${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
+        </span>
+      </button>`;
+    }).join("") : `<div class="empty-state">Aucune recette ne correspond. Essaie d'enlever un filtre.</div>`;
+  }
+
+  function openRecipe(id){
+    openId = id; portions = 1;
+    renderDetail();
+    document.getElementById("rec-overlay").classList.add("open");
+  }
+  function closeRecipe(){ document.getElementById("rec-overlay").classList.remove("open"); openId = null; }
+  function setPortions(d){ portions = Math.min(6, Math.max(0.5, portions + d)); renderDetail(); }
+
+  function renderDetail(){
+    const r = RECIPES.find(x => x.id === openId);
+    if (!r) return;
+    const m = recipePerPortion(r);
+    const k = n => Math.round(n * portions);
+    document.getElementById("rec-detail").innerHTML = `
+      <div class="rec-d-head"><span class="rec-emoji big" aria-hidden="true">${r.emoji}</span>
+        <div><div class="rec-d-title" id="rec-title">${escHtml(r.nom)}</div>
+        <div class="rec-meta">${r.temps} min${r.nuit ? " + une nuit au frigo" : ""} · recette pour ${r.parts} part${r.parts > 1 ? "s" : ""}${r.unite ? " (1 part = " + r.unite + ")" : ""}</div></div></div>
+      <div class="rec-macros">
+        <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
+      </div>
+      <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
+      <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}<li class="muted">Sel, poivre, épices au choix</li></ul>
+      <div class="rec-section">Préparation</div>
+      <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>
+      <div class="rec-eat">
+        <div class="rec-portions" role="group" aria-label="Nombre de parts mangées">
+          <button type="button" onclick="setPortions(-0.5)" aria-label="Une demi-part de moins">−</button>
+          <span><b>${String(portions).replace(".", ",")}</b> part${portions > 1 ? "s" : ""} · ${formatEnergy(k(m.kcal))}</span>
+          <button type="button" onclick="setPortions(0.5)" aria-label="Une demi-part de plus">+</button>
+        </div>
+        <button type="button" class="rec-eat-btn" id="rec-eat-btn" onclick="logRecipeMeal()">J'ai mangé ça</button>
+        <div class="rec-msg" id="rec-msg" role="status"></div>
+      </div>`;
+  }
+
+  // Ajoute la recette au journal, dans le repas correspondant à l'heure actuelle
+  async function logRecipeMeal(){
+    const r = RECIPES.find(x => x.id === openId);
+    if (!r) return;
+    const m = recipePerPortion(r);
+    const h = new Date().getHours();
+    const mealType = h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
+    const btn = document.getElementById("rec-eat-btn");
+    btn.disabled = true;
+    const { error } = await supabaseClient.from("meals").insert({
+      user_id: currentUser.id,
+      name: `${r.nom} (${String(portions).replace(".", ",")} part${portions > 1 ? "s" : ""})`,
+      meal_type: mealType,
+      calories: Math.round(m.kcal * portions),
+      protein_g: Math.round(m.p * portions), carbs_g: Math.round(m.g * portions), fat_g: Math.round(m.l * portions),
+      weight_g: Math.round(m.grams * portions),
+    });
+    btn.disabled = false;
+    const msg = document.getElementById("rec-msg");
+    if (error){ msg.textContent = "Erreur : " + error.message; return; }
+    const label = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" }[mealType];
+    msg.textContent = `✓ Ajouté à ton ${label} d'aujourd'hui.`;
+  }
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && openId) closeRecipe(); });
+  // Toucher le fond sombre ferme la fiche
+  document.getElementById("rec-overlay").addEventListener("click", e => { if (e.target.id === "rec-overlay") closeRecipe(); });
+
+  (async function init(){
+    const user = await requireAuth();
+    if (!user) return;
+    renderFilters();
+    renderRecipes();
+  })();
+</script>
+</body>
+</html>

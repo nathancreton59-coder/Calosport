@@ -20,6 +20,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - `auth-guard.js` : `requireAuth()` redirige vers `login.html` sans session, vers `consent.html` sans accord santé (RGPD), vers `onboarding.html` si le profil n'est pas terminé. Gère aussi unités et thème.
 - La page Sport est découpée : `sport-main.js` (chargement, **à charger en dernier**), `sport-live.js` (séance en cours), `sport-planning.js`, `sport-history.js`, `sport-programs.js` (programmes préconstruits).
 - `tuto.js` : tuto des nouveaux inscrits (voir « Fait récemment »).
+- Page `recettes.html` (Recettes pour sportifs, gratuite pour l'instant) : 30 recettes rédigées pour Calosport dans `recettes-data.js` (table `NUTRI` des valeurs pour 100 g + `RECIPES` ; calories/macros par part calculées par `recipePerPortion`, pas de table en base) ; « J'ai mangé ça » ajoute une ligne dans `meals` au repas de l'heure. Lien dans le menu latéral, le menu « Plus » et Nutrition. À faire relire par un diététicien.
 - `nutrition-calc.js` : calculs nutritionnels / caloriques partagés. `legal-texts.js` : textes légaux (CGU, confidentialité) affichés par `legal.html` et `consent.html`.
 - Thème clair/sombre : clés `localStorage` `calosport-theme-pref` et `calosport-theme-resolved`.
 
@@ -58,7 +59,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - Simulation longue : les tâches de fond sont coupées à 2 h ; lancer `run.js` avec `timeout -s KILL 6900` et relancer, sinon les profils en cours au moment de la coupure sont marqués « faits » à tort (erreurs « robot … has been closed » à retirer de `done.txt`).
 
 **En attente du « oui, mets en ligne » de Nathan**
-- Maquettes validées par Nathan, pas encore construites : compléments + choix d'exercice (https://claude.ai/artifact/PCo7qrS2jXxW974zwvyqY7) ; maquette gratuit / Calosport+ (https://claude.ai/artifact/AAsa6Z7BEhDAhrZA9gZgXY). Page « Recettes pour sportifs » acceptée, pas commencée.
+- Maquettes validées par Nathan, pas encore construites : compléments + choix d'exercice (https://claude.ai/artifact/PCo7qrS2jXxW974zwvyqY7) ; maquette gratuit / Calosport+ (https://claude.ai/artifact/AAsa6Z7BEhDAhrZA9gZgXY). Page « Recettes pour sportifs » : prête sur la branche `recettes`.
 
 **Décidé, pas encore fait**
 - Gagner de l'argent (rien de mis en place) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
