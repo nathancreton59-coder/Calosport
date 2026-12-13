@@ -47,7 +47,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 
 | | |
 |---|---|
-| **Finalité** | Fournir le service : calcul des objectifs, journal des repas, de l'eau, des compléments, séances de sport, pesées, mensurations, photos, sommeil, statistiques et bilans |
+| **Finalité** | Fournir le service : calcul des objectifs (recalculés automatiquement à chaque pesée et recalés au plus toutes les 2 semaines d'après les repas et pesées : ±300 kcal max, l'utilisateur est prévenu et peut refaire le calcul dans Objectifs), journal des repas, de l'eau, des compléments, séances de sport, pesées, mensurations, photos, sommeil, statistiques et bilans |
 | **Base légale** | Consentement explicite (art. 9-2-a RGPD), recueilli séparément sur l'écran d'accord avant tout usage ; retirable dans Réglages → Confidentialité |
 | **Personnes concernées** | Utilisateurs ayant donné leur accord |
 | **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments, recettes, eau, compléments ; séances, exercices, séries, charges, ressenti (RPE), note libre de séance (privée, non visible des amis) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
