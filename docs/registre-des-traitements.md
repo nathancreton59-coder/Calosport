@@ -50,7 +50,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Fournir le service : calcul des objectifs, journal des repas, de l'eau, des compléments, séances de sport, pesées, mensurations, photos, sommeil, statistiques et bilans |
 | **Base légale** | Consentement explicite (art. 9-2-a RGPD), recueilli séparément sur l'écran d'accord avant tout usage ; retirable dans Réglages → Confidentialité |
 | **Personnes concernées** | Utilisateurs ayant donné leur accord |
-| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments, recettes, eau, compléments ; séances, exercices, séries, charges, ressenti (RPE) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
+| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments, recettes, eau, compléments ; séances, exercices, séries, charges, ressenti (RPE), note libre de séance (privée, non visible des amis) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
 | **Catégorie particulière** | **Oui : données de santé** |
 | **Destinataires** | L'utilisateur seul ; l'éditeur (accès technique, engagement de ne pas consulter sans nécessité) ; Supabase (sous-traitant) |
 | **Transferts hors UE** | Non (voir traitement n° 1) |

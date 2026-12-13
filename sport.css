@@ -849,3 +849,15 @@ body{ display:flex; min-height:100vh; }
   .exo-row .exo-pick .exo-pick-ic{ display:none; }
   .exo-row .exo-pick{ padding:7px 8px 7px 12px; }
 }
+
+/* ---------- Note d'une séance ---------- */
+.modal-field textarea{
+  width:100%; background: var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:12px; font-size:14px; color:var(--text); font-family:'Work Sans'; resize:vertical; min-height:72px;
+}
+.detail-notes{
+  background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 14px;
+  font-size:13.5px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.detail-notes span{ display:block; font-size:11px; font-weight:700; color: var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+.hero-notes{ font-size:12.5px; color: var(--text-muted); margin:-4px 0 12px; white-space:pre-wrap; overflow-wrap:anywhere; }

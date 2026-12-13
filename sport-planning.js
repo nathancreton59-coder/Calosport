@@ -109,12 +109,21 @@ function exerciseSelectOptionsHtml(){
   return html;
 }
 
+// Note libre de la séance (champ « Note » du formulaire)
+function setWorkoutNotes(text){
+  const el = document.getElementById("w-notes");
+  if (!el) return;
+  el.value = text || "";
+  el.dataset.had = text ? "1" : "";
+}
+
 function openWorkoutModal(){
   document.getElementById("workout-modal-title").textContent = "Nouvelle séance";
   document.getElementById("workout-modal-submit").textContent = "Créer la séance";
   document.getElementById("w-id").value = "";
   document.getElementById("w-completed").checked = false;
   document.getElementById("w-deload").checked = false;
+  setWorkoutNotes("");
   document.getElementById("workout-modal-overlay").classList.add("open");
   const today = new Date();
   document.getElementById("w-date").value = localDateKey(today);
@@ -207,6 +216,7 @@ async function editWorkout(workoutId){
   document.getElementById("w-calories").value = workout.calories_burned ? Math.round(kcalToDisplayEnergy(workout.calories_burned)) : "";
   document.getElementById("w-completed").checked = !!workout.completed;
   document.getElementById("w-deload").checked = !!workout.is_deload;
+  setWorkoutNotes(workout.notes || "");
   if (workout.scheduled_at){
     const d = new Date(workout.scheduled_at);
     document.getElementById("w-date").value = localISODate(d);
@@ -278,6 +288,7 @@ async function duplicateWorkout(workoutId){
   await editWorkout(workoutId);
   // On repart du même contenu, mais comme une nouvelle séance (pas une modification)
   document.getElementById("w-id").value = "";
+  setWorkoutNotes(""); // la note reste attachée à la séance d'origine
   document.getElementById("workout-modal-title").textContent = "Dupliquer la séance";
   document.getElementById("workout-modal-submit").textContent = "Créer la séance";
   const today = new Date();
@@ -596,13 +607,17 @@ async function saveWorkoutForm(){
   const scheduledAt = when.toISOString();
   const isDeload = document.getElementById("w-deload").checked;
   const isCompleted = document.getElementById("w-completed").checked;
+  const notesEl = document.getElementById("w-notes");
+  const notes = notesEl.value.trim().slice(0, 1000);
+  // La note n'est envoyée que si elle existe ou existait (séance modifiée) : rien ne change pour les autres
+  const notesField = (notes || notesEl.dataset.had === "1") ? { notes: notes || null } : {};
 
   let workout;
   let oldExerciseIds = [], oldBlockIds = [];
   if (editId){
     const { data, error } = await supabaseClient
       .from("workouts")
-      .update({ name, workout_type: type || null, duration_min: duration, calories_burned: calories, scheduled_at: scheduledAt, is_deload: isDeload, completed: isCompleted })
+      .update({ name, workout_type: type || null, duration_min: duration, calories_burned: calories, scheduled_at: scheduledAt, is_deload: isDeload, completed: isCompleted, ...notesField })
       .eq("id", editId)
       .select().single();
     if (error){ appAlert("Erreur : " + error.message); return; }
@@ -622,7 +637,7 @@ async function saveWorkoutForm(){
         user_id: currentUser.id,
         name, workout_type: type || null,
         duration_min: duration, calories_burned: calories,
-        scheduled_at: scheduledAt, completed: isCompleted, is_deload: isDeload
+        scheduled_at: scheduledAt, completed: isCompleted, is_deload: isDeload, ...notesField
       })
       .select().single();
     if (error){ alert("Erreur : " + error.message); return; }

@@ -90,6 +90,7 @@ async function renderTodayWorkout(user){
       <div class="eyebrow">${todays.workout_type || "Séance"}</div>
       <div class="title">${escHtml(todays.name)}</div>
       <div class="meta">${time} · ${todays.duration_min || "?"} min · ${currentWorkoutExercises.length} exercices</div>
+      ${todays.notes ? `<div class="hero-notes">📝 ${escHtml(todays.notes)}</div>` : ""}
       <button class="start-btn" onclick="launchLiveSession()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         Démarrer la séance
@@ -156,7 +157,8 @@ async function viewWorkoutDetail(workoutId){
 
   if (!workout || !exercises || !exercises.length){
     document.getElementById("detail-title").textContent = workout ? workout.name : "Séance";
-    body.innerHTML = `<div class="detail-empty">Aucun exercice enregistré pour cette séance.</div>`;
+    body.innerHTML = (workout && workout.notes ? `<div class="detail-notes"><span>📝 Note</span>${escHtml(workout.notes)}</div>` : "")
+      + `<div class="detail-empty">Aucun exercice enregistré pour cette séance.</div>`;
     return;
   }
 
@@ -185,6 +187,7 @@ async function viewWorkoutDetail(workoutId){
     <div class="item"><div class="v">${workout.calories_burned ? Math.round(kcalToDisplayEnergy(workout.calories_burned)) : "?"}</div><div class="k">${energyUnitLabel()} brûlées</div></div>
     <div class="item"><div class="v" id="detail-volume">—</div><div class="k">Volume total (${weightUnitLabel()})</div></div>
   </div>`;
+  if (workout.notes) html += `<div class="detail-notes"><span>📝 Note</span>${escHtml(workout.notes)}</div>`;
 
   exercises.forEach(ex => {
     const exoSets = (sets || []).filter(s => s.exercise_id === ex.id);
