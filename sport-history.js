@@ -263,14 +263,21 @@ function renderExerciseHistory(){
 function applyProgressionToRow(row, past, name){
   if (typeof plannedSetsByRow === "undefined") return "";
   const plan = plannedSetsByRow[row.id];
-  if (!plan || plan.working.some(st => st.reps !== "" || st.weight !== "")) return "";
+  if (!plan) return "";
+  const empty = !plan.working.some(st => st.reps !== "" || st.weight !== "");
+  // Séance dupliquée : les séries recopiées de la dernière fois sont remplacées par la progression
+  const editing = !!((document.getElementById("w-id") || {}).value);
+  const copied = !editing && !plan.working.some(st => st.noRestBefore)
+    && setsCopyLastSession(plan.working.map(st => ({ reps: st.reps, kg: st.weight })), past[0]);
+  if (!empty && !copied) return "";
   const p = computeProgression(past, muscleOfExercise(name));
-  if (!p) return "";
-  plan.working = p.reps.map((r, i) => ({ reps: r, weight: p.kg > 0 ? p.kg : "", noRestBefore: false }));
+  if (!p || !p.sets.length) return "";
+  plan.working = p.sets.map(x => ({ reps: x.reps, weight: x.kg > 0 ? x.kg : "", noRestBefore: false }));
   renderPlannedSetRows(row.id, false);
   updateExoSummary(row.id);
   const unit = weightUnitLabel();
-  return p.reps.join(" · ") + " reps" + (p.kg > 0 ? ` à ${histWeight(p.kg)} ${unit}` : "") + (p.type === "up" ? " (charge augmentée)" : p.type === "down" ? " (charge allégée)" : "");
+  return p.sets.map(x => x.kg > 0 ? `${histWeight(x.kg)} × ${x.reps}` : `${x.reps} reps`).join(" · ")
+    + (p.sets.some(x => x.kg > 0) ? ` ${unit}` : "") + (p.type === "down" ? " (charge allégée)" : "");
 }
 
 // ---------- progression automatique (reps puis poids) ----------
@@ -304,6 +311,43 @@ function workSets(se){
 
 // sessions : historique de l'exercice, la plus récente en premier. Renvoie null si jamais fait.
 function computeProgression(sessions, muscle){
+  const p = computeProgressionCore(sessions, muscle);
+  if (p) p.sets = progressionSetTargets(sessions, muscle, p);
+  return p;
+}
+
+// Objectif série par série, d'après TOUTES les séries de la dernière séance (pas seulement les plus lourdes) :
+// une série en pyramide 66 × 12 · 72 × 12 · 79 × 10 · 79 × 8 devient 68,5 × 8 · 74,5 × 8 · 79 × 11 · 79 × 9.
+// Même règle que pour les séries lourdes : +1 rep jusqu'au haut de la fourchette, puis + poids et retour en bas.
+function progressionSetTargets(sessions, muscle, p){
+  const sets = sessions[0].sets.filter(x => x.reps > 0);
+  if (!sets.length) return [];
+  const [low, high] = repRange(Math.max(...sets.map(x => x.reps)));
+  const prev = sessions[1] ? sessions[1].sets.filter(x => x.reps > 0) : [];
+  return sets.map((x, i) => {
+    const kg = x.kg || 0;
+    if (p.type === "down" && kg > 0) return { kg: Math.max(0.5, Math.round(kg * 0.9 * 2) / 2), reps: low };
+    if (p.type === "keep"){
+      const ref = prev[Math.min(i, prev.length - 1)];
+      return { kg, reps: ref && Math.abs((ref.kg || 0) - kg) < 0.01 ? Math.max(x.reps, ref.reps) : x.reps };
+    }
+    if (x.reps >= high){
+      return kg > 0 ? { kg: kg + progressionStepKg(kg, muscle), reps: low } : { kg: 0, reps: high + 1 };
+    }
+    return { kg, reps: Math.min(high, x.reps + 1) };
+  });
+}
+
+// Vrai si les séries prévues sont exactement celles de la dernière séance (séance dupliquée ou refaite) :
+// dans ce cas on peut les remplacer par la progression sans écraser un choix de l'utilisateur.
+function setsCopyLastSession(planned, lastSession){
+  const last = lastSession.sets.filter(x => x.reps > 0);
+  if (!planned.length || planned.length !== last.length) return false;
+  return planned.every((st, i) => Number(st.reps) === last[i].reps
+    && Math.abs((parseFloat(st.kg) || 0) - (last[i].kg || 0)) < 0.01);
+}
+
+function computeProgressionCore(sessions, muscle){
   if (!sessions || !sessions.length) return null;
   const last = workSets(sessions[0]);
   if (!last.length) return null;

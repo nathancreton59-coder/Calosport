@@ -292,6 +292,9 @@ async function duplicateWorkout(workoutId){
   setWorkoutNotes(""); // la note reste attachée à la séance d'origine
   document.getElementById("workout-modal-title").textContent = "Dupliquer la séance";
   document.getElementById("workout-modal-submit").textContent = "Créer la séance";
+  // La séance d'origine compte maintenant comme « dernière fois » : progression proposée à partir d'elle
+  document.querySelectorAll("#exo-rows .exo-last").forEach(el => { el.dataset.name = ""; });
+  refreshExoLastLines();
   const today = new Date();
   document.getElementById("w-date").value = localISODate(today);
   document.getElementById("w-time").value = today.toTimeString().slice(0, 5);
