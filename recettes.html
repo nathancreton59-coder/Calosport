@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214d">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214d">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214d">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="recettes.css?v=20261214d">
+<link rel="stylesheet" href="recettes.css?v=20261214e">
 </head>
 <body>
 
@@ -118,6 +118,7 @@
     <div class="page-title">Recettes</div>
     <div class="page-sub">Des recettes simples pour sportifs, avec les calories et macros par part. Un clic sur « J'ai mangé ça » l'ajoute à ton journal.</div>
 
+    <button type="button" class="rec-create-btn" onclick="openRecipeForm()">+ Créer ma recette</button>
     <input type="search" class="search-input" id="rec-search" placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher une recette" oninput="renderRecipes()">
     <div class="rec-filters" id="rec-cats" role="group" aria-label="Type de recette"></div>
     <div class="rec-filters" id="rec-tags" role="group" aria-label="Filtres"></div>
@@ -134,17 +135,55 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214d"></script>
-<script src="pwa.js?v=20261214d"></script>
-<script src="auth-guard.js?v=20261214d"></script>
-<script src="recettes-data.js?v=20261214d"></script>
+<!-- Formulaire : créer / modifier une de mes recettes -->
+<div class="rec-overlay" id="rf-overlay">
+  <div class="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="rf-title">
+    <button type="button" class="rec-close btn-reset" onclick="closeRecipeForm()" aria-label="Fermer">✕</button>
+    <div class="rec-d-title" id="rf-title">Créer ma recette</div>
+    <label class="rf-label" for="rf-name">Nom de la recette</label>
+    <input type="text" class="rf-input" id="rf-name" maxlength="80" placeholder="Ex. Gratin de courgettes au poulet">
+    <div class="rf-row">
+      <div><label class="rf-label" for="rf-cat">Type</label>
+        <select class="rf-input" id="rf-cat"><option value="plat">Plat</option><option value="petit-dej">Petit-déjeuner</option><option value="collation">Collation</option><option value="dessert">Dessert</option></select></div>
+      <div><label class="rf-label" for="rf-parts">Parts</label><input type="number" class="rf-input" id="rf-parts" min="1" max="50" value="2" inputmode="numeric"></div>
+      <div><label class="rf-label" for="rf-time">Temps (min)</label><input type="number" class="rf-input" id="rf-time" min="0" max="600" value="20" inputmode="numeric"></div>
+    </div>
+    <div class="rf-label">Ingrédients</div>
+    <div id="rf-items"></div>
+    <div class="rf-search-wrap">
+      <input type="search" class="rf-input" id="rf-food" placeholder="Ajouter un ingrédient (ex. poulet, riz…)" aria-label="Chercher un ingrédient" autocomplete="off" oninput="renderFoodResults()">
+      <div class="rf-results" id="rf-results"></div>
+    </div>
+    <div class="rf-total" id="rf-total"></div>
+    <label class="rf-label" for="rf-steps">Préparation (une étape par ligne)</label>
+    <textarea class="rf-input" id="rf-steps" rows="5" maxlength="3000" placeholder="Fais revenir l'oignon…&#10;Ajoute le poulet…"></textarea>
+    <div class="rec-msg err" id="rf-msg" role="status"></div>
+    <button type="button" class="rec-eat-btn" id="rf-save" onclick="saveRecipeForm()">Enregistrer ma recette</button>
+  </div>
+</div>
+
+<script src="config.js?v=20261214e"></script>
+<script src="pwa.js?v=20261214e"></script>
+<script src="auth-guard.js?v=20261214e"></script>
+<script src="recettes-data.js?v=20261214e"></script>
 <script>
-  const CATS = [["all", "Toutes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
+  const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
   const TAG_LABEL = { seche: "Sèche", masse: "Prise de masse", maintien: "Maintien", vegetarien: "Végétarien", budget: "Petit budget" };
   let curCat = "all";
   const curTags = new Set();
   let openId = null, portions = 1;
+  let OWN = [];          // mes recettes (table recipes, kind = 'recette')
+  let FOODS = null;      // aliments (communs + les miens) pour le formulaire
+  let formItems = [], editingDbId = null;
+  const ALL = () => [...OWN, ...RECIPES];
+  // Mes recettes : les macros sont celles enregistrées pour chaque ingrédient ; le poids est celui des ingrédients
+  function perPortion(r){
+    if (!r.own) return recipePerPortion(r);
+    const t = r.items.reduce((a, i) => ({ kcal: a.kcal + (+i.calories || 0), p: a.p + (+i.protein_g || 0), g: a.g + (+i.carbs_g || 0), l: a.l + (+i.fat_g || 0), w: a.w + (+i.weight_g || 0) }), { kcal: 0, p: 0, g: 0, l: 0, w: 0 });
+    const n = r.parts || 1;
+    return { kcal: Math.round(t.kcal / n), p: Math.round(t.p / n), g: Math.round(t.g / n), l: Math.round(t.l / n), grams: Math.round(t.w / n), plate: Math.round(t.w / n / 10) * 10 };
+  }
 
   const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const isQuick = r => r.temps <= 15;
@@ -162,24 +201,26 @@
 
   function renderRecipes(){
     const words = norm(document.getElementById("rec-search").value.trim()).split(/\s+/).filter(Boolean);
-    const list = RECIPES.filter(r => {
-      if (curCat !== "all" && r.cat !== curCat) return false;
+    const list = ALL().filter(r => {
+      if (curCat === "mine" ? !r.own : (curCat !== "all" && r.cat !== curCat)) return false;
       for (const t of curTags){ if (t === "rapide" ? !isQuick(r) : !r.tags.includes(t)) return false; }
       const hay = norm(r.nom + " " + r.ing.map(i => i[2]).join(" "));
       return words.every(w => hay.includes(w));
     });
     document.getElementById("rec-count").textContent = `${list.length} recette${list.length > 1 ? "s" : ""}`;
     document.getElementById("rec-list").innerHTML = list.length ? list.map(r => {
-      const m = recipePerPortion(r);
+      const m = perPortion(r);
       return `<button type="button" class="rec-card btn-reset" onclick="openRecipe('${r.id}')">
         <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>
         <span class="rec-body">
           <span class="rec-name">${escHtml(r.nom)}</span>
           <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"} (≈ ${m.plate} g)</span>
-          <span class="rec-tags">${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
+          <span class="rec-tags">${r.own ? '<span class="mine">Ma recette</span>' : ""}${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
         </span>
       </button>`;
-    }).join("") : `<div class="empty-state">Aucune recette ne correspond. Essaie d'enlever un filtre.</div>`;
+    }).join("") : (curCat === "mine" && !OWN.length
+      ? `<div class="empty-state">Tu n'as pas encore créé de recette. Appuie sur « + Créer ma recette » pour ajouter la tienne : les calories et macros sont calculées toutes seules.</div>`
+      : `<div class="empty-state">Aucune recette ne correspond. Essaie d'enlever un filtre.</div>`);
   }
 
   function openRecipe(id){
@@ -191,22 +232,23 @@
   function setPortions(d){ portions = Math.min(6, Math.max(0.5, portions + d)); renderDetail(); }
 
   function renderDetail(){
-    const r = RECIPES.find(x => x.id === openId);
+    const r = ALL().find(x => x.id === openId);
     if (!r) return;
-    const m = recipePerPortion(r);
+    const m = perPortion(r);
     const k = n => Math.round(n * portions);
     document.getElementById("rec-detail").innerHTML = `
       <div class="rec-d-head"><span class="rec-emoji big" aria-hidden="true">${r.emoji}</span>
         <div><div class="rec-d-title" id="rec-title">${escHtml(r.nom)}</div>
         <div class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + une nuit au frigo" : ""} · recette pour ${r.parts} part${r.parts > 1 ? "s" : ""}${r.unite ? " (1 part = " + r.unite + ")" : ""}</div></div></div>
-      <div class="rec-portion-weight">⚖️ 1 part ≈ <b>${m.plate} g</b> dans l'assiette${r.unite ? " (" + r.unite + ")" : ""}<span>Estimation après cuisson (${m.grams} g d'ingrédients crus)</span></div>
+      <div class="rec-portion-weight">⚖️ 1 part ≈ <b>${m.plate} g</b> dans l'assiette${r.unite ? " (" + r.unite + ")" : ""}<span>${r.own ? "Poids des ingrédients (avant cuisson)" : `Estimation après cuisson (${m.grams} g d'ingrédients crus)`}</span></div>
       <div class="rec-macros">
         <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
       </div>
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
-      <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}<li class="muted">Sel, poivre, épices au choix</li></ul>
-      <div class="rec-section">Préparation</div>
-      <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>
+      <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}${r.own ? "" : '<li class="muted">Sel, poivre, épices au choix</li>'}</ul>
+      ${r.etapes.length ? `<div class="rec-section">Préparation</div>
+      <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>` : ""}
+      ${r.own ? `<div class="rec-own-actions"><button type="button" onclick="openRecipeForm('${r.dbId}')">✏️ Modifier</button><button type="button" class="danger" onclick="deleteOwnRecipe('${r.dbId}')">🗑️ Supprimer</button></div>` : ""}
       <div class="rec-eat">
         <div class="rec-portions" role="group" aria-label="Nombre de parts mangées">
           <button type="button" onclick="setPortions(-0.5)" aria-label="Une demi-part de moins">−</button>
@@ -220,9 +262,9 @@
 
   // Ajoute la recette au journal, dans le repas correspondant à l'heure actuelle
   async function logRecipeMeal(){
-    const r = RECIPES.find(x => x.id === openId);
+    const r = ALL().find(x => x.id === openId);
     if (!r) return;
-    const m = recipePerPortion(r);
+    const m = perPortion(r);
     const h = new Date().getHours();
     const mealType = h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
     const btn = document.getElementById("rec-eat-btn");
@@ -242,6 +284,139 @@
     msg.textContent = `✓ Ajouté à ton ${label} d'aujourd'hui.`;
   }
 
+  // ---------- mes recettes ----------
+  const CAT_EMOJI = { "petit-dej": "🌅", plat: "🍽️", collation: "🍎", dessert: "🍰" };
+  async function loadOwnRecipes(){
+    const { data: recs, error } = await supabaseClient.from("recipes").select("*")
+      .eq("user_id", currentUser.id).eq("kind", "recette").order("created_at", { ascending: false });
+    if (error || !recs || !recs.length){ OWN = []; return; }
+    const { data: items } = await supabaseClient.from("recipe_items").select("*").in("recipe_id", recs.map(r => r.id));
+    OWN = recs.map(r => {
+      const its = (items || []).filter(i => i.recipe_id === r.id);
+      return { id: "u-" + r.id, dbId: r.id, own: true, nom: r.name, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
+        temps: r.prep_min || 0, parts: r.parts || 1, tags: [], items: its,
+        etapes: String(r.steps || "").split("\n").map(x => x.trim()).filter(Boolean),
+        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${i.name}`]) };
+    });
+  }
+
+  async function loadFoods(){
+    if (FOODS) return;
+    FOODS = [];
+    for (let from = 0; from < 5000; from += 1000){
+      const { data } = await supabaseClient.from("food_library")
+        .select("id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g").order("name").range(from, from + 999);
+      FOODS.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+  }
+
+  async function openRecipeForm(dbId){
+    editingDbId = dbId || null;
+    const r = dbId ? OWN.find(x => x.dbId === dbId) : null;
+    document.getElementById("rf-title").textContent = r ? "Modifier ma recette" : "Créer ma recette";
+    document.getElementById("rf-name").value = r ? r.nom : "";
+    document.getElementById("rf-cat").value = r ? r.cat : "plat";
+    document.getElementById("rf-parts").value = r ? r.parts : 2;
+    document.getElementById("rf-time").value = r ? r.temps : 20;
+    document.getElementById("rf-steps").value = r ? r.etapes.join("\n") : "";
+    formItems = r ? r.items.map(i => ({ food_library_id: i.food_library_id, name: i.name, grams: Math.round(+i.weight_g),
+      per100: +i.weight_g > 0 ? [i.calories, i.protein_g, i.carbs_g, i.fat_g].map(v => (+v || 0) * 100 / +i.weight_g) : [0, 0, 0, 0] })) : [];
+    document.getElementById("rf-food").value = "";
+    document.getElementById("rf-msg").textContent = "";
+    renderFormItems(); renderFoodResults();
+    if (openId) closeRecipe();
+    document.getElementById("rf-overlay").classList.add("open");
+    await loadFoods();
+    renderFoodResults();
+  }
+  function closeRecipeForm(){ document.getElementById("rf-overlay").classList.remove("open"); }
+
+  function renderFoodResults(){
+    const el = document.getElementById("rf-results");
+    const words = norm(document.getElementById("rf-food").value.trim()).split(/\s+/).filter(Boolean);
+    if (!words.length){ el.innerHTML = ""; return; }
+    if (!FOODS || !FOODS.length){ el.innerHTML = `<div class="rf-hint">Chargement des aliments…</div>`; return; }
+    const found = FOODS.filter(f => words.every(w => norm(f.name).includes(w))).slice(0, 8);
+    el.innerHTML = found.length ? found.map(f => `<button type="button" class="rf-food btn-reset" onclick="addFormItem('${f.id}')">
+        <b>${escHtml(f.name)}</b><span>${Math.round(f.calories_per_100g || 0)} kcal / 100 g</span></button>`).join("")
+      : `<div class="rf-hint">Aucun aliment trouvé. Tu peux le créer dans Nutrition (bouton « + »), puis revenir ici.</div>`;
+  }
+  function addFormItem(foodId){
+    const f = FOODS.find(x => x.id === foodId);
+    if (!f) return;
+    formItems.push({ food_library_id: f.id, name: f.name, grams: 100,
+      per100: [f.calories_per_100g, f.protein_per_100g, f.carbs_per_100g, f.fat_per_100g].map(v => +v || 0) });
+    document.getElementById("rf-food").value = "";
+    renderFoodResults(); renderFormItems();
+  }
+  function setFormGrams(i, v){ formItems[i].grams = Math.max(0, Math.min(5000, parseFloat(String(v).replace(",", ".")) || 0)); renderFormTotal(); }
+  function removeFormItem(i){ formItems.splice(i, 1); renderFormItems(); }
+  function renderFormItems(){
+    document.getElementById("rf-items").innerHTML = formItems.length ? formItems.map((it, i) => `<div class="rf-item">
+        <span class="rf-item-name">${escHtml(it.name)}</span>
+        <input type="number" class="rf-input rf-grams" min="0" max="5000" step="any" inputmode="decimal" value="${it.grams}" aria-label="Grammes de ${escHtml(it.name)}" oninput="setFormGrams(${i}, this.value)"><span class="rf-unit">g</span>
+        <button type="button" class="rf-remove btn-reset" onclick="removeFormItem(${i})" aria-label="Retirer ${escHtml(it.name)}">✕</button></div>`).join("")
+      : `<div class="rf-hint">Aucun ingrédient pour l'instant : cherche-les ci-dessous.</div>`;
+    renderFormTotal();
+  }
+  function formTotals(){
+    return formItems.reduce((a, it) => { for (let k = 0; k < 4; k++) a[k] += it.per100[k] * it.grams / 100; a[4] += it.grams; return a; }, [0, 0, 0, 0, 0]);
+  }
+  function renderFormTotal(){
+    const t = formTotals(), n = Math.max(1, parseInt(document.getElementById("rf-parts").value) || 1);
+    document.getElementById("rf-total").innerHTML = formItems.length
+      ? `Par part : <b>${formatEnergy(Math.round(t[0] / n))}</b> · ${Math.round(t[1] / n)} g prot. · ${Math.round(t[2] / n)} g gluc. · ${Math.round(t[3] / n)} g lip. · ≈ ${Math.round(t[4] / n)} g` : "";
+  }
+
+  async function saveRecipeForm(){
+    const msg = document.getElementById("rf-msg");
+    const name = document.getElementById("rf-name").value.trim();
+    const parts = parseInt(document.getElementById("rf-parts").value);
+    const prep = Math.max(0, parseInt(document.getElementById("rf-time").value) || 0);
+    if (!name){ msg.textContent = "Donne un nom à ta recette."; return; }
+    if (!(parts >= 1 && parts <= 50)){ msg.textContent = "Le nombre de parts doit être entre 1 et 50."; return; }
+    const items = formItems.filter(it => it.grams > 0);
+    if (!items.length){ msg.textContent = "Ajoute au moins un ingrédient avec son poids."; return; }
+    const btn = document.getElementById("rf-save");
+    btn.disabled = true; msg.textContent = "";
+    const row = { user_id: currentUser.id, name: name.slice(0, 80), kind: "recette", parts, prep_min: prep,
+      category: document.getElementById("rf-cat").value, steps: document.getElementById("rf-steps").value.trim().slice(0, 3000) };
+    let recipeId = editingDbId, error;
+    if (editingDbId){
+      ({ error } = await supabaseClient.from("recipes").update(row).eq("id", editingDbId));
+      if (!error) ({ error } = await supabaseClient.from("recipe_items").delete().eq("recipe_id", editingDbId));
+    } else {
+      const res = await supabaseClient.from("recipes").insert(row).select().single();
+      error = res.error; recipeId = res.data && res.data.id;
+    }
+    if (!error){
+      ({ error } = await supabaseClient.from("recipe_items").insert(items.map(it => ({
+        recipe_id: recipeId, food_library_id: it.food_library_id || null, name: it.name, weight_g: it.grams,
+        calories: Math.round(it.per100[0] * it.grams / 100), protein_g: Math.round(it.per100[1] * it.grams / 10) / 10,
+        carbs_g: Math.round(it.per100[2] * it.grams / 10) / 10, fat_g: Math.round(it.per100[3] * it.grams / 10) / 10,
+      }))));
+    }
+    btn.disabled = false;
+    if (error){ msg.textContent = "Erreur : " + error.message; return; }
+    closeRecipeForm();
+    await loadOwnRecipes();
+    curCat = "mine"; renderFilters(); renderRecipes();
+    openRecipe("u-" + recipeId);
+  }
+
+  async function deleteOwnRecipe(dbId){
+    if (!await appConfirm("Supprimer cette recette ?", { ok: "Supprimer", danger: true })) return;
+    await supabaseClient.from("recipe_items").delete().eq("recipe_id", dbId);
+    const { error } = await supabaseClient.from("recipes").delete().eq("id", dbId);
+    if (error){ appAlert("Erreur : " + error.message); return; }
+    closeRecipe();
+    await loadOwnRecipes();
+    renderRecipes();
+  }
+
+  document.getElementById("rf-parts").addEventListener("input", renderFormTotal);
+  document.getElementById("rf-overlay").addEventListener("click", e => { if (e.target.id === "rf-overlay") closeRecipeForm(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && openId) closeRecipe(); });
   // Toucher le fond sombre ferme la fiche
   document.getElementById("rec-overlay").addEventListener("click", e => { if (e.target.id === "rec-overlay") closeRecipe(); });
@@ -250,6 +425,8 @@
     const user = await requireAuth();
     if (!user) return;
     renderFilters();
+    renderRecipes();
+    await loadOwnRecipes();
     renderRecipes();
   })();
 </script>

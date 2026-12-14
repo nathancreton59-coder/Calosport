@@ -61,6 +61,8 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 **En attente du « oui, mets en ligne » de Nathan**
 - Maquettes validées par Nathan, pas encore construites : compléments + choix d'exercice (https://claude.ai/artifact/PCo7qrS2jXxW974zwvyqY7) ; maquette gratuit / Calosport+ (https://claude.ai/artifact/AAsa6Z7BEhDAhrZA9gZgXY).
 
+- Branche `mes-recettes` : « Créer ma recette » sur la page Recettes (onglet « ⭐ Mes recettes », ingrédients pris dans `food_library`, macros calculées, modifier / supprimer). Réutilise `recipes` / `recipe_items` avec `recipes.kind = 'recette'` (les « Mes repas » de Nutrition = `kind = 'repas'`, filtrés dans `loadRecipes`). **Migration `schema_v33.sql` écrite mais pas encore exécutée** : l'exécuter au moment de la mise en ligne.
+
 **Décidé, pas encore fait**
 - Gagner de l'argent (rien de mis en place) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
 

@@ -229,3 +229,32 @@ body{ display:flex; min-height:100vh; }
 .rec-portion-weight{ background: var(--lime-dim); color: var(--text); border-radius:14px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
 .rec-portion-weight b{ color: var(--lime); }
 .rec-portion-weight span{ display:block; font-size:12px; color: var(--text-muted); margin-top:2px; }
+
+/* ---------- mes recettes : création ---------- */
+.rec-create-btn{ display:inline-flex; align-items:center; margin:-8px 0 14px; padding:11px 18px; border:none; border-radius:999px;
+  background: var(--lime); color: var(--on-accent); font:700 14px 'Work Sans'; cursor:pointer; }
+.rec-tags span.mine{ background: var(--lime-dim); color: var(--lime); }
+.rec-own-actions{ display:flex; gap:8px; margin-top:16px; }
+.rec-own-actions button{ flex:1; border:1px solid var(--line); background: var(--surface); color: var(--text); border-radius:14px;
+  padding:11px; font:600 14px 'Work Sans'; cursor:pointer; }
+.rec-own-actions button.danger{ color: var(--flame); }
+.rf-label{ display:block; font-size:12px; font-weight:700; color: var(--text-muted); margin:14px 0 6px; }
+.rf-input{ width:100%; background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+  font:16px 'Work Sans'; color: var(--text); }
+textarea.rf-input{ resize:vertical; line-height:1.45; }
+.rf-row{ display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.rf-item{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); }
+.rf-item-name{ flex:1; min-width:0; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.rf-grams{ width:84px; flex:none; text-align:center; padding:8px 6px; }
+.rf-unit{ font-size:13px; color: var(--text-muted); }
+.rf-remove{ width:40px; height:40px; flex:none; border-radius:10px; color: var(--text-muted); display:grid; place-items:center; }
+.rf-search-wrap{ margin-top:10px; }
+.rf-results{ display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+.rf-food{ display:flex; justify-content:space-between; gap:10px; text-align:left; width:100%; padding:10px 12px; border-radius:12px;
+  background: var(--surface); border:1px solid var(--line) !important; font-size:14px; }
+.rf-food span{ color: var(--text-muted); font-size:12.5px; white-space:nowrap; }
+.rf-hint{ font-size:13px; color: var(--text-muted); padding:6px 2px; }
+.rf-total{ margin-top:12px; font-size:13.5px; background: var(--lime-dim); border-radius:12px; padding:9px 12px; }
+.rf-total:empty{ display:none; }
+.rec-msg.err{ color: var(--flame); margin:10px 0 4px; }
+#rf-save{ width:100%; margin-top:6px; }
