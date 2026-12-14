@@ -61,6 +61,8 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 **En attente du « oui, mets en ligne » de Nathan**
 - Maquettes validées par Nathan, pas encore construites : compléments + choix d'exercice (https://claude.ai/artifact/PCo7qrS2jXxW974zwvyqY7) ; maquette gratuit / Calosport+ (https://claude.ai/artifact/AAsa6Z7BEhDAhrZA9gZgXY).
 
+- 11 chantiers demandés le 14 déc. (notifications à l'heure choisie / intelligentes, minuteur de repos, records, cardio, carte du corps, bilan du dimanche, badges, avant/après, défis, liste de courses, plan de repas, portions en unités, hors ligne, import MyFitnessPal, anglais) : détail et règles dans `docs/chantiers-a-venir.md`, un chantier par session.
+
 **Décidé, pas encore fait**
 - Gagner de l'argent (rien de mis en place) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
 
