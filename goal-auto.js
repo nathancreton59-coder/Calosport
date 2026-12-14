@@ -45,10 +45,17 @@ async function recalcGoalsAfterWeighIn(weightKg){
   return result;
 }
 
+// Refus d'un ajustement proposé : gardé dans le navigateur (pas redemandé pendant 2 semaines)
+const adaptiveRefusedKey = () => "calosport-adaptive-refused-" + (typeof currentUser !== "undefined" && currentUser ? currentUser.id : "");
+function refuseAdaptiveResult(){ try { localStorage.setItem(adaptiveRefusedKey(), new Date().toISOString()); } catch (e) {} }
+
 // Date du dernier ajustement automatique (colonne goal_auto_adjusted_at, sinon mémoire du navigateur)
+// ou du dernier refus, si plus récent (refused = true)
 function lastAdaptiveDate(profile){
   let d = profile && profile.goal_auto_adjusted_at;
   if (!d){ try { d = localStorage.getItem("calosport-adaptive-applied"); } catch (e) {} }
+  let r = null; try { r = localStorage.getItem(adaptiveRefusedKey()); } catch (e) {}
+  if (r && (!d || new Date(r) > new Date(d))){ const x = new Date(r); x.refused = true; return x; }
   return d ? new Date(d) : null;
 }
 
@@ -62,7 +69,7 @@ async function analyzeAdaptiveGoal(profile){
   if (last){
     const since = (Date.now() - last.getTime()) / 86400000;
     if (since >= 0 && since < ADAPTIVE_COOLDOWN_DAYS){
-      return { status: "cooldown", currentGoal, last, next: new Date(last.getTime() + ADAPTIVE_COOLDOWN_DAYS * 86400000) };
+      return { status: "cooldown", currentGoal, last, refused: !!last.refused, next: new Date(last.getTime() + ADAPTIVE_COOLDOWN_DAYS * 86400000) };
     }
   }
 
@@ -132,31 +139,21 @@ async function applyAdaptiveResult(result){
   return true;
 }
 
-// Message d'ajustement : gardé en local tant qu'il n'a pas été vu, et affiché seulement
-// une fois le tuto terminé (sinon la fenêtre bloque le tuto, qui ne peut plus être fermé).
-const adaptiveMsgKey = () => "calosport-adaptive-msg-" + (currentUser ? currentUser.id : "");
-async function showPendingAdaptiveMessage(){
-  let msg = null;
-  try { msg = localStorage.getItem(adaptiveMsgKey()); } catch (e) {}
-  if (!msg) return;
-  if (window.tutoFinished) await window.tutoFinished;
-  try { if (localStorage.getItem(adaptiveMsgKey()) !== msg) return; localStorage.removeItem(adaptiveMsgKey()); } catch (e) {}
-  appAlert(msg);
-}
-
-// Appelé à l'ouverture de l'accueil : analyse, corrige si besoin et prévient l'utilisateur
+// Appelé à l'ouverture de l'accueil : analyse et, si une correction est utile, la propose
+// (Accepter / Refuser). La question attend la fin du tuto, sinon elle le bloquerait.
 async function autoAdjustGoalIfNeeded(){
   try {
     const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).single();
     const r = await analyzeAdaptiveGoal(profile);
-    if (r.status !== "adjust" || !await applyAdaptiveResult(r)){ showPendingAdaptiveMessage(); return null; }
+    if (r.status !== "adjust") return null;
+    if (window.tutoFinished) await window.tutoFinished;
     const e = kcal => Math.round(kcalToDisplayEnergy(kcal)).toLocaleString("fr-FR");
     const unit = energyUnitLabel();
-    const msg = `Ton objectif calorique a été ajusté automatiquement : ${e(r.currentGoal)} → ${e(r.proposed)} ${unit}/jour.\n\n`
+    const yes = await appConfirm(`Ajuster ton objectif calorique : ${e(r.currentGoal)} → ${e(r.proposed)} ${unit}/jour ?\n\n`
       + `D'après tes repas et tes pesées des 4 dernières semaines, ta dépense réelle est d'environ ${e(r.realTdee)} ${unit}/jour. `
-      + `Détails dans la page Objectifs.`;
-    try { localStorage.setItem(adaptiveMsgKey(), msg); } catch (e) {}
-    showPendingAdaptiveMessage();
+      + `Détails dans la page Objectifs.`, { ok: "Accepter", cancel: "Refuser" });
+    if (!yes){ refuseAdaptiveResult(); return null; }
+    if (!await applyAdaptiveResult(r)){ appAlert("L'ajustement n'a pas pu être enregistré. Réessaie plus tard."); return null; }
     return r;
   } catch (e){
     console.error(e);

@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Objectifs — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214c">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214c">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214c">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214d">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214d">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214d">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="objectifs.css?v=20261214c">
+<link rel="stylesheet" href="objectifs.css?v=20261214d">
 </head>
 <body>
 
@@ -262,12 +262,12 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214c"></script>
-<script src="pwa.js?v=20261214c"></script>
-<script src="nutrition-calc.js?v=20261214c"></script>
-<script src="goal-auto.js?v=20261214c"></script>
-<script src="auth-guard.js?v=20261214c"></script>
-<script src="tuto.js?v=20261214c"></script>
+<script src="config.js?v=20261214d"></script>
+<script src="pwa.js?v=20261214d"></script>
+<script src="nutrition-calc.js?v=20261214d"></script>
+<script src="goal-auto.js?v=20261214d"></script>
+<script src="auth-guard.js?v=20261214d"></script>
+<script src="tuto.js?v=20261214d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -464,8 +464,8 @@
 
   // ---------- objectif calorique adaptatif ----------
   // Compare ce que tu manges réellement à l'évolution réelle de ton poids sur 4 semaines
-  // pour estimer ta vraie dépense, puis recale l'objectif tout seul (300 kcal maximum à la fois,
-  // au plus toutes les 2 semaines). Le calcul est dans goal-auto.js (partagé avec l'accueil).
+  // pour estimer ta vraie dépense, puis propose de recaler l'objectif (Accepter / Refuser ; 300 kcal
+  // maximum à la fois, au plus toutes les 2 semaines). Le calcul est dans goal-auto.js (partagé avec l'accueil).
   async function loadAdaptiveGoal(){
     const body = document.getElementById("adaptive-body");
     if (!body || !currentUser) return;
@@ -480,7 +480,10 @@
       return;
     }
     if (r.status === "cooldown"){
-      body.innerHTML = `<div class="adaptive-main">✅ Objectif ajusté à ${e(r.currentGoal)} ${unit}/jour</div>
+      body.innerHTML = r.refused
+        ? `<div class="adaptive-main">Objectif gardé à ${e(r.currentGoal)} ${unit}/jour</div>
+        Tu as refusé l'ajustement proposé le ${fmtDay(r.last)}. Nouvelle analyse à partir du <b>${fmtDay(r.next)}</b>.`
+        : `<div class="adaptive-main">✅ Objectif ajusté à ${e(r.currentGoal)} ${unit}/jour</div>
         Dernier ajustement automatique le ${fmtDay(r.last)}.
         Il faut environ 2 semaines pour en voir l'effet : prochaine analyse à partir du <b>${fmtDay(r.next)}</b>.`;
       return;
@@ -508,15 +511,20 @@
       return;
     }
 
-    // Correction nécessaire : appliquée tout de suite (comme sur l'accueil)
-    if (!await applyAdaptiveResult(r)){
-      body.textContent = "L'ajustement automatique n'a pas pu être enregistré. Réessaie plus tard.";
-      return;
-    }
-    body.innerHTML = `<div class="adaptive-main">✅ Objectif ajusté automatiquement : ${e(r.currentGoal)} → ${e(r.proposed)} ${unit}/jour</div>${analysis}
-      Pour ${goalTxt}, ton objectif était ${r.diff > 0 ? "trop bas" : "trop haut"}.
+    // Correction conseillée : proposée, appliquée seulement si l'utilisateur accepte
+    body.innerHTML = `<div class="adaptive-main">Ajustement proposé : ${e(r.currentGoal)} → ${e(r.proposed)} ${unit}/jour</div>${analysis}
+      Pour ${goalTxt}, ton objectif est ${r.diff > 0 ? "trop bas" : "trop haut"}.
       ${r.limited ? "L'ajustement est limité à 300 kcal à la fois : un nouveau point sera fait dans 2 semaines." : ""}
+      <div class="adaptive-actions">
+        <button type="button" class="adaptive-btn" id="adaptive-accept">Accepter</button>
+        <button type="button" class="adaptive-btn secondary" id="adaptive-refuse">Refuser</button>
+      </div>
       <div class="adaptive-note">Seuls les glucides sont réajustés, tes protéines et lipides ne changent pas. Si tu enregistres ensuite le formulaire de cette page, l'objectif repart du calcul théorique.</div>`;
+    document.getElementById("adaptive-accept").onclick = async () => {
+      if (!await applyAdaptiveResult(r)){ appAlert("L'ajustement n'a pas pu être enregistré. Réessaie plus tard."); return; }
+      loadExistingProfile().then(loadAdaptiveGoal).catch(() => {});
+    };
+    document.getElementById("adaptive-refuse").onclick = () => { refuseAdaptiveResult(); loadAdaptiveGoal(); };
   }
 
   loadExistingProfile().then(loadAdaptiveGoal).catch(() => {});

@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214c">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214c">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214c">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214d">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214d">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214d">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261214c">
+<link rel="stylesheet" href="calories.css?v=20261214d">
 </head>
 <body>
 
@@ -197,7 +197,7 @@
         <div class="suggest-head">
           <div>
             <div class="card-title">💡 Suggestion de repas</div>
-            <div class="card-sub">Des combinaisons issues de tes aliments habituels, ajustées à ce qu'il te reste aujourd'hui.</div>
+            <div class="card-sub">Des combinaisons issues de tes aliments habituels, ajustées au repas du moment et à ce qu'il te reste aujourd'hui.</div>
           </div>
           <button class="suggest-btn" onclick="openSuggestions()">Que manger ?</button>
         </div>
@@ -391,10 +391,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214c"></script>
-<script src="pwa.js?v=20261214c"></script>
-<script src="auth-guard.js?v=20261214c"></script>
-<script src="tuto.js?v=20261214c"></script>
+<script src="config.js?v=20261214d"></script>
+<script src="pwa.js?v=20261214d"></script>
+<script src="auth-guard.js?v=20261214d"></script>
+<script src="tuto.js?v=20261214d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1010,6 +1010,7 @@
     }), { cal: 0, protein: 0, carbs: 0, fat: 0 });
 
     return {
+      goal: profile?.calorie_goal ?? 2400,
       cal: Math.max(0, (profile?.calorie_goal ?? 2400) - consumed.cal),
       protein: Math.max(0, (profile?.protein_goal_g ?? 120) - consumed.protein),
       carbs: Math.max(0, (profile?.carbs_goal_g ?? 160) - consumed.carbs),
@@ -1017,19 +1018,22 @@
     };
   }
 
-  async function getFrequentFoods(){
+  // Aliments habituels, en priorité ceux déjà mangés à ce repas-là (petit-déj, déjeuner…)
+  const CONDIMENT_RE = /(sauce|ketchup|mayo|moutarde|vinaigrette|pesto|huile|beurre|margarine|confiture|miel|sirop|sucre|\bsel\b|bouillon|gingembre|\bail\b|citron|[ée]pice|persil|basilic|cornichon|crème fraîche)/i;
+  async function getFrequentFoods(slotKey){
     const { data: history } = await supabaseClient
-      .from("meals").select("food_library_id")
+      .from("meals").select("food_library_id, meal_type")
       .eq("user_id", currentUser.id).not("food_library_id", "is", null)
       .order("logged_at", { ascending: false }).limit(300);
 
     const freq = {};
-    (history || []).forEach(m => { freq[m.food_library_id] = (freq[m.food_library_id] || 0) + 1; });
+    (history || []).forEach(m => { freq[m.food_library_id] = (freq[m.food_library_id] || 0) + (m.meal_type === slotKey ? 3 : 1); });
     const topIds = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 25);
     if (!topIds.length) return [];
 
     const { data: foods } = await supabaseClient.from("food_library").select("*").in("id", topIds);
     return (foods || [])
+      .sort((a, b) => freq[b.id] - freq[a.id])   // les plus consommés d'abord
       .map(f => ({
         id: f.id, name: f.name,
         kcalG: f.calories_per_100g / 100,
@@ -1037,65 +1041,92 @@
         carbsG: f.carbs_per_100g / 100,
         fatG: f.fat_per_100g / 100,
       }))
-      .filter(f => f.kcalG > 0.2); // écarte les aliments quasi sans calories (eau, condiments...)
+      .filter(f => f.kcalG > 0.2 && !CONDIMENT_RE.test(f.name)); // écarte l'eau, les sauces, condiments et aromates
   }
 
-  function scoreAgainst(remaining, protein, carbs, fat){
-    return Math.abs(protein - remaining.protein) / Math.max(remaining.protein, 1)
-         + Math.abs(carbs - remaining.carbs) / Math.max(remaining.carbs, 1)
-         + Math.abs(fat - remaining.fat) / Math.max(remaining.fat, 1);
+  // Repas de l'heure actuelle et part de ce qui reste qu'il doit couvrir
+  // (petit-déj 25 %, déjeuner 35 %, collation 10 %, dîner 30 % ; on répartit sur les repas encore à venir)
+  const SUGGEST_SLOTS = [
+    { key: "petit-dejeuner", label: "petit-déjeuner", end: 11, share: 25 },
+    { key: "dejeuner", label: "déjeuner", end: 15, share: 35 },
+    { key: "collation", label: "collation", end: 18, share: 10 },
+    { key: "diner", label: "dîner", end: 24, share: 30 },
+  ];
+  function mealTarget(remaining){
+    const h = new Date().getHours();
+    const i = SUGGEST_SLOTS.findIndex(sl => h < sl.end);
+    const slot = SUGGEST_SLOTS[i];
+    const left = SUGGEST_SLOTS.slice(i).reduce((t, sl) => t + sl.share, 0);
+    let ratio = slot.share / left;
+    // Un seul repas ne doit pas devenir énorme : plafond à 35 % de l'objectif du jour (700 kcal minimum)
+    const cap = Math.max(700, (remaining.goal || 2400) * 0.35);
+    if (remaining.cal * ratio > cap) ratio = cap / remaining.cal;
+    return { slot, cal: remaining.cal * ratio, protein: remaining.protein * ratio, carbs: remaining.carbs * ratio, fat: remaining.fat * ratio };
   }
 
-  function buildSuggestions(foods, remaining){
-    const singles = [];
-    foods.forEach(f => {
-      const weight = remaining.cal / f.kcalG;
-      if (weight < 20 || weight > 800) return;
-      const protein = f.proteinG * weight, carbs = f.carbsG * weight, fat = f.fatG * weight;
-      singles.push({
-        type: "single", score: scoreAgainst(remaining, protein, carbs, fat),
-        items: [{ id: f.id, name: f.name, weight: Math.round(weight), kcalG: f.kcalG, proteinG: f.proteinG, carbsG: f.carbsG, fatG: f.fatG }],
-        totals: { cal: f.kcalG * weight, protein, carbs, fat },
-      });
-    });
+  // Portion maximale réaliste d'un aliment : petites portions pour les aliments très gras ou très
+  // caloriques (pâte à tartiner, fruits secs, huile, chocolat) et pour les poudres de protéines
+  function portionLimits(f){
+    const fatShare = f.fatG * 9 / f.kcalG;
+    if (fatShare > 0.6 || f.kcalG >= 4.5) return { min: 10, max: 50 };
+    if (f.proteinG > 0.6) return { min: 15, max: 50 };
+    if (f.kcalG < 0.35) return { min: 20, max: 100 };   // salade, roquette, concombre…
+    if (f.kcalG < 0.8) return { min: 30, max: 250 };    // légumes, fruits légers, lait
+    return { min: 20, max: Math.min(400, Math.round(700 / f.kcalG)) };
+  }
 
-    const pairs = [];
-    for (let i = 0; i < foods.length; i++){
-      for (let j = i + 1; j < foods.length; j++){
-        const f1 = foods[i], f2 = foods[j];
-        const det = f1.kcalG * f2.proteinG - f2.kcalG * f1.proteinG;
-        if (Math.abs(det) < 0.0005) continue;
-        const w1 = (remaining.cal * f2.proteinG - remaining.protein * f2.kcalG) / det;
-        const w2 = (f1.kcalG * remaining.protein - f1.proteinG * remaining.cal) / det;
-        if (w1 < 15 || w1 > 600 || w2 < 15 || w2 > 600) continue;
-        const carbs = w1 * f1.carbsG + w2 * f2.carbsG;
-        const fat = w1 * f1.fatG + w2 * f2.fatG;
-        pairs.push({
-          type: "pair", score: scoreAgainst(remaining, remaining.protein, carbs, fat),
-          items: [
-            { id: f1.id, name: f1.name, weight: Math.round(w1), kcalG: f1.kcalG, proteinG: f1.proteinG, carbsG: f1.carbsG, fatG: f1.fatG },
-            { id: f2.id, name: f2.name, weight: Math.round(w2), kcalG: f2.kcalG, proteinG: f2.proteinG, carbsG: f2.carbsG, fatG: f2.fatG },
-          ],
-          totals: { cal: remaining.cal, protein: remaining.protein, carbs, fat },
-        });
+  // Écart entre un repas et la cible (relatif, les calories comptent triple)
+  const SUG_KEYS = [["cal", "kcalG", 3, 100], ["protein", "proteinG", 1, 10], ["carbs", "carbsG", 1, 15], ["fat", "fatG", 1, 8]];
+  function suggestError(target, tot){
+    return SUG_KEYS.reduce((e, [k, , a, floor]) => e + a * ((tot[k] - target[k]) / Math.max(target[k], floor)) ** 2, 0);
+  }
+
+  // Meilleures portions pour un groupe de 1 à 3 aliments (descente coordonnée bornée), arrondies à 5 g
+  function fitCombo(target, combo){
+    const lim = combo.map(portionLimits);
+    const w = lim.map(l => (l.min + l.max) / 2);
+    for (let it = 0; it < 40; it++){
+      for (let i = 0; i < combo.length; i++){
+        let num = 0, den = 0;
+        for (const [k, m, a, floor] of SUG_KEYS){
+          const S2 = Math.max(target[k], floor) ** 2;
+          const rest = combo.reduce((t, f, j) => j === i ? t : t + f[m] * w[j], 0);
+          num += a * combo[i][m] * (target[k] - rest) / S2;
+          den += a * combo[i][m] ** 2 / S2;
+        }
+        if (den > 0) w[i] = Math.min(lim[i].max, Math.max(lim[i].min, num / den));
       }
     }
+    const items = combo.map((f, i) => ({ id: f.id, name: f.name, weight: Math.max(5, Math.round(w[i] / 5) * 5), kcalG: f.kcalG, proteinG: f.proteinG, carbsG: f.carbsG, fatG: f.fatG }));
+    const totals = items.reduce((t, it) => ({ cal: t.cal + it.kcalG * it.weight, protein: t.protein + it.proteinG * it.weight, carbs: t.carbs + it.carbsG * it.weight, fat: t.fat + it.fatG * it.weight }), { cal: 0, protein: 0, carbs: 0, fat: 0 });
+    return { items, totals, score: suggestError(target, totals) + 0.03 * (combo.length - 1) };
+  }
 
-    pairs.sort((a, b) => a.score - b.score);
-    singles.sort((a, b) => a.score - b.score);
-
-    // dédoublonne les paires qui partagent un aliment avec une meilleure paire déjà retenue
-    const topPairs = [];
-    const usedNames = new Set();
-    for (const p of pairs){
-      const names = p.items.map(it => it.name);
-      if (names.some(n => usedNames.has(n))) continue;
-      topPairs.push(p);
-      names.forEach(n => usedNames.add(n));
-      if (topPairs.length >= 3) break;
+  function buildSuggestions(foods, target){
+    const pool = foods.slice(0, 15);
+    const combos = [];
+    for (let i = 0; i < pool.length; i++){
+      combos.push([pool[i]]);
+      for (let j = i + 1; j < pool.length; j++){
+        combos.push([pool[i], pool[j]]);
+        for (let k = j + 1; k < pool.length; k++) combos.push([pool[i], pool[j], pool[k]]);
+      }
     }
+    const ok = combos.map(c => fitCombo(target, c)).filter(s =>
+      s.totals.cal >= target.cal * 0.6 && s.totals.cal <= target.cal * 1.15   // pas plus que visé (un peu moins si les portions sont limitées)
+      && s.totals.fat <= target.fat * 1.3 + 5                                 // pas de bombe de lipides
+      && s.totals.protein <= Math.max(target.protein * 1.5, target.protein + 15));
+    ok.sort((a, b) => a.score - b.score);
 
-    return [...topPairs, ...singles.slice(0, 2)].slice(0, 5);
+    // Variété : un aliment apparaît dans 2 suggestions au plus
+    const picked = [], uses = {};
+    for (const s of ok){
+      if (s.items.some(it => (uses[it.id] || 0) >= 2)) continue;
+      picked.push(s);
+      s.items.forEach(it => { uses[it.id] = (uses[it.id] || 0) + 1; });
+      if (picked.length >= 4) break;
+    }
+    return picked;
   }
 
   async function openSuggestions(){
@@ -1109,13 +1140,14 @@
       return;
     }
 
-    const foods = await getFrequentFoods();
+    const target = mealTarget(remaining);
+    const foods = await getFrequentFoods(target.slot.key);
     if (foods.length < 2){
       resultsEl.innerHTML = `<div class="suggest-empty">Ajoute quelques repas au fil des jours pour débloquer des suggestions personnalisées basées sur tes habitudes.</div>`;
       return;
     }
 
-    const suggestions = buildSuggestions(foods, remaining);
+    const suggestions = buildSuggestions(foods, target);
     if (!suggestions.length){
       resultsEl.innerHTML = `<div class="suggest-empty">Pas de combinaison satisfaisante trouvée avec tes aliments habituels — ajoute un peu de variété à ta bibliothèque pour de meilleures suggestions.</div>`;
       return;
@@ -1123,10 +1155,10 @@
 
     const remainingHtml = `
       <div class="suggest-remaining">
-        <div>Reste <b>${Math.round(kcalToDisplayEnergy(remaining.cal))} ${energyUnitLabel()}</b></div>
-        <div>Protéines <b>${Math.round(remaining.protein)} g</b></div>
-        <div>Glucides <b>${Math.round(remaining.carbs)} g</b></div>
-        <div>Lipides <b>${Math.round(remaining.fat)} g</b></div>
+        <div class="suggest-target">Pour ton ${target.slot.label} : environ <b>${Math.round(kcalToDisplayEnergy(target.cal)).toLocaleString("fr-FR")} ${energyUnitLabel()}</b> (il te reste ${Math.round(kcalToDisplayEnergy(remaining.cal)).toLocaleString("fr-FR")} ${energyUnitLabel()} aujourd'hui)</div>
+        <div>Protéines <b>${Math.round(target.protein)} g</b></div>
+        <div>Glucides <b>${Math.round(target.carbs)} g</b></div>
+        <div>Lipides <b>${Math.round(target.fat)} g</b></div>
       </div>`;
 
     resultsEl.innerHTML = remainingHtml + suggestions.map((s, idx) => {
@@ -1135,19 +1167,19 @@
       <div class="suggest-item">
         <div class="suggest-item-title">${title}</div>
         <div class="suggest-item-macros">${Math.round(kcalToDisplayEnergy(s.totals.cal))} ${energyUnitLabel()} · ${Math.round(s.totals.protein)}g P · ${Math.round(s.totals.carbs)}g G · ${Math.round(s.totals.fat)}g L</div>
-        <button class="suggest-add-btn" data-items="${escHtml(JSON.stringify(s.items))}" onclick="logSuggestion(JSON.parse(this.dataset.items))">+ Ajouter ${s.items.length > 1 ? "au journal" : ""}</button>
+        <button class="suggest-add-btn" data-items="${escHtml(JSON.stringify(s.items))}" onclick="logSuggestion(JSON.parse(this.dataset.items), '${target.slot.key}')">+ Ajouter au journal</button>
       </div>`;
     }).join("");
   }
 
-  async function logSuggestion(items){
+  async function logSuggestion(items, mealType = "collation"){
     for (const it of items){
       await supabaseClient.from("meals").insert({
         user_id: currentUser.id,
         food_library_id: it.id || null,
         name: it.name,
         weight_g: it.weight,
-        meal_type: "Suggestion",
+        meal_type: mealType,
         calories: Math.round(it.kcalG * it.weight),
         protein_g: Math.round(it.proteinG * it.weight * 10) / 10,
         carbs_g: Math.round(it.carbsG * it.weight * 10) / 10,
