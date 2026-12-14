@@ -190,22 +190,15 @@
           <label class="switch"><input type="checkbox" id="notif-master" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
         </div>
         <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Rappel des repas</div></div>
-          <label class="switch"><input type="checkbox" id="notif-meals" onchange="saveNotifPref('notif_meals', this.checked)"><span class="slider"></span></label>
+          <div class="settings-row-body">
+            <div class="settings-row-label">✨ Rappels intelligents</div>
+            <div class="settings-row-sub">Seulement quand c'est utile, 3 par jour au maximum.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="notif-smart" onchange="setNotifMode(this.checked)" aria-label="Rappels intelligents"><span class="slider"></span></label>
         </div>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Rappel des séances</div></div>
-          <label class="switch"><input type="checkbox" id="notif-workouts" onchange="saveNotifPref('notif_workouts', this.checked)"><span class="slider"></span></label>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Rappel de boire de l'eau</div></div>
-          <label class="switch"><input type="checkbox" id="notif-water" onchange="saveNotifPref('notif_water', this.checked)"><span class="slider"></span></label>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Rappel de pesée</div></div>
-          <label class="switch"><input type="checkbox" id="notif-weighin" onchange="saveNotifPref('notif_weighin', this.checked)"><span class="slider"></span></label>
-        </div>
-        <div class="settings-note">Horaires (heure de Paris) : pesée et séance du jour à 9 h, repas à 13 h et 20 h s'ils ne sont pas notés, eau à 11 h, 15 h et 18 h si tu es en retard sur ton objectif. Un rappel n'est envoyé que si c'est utile, au plus une fois par jour.</div>
+        <div id="notif-reminders"></div>
+        <div class="settings-note" id="notif-note"></div>
+      </div>
       </div>
     </div>
 
@@ -671,6 +664,68 @@
     await supabaseClient.from("profiles").update({ [column]: value }).eq("id", currentUser.id);
   }
 
+  // Rappels : mode intelligent (par défaut) ou heures choisies ; heure à null = rappel coupé.
+  // La fonction serveur « send-reminders » lit les mêmes réglages (profiles.notif_settings).
+  const NOTIF_REMINDERS = [
+    { key: "weighin",   label: "⚖️ Pesée",          def: 8,  smart: "le lundi à 8 h si tu ne t'es pas pesé depuis une semaine" },
+    { key: "breakfast", label: "🌅 Petit-déjeuner", def: 9,  smart: "à 10 h si tu le notes d'habitude et pas encore aujourd'hui" },
+    { key: "lunch",     label: "☀️ Déjeuner",       def: 13, smart: "à 14 h si rien n'est noté aujourd'hui" },
+    { key: "water",     label: "💧 Eau",            def: 16, smart: "à 16 h si tu as bu moins de la moitié de ton objectif" },
+    { key: "workout",   label: "🏋️ Séance prévue",  def: 18, smart: "à 18 h si ta séance du jour n'est pas faite" },
+    { key: "dinner",    label: "🌙 Dîner",          def: 20, smart: "à 21 h si ton dîner n'est pas noté" },
+  ];
+  let notifSettings = null;
+  function notifSettingsFromProfile(p){
+    const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
+    const old = { breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
+                  water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin };
+    const hours = {};
+    for (const r of NOTIF_REMINDERS){
+      if (s.hours && r.key in s.hours) hours[r.key] = s.hours[r.key];
+      else hours[r.key] = old[r.key] === false ? null : r.def;
+    }
+    return { mode: s.mode === "custom" ? "custom" : "smart", hours };
+  }
+  function renderNotifReminders(){
+    const smart = notifSettings.mode === "smart";
+    document.getElementById("notif-smart").checked = smart;
+    const hourOpts = (sel) => Array.from({ length: 18 }, (_, i) => i + 6)
+      .map(h => `<option value="${h}" ${sel === h ? "selected" : ""}>${h} h</option>`).join("");
+    document.getElementById("notif-reminders").innerHTML = NOTIF_REMINDERS.map(r => {
+      const h = notifSettings.hours[r.key];
+      const opts = smart
+        ? `<option value="auto" ${h != null ? "selected" : ""}>Activé</option>`
+        : hourOpts(h);
+      return `<div class="settings-row">
+        <div class="settings-row-body">
+          <div class="settings-row-label">${r.label}</div>
+          ${smart ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
+        </div>
+        <select onchange="setNotifHour('${r.key}', this.value)" aria-label="Rappel ${r.label}">
+          <option value="off" ${h == null ? "selected" : ""}>Coupé</option>${opts}
+        </select>
+      </div>`;
+    }).join("");
+    document.getElementById("notif-note").textContent = smart
+      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour."
+      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée).";
+  }
+  async function saveNotifSettings(){
+    await supabaseClient.from("profiles").update({ notif_settings: notifSettings }).eq("id", currentUser.id);
+  }
+  function setNotifMode(smart){
+    notifSettings.mode = smart ? "smart" : "custom";
+    renderNotifReminders();
+    saveNotifSettings();
+  }
+  function setNotifHour(key, value){
+    const def = NOTIF_REMINDERS.find(r => r.key === key).def;
+    const prev = notifSettings.hours[key];
+    notifSettings.hours[key] = value === "off" ? null : value === "auto" ? (prev ?? def) : Number(value);
+    renderNotifReminders();
+    saveNotifSettings();
+  }
+
   // ---------- unites ----------
   async function saveUnitPref(column, value){
     await supabaseClient.from("profiles").update({ [column]: value }).eq("id", currentUser.id);
@@ -903,10 +958,8 @@
       document.getElementById("edit-username-input").value = profile.username || "";
 
       document.getElementById("notif-master").checked = profile.notifications_enabled !== false;
-      document.getElementById("notif-meals").checked = profile.notif_meals !== false;
-      document.getElementById("notif-workouts").checked = profile.notif_workouts !== false;
-      document.getElementById("notif-water").checked = profile.notif_water !== false;
-      document.getElementById("notif-weighin").checked = profile.notif_weighin !== false;
+      notifSettings = notifSettingsFromProfile(profile);
+      renderNotifReminders();
 
       document.getElementById("unit-weight").value = profile.weight_unit || "kg";
       document.getElementById("unit-distance").value = profile.distance_unit || "km";

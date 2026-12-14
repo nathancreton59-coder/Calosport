@@ -12,7 +12,7 @@ nouvelle table ; registre RGPD `docs/registre-des-traitements.md` ; numéro `?v=
 simulation (`tests/simulation/`, `ONLY=…`, serveur `python3 -m http.server 8765`) et `node tests/simulation/tuto-check.js` si une page du tuto
 change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAlert` / `appConfirm` au lieu de alert / confirm.
 
-## 1. Notifications : choix des heures et rappels intelligents
+## 1. Notifications : choix des heures et rappels intelligents — FAIT sur la branche le 14 déc., en attente du « oui » (schema_v35 non exécutée, `send-reminders` non redéployée)
 - Réglages → Notifications : pour chaque rappel (repas matin / midi / soir, eau, séance, pesée), choisir l'heure ou le couper ; mode « Rappels intelligents » (par défaut).
 - Rappels intelligents : seulement si utile (rien noté au déjeuner à 13 h 30, eau < 50 % à 16 h, séance prévue pas commencée à 18 h…), 3 par jour au maximum.
 - Stockage des réglages (migration + RLS), adaptation et redéploiement de `send-reminders` (`supabase/functions/send-reminders/`, sans vérification JWT, clés dans le coffre : ne jamais les afficher).

@@ -75,7 +75,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 |---|---|
 | **Finalité** | Envoyer des rappels utiles sur l'appareil : pesée, séance prévue, repas non notés, eau |
 | **Base légale** | Consentement : activation volontaire par appareil (autorisation du navigateur), désactivable à tout moment ; rappels réservés aux comptes ayant donné l'accord santé |
-| **Données** | Adresse d'abonnement de l'appareil et clés de chiffrement associées (table `push_subscriptions`), type de navigateur ; journal des rappels envoyés (table `reminder_sends`) |
+| **Données** | Adresse d'abonnement de l'appareil et clés de chiffrement associées (table `push_subscriptions`), type de navigateur ; réglages des rappels (mode intelligent ou heures choisies, colonne `profiles.notif_settings`) ; journal des rappels envoyés (table `reminder_sends`) |
 | **Destinataires** | Supabase (envoi) ; service de notifications du navigateur (acheminement) |
 | **Durée de conservation** | Abonnement : jusqu'à la désactivation, la déconnexion, la désinstallation ou la suppression du compte. Journal : 7 jours, effacé automatiquement chaque nuit |
 | **Sécurité** | Clés d'envoi (VAPID) générées et conservées dans le coffre chiffré de Supabase, jamais exposées ; contenu chiffré de bout en bout ; textes génériques sans chiffres de santé |
