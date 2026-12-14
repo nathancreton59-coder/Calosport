@@ -375,6 +375,76 @@ body{ display:flex; min-height:100vh; }
   color: var(--text-muted); font-family:'Work Sans'; font-weight:700; font-size:11px; cursor:pointer;
 }
 .wr-toggle button.active{ background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
+.wr-bilan{
+  margin-left:auto; padding:6px 12px; border-radius:10px; border:1px solid var(--gold); background: transparent;
+  color: var(--text); font-family:'Work Sans'; font-weight:700; font-size:11.5px; cursor:pointer;
+}
+.wr-bilan:hover{ background: var(--surface-2); }
+
+/* ---------- séries sous « Bonjour » (streaks.js) ---------- */
+.streak-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.streak-chips:empty{ display:none; }
+.streak-chip{
+  display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px;
+  background: rgba(255,255,255,0.12); color: var(--on-hero); font-size:12px; font-weight:500;
+}
+.streak-chip b{ font-weight:700; color: var(--gold); }
+.streak-chip.off{ opacity:.75; }
+
+/* ---------- « Ta semaine en 30 secondes » (weekly-bilan.js) ---------- */
+.bilan-overlay{
+  position:fixed; inset:0; background: var(--overlay); z-index:70;
+  display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto;
+}
+.bilan-card{
+  width:100%; max-width:460px; max-height: calc(100vh - 32px); overflow-y:auto;
+  background: var(--bg); border:1px solid var(--line); border-radius:22px;
+  animation: bilan-in .25s ease-out;
+}
+@keyframes bilan-in{ from{ opacity:0; transform: translateY(14px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){ .bilan-card{ animation:none; } }
+.bilan-head{ position:relative; background: var(--hero); color: var(--on-hero); padding:20px 56px 18px 20px; border-radius:21px 21px 0 0; }
+.bilan-title{ font-family:'Fraunces', serif; font-weight:700; font-size:21px; line-height:1.2; }
+.bilan-range{ font-size:12.5px; color: var(--hero-muted); margin-top:4px; }
+.bilan-close{
+  position:absolute; top:12px; right:12px; width:40px; height:40px; border-radius:12px; border:none;
+  background: rgba(255,255,255,0.14); color: var(--on-hero); font-size:16px; cursor:pointer;
+}
+.bilan-high{ display:flex; flex-wrap:wrap; gap:6px; padding:14px 18px 0; }
+.bilan-high span{ font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; background: var(--surface-2); }
+.bilan-rows{ padding:8px 18px; }
+.bilan-row{ display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+.bilan-row:last-child{ border-bottom:none; }
+.bilan-ico{ flex-shrink:0; width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; background: var(--surface-2); }
+.bilan-ico.cal{ background: var(--flame-dim); } .bilan-ico.sport{ background: var(--lime-dim); }
+.bilan-ico.weight{ background: var(--grape-dim); } .bilan-ico.sleep, .bilan-ico.water{ background: var(--volt-dim); }
+.bilan-body{ flex:1; min-width:0; }
+.bilan-label{ font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color: var(--text-muted); }
+.bilan-value{ font-family:'Fraunces', serif; font-weight:700; font-size:19px; margin-top:1px; }
+.bilan-sub{ font-size:12px; color: var(--text-muted); margin-top:3px; line-height:1.4; }
+.bilan-bar{ height:6px; border-radius:99px; background: var(--surface-2); margin-top:6px; overflow:hidden; }
+.bilan-bar i{ display:block; height:100%; border-radius:99px; background: var(--lime); }
+.bilan-bar.cal i{ background: var(--flame); } .bilan-bar.sleep i, .bilan-bar.water i{ background: var(--volt); }
+.bilan-tip{ margin:4px 18px 0; padding:12px 14px; border-radius:14px; background: var(--surface); border:1px solid var(--line); font-size:13px; line-height:1.5; }
+.bilan-tip b{ display:block; margin-bottom:3px; }
+.bilan-actions{ display:flex; gap:8px; padding:14px 18px 18px; flex-wrap:wrap; }
+.bilan-switch, .bilan-link{
+  flex:1; min-height:44px; display:flex; align-items:center; justify-content:center; padding:8px 12px; border-radius:12px;
+  font-family:'Work Sans'; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none;
+}
+.bilan-switch{ border:1px solid var(--line); background: var(--surface); color: var(--text); }
+.bilan-link{ border:1px solid var(--lime); background: var(--lime); color: var(--on-accent); }
+
+/* confettis des séries (désactivés si « réduire les animations », voir streaks.js) */
+.confetti-box{ position:fixed; inset:0; pointer-events:none; z-index:199; overflow:hidden; }
+.confetti-box i{
+  position:absolute; top:-12px; width:8px; height:12px; border-radius:2px; opacity:0;
+  animation: confetti-fall 2.2s ease-in forwards;
+}
+@keyframes confetti-fall{
+  0%{ opacity:1; transform: translate(0, 0) rotate(0); }
+  100%{ opacity:0; transform: translate(var(--dx), 90vh) rotate(540deg); }
+}
 .wr-verdict{ font-size:12.5px; color: var(--text-muted); margin-bottom:12px; line-height:1.45; }
 .wr-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap:8px; }
 .wr-tile{ background: var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px; }
@@ -418,6 +488,8 @@ body{ display:flex; min-height:100vh; }
 }
 .quick-toast.show{ opacity:1; transform: translate(-50%, 0); }
 @media (max-width: 768px){
+  .bilan-overlay{ align-items:flex-end; padding:0; }
+  .bilan-card{ max-width:none; border-radius:22px 22px 0 0; max-height:92vh; padding-bottom: env(safe-area-inset-bottom); }
   .quick-fab{ right:18px; bottom: calc(84px + env(safe-area-inset-bottom)); width:56px; height:56px; }
   .quick-toast{ bottom: calc(152px + env(safe-area-inset-bottom)); }
 }
@@ -432,3 +504,27 @@ body{ display:flex; min-height:100vh; }
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* bandeau de célébration (série, succès) : ne bloque rien, voir streaks.js */
+.celebrate-banner{
+  position:fixed; top: calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:65; /* sous les fenêtres (bilan : 70) */
+  width: min(440px, calc(100% - 32px)); display:flex; align-items:flex-start; gap:10px;
+  background: var(--surface); color: var(--text); border:1px solid var(--gold); border-radius:16px;
+  padding:12px 12px 12px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: cb-in .3s ease-out;
+}
+@keyframes cb-in{ from{ opacity:0; transform: translate(-50%, -12px); } to{ opacity:1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce){ .celebrate-banner{ animation:none; } }
+.celebrate-banner .cb-text{ flex:1; font-size:13px; line-height:1.45; }
+.celebrate-banner .cb-text b{ display:block; font-size:14px; }
+.celebrate-banner .cb-text span{ display:block; color: var(--text-muted); }
+.celebrate-banner .cb-close{ flex-shrink:0; width:36px; height:36px; border:none; border-radius:10px; background: var(--surface-2); color: var(--text); cursor:pointer; }
+
+/* bouton « bilan de la semaine prêt » sous « Bonjour » (weekly-bilan.js) */
+#bilan-ready:empty{ display:none; }
+.bilan-ready-btn{
+  margin-top:10px; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px;
+  border-radius:14px; border:1px solid var(--gold); background: rgba(255,255,255,0.1); color: var(--on-hero);
+  font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
+}
+.bilan-ready-btn b{ color: var(--gold); }
+.bilan-ready-btn:hover{ background: rgba(255,255,255,0.18); }

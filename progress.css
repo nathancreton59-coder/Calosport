@@ -321,3 +321,28 @@ body{ display:flex; min-height:100vh; }
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* confettis d'un nouveau succès ou d'une série (désactivés si « réduire les animations », voir streaks.js) */
+.confetti-box{ position:fixed; inset:0; pointer-events:none; z-index:199; overflow:hidden; }
+.confetti-box i{
+  position:absolute; top:-12px; width:8px; height:12px; border-radius:2px; opacity:0;
+  animation: confetti-fall 2.2s ease-in forwards;
+}
+@keyframes confetti-fall{
+  0%{ opacity:1; transform: translate(0, 0) rotate(0); }
+  100%{ opacity:0; transform: translate(var(--dx), 90vh) rotate(540deg); }
+}
+
+/* bandeau de célébration (série, succès) : ne bloque rien, voir streaks.js */
+.celebrate-banner{
+  position:fixed; top: calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:65; /* sous les fenêtres (bilan : 70) */
+  width: min(440px, calc(100% - 32px)); display:flex; align-items:flex-start; gap:10px;
+  background: var(--surface); color: var(--text); border:1px solid var(--gold); border-radius:16px;
+  padding:12px 12px 12px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: cb-in .3s ease-out;
+}
+@keyframes cb-in{ from{ opacity:0; transform: translate(-50%, -12px); } to{ opacity:1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce){ .celebrate-banner{ animation:none; } }
+.celebrate-banner .cb-text{ flex:1; font-size:13px; line-height:1.45; }
+.celebrate-banner .cb-text b{ display:block; font-size:14px; }
+.celebrate-banner .cb-text span{ display:block; color: var(--text-muted); }
+.celebrate-banner .cb-close{ flex-shrink:0; width:36px; height:36px; border:none; border-radius:10px; background: var(--surface-2); color: var(--text); cursor:pointer; }

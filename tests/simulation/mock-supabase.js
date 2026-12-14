@@ -141,7 +141,7 @@
 
   const uid = () => (load().__session || {}).id;
   const RPC = {
-    award_xp: (a) => { const db = load(); db.xp_events = db.xp_events || []; const dup = a.p_related_key && db.xp_events.some(e => e.source === a.p_source && e.related_key === a.p_related_key); if (!dup){ db.xp_events.push({ id: uuid(), user_id: uid(), source: a.p_source, related_key: a.p_related_key || null, amount: a.p_amount || 0, created_at: new Date().toISOString() }); const p = (db.profiles || []).find(x => x.id === uid()); if (p) p.xp_total = (p.xp_total || 0) + (a.p_amount || 0); save(db); } return { awarded: !dup }; },
+    award_xp: (a) => { const db = load(); db.xp_events = db.xp_events || []; const dup = a.p_related_key && db.xp_events.some(e => e.source === a.p_source && e.related_key === a.p_related_key); if (!dup){ db.xp_events.push({ id: uuid(), user_id: uid(), source: a.p_source, related_key: a.p_related_key || null, amount: a.p_amount || 0, created_at: new Date().toISOString() }); const p = (db.profiles || []).find(x => x.id === uid()); if (p) p.xp_total = (p.xp_total || 0) + (a.p_amount || 0); save(db); } return !dup; },
     get_friends_list: () => (load().__friends || []),
     get_friends_weekly_xp: () => (load().__friends || []).filter(f => f.status === "accepted").map(f => ({ user_id: f.friend_id, weekly_xp: f.weekly_xp || 0 })),
     get_feed: () => (load().__feed || []),

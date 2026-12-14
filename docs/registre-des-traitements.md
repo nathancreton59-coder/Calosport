@@ -73,12 +73,17 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 
 | | |
 |---|---|
-| **Finalité** | Envoyer des rappels utiles sur l'appareil : pesée, séance prévue, repas non notés, eau |
+| **Finalité** | Envoyer des rappels utiles sur l'appareil : pesée, séance prévue, repas non notés, eau ; bilan de la semaine le dimanche soir (texte générique, les chiffres ne s'affichent que dans l'appli) |
 | **Base légale** | Consentement : activation volontaire par appareil (autorisation du navigateur), désactivable à tout moment ; rappels réservés aux comptes ayant donné l'accord santé |
 | **Données** | Adresse d'abonnement de l'appareil et clés de chiffrement associées (table `push_subscriptions`), type de navigateur ; réglages des rappels (mode intelligent ou heures choisies, colonne `profiles.notif_settings`) ; journal des rappels envoyés (table `reminder_sends`) |
 | **Destinataires** | Supabase (envoi) ; service de notifications du navigateur (acheminement) |
 | **Durée de conservation** | Abonnement : jusqu'à la désactivation, la déconnexion, la désinstallation ou la suppression du compte. Journal : 7 jours, effacé automatiquement chaque nuit |
 | **Sécurité** | Clés d'envoi (VAPID) générées et conservées dans le coffre chiffré de Supabase, jamais exposées ; contenu chiffré de bout en bout ; textes génériques sans chiffres de santé |
+
+> Bilan de la semaine, séries et succès (chantier 4, déc. 2026) : **aucune nouvelle donnée collectée**. Ils sont calculés
+> à l'affichage à partir des repas, séances, pesées, sommeil et eau déjà enregistrés ; les paliers de série donnent de l'XP
+> (table `xp_events`, déjà existante). Sur l'appareil seulement (localStorage) : la semaine du dernier bilan affiché
+> (`calosport-bilan-seen-<id>`) et la liste des succès déjà fêtés (`calosport-badges-seen-<id>`).
 
 ## Traitement n° 5 — Scan de codes-barres
 

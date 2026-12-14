@@ -84,12 +84,13 @@ const parisDay = (iso: string) => parisParts(new Date(iso)).day;
 const parisHour = (iso: string) => parisParts(new Date(iso)).hour;
 
 // ---------- réglages des rappels ----------
-// profiles.notif_settings = { mode: "smart" | "custom", hours: { breakfast, lunch, dinner, water, workout, weighin } }
+// profiles.notif_settings = { mode: "smart" | "custom", hours: { breakfast, lunch, dinner, water, workout, weighin, weekly } }
+// weekly = bilan de la semaine, le dimanche seulement (hors limite de 3 rappels par jour).
 // Heure à null = rappel coupé. Colonne vide : mode intelligent, rappels déduits des anciens interrupteurs.
-type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin";
-const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20 };
+type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin" | "weekly";
+const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20, weekly: 19 };
 // Mode intelligent : heure fixe de chaque rappel
-const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21 };
+const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21, weekly: 19 };
 const SMART_MAX_PER_DAY = 3;
 
 type Settings = { mode: "smart" | "custom"; hours: Record<Key, number | null> };
@@ -98,7 +99,7 @@ function settingsOf(p: any): Settings {
   const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
   const old: Record<Key, boolean | null> = {
     breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
-    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin,
+    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin, weekly: null,
   };
   const hours = {} as Record<Key, number | null>;
   for (const k of Object.keys(DEFAULT_HOURS) as Key[]) {
@@ -116,6 +117,7 @@ const TEXTS: Record<Key, Msg> = {
   dinner:    { tag: "meal", url: "calories.html?add=1", title: "🌙 Ton dîner", body: "Pense à noter ton repas du soir." },
   water:     { tag: "water", url: "index.html", title: "💧 Pense à boire", body: "Tu es en retard sur ton objectif d'eau du jour." },
   workout:   { tag: "workout", url: "sport.html", title: "🏋️ Séance prévue aujourd'hui", body: "Ta séance t'attend." },
+  weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Ta semaine en 30 secondes", body: "Ton bilan de la semaine est prêt." },
 };
 
 // ---------- rappels planifiés ----------
@@ -142,6 +144,7 @@ async function runCron() {
     const st = settingsOf(p);
     const keys = (Object.keys(DEFAULT_HOURS) as Key[]).filter((k) => {
       if (st.hours[k] == null) return false;
+      if (k === "weekly" && weekday !== 0) return false; // bilan : le dimanche seulement
       if (st.mode === "custom") return st.hours[k] === hour;
       if (k === "weighin" && weekday !== 1) return false;
       return SMART_HOURS[k] === hour;
@@ -207,10 +210,13 @@ async function runCron() {
         return drunk < goal * part;
       },
       workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today),
+      // bilan : seulement si la personne a utilisé l'appli ces 14 derniers jours
+      weekly: () => userMeals.length > 0 || userWeights.length > 0 || userWater.length > 0
+        || (workouts.data || []).some((w) => w.user_id === uid && w.completed),
     };
 
     for (const k of keys) {
-      if (smart && (sentToday.get(uid) || 0) >= SMART_MAX_PER_DAY) break;
+      if (smart && k !== "weekly" && (sentToday.get(uid) || 0) >= SMART_MAX_PER_DAY) continue;
       if (already.has(`${uid}:${k}`) || !useful[k]()) continue;
       // On réserve le créneau avant d'envoyer : si la fonction est relancée, pas de doublon
       const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code: k, day: today });

@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214o">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214o">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214o">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="settings.css?v=20261214o">
+<link rel="stylesheet" href="settings.css?v=20261215e">
 </head>
 <body>
 
@@ -453,11 +453,11 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214o"></script>
-<script src="pwa.js?v=20261214o"></script>
-<script src="legal-texts.js?v=20261214o"></script>
-<script src="auth-guard.js?v=20261214o"></script>
-<script src="tuto.js?v=20261214o"></script>
+<script src="config.js?v=20261215e"></script>
+<script src="pwa.js?v=20261215e"></script>
+<script src="legal-texts.js?v=20261215e"></script>
+<script src="auth-guard.js?v=20261215e"></script>
+<script src="tuto.js?v=20261215e"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -673,6 +673,7 @@
     { key: "water",     label: "💧 Eau",            def: 16, smart: "à 16 h si tu as bu moins de la moitié de ton objectif" },
     { key: "workout",   label: "🏋️ Séance prévue",  def: 18, smart: "à 18 h si ta séance du jour n'est pas faite" },
     { key: "dinner",    label: "🌙 Dîner",          def: 20, smart: "à 21 h si ton dîner n'est pas noté" },
+    { key: "weekly",    label: "📊 Bilan du dimanche", def: 19, smart: "le dimanche à 19 h : ta semaine en 30 secondes" },
   ];
   let notifSettings = null;
   function notifSettingsFromProfile(p){
@@ -708,7 +709,7 @@
     }).join("");
     document.getElementById("notif-note").textContent = smart
       ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour."
-      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée).";
+      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée). Le bilan part le dimanche seulement.";
   }
   async function saveNotifSettings(){
     await supabaseClient.from("profiles").update({ notif_settings: notifSettings }).eq("id", currentUser.id);

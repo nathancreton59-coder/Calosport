@@ -117,6 +117,14 @@ async function targeted(page, p, url, rec){
     if (url === "index.html"){
       // La question « Ajuster ton objectif calorique ? » (Accepter / Refuser) arrive après le chargement : le robot y répond
       if (await page.waitForSelector("dialog.app-dialog[open]", { timeout: 1500 }).catch(() => null)) await closeAppDialogs(page, url, rec, p.idx % 2 === 0);
+      // Bilan « Ta semaine en 30 secondes » (weekly-bilan.js) : ouvert, vérifié, fermé
+      if (await page.$(".wr-bilan")){
+        await page.click(".wr-bilan");
+        if (!await page.waitForSelector("#bilan-overlay .bilan-row", { timeout: 4000 }).catch(() => null)) rec("parcours", url, "Bilan de la semaine : rien ne s'affiche");
+        await pageChecks(page, p, url, rec);
+        await page.click("#bilan-overlay .bilan-close");
+        await page.waitForTimeout(150);
+      }
       if (await page.$(".quick-fab")){ await page.click(".quick-fab"); await page.waitForTimeout(150); await page.click(".quick-item:has-text('+250')").catch(() => {}); await page.waitForTimeout(300); }
       if (await page.$("#water-custom-input")){ await page.fill("#water-custom-input", String(p.idx % 2 ? 330 : 4000)); await page.click(".water-custom-btn").catch(() => {}); await page.waitForTimeout(200); }
     }
