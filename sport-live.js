@@ -121,6 +121,42 @@ function liveIsCardio(libId, name){
 }
 
 // ---------- suggestion de charge : voir computeProgression() dans sport-history.js ----------
+// ---------- disques à mettre et échauffement conseillé ----------
+const PLATES_KG = [25, 20, 15, 10, 5, 2.5, 1.25];
+const roundTo = (kg, step) => Math.round(kg / step) * step;
+
+// Disques de chaque côté pour une charge totale (barre de 20 kg par défaut)
+function platesPerSide(totalKg, barKg = 20){
+  let side = (totalKg - barKg) / 2;
+  if (side < 0) return null;
+  const out = [];
+  for (const p of PLATES_KG){ while (side >= p - 0.001){ out.push(p); side -= p; } }
+  return { plates: out, rest: Math.round(side * 2 * 100) / 100 };
+}
+
+function liveToolsHtml(exo){
+  if (weightUnitLabel() !== "kg") return "";
+  const work = exo.loggedSets.filter(s => !s.isWarmup && s.weight_kg > 0).map(s => +s.weight_kg);
+  if (!work.length) return "";
+  const kg = Math.max(...work);
+  const fmt = n => String(n).replace(".", ",");
+  let plates = "";
+  // Disques seulement pour les exercices à la barre (pas haltères, machines, poulie…)
+  if (kg >= 20 && !/halt|machine|poulie|kettle|c[aâ]ble|presse|smith/i.test(exo.name)){
+    const r = platesPerSide(kg);
+    plates = `<div class="lt-line"><b>Disques pour ${fmt(kg)} kg</b> (barre de 20 kg) : ${r.plates.length ? r.plates.map(fmt).join(" + ") + " kg de chaque côté" : "barre seule"}${r.rest ? ` <span class="lt-muted">(il manque ${fmt(r.rest)} kg : arrondis à la charge possible la plus proche)</span>` : ""}</div>`;
+  }
+  let warm = "";
+  if (kg >= 30 && !exo.loggedSets.some(s => s.isWarmup)){
+    const steps = [[0.4, 10], [0.6, 5], [0.75, 3], [0.85, 1]]
+      .map(([pct, reps]) => [Math.max(20, roundTo(kg * pct, 2.5)), reps])
+      .filter((st, i, arr) => st[0] < kg && (i === 0 || st[0] > arr[i - 1][0]));
+    warm = `<div class="lt-line"><b>Échauffement conseillé</b> : ${steps.map(([w, r]) => `${r} × ${fmt(w)} kg`).join(" · ")}<span class="lt-muted"> — sans aller à l'échec, 1 min de repos entre chaque.</span></div>`;
+  }
+  if (!plates && !warm) return "";
+  return `<details class="live-tools"><summary>🏋️ Disques et échauffement</summary>${warm}${plates}</details>`;
+}
+
 function liveSuggestHtml(exo){
   const sug = live.suggestions ? live.suggestions[exo.name] : null;
   if (!sug) return "";
@@ -816,6 +852,7 @@ function renderLiveBody(){
     <div class="live-exo-meta" style="margin-bottom:12px;">${exo.loggedSets.length} séries cibles · ${block ? `${block.rest}s de repos entre les tours` : `${exo.rest_seconds}s de repos`} · ⏱ <span class="live-exo-clock" id="live-exo-clock">${liveClockFmt(liveExoMs(live.currentExoIndex))}</span></div>
     ${liveLastHtml(exo)}
     ${liveSuggestHtml(exo)}
+    ${liveToolsHtml(exo)}
     ${setsHtml}`;
 
   const isLast = live.currentExoIndex === live.exercises.length - 1;

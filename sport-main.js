@@ -364,4 +364,9 @@ async function renderRecovery(user){
   const params = new URLSearchParams(window.location.search);
   const editId = params.get("edit");
   if (editId) await editWorkout(editId);
+  // Raccourci de l'icône « Démarrer ma séance » : lance la séance du jour, sinon ouvre la création
+  if (params.get("start") === "1"){
+    history.replaceState(null, "", "sport.html");
+    if (currentWorkout) launchLiveSession(); else openWorkoutModal();
+  }
 })();
