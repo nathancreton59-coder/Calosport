@@ -102,20 +102,31 @@ async function launchLiveSession(){
       if (sug) live.suggestions[exo.name] = sug;
     }
 
+    // Séance refaite ou dupliquée : les séries sont la copie exacte de la dernière fois → on les fait progresser
+    const work = exo.loggedSets.filter(s => !s.isWarmup);
+    const copied = sug && !isDeload && work.every(s => !s.completed && !s.noRestBefore)
+      && setsCopyLastSession(work.map(s => ({ reps: s.reps, kg: s.weight_kg })), last);
     let rank = 0; // rang parmi les séries efficaces
     exo.loggedSets.forEach(s => {
       if (s.isWarmup) return;
       const ref = last.sets[Math.min(rank, last.sets.length - 1)];
-      const sugReps = sug ? sug.reps[Math.min(rank, sug.reps.length - 1)] : null;
+      const target = sug && sug.sets && sug.sets.length ? sug.sets[Math.min(rank, sug.sets.length - 1)] : null;
       rank++;
       if (s.completed || !ref) return;
+      if (copied && target){
+        if (target.kg > 0) s.weight_kg = target.kg;
+        s.reps = target.reps;
+        exo.prefilled = true;
+        if (sug.type === "up" || sug.type === "down") sug.applied = true;
+        return;
+      }
       if (s.weight_kg == null && ref.kg != null){
         // Semaine de décharge : 60 % de la dernière charge, arrondi au demi-kilo ; sinon la charge proposée
-        s.weight_kg = isDeload ? Math.round(ref.kg * 0.6 * 2) / 2 : (sug && sug.kg > 0 ? sug.kg : ref.kg);
+        s.weight_kg = isDeload ? Math.round(ref.kg * 0.6 * 2) / 2 : (target && target.kg > 0 ? target.kg : ref.kg);
         exo.prefilled = true;
         if (sug && (sug.type === "up" || sug.type === "down")) sug.applied = true;
       }
-      if (s.reps == null) s.reps = sugReps != null ? sugReps : ref.reps;
+      if (s.reps == null) s.reps = target ? target.reps : ref.reps;
     });
   });
 

@@ -205,7 +205,6 @@
       </div>
 
       <div>
-        <div class="week-budget" id="week-budget" hidden></div>
         <div class="section-title">Repas du jour</div>
         <div id="meals-container">Chargement des repas…</div>
       </div>
@@ -838,39 +837,10 @@
   let YESTERDAY_MEALS = [];
   async function loadPastMeals(userId, calorieGoal, consumedToday){
     const today = startOfToday();
-    const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7)); // lundi 0 h
     const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-    const from = monday < yesterday ? monday : yesterday;
     const { data } = await supabaseClient.from("meals").select("*").eq("user_id", userId)
-      .gte("logged_at", from.toISOString()).lt("logged_at", today.toISOString());
-    const past = data || [];
-    YESTERDAY_MEALS = past.filter(m => new Date(m.logged_at) >= yesterday);
-    renderWeekBudget(past.filter(m => new Date(m.logged_at) >= monday), calorieGoal, consumedToday, monday);
-  }
-
-  // Budget de la semaine (lundi → dimanche) : un jour au-dessus peut être compensé les jours suivants
-  function renderWeekBudget(weekMeals, goal, consumedToday, monday){
-    const el = document.getElementById("week-budget");
-    const daysDone = Math.round((startOfToday() - monday) / 86400000) + 1; // aujourd'hui compris
-    const weekGoal = goal * 7;
-    const eaten = weekMeals.reduce((t, m) => t + (m.calories || 0), 0) + consumedToday;
-    const daysLeft = 7 - daysDone;                    // jours restants après aujourd'hui
-    const left = weekGoal - eaten;
-    const pct = Math.min(100, Math.round(eaten / weekGoal * 100));
-    const expected = Math.round(goal * daysDone / weekGoal * 100); // où on « devrait » être ce soir
-    let tip;
-    if (left < 0) tip = `Tu as dépassé le budget de la semaine de ${formatEnergy(-left)}. Pas de panique : reprends ton rythme normal, sans te priver.`;
-    else if (daysLeft === 0) tip = `Dernier jour de la semaine : il te reste ${formatEnergy(left)}.`;
-    else {
-      const perDay = Math.round(Math.max(0, left - Math.max(0, goal - consumedToday)) / daysLeft);
-      tip = eaten > goal * daysDone
-        ? `Un peu au-dessus pour l'instant : vise environ ${formatEnergy(perDay)} par jour d'ici dimanche pour rester dans le budget.`
-        : `Dans les clous : il te reste ${formatEnergy(left)} pour la semaine (environ ${formatEnergy(perDay)} par jour ensuite).`;
-    }
-    el.innerHTML = `<div class="wb-head"><span class="wb-title">Budget de la semaine</span><span class="wb-num">${formatEnergy(eaten)} / ${formatEnergy(weekGoal)}</span></div>
-      <div class="wb-bar" role="img" aria-label="${pct} % du budget de la semaine"><i style="width:${pct}%" class="${eaten > goal * daysDone ? "over" : ""}"></i><b style="left:${Math.min(100, expected)}%" title="Repère : fin de journée"></b></div>
-      <div class="wb-tip">${tip}</div>`;
-    el.hidden = false;
+      .gte("logged_at", yesterday.toISOString()).lt("logged_at", today.toISOString());
+    YESTERDAY_MEALS = data || [];
   }
 
   // « Comme hier » : recopie les aliments d'hier dans ce repas
