@@ -23,7 +23,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Page / onglet Records : meilleure charge, 1RM estimé (`estimated1rm`), meilleur volume ; célébration quand un record tombe (`priorRecords`).
 - Cardio : distance, durée, allure pour le groupe « Cardio » (migration si besoin).
 
-## 3. Carte du corps
+## 3. Carte du corps — FAIT sur la branche `chantier-3-carte-du-corps` (14 déc.), en attente du « oui, mets en ligne »
 - Silhouette SVG originale (face + dos) aux couleurs de l'appli, muscles colorés selon les séries de la semaine, « en récupération » si travaillé < 48 h (s'appuyer sur le calcul `recovery-row` de `sport-main.js`). Dans Progression et/ou Sport. Accessible au lecteur d'écran.
 
 ## 4. Bilan du dimanche, séries de jours et badges

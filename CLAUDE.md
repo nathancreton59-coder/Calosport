@@ -62,6 +62,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - Maquettes validées par Nathan, pas encore construites : compléments + choix d'exercice (https://claude.ai/artifact/PCo7qrS2jXxW974zwvyqY7) ; maquette gratuit / Calosport+ (https://claude.ai/artifact/AAsa6Z7BEhDAhrZA9gZgXY).
 
 - (en ligne) Chantier 2 Sport mis en ligne le 14 déc. (minuteur de repos avec son réglable `calosport-rest-sound`, vibration et notification écran éteint via `sw.js` ; « 🔄 Remplacer » en séance ; fenêtre « 🏆 Mes records » + confettis quand un record tombe ; cardio : durée + distance + allure pour le groupe « Cardio »). `schema_v34` exécutée (colonnes `workout_sets.distance_km`, `duration_sec`).
+- Chantier 3 « Carte du corps » prêt sur la branche `chantier-3-carte-du-corps` (14 déc.) : `body-map.js` (silhouette face + dos, muscles colorés selon les séries des 7 derniers jours, contour orange si travaillé < 48 h, résumé pour lecteur d'écran), carte « Carte du corps » de `sport.html` sous la séance du jour, calcul dans `renderRecovery` de `sport-main.js`. Pas de migration.
 - 11 chantiers demandés le 14 déc. (notifications à l'heure choisie / intelligentes, minuteur de repos, records, cardio, carte du corps, bilan du dimanche, badges, avant/après, défis, liste de courses, plan de repas, portions en unités, hors ligne, import MyFitnessPal, anglais) : détail et règles dans `docs/chantiers-a-venir.md`, un chantier par session.
 
 **Décidé, pas encore fait**

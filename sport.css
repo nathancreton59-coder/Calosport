@@ -787,7 +787,6 @@ body{ display:flex; min-height:100vh; }
 
 /* ---------- récupération musculaire ---------- */
 .recovery-card{ background: var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:0 0 16px; }
-.recovery-card:empty{ display:none; }
 .recovery-title{ font-family:'Fraunces'; font-weight:700; font-size:13px; margin-bottom:8px; }
 .recovery-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; }
 .recovery-name{ flex:1; font-weight:600; }
@@ -796,6 +795,27 @@ body{ display:flex; min-height:100vh; }
 .recovery-badge.flame{ background: var(--flame-dim); color: var(--flame); }
 .recovery-badge.volt{ background: var(--volt-dim); color: var(--volt); }
 .recovery-badge.lime{ background: var(--lime-dim); color: var(--lime); }
+.recovery-sub{ font-family:'Work Sans'; font-weight:500; font-size:12px; color:var(--text-muted); }
+.recovery-empty{ font-size:13px; color:var(--text-muted); padding:8px 0 2px; border-top:1px solid var(--line); }
+
+/* ---------- carte du corps (body-map.js) ---------- */
+.bm-wrap{ display:flex; justify-content:center; gap:12px; margin:4px 0 6px; }
+.bm-view{ margin:0; flex:0 1 150px; min-width:0; text-align:center; }
+.bm-svg{ display:block; width:100%; height:auto; max-height:240px; }
+.bm-view figcaption{ font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-top:2px; }
+.bm-base{ fill: var(--surface-2); stroke: var(--surface-2); stroke-linecap: round; }
+.bm-zone{ fill: var(--line); stroke: var(--surface); stroke-width: .8; transition: fill .2s; }
+.bm-zone.lv1{ fill: color-mix(in srgb, var(--lime) 45%, var(--surface-2)); }
+.bm-zone.lv2{ fill: color-mix(in srgb, var(--lime) 68%, var(--surface-2)); }
+.bm-zone.lv3{ fill: var(--lime); }
+.bm-zone.rec{ stroke: var(--flame); stroke-width: 1.8; stroke-dasharray: 3 1.6; }
+.bm-legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; font-size:11px; color:var(--text-muted); margin:0 0 10px; }
+.bm-legend span{ display:inline-flex; align-items:center; gap:5px; }
+.bm-dot{ width:11px; height:11px; border-radius:4px; display:inline-block; background: var(--line); }
+.bm-dot.lv1{ background: color-mix(in srgb, var(--lime) 45%, var(--surface-2)); }
+.bm-dot.lv2{ background: color-mix(in srgb, var(--lime) 68%, var(--surface-2)); }
+.bm-dot.lv3{ background: var(--lime); }
+.bm-dot.rec{ background: transparent; border:2px dashed var(--flame); }
 
 /* ---------- créneau habituel ---------- */
 .usual-slot-btn{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border-radius:12px; border:1px dashed var(--volt); background:transparent; color:var(--text); font-size:13px; cursor:pointer; text-align:left; }
