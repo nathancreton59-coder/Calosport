@@ -806,7 +806,7 @@ body{ display:flex; min-height:100vh; }
   border-radius:14px; padding:0 12px; height:48px; color: var(--text-muted); flex:none;
 }
 .xp-search:focus-within{ border-color: var(--lime); }
-.xp-search input{ border:0; background:none; font:16px 'Work Sans'; color: var(--text); flex:1; min-width:0; outline:none; }
+.xp-search input{ border:0; background:none; font:16px 'Work Sans'; color: var(--text); flex:1; min-width:0; outline:none; align-self:stretch; min-height:44px; } /* toute la hauteur de la barre : facile à toucher */
 .xp-filters{ display:flex; gap:6px; overflow-x:auto; padding:10px 0 6px; scrollbar-width:none; flex:none; }
 .xp-filters::-webkit-scrollbar{ display:none; }
 .xp-filters button{

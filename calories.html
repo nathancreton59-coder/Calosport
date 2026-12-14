@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214d">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214d">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214d">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214f">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214f">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214f">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261214d">
+<link rel="stylesheet" href="calories.css?v=20261214f">
 </head>
 <body>
 
@@ -391,10 +391,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214d"></script>
-<script src="pwa.js?v=20261214d"></script>
-<script src="auth-guard.js?v=20261214d"></script>
-<script src="tuto.js?v=20261214d"></script>
+<script src="config.js?v=20261214f"></script>
+<script src="pwa.js?v=20261214f"></script>
+<script src="auth-guard.js?v=20261214f"></script>
+<script src="tuto.js?v=20261214f"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1244,7 +1244,8 @@
   async function loadRecipes(){
     const { data: recipes } = await supabaseClient
       .from("recipes").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
-    const list = recipes || [];
+    // Les recettes créées sur la page Recettes (kind = 'recette') n'apparaissent pas dans « Mes repas »
+    const list = (recipes || []).filter(r => (r.kind || "repas") === "repas");
     if (!list.length){ RECIPES = []; renderRecipes(); return; }
 
     const { data: items } = await supabaseClient
