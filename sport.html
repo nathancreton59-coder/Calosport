@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Sport — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214l">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214l">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214l">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214m">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214m">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214m">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="sport.css?v=20261214l">
+<link rel="stylesheet" href="sport.css?v=20261214m">
 </head>
 <body>
 <div class="pr-toast" id="pr-toast" role="status" aria-live="polite"></div>
@@ -171,13 +171,14 @@
     </div>
 
     <div class="section-title">Séance du jour</div>
-    <div class="recovery-card" id="recovery-card"></div>
-
     <div id="workout-hero-container">
       <div class="workout-hero"><div class="title">Chargement…</div></div>
     </div>
 
     <div style="margin-top:16px;" id="exo-list"></div>
+
+    <div class="section-title" style="margin-top:32px;">Muscles travaillés</div>
+    <div class="recovery-card" id="recovery-card"></div>
 
     <div class="section-title" style="margin-top:32px;">Historique récent</div>
     <div id="history-list"><div class="history-item"><div class="history-meta"><div class="history-name">Chargement…</div></div></div></div>
@@ -349,20 +350,21 @@
     </div>
   </div>
 
-<script src="config.js?v=20261214l"></script>
-<script src="pwa.js?v=20261214l"></script>
-<script src="auth-guard.js?v=20261214l"></script>
-<script src="tuto.js?v=20261214l"></script>
+<script src="config.js?v=20261214m"></script>
+<script src="pwa.js?v=20261214m"></script>
+<script src="auth-guard.js?v=20261214m"></script>
+<script src="tuto.js?v=20261214m"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <!-- Le code de la page est réparti par fonction ; sport-main.js doit rester en dernier. -->
-<script src="sport-planning.js?v=20261214l"></script>
-<script src="sport-programs.js?v=20261214l"></script>
-<script src="sport-live.js?v=20261214l"></script>
-<script src="sport-history.js?v=20261214l"></script>
-<script src="sport-main.js?v=20261214l"></script>
+<script src="sport-planning.js?v=20261214m"></script>
+<script src="sport-programs.js?v=20261214m"></script>
+<script src="sport-live.js?v=20261214m"></script>
+<script src="sport-history.js?v=20261214m"></script>
+<script src="body-map.js?v=20261214m"></script>
+<script src="sport-main.js?v=20261214m"></script>
 <script>
   // Fond de la fenêtre : un clic à côté la ferme, et la touche Échap aussi (clavier)
   (function(){

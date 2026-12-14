@@ -791,7 +791,7 @@ body{ display:flex; min-height:100vh; }
 .recovery-title{ font-family:'Fraunces'; font-weight:700; font-size:13px; margin-bottom:8px; }
 .recovery-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; }
 .recovery-name{ flex:1; font-weight:600; }
-.recovery-ago{ color:var(--text-muted); font-size:12px; }
+.recovery-ago{ display:block; color:var(--text-muted); font-size:12px; font-weight:400; margin-top:1px; }
 .recovery-badge{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; }
 .recovery-badge.flame{ background: var(--flame-dim); color: var(--flame); }
 .recovery-badge.volt{ background: var(--volt-dim); color: var(--volt); }
@@ -930,3 +930,23 @@ body{ display:flex; min-height:100vh; }
 .live-tools summary{ cursor:pointer; padding:12px 14px; font-weight:700; min-height:44px; list-style-position:inside; }
 .live-tools .lt-line{ padding:0 14px 10px; line-height:1.5; }
 .live-tools .lt-muted{ color: var(--text-muted); }
+
+/* Carte du corps (body-map.js) */
+.bm-wrap{ display:flex; justify-content:center; gap:18px; margin:4px 0 6px; }
+.bm-fig{ margin:0; flex:0 1 150px; text-align:center; }
+.bm-fig figcaption{ font-size:11px; color:var(--text-muted); font-weight:600; margin-top:2px; }
+.bm-svg{ width:100%; height:auto; max-height:260px; display:block; }
+.bm-base{ fill: var(--surface-2); stroke: var(--line); stroke-width:1; }
+.bm-zone{ stroke: var(--line); stroke-width:1; transition: fill .2s; }
+.bm-zone.l0{ fill: var(--surface-2); }
+.bm-zone.l1{ fill: var(--lime); fill-opacity:.32; }
+.bm-zone.l2{ fill: var(--lime); fill-opacity:.62; }
+.bm-zone.l3{ fill: var(--lime); fill-opacity:1; }
+.bm-zone.rec{ stroke: var(--flame); stroke-width:2; }
+.bm-legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; font-size:11px; color:var(--text-muted); margin:4px 0 8px; }
+.bm-legend span{ display:inline-flex; align-items:center; gap:5px; }
+.bm-dot{ width:11px; height:11px; border-radius:3px; display:inline-block; background: var(--surface-2); border:1px solid var(--line); }
+.bm-dot.l1, .bm-dot.l2, .bm-dot.l3{ background: var(--lime); }
+.bm-dot.l1{ opacity:.45; } .bm-dot.l2{ opacity:.7; }
+.bm-dot.rec{ background:none; border:2px solid var(--flame); }
+.bm-empty{ font-size:12px; color:var(--text-muted); text-align:center; margin:4px 0 0; }
