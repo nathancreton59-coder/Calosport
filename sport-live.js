@@ -48,7 +48,8 @@ async function launchLiveSession(){
   const lastByName = {}, pastByName = {};
   await Promise.all(exercisesData.map(async e => {
     const sessions = await loadExerciseHistory(e.name);
-    pastByName[e.name] = sessions.filter(s => s.workoutId !== currentWorkout.id);
+    // Les séances en circuit (plus de 8 séries du même exercice) ne servent pas de « dernière fois »
+    pastByName[e.name] = sessions.filter(s => s.workoutId !== currentWorkout.id && effSets(s).length <= 8);
     lastByName[e.name] = pastByName[e.name][0] || null;
   }));
 
@@ -87,7 +88,7 @@ async function launchLiveSession(){
     // Progression automatique (reps puis poids), sauf en semaine de décharge
     let sug = null;
     if (!isDeload){
-      sug = computeProgression(pastByName[exo.name], muscleOfExercise(exo.name));
+      sug = computeProgression(pastByName[exo.name], muscleOfExercise(exo.name), exo.loggedSets.filter(s => !s.isWarmup).length);
       if (sug && plannedTop > sug.topKg + 0.01) sug = null; // tu as déjà prévu plus lourd : pas de conseil
       if (sug) live.suggestions[exo.name] = sug;
     }

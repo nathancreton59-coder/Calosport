@@ -270,7 +270,7 @@ function applyProgressionToRow(row, past, name){
   const copied = !editing && !plan.working.some(st => st.noRestBefore)
     && setsCopyLastSession(plan.working.map(st => ({ reps: st.reps, kg: st.weight })), past[0]);
   if (!empty && !copied) return "";
-  const p = computeProgression(past, muscleOfExercise(name));
+  const p = computeProgression(past, muscleOfExercise(name), plan.working.length);
   if (!p || !p.sets.length) return "";
   plan.working = p.sets.map(x => ({ reps: x.reps, weight: x.kg > 0 ? x.kg : "", noRestBefore: false }));
   renderPlannedSetRows(row.id, false);
@@ -318,13 +318,19 @@ function spreadReps(total, n, high){
 
 // sessions : historique de l'exercice, la plus récente en premier. Renvoie null si jamais fait.
 // Résultat : { type: up | down | keep | reps, kg, reps[], sets[{kg, reps}], total, lastTotal, step, topKg, text }
-function computeProgression(sessions, muscle){
-  if (!sessions || !sessions.length) return null;
+// planned : nombre de séries prévues dans la séance (on le garde), sinon celui de la dernière séance.
+function computeProgression(sessions, muscle, planned){
+  // Ne servent pas de modèle : les séances en circuit (plus de 8 séries du même exercice, ex. 20 × 5 tractions)
+  // et celles de plus de 6 semaines (la forme a pu changer).
+  const maxAge = 42 * 86400000;
+  sessions = (sessions || []).filter(se => effSets(se).length > 0 && effSets(se).length <= 8 && Date.now() - se.date <= maxAge);
+  if (!sessions.length) return null;
   const all = effSets(sessions[0]);
   const top = workSets(sessions[0]);
   if (!top.length) return null;
   const kg = top[0].kg || 0;
-  const n = Math.max(all.length, 1);              // même nombre de séries efficaces que la dernière fois
+  // Séries : celles prévues, sinon autant que la dernière fois ; jamais plus de 6
+  const n = Math.min(6, Math.max(1, planned > 0 ? planned : all.length));
   const [low, high] = repRange(Math.max(...all.map(s => s.reps)));
   const doneAtKg = sumReps(top);                  // reps faites à cette charge la dernière fois
   const unit = weightUnitLabel();
