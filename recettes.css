@@ -226,3 +226,6 @@ body{ display:flex; min-height:100vh; }
   .rec-macros{ grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 .sidebar-link.recettes.active .dot{ background: var(--lime); }
+.rec-portion-weight{ background: var(--lime-dim); color: var(--text); border-radius:14px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+.rec-portion-weight b{ color: var(--lime); }
+.rec-portion-weight span{ display:block; font-size:12px; color: var(--text-muted); margin-top:2px; }

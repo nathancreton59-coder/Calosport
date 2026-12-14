@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="recettes.css?v=20261214a">
+<link rel="stylesheet" href="recettes.css?v=20261214b">
 </head>
 <body>
 
@@ -134,10 +134,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214a"></script>
-<script src="pwa.js?v=20261214a"></script>
-<script src="auth-guard.js?v=20261214a"></script>
-<script src="recettes-data.js?v=20261214a"></script>
+<script src="config.js?v=20261214b"></script>
+<script src="pwa.js?v=20261214b"></script>
+<script src="auth-guard.js?v=20261214b"></script>
+<script src="recettes-data.js?v=20261214b"></script>
 <script>
   const CATS = [["all", "Toutes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -148,6 +148,8 @@
 
   const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const isQuick = r => r.temps <= 15;
+  // 150 → « 2 h 30 », 25 → « 25 min »
+  const fmtTime = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
   function renderFilters(){
     document.getElementById("rec-cats").innerHTML = CATS.map(([k, l]) =>
@@ -173,7 +175,7 @@
         <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>
         <span class="rec-body">
           <span class="rec-name">${escHtml(r.nom)}</span>
-          <span class="rec-meta">${r.temps} min${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"}</span>
+          <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"} (≈ ${m.plate} g)</span>
           <span class="rec-tags">${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
         </span>
       </button>`;
@@ -196,7 +198,8 @@
     document.getElementById("rec-detail").innerHTML = `
       <div class="rec-d-head"><span class="rec-emoji big" aria-hidden="true">${r.emoji}</span>
         <div><div class="rec-d-title" id="rec-title">${escHtml(r.nom)}</div>
-        <div class="rec-meta">${r.temps} min${r.nuit ? " + une nuit au frigo" : ""} · recette pour ${r.parts} part${r.parts > 1 ? "s" : ""}${r.unite ? " (1 part = " + r.unite + ")" : ""}</div></div></div>
+        <div class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + une nuit au frigo" : ""} · recette pour ${r.parts} part${r.parts > 1 ? "s" : ""}${r.unite ? " (1 part = " + r.unite + ")" : ""}</div></div></div>
+      <div class="rec-portion-weight">⚖️ 1 part ≈ <b>${m.plate} g</b> dans l'assiette${r.unite ? " (" + r.unite + ")" : ""}<span>Estimation après cuisson (${m.grams} g d'ingrédients crus)</span></div>
       <div class="rec-macros">
         <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
       </div>
@@ -207,7 +210,7 @@
       <div class="rec-eat">
         <div class="rec-portions" role="group" aria-label="Nombre de parts mangées">
           <button type="button" onclick="setPortions(-0.5)" aria-label="Une demi-part de moins">−</button>
-          <span><b>${String(portions).replace(".", ",")}</b> part${portions > 1 ? "s" : ""} · ${formatEnergy(k(m.kcal))}</span>
+          <span><b>${String(portions).replace(".", ",")}</b> part${portions > 1 ? "s" : ""} · ≈ ${k(m.plate)} g · ${formatEnergy(k(m.kcal))}</span>
           <button type="button" onclick="setPortions(0.5)" aria-label="Une demi-part de plus">+</button>
         </div>
         <button type="button" class="rec-eat-btn" id="rec-eat-btn" onclick="logRecipeMeal()">J'ai mangé ça</button>
@@ -230,7 +233,7 @@
       meal_type: mealType,
       calories: Math.round(m.kcal * portions),
       protein_g: Math.round(m.p * portions), carbs_g: Math.round(m.g * portions), fat_g: Math.round(m.l * portions),
-      weight_g: Math.round(m.grams * portions),
+      weight_g: Math.round(m.plate * portions),
     });
     btn.disabled = false;
     const msg = document.getElementById("rec-msg");
