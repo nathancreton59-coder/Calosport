@@ -139,7 +139,7 @@
     <div class="page-head">
       <div>
         <div class="greeting-eyebrow" id="today-date">—</div>
-        <div class="greeting">Bonjour, <span id="greet-name">👋</span></div>
+        <div class="greeting">Bonjour<span id="greet-name"> 👋</span></div>
       </div>
     </div>
 
@@ -357,7 +357,7 @@
       new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
     const firstName = (user.user_metadata && user.user_metadata.full_name) ? user.user_metadata.full_name.split(" ")[0] : "";
-    document.getElementById("greet-name").textContent = (firstName ? firstName + " " : "") + "👋";
+    document.getElementById("greet-name").textContent = (firstName ? ", " + firstName + " " : " ") + "👋"; // pas de virgule sans prénom
 
     const { data: profile } = await supabaseClient
       .from("profiles").select("*").eq("id", user.id).single();

@@ -115,6 +115,8 @@ async function targeted(page, p, url, rec){
       if (page.url().includes("onboarding")) rec("parcours", url, "Bloqué sur la page de profil après « Enregistrer mes objectifs » : " + ((await page.textContent("#msg").catch(() => "")) || "").slice(0, 80));
     }
     if (url === "index.html"){
+      // La question « Ajuster ton objectif calorique ? » (Accepter / Refuser) arrive après le chargement : le robot y répond
+      if (await page.waitForSelector("dialog.app-dialog[open]", { timeout: 1500 }).catch(() => null)) await closeAppDialogs(page, url, rec, p.idx % 2 === 0);
       if (await page.$(".quick-fab")){ await page.click(".quick-fab"); await page.waitForTimeout(150); await page.click(".quick-item:has-text('+250')").catch(() => {}); await page.waitForTimeout(300); }
       if (await page.$("#water-custom-input")){ await page.fill("#water-custom-input", String(p.idx % 2 ? 330 : 4000)); await page.click(".water-custom-btn").catch(() => {}); await page.waitForTimeout(200); }
     }
@@ -161,13 +163,16 @@ async function handleTuto(page, p, url, rec){
 }
 
 // Fenêtres de message de l'appli (appAlert de pwa.js) : le robot les lit et appuie sur OK, comme un vrai utilisateur
-async function closeAppDialogs(page, url, rec){
+// accept = false : choisit « Refuser » / « Annuler » quand la fenêtre pose une question
+async function closeAppDialogs(page, url, rec, accept = true){
   await page.waitForTimeout(400);
   for (let i = 0; i < 3; i++){
     const d = page.locator("dialog.app-dialog[open]").first();
     if (!await d.count()) return;
     rec("dialogue", url, "message : " + ((await d.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 120), true);
-    await d.locator("button.ok").click({ timeout: 2000 }).catch(() => {});
+    const cancel = d.locator("button:not(.ok)").first();
+    if (!accept && await cancel.count()) await cancel.click({ timeout: 2000 }).catch(() => {});
+    else await d.locator("button.ok").click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(200);
   }
 }
