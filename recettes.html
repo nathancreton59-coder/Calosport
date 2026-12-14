@@ -204,7 +204,7 @@
         <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
       </div>
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
-      <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}<li class="muted">Sel, poivre, épices au choix</li></ul>
+      <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}</ul>
       <div class="rec-section">Préparation</div>
       <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>
       <div class="rec-eat">
