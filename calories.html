@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214f">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261214f">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214f">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261214g">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261214g">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261214g">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261214f">
+<link rel="stylesheet" href="calories.css?v=20261214g">
 </head>
 <body>
 
@@ -205,6 +205,7 @@
       </div>
 
       <div>
+        <div class="week-budget" id="week-budget" hidden></div>
         <div class="section-title">Repas du jour</div>
         <div id="meals-container">Chargement des repas…</div>
       </div>
@@ -391,10 +392,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261214f"></script>
-<script src="pwa.js?v=20261214f"></script>
-<script src="auth-guard.js?v=20261214f"></script>
-<script src="tuto.js?v=20261214f"></script>
+<script src="config.js?v=20261214g"></script>
+<script src="pwa.js?v=20261214g"></script>
+<script src="auth-guard.js?v=20261214g"></script>
+<script src="tuto.js?v=20261214g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -769,6 +770,16 @@
       addBtn.onclick = () => openModal(group.key);
       groupEl.appendChild(addBtn);
 
+      const yest = YESTERDAY_MEALS.filter(m => m.meal_type === group.key || (group.key === "collation" && !MEAL_GROUPS.some(g => g.key === m.meal_type)));
+      if (!items.length && yest.length){
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-yesterday-btn";
+        copyBtn.textContent = `↺ Comme hier (${yest.length} aliment${yest.length > 1 ? "s" : ""} · ${formatEnergy(yest.reduce((t, m) => t + (m.calories || 0), 0))})`;
+        copyBtn.onclick = () => { copyBtn.disabled = true; copyYesterday(group.key); };
+        groupEl.appendChild(copyBtn);
+      }
+
       container.appendChild(groupEl);
     });
   }
@@ -819,7 +830,60 @@
     setMacro("fat", fat, fatGoal);
 
     TODAYS_MEALS = list;
+    await loadPastMeals(user.id, calorieGoal, consumed);
     renderMeals(list);
+  }
+
+  // ---------- semaine en cours + repas d'hier ----------
+  let YESTERDAY_MEALS = [];
+  async function loadPastMeals(userId, calorieGoal, consumedToday){
+    const today = startOfToday();
+    const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7)); // lundi 0 h
+    const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+    const from = monday < yesterday ? monday : yesterday;
+    const { data } = await supabaseClient.from("meals").select("*").eq("user_id", userId)
+      .gte("logged_at", from.toISOString()).lt("logged_at", today.toISOString());
+    const past = data || [];
+    YESTERDAY_MEALS = past.filter(m => new Date(m.logged_at) >= yesterday);
+    renderWeekBudget(past.filter(m => new Date(m.logged_at) >= monday), calorieGoal, consumedToday, monday);
+  }
+
+  // Budget de la semaine (lundi → dimanche) : un jour au-dessus peut être compensé les jours suivants
+  function renderWeekBudget(weekMeals, goal, consumedToday, monday){
+    const el = document.getElementById("week-budget");
+    const daysDone = Math.round((startOfToday() - monday) / 86400000) + 1; // aujourd'hui compris
+    const weekGoal = goal * 7;
+    const eaten = weekMeals.reduce((t, m) => t + (m.calories || 0), 0) + consumedToday;
+    const daysLeft = 7 - daysDone;                    // jours restants après aujourd'hui
+    const left = weekGoal - eaten;
+    const pct = Math.min(100, Math.round(eaten / weekGoal * 100));
+    const expected = Math.round(goal * daysDone / weekGoal * 100); // où on « devrait » être ce soir
+    let tip;
+    if (left < 0) tip = `Tu as dépassé le budget de la semaine de ${formatEnergy(-left)}. Pas de panique : reprends ton rythme normal, sans te priver.`;
+    else if (daysLeft === 0) tip = `Dernier jour de la semaine : il te reste ${formatEnergy(left)}.`;
+    else {
+      const perDay = Math.round(Math.max(0, left - Math.max(0, goal - consumedToday)) / daysLeft);
+      tip = eaten > goal * daysDone
+        ? `Un peu au-dessus pour l'instant : vise environ ${formatEnergy(perDay)} par jour d'ici dimanche pour rester dans le budget.`
+        : `Dans les clous : il te reste ${formatEnergy(left)} pour la semaine (environ ${formatEnergy(perDay)} par jour ensuite).`;
+    }
+    el.innerHTML = `<div class="wb-head"><span class="wb-title">Budget de la semaine</span><span class="wb-num">${formatEnergy(eaten)} / ${formatEnergy(weekGoal)}</span></div>
+      <div class="wb-bar" role="img" aria-label="${pct} % du budget de la semaine"><i style="width:${pct}%" class="${eaten > goal * daysDone ? "over" : ""}"></i><b style="left:${Math.min(100, expected)}%" title="Repère : fin de journée"></b></div>
+      <div class="wb-tip">${tip}</div>`;
+    el.hidden = false;
+  }
+
+  // « Comme hier » : recopie les aliments d'hier dans ce repas
+  async function copyYesterday(groupKey){
+    const isGroup = m => m.meal_type === groupKey || (groupKey === "collation" && !MEAL_GROUPS.some(g => g.key === m.meal_type));
+    const items = YESTERDAY_MEALS.filter(isGroup);
+    if (!items.length) return;
+    const { error } = await supabaseClient.from("meals").insert(items.map(m => ({
+      user_id: currentUser.id, name: m.name, meal_type: groupKey, calories: m.calories,
+      protein_g: m.protein_g, carbs_g: m.carbs_g, fat_g: m.fat_g, food_library_id: m.food_library_id, weight_g: m.weight_g,
+    })));
+    if (error){ appAlert("Erreur : " + error.message); return; }
+    loadCalories();
   }
 
   // ---------- onglets Nutrition ----------
@@ -1320,6 +1384,11 @@
     await loadCalories();
     await loadSupplements();
     await loadRecipes();
+    // Raccourci de l'icône « Ajouter un repas » (appui long sur l'icône de l'appli)
+    if (new URLSearchParams(location.search).get("add") === "1"){
+      history.replaceState(null, "", "calories.html");
+      openModal();
+    }
   })();
 </script>
 </body>

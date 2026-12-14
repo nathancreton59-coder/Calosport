@@ -63,6 +63,8 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 
 - 11 chantiers demandés le 14 déc. (notifications à l'heure choisie / intelligentes, minuteur de repos, records, cardio, carte du corps, bilan du dimanche, badges, avant/après, défis, liste de courses, plan de repas, portions en unités, hors ligne, import MyFitnessPal, anglais) : détail et règles dans `docs/chantiers-a-venir.md`, un chantier par session.
 
+- Branche `petites-ameliorations` : budget calorique de la semaine (lun → dim) + bouton « ↺ Comme hier » dans Nutrition (`loadPastMeals`, `renderWeekBudget`, `copyYesterday` dans `calories.html`) ; séance en cours : « 🏋️ Disques et échauffement » (`liveToolsHtml`, `platesPerSide` dans `sport-live.js`, barre de 20 kg, pas pour haltères/machines/poulie) ; raccourcis d'icône (`shortcuts` du manifeste : `calories.html?add=1`, `sport.html?start=1`, recettes). Pas de migration.
+
 **Décidé, pas encore fait**
 - Gagner de l'argent (rien de mis en place) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
 

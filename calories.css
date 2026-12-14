@@ -453,3 +453,18 @@ body{ display:flex; min-height:100vh; }
 
 /* Lien vers la page Recettes */
 .recipe-ideas-link{ display:block; margin:0 0 10px; font-size:13px; font-weight:700; color: var(--lime); text-decoration:none; }
+
+/* Budget de la semaine */
+.week-budget{ background: var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px 16px; margin-bottom:18px; }
+.wb-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.wb-title{ font-weight:700; font-size:14px; }
+.wb-num{ font-size:13px; color: var(--text-muted); white-space:nowrap; }
+.wb-bar{ position:relative; height:10px; border-radius:99px; background: var(--surface-2); margin:10px 0 8px; }
+.wb-bar i{ display:block; height:100%; border-radius:99px; background: var(--lime); }
+.wb-bar i.over{ background: var(--flame); }
+.wb-bar b{ position:absolute; top:-3px; width:2px; height:16px; background: var(--text-muted); border-radius:2px; }
+.wb-tip{ font-size:13px; color: var(--text-muted); line-height:1.45; }
+/* « Comme hier » */
+.copy-yesterday-btn{ display:block; width:100%; margin-top:6px; padding:10px 12px; border-radius:12px; border:1px dashed var(--lime);
+  background: transparent; color: var(--lime); font:600 13px 'Work Sans'; cursor:pointer; text-align:center; }
+.copy-yesterday-btn:disabled{ opacity:.5; }

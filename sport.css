@@ -861,3 +861,9 @@ body{ display:flex; min-height:100vh; }
 }
 .detail-notes span{ display:block; font-size:11px; font-weight:700; color: var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
 .hero-notes{ font-size:12.5px; color: var(--text-muted); margin:-4px 0 12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* Séance en cours : disques et échauffement conseillé */
+.live-tools{ background: var(--surface); border:1px solid var(--line); border-radius:14px; margin-bottom:14px; font-size:13px; }
+.live-tools summary{ cursor:pointer; padding:12px 14px; font-weight:700; min-height:44px; list-style-position:inside; }
+.live-tools .lt-line{ padding:0 14px 10px; line-height:1.5; }
+.live-tools .lt-muted{ color: var(--text-muted); }
