@@ -107,14 +107,14 @@ async function launchLiveSession(){
         if (target.kg > 0) s.weight_kg = target.kg;
         s.reps = target.reps;
         exo.prefilled = true;
-        if (sug.type === "up" || sug.type === "down") sug.applied = true;
+        sug.applied = true;
         return;
       }
       if (s.weight_kg == null && ref.kg != null){
         // Semaine de décharge : 60 % de la dernière charge, arrondi au demi-kilo ; sinon la charge proposée
         s.weight_kg = isDeload ? Math.round(ref.kg * 0.6 * 2) / 2 : (target && target.kg > 0 ? target.kg : ref.kg);
         exo.prefilled = true;
-        if (sug && (sug.type === "up" || sug.type === "down")) sug.applied = true;
+        if (sug && target) sug.applied = true;
       }
       if (s.reps == null) s.reps = target ? target.reps : ref.reps;
     });
@@ -171,42 +171,32 @@ function liveToolsHtml(exo){
 function liveSuggestHtml(exo){
   const sug = live.suggestions ? live.suggestions[exo.name] : null;
   if (!sug) return "";
-  const unit = weightUnitLabel();
-  if (sug.type === "up"){
-    return `<div class="live-suggest up" id="live-suggest">
-      <b>💡 Suggestion : ${histWeight(sug.kg)} ${unit}</b> (+${histWeight(sug.step)} ${unit}) — ${sug.text}
-      ${sug.applied
-        ? '<span class="applied">✓ Appliquée aux séries restantes</span>'
-        : `<button type="button" onclick="applyLoadSuggestion()">Appliquer ${histWeight(sug.kg)} ${unit}</button>`}
-    </div>`;
-  }
-  if (sug.type === "down"){
-    return `<div class="live-suggest" id="live-suggest">
-      <b>💡 Allège à ${histWeight(sug.kg)} ${unit}</b> — ${sug.text}
-      ${sug.applied ? '<span class="applied">✓ Appliquée aux séries restantes</span>'
-        : `<button type="button" onclick="applyLoadSuggestion()">Passer à ${histWeight(sug.kg)} ${unit}</button>`}
-    </div>`;
-  }
-  const what = sug.kg > 0 ? `Garde ${histWeight(sug.kg)} ${unit}` : "Vise plus de reps";
-  return `<div class="live-suggest" id="live-suggest"><b>💡 ${what} · ${sug.reps.join(", ")} reps</b> — ${sug.text}</div>`;
+  const cls = sug.type === "up" ? " up" : "";
+  const title = sug.type === "up" ? `💡 On monte : ${progressionSummary(sug)}`
+    : sug.type === "down" ? `💡 On allège : ${progressionSummary(sug)}`
+    : `💡 Objectif : ${progressionSummary(sug)}`;
+  const action = sug.applied
+    ? '<span class="applied">✓ Appliqué aux séries restantes</span>'
+    : `<button type="button" onclick="applyLoadSuggestion()">Appliquer à mes séries</button>`;
+  return `<div class="live-suggest${cls}" id="live-suggest"><b>${title}</b> — ${sug.text} ${action}</div>`;
 }
 
-// Remplace la charge de travail par la charge suggérée sur les séries pas encore validées
-// (les séries plus légères de la dernière fois, montée en charge ou dropset, ne bougent pas).
+// Remplit les séries efficaces pas encore validées avec la proposition (même charge partout, reps visées)
 function applyLoadSuggestion(){
   const exo = live.exercises[live.currentExoIndex];
   const sug = live.suggestions[exo.name];
-  const last = live.lastByName[exo.name];
-  if (!sug || (sug.type !== "up" && sug.type !== "down") || !last) return;
+  if (!sug || !sug.sets || !sug.sets.length) return;
   let rank = 0;
   exo.loggedSets.forEach((s, i) => {
     if (s.isWarmup) return;
-    const ref = last.sets[Math.min(rank, last.sets.length - 1)];
+    const t = sug.sets[Math.min(rank, sug.sets.length - 1)];
     rank++;
-    if (s.completed || !ref || ref.kg == null || Math.abs(ref.kg - sug.topKg) > 0.01) return;
-    s.weight_kg = sug.kg;
-    const input = document.querySelector(`#set-row-${i} .set-weight`);
-    if (input) input.value = kgToDisplayWeight(sug.kg).toFixed(1);
+    if (s.completed) return;
+    if (t.kg > 0) s.weight_kg = t.kg;
+    s.reps = t.reps;
+    const w = document.querySelector(`#set-row-${i} .set-weight`), r = document.querySelector(`#set-row-${i} .set-reps`);
+    if (w && t.kg > 0) w.value = kgToDisplayWeight(t.kg).toFixed(1);
+    if (r) r.value = t.reps;
   });
   sug.applied = true;
   const card = document.getElementById("live-suggest");
