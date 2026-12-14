@@ -249,8 +249,9 @@ async function editWorkout(workoutId){
     plan.rest = ex.rest_seconds || 90;
     const warmupSets = (existingSets || []).filter(s => s.is_warmup);
     const workingSets = (existingSets || []).filter(s => !s.is_warmup);
-    if (warmupSets.length) plan.warmup = warmupSets.map(s => ({ reps: s.reps ?? "", weight: s.weight_kg ?? "" }));
-    if (workingSets.length) plan.working = workingSets.map((s, i) => ({ reps: s.reps ?? "", weight: s.weight_kg ?? "", noRestBefore: i > 0 && !!s.no_rest_before }));
+    const cardioOf = s => ({ dur: s.duration_sec != null ? Math.round(s.duration_sec / 6) / 10 : "", dist: s.distance_km ?? "" });
+    if (warmupSets.length) plan.warmup = warmupSets.map(s => ({ reps: s.reps ?? "", weight: s.weight_kg ?? "", ...cardioOf(s) }));
+    if (workingSets.length) plan.working = workingSets.map((s, i) => ({ reps: s.reps ?? "", weight: s.weight_kg ?? "", ...cardioOf(s), noRestBefore: i > 0 && !!s.no_rest_before }));
 
     const restInput = row.querySelector(".ecp-rest-row input");
     if (restInput) restInput.value = plan.rest;
@@ -298,11 +299,18 @@ async function duplicateWorkout(workoutId){
 
 let plannedSetsByRow = {}; // { rowId: { rest: 90, warmup: [{reps,weight}], working: [{reps,weight}] } }
 
+// Colonnes cardio d'une série prévue (durée saisie en minutes, gardée en secondes)
+function cardioCols(s){
+  const dur = s.dur != null && s.dur !== "" ? parseFloat(String(s.dur).replace(",", ".")) : NaN;
+  const dist = s.dist != null && s.dist !== "" ? parseFloat(String(s.dist).replace(",", ".")) : NaN;
+  return { duration_sec: isNaN(dur) ? null : Math.round(dur * 60), distance_km: isNaN(dist) ? null : dist };
+}
+
 function defaultPlanForRow(){
   return {
     rest: 90,
     warmup: [],
-    working: [{ reps: "", weight: "" }, { reps: "", weight: "" }, { reps: "", weight: "" }],
+    working: [{ reps: "", weight: "", dur: "", dist: "" }, { reps: "", weight: "", dur: "", dist: "" }, { reps: "", weight: "", dur: "", dist: "" }],
     warmupVisible: true,
   };
 }
@@ -312,6 +320,23 @@ function onExoSelectChange(selectEl){
   delete row.dataset.muscle; // choix manuel : on oublie le groupe musculaire proposé par un programme
   setCustomExo(row, selectEl.value === "__custom__");
   refreshFavButtons();
+  renderPlannedSetRows(row.id, true);
+  renderPlannedSetRows(row.id, false);
+}
+
+// Cardio (course, vélo, rameur…) : on prévoit une durée et une distance au lieu de reps × kg
+function rowIsCardio(id){
+  const row = document.getElementById(id);
+  if (!row) return false;
+  const sel = row.querySelector(".exo-select");
+  if (sel && sel.value === "__custom__") return row.querySelector(".exo-muscle-select").value === "Cardio";
+  const lib = sel ? EXERCISE_LIBRARY.find(e => e.id === sel.value) : null;
+  return lib ? lib.muscle_group === "Cardio" : row.dataset.muscle === "Cardio";
+}
+function onExoMuscleChange(el){
+  const row = el.closest(".exo-row");
+  renderPlannedSetRows(row.id, true);
+  renderPlannedSetRows(row.id, false);
 }
 
 function addExoRow(){
@@ -331,7 +356,7 @@ function addExoRow(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <input type="text" class="exo-custom-input" placeholder="Nom du nouvel exercice" aria-label="Nom du nouvel exercice" onchange="refreshFavButtons()">
-      <select class="exo-muscle-select" aria-label="Muscle travaillé">${muscleOptionsHtml("")}</select>
+      <select class="exo-muscle-select" aria-label="Muscle travaillé" onchange="onExoMuscleChange(this)">${muscleOptionsHtml("")}</select>
       <button type="button" class="exo-fav" onclick="toggleFavoriteExercise(this)" title="Ajouter aux favoris">☆</button>
       <button aria-label="Retirer cet exercice" type="button" class="exo-remove" onclick="removeExoRow('${id}')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -355,7 +380,7 @@ function addExoRow(){
           <button type="button" class="ecp-toggle-visibility" onclick="toggleWarmupVisibility('${id}')" id="warmup-toggle-${id}">Afficher</button>
         </div>
         <div id="warmup-table-${id}" style="display:none;">
-          <div class="ecp-table-head"><div>Série</div><div>Reps</div><div>Kg</div><div></div><div></div></div>
+          <div class="ecp-table-head"><div>Série</div><div class="h-a">Reps</div><div class="h-b">Kg</div><div></div><div></div></div>
           <div id="warmup-rows-${id}"></div>
           <button type="button" class="ecp-add-set" onclick="addPlannedSet('${id}', true)">+ Ajouter une série d'échauffement</button>
         </div>
@@ -363,7 +388,7 @@ function addExoRow(){
 
       <div class="ecp-section">
         <div class="ecp-section-head"><div class="ecp-section-title">Séries efficaces</div></div>
-        <div class="ecp-table-head"><div>Série</div><div>Reps</div><div>Kg</div><div></div><div></div></div>
+        <div class="ecp-table-head"><div>Série</div><div class="h-a">Reps</div><div class="h-b">Kg</div><div></div><div></div></div>
         <div id="working-rows-${id}"></div>
         <div class="ecp-hint">⚡ = dropset : la série s'enchaîne sans repos après la précédente</div>
         <button type="button" class="ecp-add-set" onclick="addPlannedSet('${id}', false)">+ Ajouter une série</button>
@@ -541,15 +566,27 @@ function renderPlannedSetRows(id, isWarmup){
   const list = isWarmup ? plan.warmup : plan.working;
   const container = document.getElementById((isWarmup ? "warmup-rows-" : "working-rows-") + id);
   container.innerHTML = "";
+  const cardio = rowIsCardio(id);
+  const table = container.parentElement;
+  if (table){
+    const ha = table.querySelector(".h-a"), hb = table.querySelector(".h-b");
+    if (ha) ha.textContent = cardio ? "Min" : "Reps";
+    if (hb) hb.textContent = cardio ? "Km" : "Kg";
+  }
   list.forEach((s, i) => {
     const row = document.createElement("div");
     row.className = "ecp-set-row";
-    row.innerHTML = `
-      <div class="ecp-set-num">${i + 1}</div>
+    const inputs = cardio ? `
+      <input type="number" min="0" step="any" inputmode="decimal" placeholder="30" value="${s.dur ?? ""}" aria-label="Durée en minutes"
+             onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'dur', this.value)">
+      <input type="number" min="0" step="any" inputmode="decimal" placeholder="5" value="${s.dist ?? ""}" aria-label="Distance en km"
+             onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'dist', this.value)">` : `
       <input type="number" min="0" inputmode="numeric" placeholder="10" value="${s.reps}"
              onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'reps', this.value)">
       <input type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="${s.weight}"
-             onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'weight', this.value)">
+             onchange="updatePlannedSetField('${id}', ${isWarmup}, ${i}, 'weight', this.value)">`;
+    row.innerHTML = `
+      <div class="ecp-set-num">${i + 1}</div>${inputs}
       ${(!isWarmup && i > 0)
         ? `<button type="button" class="dropset-toggle ${s.noRestBefore ? "active" : ""}" title="Dropset : enchaîner cette série sans repos après la précédente" onclick="toggleDropset('${id}', ${i})">⚡</button>`
         : `<div></div>`}
@@ -741,6 +778,7 @@ async function saveWorkoutForm(){
             exercise_id: ex.id, set_number: i + 1, is_warmup: true,
             weight_kg: s.weight !== "" ? parseFloat(s.weight) : null,
             reps: s.reps !== "" ? parseInt(s.reps) : null,
+            ...cardioCols(s),
             completed: isCompleted,
             completed_at: isCompleted ? scheduledAt : null,
             no_rest_before: false
@@ -751,12 +789,15 @@ async function saveWorkoutForm(){
             exercise_id: ex.id, set_number: i + 1, is_warmup: false,
             weight_kg: s.weight !== "" ? parseFloat(s.weight) : null,
             reps: s.reps !== "" ? parseInt(s.reps) : null,
+            ...cardioCols(s),
             completed: isCompleted,
             completed_at: isCompleted ? scheduledAt : null,
             no_rest_before: i > 0 && !!s.noRestBefore
           });
         });
       });
+      // Sans cardio, on n'envoie pas les colonnes de schema_v34
+      if (!setsToInsert.some(s => s.distance_km != null || s.duration_sec != null)) setsToInsert.forEach(s => { delete s.distance_km; delete s.duration_sec; });
       // Sans dropset, on n'envoie pas la colonne (la séance reste compatible même sans schema_v21)
       if (!setsToInsert.some(s => s.no_rest_before)) setsToInsert.forEach(s => { delete s.no_rest_before; });
       if (setsToInsert.length){

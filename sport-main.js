@@ -201,7 +201,9 @@ async function viewWorkoutDetail(workoutId){
         totalSets++;
         html += `<div class="detail-set-row">
           <div class="detail-set-num">#${s.set_number}</div>
-          <div class="detail-set-val">${s.weight_kg != null ? kgToDisplayWeight(s.weight_kg).toFixed(1) + " " + weightUnitLabel() : "—"} × ${s.reps != null ? s.reps + " reps" : "—"}</div>
+          <div class="detail-set-val">${(s.distance_km != null || s.duration_sec != null)
+            ? `${cardioSetText(s.distance_km, s.duration_sec)}${paceText(s.distance_km, s.duration_sec) ? ` <small>${paceText(s.distance_km, s.duration_sec)}</small>` : ""}`
+            : `${s.weight_kg != null ? kgToDisplayWeight(s.weight_kg).toFixed(1) + " " + weightUnitLabel() : "—"} × ${s.reps != null ? s.reps + " reps" : "—"}`}</div>
           ${isRecord ? '<div class="detail-set-record">🏆 Record</div>' : ''}
         </div>`;
       });

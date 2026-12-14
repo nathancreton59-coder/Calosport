@@ -4,7 +4,7 @@
 // arrivent donc tout de suite) ; la copie en cache ne sert que si le réseau est coupé.
 // Seuls les fichiers du site sont mis en cache, jamais les appels à Supabase ni à Open Food Facts.
 
-const CACHE = "calosport-v7";
+const CACHE = "calosport-v8";
 const SHELL = [
   "index.html", "calories.html", "sport.html", "progress.html", "objectifs.html", "calendar.html",
   "library.html", "social.html", "monthly-report.html", "settings.html", "login.html",
@@ -58,11 +58,46 @@ self.addEventListener("push", (event) => {
   );
 });
 
+// Minuteur de repos de la page Sport : quand la page passe en arrière-plan pendant un repos, elle demande
+// une notification à l'heure de fin. Le navigateur peut arrêter le service worker au bout de quelques minutes :
+// pour un repos normal (≤ 5 min) c'est suffisant. « rest-cancel » annule (repos passé, page revenue).
+let restTimer = null, restDone = null;
+self.addEventListener("message", (event) => {
+  const msg = event.data || {};
+  if (msg.type === "rest-cancel" || msg.type === "rest-timer") {
+    if (restTimer) clearTimeout(restTimer);
+    restTimer = null;
+    if (restDone) { restDone(); restDone = null; }
+  }
+  if (msg.type !== "rest-timer") return;
+  const delay = Math.max(0, Math.min((msg.at || 0) - Date.now(), 10 * 60 * 1000));
+  event.waitUntil(new Promise((resolve) => {
+    restDone = resolve;
+    restTimer = setTimeout(() => {
+      restTimer = null; restDone = null;
+      self.registration.showNotification(String(msg.title || "Repos terminé"), {
+        body: String(msg.body || ""),
+        icon: "calosport-icon-192.png",
+        badge: "calosport-badge-96.png",
+        tag: "calosport-rest",
+        renotify: true,
+        vibrate: [250, 120, 250, 120, 400],
+        data: { url: "sport.html" },
+      }).then(resolve, resolve);
+    }, delay);
+  }));
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data && event.notification.data.url || "index.html", self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      // Repos terminé : on revient simplement sur la page (la recharger couperait la séance en cours)
+      if (event.notification.tag === "calosport-rest") {
+        const w = wins.find((c) => c.url.includes("sport.html")) || wins[0];
+        if (w && "focus" in w) return w.focus();
+      }
       for (const w of wins) {
         if ("focus" in w) { w.navigate(url); return w.focus(); }
       }

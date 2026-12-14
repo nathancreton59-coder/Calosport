@@ -28,7 +28,8 @@ async function launchLiveSession(){
       loggedSets = existingSets.map(s => ({
         set_number: s.set_number, weight_kg: s.weight_kg, reps: s.reps,
         completed: !!s.completed, dbId: s.id, isWarmup: !!s.is_warmup,
-        noRestBefore: !s.is_warmup && !!s.no_rest_before, rpe: s.rpe ?? null
+        noRestBefore: !s.is_warmup && !!s.no_rest_before, rpe: s.rpe ?? null,
+        distance_km: s.distance_km ?? null, duration_sec: s.duration_sec ?? null
       }));
     } else {
       loggedSets = Array.from({ length: Math.max(ex.sets || 1, 1) }, (_, i) => ({
@@ -36,31 +37,11 @@ async function launchLiveSession(){
       }));
     }
     exercisesData.push({
-      id: ex.id, name: ex.name, rest_seconds: ex.rest_seconds || 90, loggedSets,
+      id: ex.id, name: ex.name, libId: ex.exercise_library_id || null,
+      cardio: liveIsCardio(ex.exercise_library_id, ex.name), rest_seconds: ex.rest_seconds || 90, loggedSets,
       blockId: (ex.block_id && currentWorkoutBlocks[ex.block_id]) ? ex.block_id : null,
       blockOrder: ex.block_order ?? 0
     });
-  }
-
-  const exoNames = exercisesData.map(e => e.name);
-  const priorRecords = {};
-  const { data: userWorkouts } = await supabaseClient.from("workouts").select("id").eq("user_id", currentUser.id);
-  const userWorkoutIds = (userWorkouts || []).map(w => w.id);
-  if (userWorkoutIds.length && exoNames.length){
-    const { data: matchingExos } = await supabaseClient
-      .from("exercises").select("id, name").in("workout_id", userWorkoutIds).in("name", exoNames);
-    const exoIdToName = {};
-    (matchingExos || []).forEach(e => { exoIdToName[e.id] = e.name; });
-    const histExoIds = Object.keys(exoIdToName);
-    if (histExoIds.length){
-      const { data: histSets } = await supabaseClient
-        .from("workout_sets").select("exercise_id, weight_kg")
-        .in("exercise_id", histExoIds).eq("is_warmup", false).eq("completed", true).not("weight_kg", "is", null);
-      (histSets || []).forEach(s => {
-        const name = exoIdToName[s.exercise_id];
-        if (!priorRecords[name] || s.weight_kg > priorRecords[name]) priorRecords[name] = s.weight_kg;
-      });
-    }
   }
 
   // Dernière séance de chaque exercice (hors séance en cours), affichée sous le nom de l'exercice
@@ -71,6 +52,15 @@ async function launchLiveSession(){
     lastByName[e.name] = pastByName[e.name][0] || null;
   }));
 
+  // Records d'avant la séance, par exercice : charge max, 1RM estimé, volume d'une séance
+  const priorRecords = {}, priorE1rm = {}, priorVolume = {};
+  exercisesData.forEach(e => {
+    const past = pastByName[e.name] || [];
+    priorRecords[e.name] = Math.max(0, ...past.map(se => se.topKg || 0));
+    priorE1rm[e.name] = Math.max(0, ...past.map(se => se.e1rm || 0));
+    priorVolume[e.name] = Math.max(0, ...past.map(se => se.volume || 0));
+  });
+
   live = {
     workout: currentWorkout, lastByName,
     exercises: exercisesData,
@@ -79,7 +69,7 @@ async function launchLiveSession(){
     startTime: new Date(), endTime: null,
     exoMs: {}, exoCur: null, exoSince: Date.now(),
     timer: null, restRemaining: 0, restTotal: 0,
-    priorRecords, newRecordAwarded: {},
+    priorRecords, priorE1rm, priorVolume, newRecordAwarded: {}, recordsBroken: {},
     suggestions: {}, rpeQueue: [], rpeAsked: {},
     blocks: currentWorkoutBlocks, nextExoIdx: 0, restLabel: ""
   };
@@ -122,6 +112,12 @@ async function launchLiveSession(){
   document.getElementById("live-overlay").classList.add("open");
   renderLiveBody();
   startLiveClock();
+}
+
+// Exercice de cardio (groupe « Cardio » de la bibliothèque) : on note durée + distance, l'allure est calculée
+function liveIsCardio(libId, name){
+  const lib = (typeof EXERCISE_LIBRARY !== "undefined" ? EXERCISE_LIBRARY : []).find(e => e.id === libId);
+  return (lib ? lib.muscle_group : muscleOfExercise(name)) === "Cardio";
 }
 
 // ---------- suggestion de charge : voir computeProgression() dans sport-history.js ----------
@@ -255,24 +251,32 @@ function stopLiveClock(){
 async function saveSet(exo, setIdx){
   delete exoHistoryCache[normalizeExoName(exo.name)]; // l'historique de cet exercice change
   const s = exo.loggedSets[setIdx];
+  const vals = { weight_kg: s.weight_kg, reps: s.reps, rpe: s.rpe, completed: true, completed_at: new Date().toISOString() };
+  // Colonnes de schema_v34 envoyées seulement pour le cardio
+  if (exo.cardio){ vals.distance_km = s.distance_km; vals.duration_sec = s.duration_sec; }
   if (s.dbId){
-    await supabaseClient.from("workout_sets")
-      .update({ weight_kg: s.weight_kg, reps: s.reps, rpe: s.rpe, completed: true, completed_at: new Date().toISOString() })
-      .eq("id", s.dbId);
+    await supabaseClient.from("workout_sets").update(vals).eq("id", s.dbId);
   } else {
     const { data } = await supabaseClient.from("workout_sets")
-      .insert({ exercise_id: exo.id, set_number: s.set_number, is_warmup: !!s.isWarmup, weight_kg: s.weight_kg, reps: s.reps, rpe: s.rpe, completed: true, completed_at: new Date().toISOString() })
+      .insert({ exercise_id: exo.id, set_number: s.set_number, is_warmup: !!s.isWarmup, ...vals })
       .select().single();
     if (data) s.dbId = data.id;
   }
 }
 
 function validateSet(setIdx){
+  unlockRestAudio();
   const exo = live.exercises[live.currentExoIndex];
   const row = document.getElementById("set-row-" + setIdx);
-  const weightInput = parseFloat(row.querySelector(".set-weight").value) || null;
+  if (exo.cardio){
+    const min = parseFloat(row.querySelector(".set-dur").value.replace(",", "."));
+    const km = parseFloat(row.querySelector(".set-dist").value.replace(",", "."));
+    exo.loggedSets[setIdx].duration_sec = isNaN(min) ? null : Math.round(min * 60);
+    exo.loggedSets[setIdx].distance_km = isNaN(km) ? null : km;
+  }
+  const weightInput = row.querySelector(".set-weight") ? (parseFloat(row.querySelector(".set-weight").value) || null) : null;
   const weight = weightInput != null ? displayWeightToKg(weightInput) : null;
-  const reps = parseInt(row.querySelector(".set-reps").value) || null;
+  const reps = row.querySelector(".set-reps") ? (parseInt(row.querySelector(".set-reps").value) || null) : null;
   const rpe = row.dataset.rpe ? parseInt(row.dataset.rpe) : null;
   exo.loggedSets[setIdx].weight_kg = weight;
   exo.loggedSets[setIdx].reps = reps;
@@ -281,15 +285,7 @@ function validateSet(setIdx){
   exo.loggedSets[setIdx].savePromise = saveSet(exo, setIdx);
   queueRpePrompt(live.currentExoIndex);
 
-  if (weight != null && weight > 0 && !exo.loggedSets[setIdx].isWarmup){
-    const prior = live.priorRecords[exo.name] || 0;
-    if (weight > prior && !live.newRecordAwarded[exo.name]){
-      live.newRecordAwarded[exo.name] = true;
-      const todayStr = localISODate();
-      awardXp("personal_record", `${exo.name}:${todayStr}`, 40);
-      showPRToast(`🏆 Nouveau record sur ${exo.name} !`);
-    }
-  }
+  if (weight != null && weight > 0 && !exo.loggedSets[setIdx].isWarmup) checkLiveRecord(exo, weight, reps);
 
   const next = computeNextStep(live.currentExoIndex, setIdx);
   if (next.exoIdx == null){ goToSummary(); return; }
@@ -358,12 +354,83 @@ function computeNextStep(exoIdx, setIdx){
   return { rest: exo.rest_seconds || 90, exoIdx: exoIdx + 1, label: `Ensuite : ${live.exercises[exoIdx + 1].name}` };
 }
 
-function showPRToast(message){
+// Record battu pendant la séance : charge la plus lourde, ou meilleur 1RM estimé (plus de reps au même poids).
+// Pas de record pour une toute première fois sur un exercice (rien à battre).
+function checkLiveRecord(exo, kg, reps){
+  const name = exo.name;
+  const priorKg = live.priorRecords[name] || 0, prior1rm = live.priorE1rm[name] || 0;
+  if (!priorKg && !prior1rm) return;
+  const e1 = estimated1rm(kg, reps);
+  const rec = live.recordsBroken[name] || {};
+  let msg = null;
+  if (kg > priorKg + 0.01 && kg > (rec.kg || 0) + 0.01){
+    rec.kg = kg;
+    msg = `🏆 Record de charge sur ${name} : ${histWeight(kg)} ${weightUnitLabel()} !`;
+  } else if (e1 > prior1rm + 0.05 && e1 > (rec.e1rm || 0) + 0.05){
+    msg = `🏆 Nouveau 1RM estimé sur ${name} : ${Math.round(kgToDisplayWeight(e1))} ${weightUnitLabel()} !`;
+  }
+  if (e1 > prior1rm + 0.05) rec.e1rm = Math.max(rec.e1rm || 0, e1);
+  if (!msg) return;
+  live.recordsBroken[name] = rec;
+  if (!live.newRecordAwarded[name]){
+    live.newRecordAwarded[name] = true;
+    awardXp("personal_record", `${name}:${localISODate()}`, 40);
+  }
+  celebrateRecord(msg);
+}
+
+function celebrateRecord(message){
+  showPRToast(message, 3800);
+  restVibrate([80, 60, 80, 60, 200]);
+  if (restSoundPref() !== "muet" && restAudioCtx){
+    try { restTone(784, 0, 0.15, 0.25); restTone(988, 0.12, 0.15, 0.25); restTone(1319, 0.24, 0.4, 0.25); } catch (e) {}
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div");
+  box.className = "confetti-box"; box.setAttribute("aria-hidden", "true");
+  const colors = ["var(--volt)", "var(--flame)", "var(--lime)", "#f4e9d0"];
+  for (let i = 0; i < 28; i++){
+    const c = document.createElement("i");
+    c.style.left = (Math.random() * 100) + "%";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = (Math.random() * 0.4) + "s";
+    c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 2600);
+}
+
+// Records de la séance, pour l'écran de fin (le volume se compare à la fin)
+function liveRecordsSummaryHtml(){
+  const rows = [];
+  live.exercises.forEach(e => {
+    const vol = e.loggedSets.filter(s => s.completed && !s.isWarmup && s.weight_kg && s.reps).reduce((t, s) => t + s.weight_kg * s.reps, 0);
+    const rec = live.recordsBroken[e.name] || {};
+    const bits = [];
+    if (rec.kg) bits.push(`charge ${histWeight(rec.kg)} ${weightUnitLabel()}`);
+    else if (rec.e1rm) bits.push(`1RM estimé ${Math.round(kgToDisplayWeight(rec.e1rm))} ${weightUnitLabel()}`);
+    if ((live.priorVolume[e.name] || 0) > 0 && vol > live.priorVolume[e.name] + 0.5) bits.push(`volume ${Math.round(kgToDisplayWeight(vol)).toLocaleString("fr-FR")} ${weightUnitLabel()}`);
+    if (bits.length) rows.push(`<div class="st-row"><span>🏆 ${histEsc(e.name)}</span><span>${bits.join(" · ")}</span></div>`);
+  });
+  if (!rows.length) return "";
+  return `<div class="summary-times summary-records"><div class="st-title">Records battus aujourd'hui</div>${rows.join("")}</div>`;
+}
+
+function updateLivePace(i){
+  const row = document.getElementById("set-row-" + i);
+  const min = parseFloat(row.querySelector(".set-dur").value.replace(",", "."));
+  const km = parseFloat(row.querySelector(".set-dist").value.replace(",", "."));
+  const el = document.getElementById("pace-" + i);
+  if (el) el.textContent = paceText(isNaN(km) ? null : km, isNaN(min) ? null : min * 60);
+}
+
+function showPRToast(message, ms){
   const el = document.getElementById("pr-toast");
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(window._prToastTimeout);
-  window._prToastTimeout = setTimeout(() => el.classList.remove("show"), 2800);
+  window._prToastTimeout = setTimeout(() => el.classList.remove("show"), ms || 2800);
 }
 
 function setRpe(setIdx, value){
@@ -372,20 +439,122 @@ function setRpe(setIdx, value){
   row.querySelectorAll(".rpe-btn").forEach(b => b.classList.toggle("active", parseInt(b.textContent) === value));
 }
 
+// ---------- minuteur de repos ----------
+// Le décompte s'appuie sur l'heure de fin (et non sur un compteur), pour rester juste même si le
+// téléphone ralentit la page en arrière-plan. À la fin : son (réglable) + vibration ; écran éteint ou
+// appli en arrière-plan : notification envoyée par le service worker (sw.js) si elle est autorisée.
+const REST_SOUNDS = [["bip", "🔔 Bip"], ["cloche", "🛎️ Cloche"], ["muet", "🔕 Muet"]];
+let restAudioCtx = null;
+
+function restSoundPref(){
+  const v = localStorage.getItem("calosport-rest-sound");
+  return REST_SOUNDS.some(x => x[0] === v) ? v : "bip";
+}
+function cycleRestSound(){
+  const i = REST_SOUNDS.findIndex(x => x[0] === restSoundPref());
+  const next = REST_SOUNDS[(i + 1) % REST_SOUNDS.length][0];
+  localStorage.setItem("calosport-rest-sound", next);
+  const btn = document.getElementById("rest-sound-btn");
+  if (btn) btn.textContent = REST_SOUNDS.find(x => x[0] === next)[1];
+  if (next !== "muet"){ unlockRestAudio(); restBeep(next, true); }
+}
+
+// Les navigateurs (iPhone surtout) n'autorisent le son qu'après un geste : on prépare le son au clic « valider »
+function unlockRestAudio(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!restAudioCtx) restAudioCtx = new AC();
+    if (restAudioCtx.state === "suspended") restAudioCtx.resume();
+  } catch (e) {}
+}
+
+function restTone(freq, start, dur, vol){
+  const ctx = restAudioCtx;
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = "sine"; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+  gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(ctx.currentTime + start); osc.stop(ctx.currentTime + start + dur + 0.05);
+}
+
+// final = fin du repos ; sinon petit « tic » des 3 dernières secondes
+function restBeep(kind, final){
+  if (kind === "muet" || !restAudioCtx) return;
+  try {
+    if (kind === "cloche"){
+      if (final){ restTone(660, 0, 1.2, 0.35); restTone(990, 0, 1.2, 0.15); }
+      else restTone(660, 0, 0.15, 0.12);
+    } else {
+      if (final){ restTone(880, 0, 0.18, 0.3); restTone(880, 0.25, 0.18, 0.3); restTone(1175, 0.5, 0.35, 0.3); }
+      else restTone(880, 0, 0.08, 0.15);
+    }
+  } catch (e) {}
+}
+
+function restVibrate(pattern){
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+}
+
+// Notification « repos terminé » préparée par le service worker quand la page passe en arrière-plan
+async function restNotifySchedule(){
+  if (!live || live.phase !== "rest" || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg || !reg.active) return;
+    const next = live.exercises[live.nextExoIdx];
+    reg.active.postMessage({ type: "rest-timer", at: live.restEndAt,
+      title: "Repos terminé 💪", body: next ? `C'est reparti : ${next.name}` : "C'est reparti !" });
+  } catch (e) {}
+}
+async function restNotifyCancel(){
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
+    if (reg.active) reg.active.postMessage({ type: "rest-cancel" });
+    (await reg.getNotifications({ tag: "calosport-rest" })).forEach(n => n.close());
+  } catch (e) {}
+}
+async function askRestNotifPermission(){
+  if (!("Notification" in window)) return;
+  await Notification.requestPermission();
+  const el = document.getElementById("rest-notif-ask");
+  if (el) el.remove();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!live || live.phase !== "rest") return;
+  if (document.hidden) restNotifySchedule();
+  else { restNotifyCancel(); restTick(); }
+});
+
 function startRest(seconds, justCompletedSetIdx){
   live.phase = "rest";
   live.restTotal = seconds;
+  live.restEndAt = Date.now() + seconds * 1000;
   live.restRemaining = seconds;
+  live.restLastTick = null;
   live.pendingSetIdx = justCompletedSetIdx;
   renderLiveBody();
-  live.timer = setInterval(() => {
-    live.restRemaining--;
+  clearInterval(live.timer);
+  live.timer = setInterval(restTick, 250);
+}
+
+function restTick(){
+  if (!live || live.phase !== "rest") return;
+  const left = Math.max(0, Math.ceil((live.restEndAt - Date.now()) / 1000));
+  if (left !== live.restRemaining){
+    live.restRemaining = left;
     updateRestUI();
-    if (live.restRemaining <= 0){
-      clearInterval(live.timer);
-      finishRest();
-    }
-  }, 1000);
+    if (left > 0 && left <= 3 && !document.hidden) restBeep(restSoundPref(), false);
+  }
+  if (left <= 0){
+    clearInterval(live.timer);
+    if (!document.hidden){ restBeep(restSoundPref(), true); restVibrate([250, 120, 250, 120, 400]); }
+    restNotifyCancel();
+    finishRest();
+  }
 }
 
 function updateRestUI(){
@@ -396,12 +565,14 @@ function updateRestUI(){
 }
 
 function addRestTime(sec){
-  live.restRemaining += sec; live.restTotal += sec;
+  live.restEndAt += sec * 1000; live.restTotal += sec;
+  live.restRemaining = Math.max(0, Math.ceil((live.restEndAt - Date.now()) / 1000));
   updateRestUI();
 }
 
 function skipRest(){
   clearInterval(live.timer);
+  restNotifyCancel();
   finishRest();
 }
 
@@ -422,8 +593,92 @@ function skipToNextExercise(){
   }
 }
 
+// ---------- remplacer un exercice (machine prise, douleur…) ----------
+// Propose 3 exercices du même muscle (bibliothèque), en évitant ceux déjà dans la séance ; favoris d'abord.
+// Les séries prévues sont gardées ; possible tant qu'aucune série de l'exercice n'est validée.
+function libEntryOf(exo){
+  return EXERCISE_LIBRARY.find(e => e.id === exo.libId)
+    || EXERCISE_LIBRARY.find(e => normalizeExoName(e.name) === normalizeExoName(exo.name)) || null;
+}
+
+function replaceCandidates(exo){
+  const lib = libEntryOf(exo);
+  const muscle = lib ? lib.muscle_group : muscleOfExercise(exo.name);
+  if (!muscle) return [];
+  const inSession = new Set(live.exercises.map(e => normalizeExoName(e.name)));
+  const list = EXERCISE_LIBRARY.filter(e => e.muscle_group === muscle && !inSession.has(normalizeExoName(e.name)));
+  // Favoris, puis tes propres exercices, puis les autres ; ordre stable sinon
+  const score = e => (FAVORITE_EXERCISE_IDS.has(e.id) ? 0 : e.user_id ? 1 : 2);
+  return list.sort((a, b) => score(a) - score(b) || (a.name || "").localeCompare(b.name || "", "fr"));
+}
+
+function replacePanelHtml(exo){
+  const all = replaceCandidates(exo);
+  if (!all.length){
+    return `<div class="replace-panel"><div class="replace-title">Aucun autre exercice de ce muscle dans ta bibliothèque.</div>
+      <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Fermer</button></div>`;
+  }
+  const start = (live.replaceOffset || 0) % all.length;
+  const picks = [];
+  for (let i = 0; i < Math.min(3, all.length); i++) picks.push(all[(start + i) % all.length]);
+  const lib = libEntryOf(exo);
+  return `<div class="replace-panel">
+    <div class="replace-title">Remplacer par un exercice ${lib && lib.muscle_group ? "« " + escHtml(lib.muscle_group) + " »" : "du même muscle"} :</div>
+    ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}</button>`).join("")}
+    <div class="replace-foot">
+      ${all.length > 3 ? '<button type="button" class="replace-cancel" onclick="moreReplaceChoices()">Autres idées</button>' : ""}
+      <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Annuler</button>
+    </div>
+  </div>`;
+}
+
+function toggleReplacePanel(){
+  live.replacing = !live.replacing;
+  live.replaceOffset = 0;
+  renderLiveBody();
+}
+function moreReplaceChoices(){
+  live.replaceOffset = (live.replaceOffset || 0) + 3;
+  renderLiveBody();
+}
+
+async function replaceLiveExercise(libId){
+  const exo = live.exercises[live.currentExoIndex];
+  const lib = EXERCISE_LIBRARY.find(e => e.id === libId);
+  if (!exo || !lib || exo.loggedSets.some(s => s.completed)) return;
+  const { error } = await supabaseClient.from("exercises")
+    .update({ name: lib.name, exercise_library_id: lib.id }).eq("id", exo.id);
+  if (error){ appAlert("Le remplacement n'a pas pu être enregistré. Vérifie ta connexion et réessaie."); return; }
+  const oldName = exo.name;
+  exo.name = lib.name; exo.libId = lib.id;
+  live.replacing = false;
+  const cw = currentWorkoutExercises.find(e => e.id === exo.id);
+  if (cw){ cw.name = lib.name; cw.exercise_library_id = lib.id; }
+
+  // Séries gardées (nombre, reps) ; les charges de l'ancien exercice n'ont plus de sens : on repart
+  // de la dernière séance du nouvel exercice s'il y en a une.
+  delete live.suggestions[oldName];
+  const sessions = (await loadExerciseHistory(lib.name)).filter(se => se.workoutId !== live.workout.id);
+  live.lastByName[lib.name] = sessions[0] || null;
+  const last = sessions[0];
+  let rank = 0;
+  exo.loggedSets.forEach(s => {
+    if (s.isWarmup){ s.weight_kg = null; return; }
+    const ref = last && last.sets.length ? last.sets[Math.min(rank, last.sets.length - 1)] : null;
+    rank++;
+    s.weight_kg = ref && ref.kg != null ? ref.kg : null;
+  });
+  exo.prefilled = !!last;
+  live.priorRecords[lib.name] = Math.max(0, ...sessions.map(se => se.topKg || 0));
+  live.priorE1rm[lib.name] = Math.max(0, ...sessions.map(se => se.e1rm || 0));
+  live.priorVolume[lib.name] = Math.max(0, ...sessions.map(se => se.volume || 0));
+  renderLiveBody();
+  showPRToast(`🔄 ${oldName} → ${lib.name}`);
+}
+
 function goToSummary(){
   if (live.timer) clearInterval(live.timer);
+  restNotifyCancel();
   live.phase = "summary";
   renderLiveBody();
 }
@@ -431,6 +686,7 @@ function goToSummary(){
 async function confirmExitLive(){
   if (await appConfirm("Quitter la séance ? Les séries déjà validées restent enregistrées.", { ok: "Quitter" })){
     if (live.timer) clearInterval(live.timer);
+    restNotifyCancel();
     stopLiveClock();
     document.getElementById("live-overlay").classList.remove("open");
     loadSport();
@@ -472,6 +728,7 @@ function renderLiveBody(){
         <div class="emoji">🎉</div>
         <h2>Séance terminée !</h2>
         <p>Beau travail. Vérifie les derniers détails avant d'enregistrer.</p>
+        ${liveRecordsSummaryHtml()}
         <div class="summary-times">
           <div class="st-title">Temps par exercice (repos compris)</div>
           ${timeRows}
@@ -500,6 +757,11 @@ function renderLiveBody(){
           <button class="rest-btn add" onclick="addRestTime(15)">+15s</button>
           <button class="rest-btn skip" onclick="skipRest()">Passer le repos</button>
         </div>
+        <div class="rest-options">
+          <button type="button" class="rest-opt" id="rest-sound-btn" onclick="cycleRestSound()" aria-label="Changer le son de fin de repos">${REST_SOUNDS.find(x => x[0] === restSoundPref())[1]}</button>
+          ${("Notification" in window && Notification.permission === "default")
+            ? '<button type="button" class="rest-opt" id="rest-notif-ask" onclick="askRestNotifPermission()">Me prévenir écran éteint</button>' : ""}
+        </div>
       </div>`;
     footer.innerHTML = "";
     return;
@@ -522,15 +784,19 @@ function renderLiveBody(){
     <div class="set-row ${s.completed ? "done" : (i === currentSetIdx ? "current" : "")}" id="set-row-${i}" data-rpe="${s.rpe ?? ""}">
       ${s.noRestBefore ? '<div class="drop-tag">⚡ Dropset — enchaîne sans repos</div>' : ""}
       <div class="set-num">${s.isWarmup ? "É" + (s.set_number ?? i + 1) : (s.set_number ?? i + 1)}</div>
-      <div class="set-input-group">
+      ${exo.cardio ? `<div class="set-input-group">
+        <div class="grp"><span class="u">min</span><input type="text" inputmode="decimal" class="set-dur" aria-label="Durée en minutes" value="${s.duration_sec != null ? Math.round(s.duration_sec / 6) / 10 : ""}" oninput="updateLivePace(${i})" ${s.completed ? "disabled" : ""}></div>
+        <div class="grp"><span class="u">km</span><input type="text" inputmode="decimal" class="set-dist" aria-label="Distance en km" value="${s.distance_km ?? ""}" oninput="updateLivePace(${i})" ${s.completed ? "disabled" : ""}></div>
+      </div>` : `<div class="set-input-group">
         <div class="grp"><span class="u">${weightUnitLabel()}</span><input type="number" class="set-weight" step="0.1" value="${s.weight_kg != null ? kgToDisplayWeight(s.weight_kg).toFixed(1) : ""}" ${s.completed ? "disabled" : ""}></div>
         <div class="grp"><span class="u">reps</span><input type="number" class="set-reps" value="${s.reps ?? ""}" ${s.completed ? "disabled" : ""}></div>
-      </div>
+      </div>`}
       <button type="button" class="set-validate ${s.completed ? "done" : ""}" aria-label="${s.completed ? "Série validée" : "Valider la série"}" onclick="validateSet(${i})" ${s.completed ? "disabled" : ""}>
         ${s.completed
           ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
           : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'}
       </button>
+      ${exo.cardio ? `<div class="pace-line" id="pace-${i}">${paceText(s.distance_km, s.duration_sec)}</div>` : ""}
       ${!s.isWarmup ? `
       <div class="rpe-row">
         <span class="rpe-label">RPE</span>
@@ -542,7 +808,11 @@ function renderLiveBody(){
     ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — vise environ 40% de charge en moins que d\'habitude</div>' : ""}
     ${rpePromptHtml()}
     ${blockBanner}
-    <div class="live-exo-name">${escHtml(exo.name)}</div>
+    <div class="live-exo-head">
+      <div class="live-exo-name">${escHtml(exo.name)}</div>
+      ${exo.loggedSets.some(s => s.completed) ? "" : `<button type="button" class="live-replace-btn" onclick="toggleReplacePanel()" aria-expanded="${live.replacing ? "true" : "false"}">🔄 Remplacer</button>`}
+    </div>
+    ${live.replacing ? replacePanelHtml(exo) : ""}
     <div class="live-exo-meta" style="margin-bottom:12px;">${exo.loggedSets.length} séries cibles · ${block ? `${block.rest}s de repos entre les tours` : `${exo.rest_seconds}s de repos`} · ⏱ <span class="live-exo-clock" id="live-exo-clock">${liveClockFmt(liveExoMs(live.currentExoIndex))}</span></div>
     ${liveLastHtml(exo)}
     ${liveSuggestHtml(exo)}

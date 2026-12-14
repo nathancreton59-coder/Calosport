@@ -17,6 +17,21 @@ function histWeight(kg){
   return (Math.round(kgToDisplayWeight(kg) * 10) / 10).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 }
 
+// Cardio : allure (min/km) et vitesse moyenne, ex. « Allure 5:30 /km · 10,9 km/h »
+function paceText(km, sec){
+  if (!km || !sec || km <= 0 || sec <= 0) return "";
+  const pace = sec / km;
+  const m = Math.floor(pace / 60), ss = Math.round(pace % 60);
+  const mm = ss === 60 ? m + 1 : m, s2 = ss === 60 ? 0 : ss;
+  return `Allure ${mm}:${String(s2).padStart(2, "0")} /km · ${(km / (sec / 3600)).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km/h`;
+}
+function cardioSetText(km, sec){
+  const parts = [];
+  if (sec) parts.push(`${Math.round(sec / 60 * 10) / 10} min`.replace(".", ","));
+  if (km) parts.push(`${Number(km).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} km`);
+  return parts.join(" · ");
+}
+
 // Formule de Brzycki ; au-delà de 15 reps l'estimation n'a plus de sens, on plafonne.
 function estimated1rm(kg, reps){
   if (!kg || !reps || kg <= 0 || reps <= 0) return 0;
@@ -338,4 +353,92 @@ function muscleOfExercise(name){
   const key = (name || "").trim().toLowerCase();
   const ex = (typeof EXERCISE_LIBRARY !== "undefined" ? EXERCISE_LIBRARY : []).find(e => (e.name || "").trim().toLowerCase() === key);
   return ex ? ex.muscle_group : "";
+}
+
+// ---------- Mes records : meilleure charge, 1RM estimé et meilleur volume par exercice ----------
+async function fetchAllWorkSets(){
+  const rows = [];
+  for (let from = 0; ; from += 1000){
+    const { data, error } = await supabaseClient
+      .from("workout_sets")
+      .select("weight_kg, reps, exercises!inner(name, workouts!inner(id, user_id, scheduled_at, created_at))")
+      .eq("exercises.workouts.user_id", currentUser.id)
+      .eq("completed", true).eq("is_warmup", false)
+      .not("weight_kg", "is", null).gt("weight_kg", 0)
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+}
+
+function computeRecords(rows){
+  const byName = {};
+  rows.forEach(r => {
+    const ex = r.exercises, w = ex && ex.workouts;
+    if (!w) return;
+    const key = normalizeExoName(ex.name);
+    if (!key) return;
+    const kg = parseFloat(r.weight_kg), reps = r.reps != null ? parseInt(r.reps) : null;
+    const date = new Date(w.scheduled_at || w.created_at);
+    const rec = byName[key] || (byName[key] = { name: ex.name.trim(), kg: 0, kgReps: null, kgDate: null, e1rm: 0, e1rmSet: null, e1rmDate: null, vols: {}, last: date });
+    if (kg > rec.kg || (kg === rec.kg && (reps || 0) > (rec.kgReps || 0))){ rec.kg = kg; rec.kgReps = reps; rec.kgDate = date; }
+    const e1 = estimated1rm(kg, reps);
+    if (e1 > rec.e1rm){ rec.e1rm = e1; rec.e1rmSet = { kg, reps }; rec.e1rmDate = date; }
+    if (reps){
+      const v = rec.vols[w.id] || (rec.vols[w.id] = { v: 0, date });
+      v.v += kg * reps;
+    }
+    if (date > rec.last) rec.last = date;
+  });
+  return Object.values(byName).map(rec => {
+    const best = Object.values(rec.vols).sort((a, b) => b.v - a.v)[0];
+    rec.volume = best ? best.v : 0; rec.volumeDate = best ? best.date : null;
+    rec.lastRecord = new Date(Math.max(rec.kgDate || 0, rec.e1rmDate || 0, rec.volumeDate || 0));
+    delete rec.vols;
+    return rec;
+  }).sort((a, b) => b.lastRecord - a.lastRecord);
+}
+
+let recordsList = [];
+async function openRecords(){
+  const overlay = document.getElementById("records-overlay");
+  const body = document.getElementById("records-body");
+  body.innerHTML = `<div class="detail-empty">Chargement…</div>`;
+  overlay.classList.add("open");
+  try {
+    recordsList = computeRecords(await fetchAllWorkSets());
+  } catch (e){
+    console.error("Records", e);
+    body.innerHTML = `<div class="detail-empty">Impossible de charger tes records. Vérifie ta connexion.</div>`;
+    return;
+  }
+  document.getElementById("records-search").value = "";
+  renderRecords();
+}
+
+function closeRecords(){
+  document.getElementById("records-overlay").classList.remove("open");
+}
+
+function renderRecords(){
+  const body = document.getElementById("records-body");
+  if (!recordsList.length){
+    body.innerHTML = `<div class="detail-empty">Pas encore de record : termine une séance avec des charges pour les voir apparaître ici.</div>`;
+    return;
+  }
+  const q = normalizeExoName(document.getElementById("records-search").value || "");
+  const list = q ? recordsList.filter(r => normalizeExoName(r.name).includes(q)) : recordsList;
+  const unit = weightUnitLabel();
+  const recent = Date.now() - 14 * 86400000;
+  body.innerHTML = list.length ? list.map(r => `
+    <button type="button" class="rec-card btn-reset" onclick="openExerciseHistory(this.dataset.name)" data-name="${histEsc(r.name)}">
+      <div class="rec-head"><span class="rec-name">${histEsc(r.name)}</span>${r.lastRecord >= recent ? '<span class="eh-record">Récent</span>' : ""}</div>
+      <div class="eh-stats">
+        <div class="item"><div class="v">${histWeight(r.kg)} ${unit}</div><div class="k">Charge max<br>${r.kgReps ? `× ${r.kgReps} · ` : ""}${histShortDate(r.kgDate)}</div></div>
+        <div class="item"><div class="v gold">${r.e1rm > 0 ? Math.round(kgToDisplayWeight(r.e1rm)) + " " + unit : "—"}</div><div class="k">1RM estimé${r.e1rmSet ? `<br>${histWeight(r.e1rmSet.kg)} × ${r.e1rmSet.reps}` : ""}</div></div>
+        <div class="item"><div class="v">${r.volume > 0 ? Math.round(kgToDisplayWeight(r.volume)).toLocaleString("fr-FR") + " " + unit : "—"}</div><div class="k">Volume max<br>${r.volumeDate ? histShortDate(r.volumeDate) : ""}</div></div>
+      </div>
+    </button>`).join("") : `<div class="detail-empty">Aucun exercice ne correspond.</div>`;
 }

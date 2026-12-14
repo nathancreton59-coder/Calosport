@@ -642,6 +642,11 @@ body{ display:flex; min-height:100vh; }
 }
 .rest-btn.skip{ background: var(--surface); color: var(--text-muted); border:1px solid var(--line); }
 .rest-btn.add{ background: var(--volt-dim); color: var(--volt); }
+.rest-options{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+.rest-opt{
+  border:1px solid var(--line); background: transparent; color: var(--text-muted); border-radius:999px;
+  padding:8px 14px; min-height:36px; font-family:'Work Sans'; font-size:12px; font-weight:600; cursor:pointer;
+}
 
 .live-footer{ padding: 12px 22px 26px; max-width:520px; margin:0 auto; width:100%; }
 .live-next-btn{
@@ -738,9 +743,47 @@ body{ display:flex; min-height:100vh; }
   position:fixed; top:24px; left:50%; transform: translateX(-50%) translateY(-30px);
   background: var(--lime); color: var(--on-accent); font-family:'Fraunces'; font-weight:700; font-size:14px;
   padding:14px 24px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,0.4); z-index:200;
-  opacity:0; transition: opacity .3s ease, transform .3s ease; pointer-events:none; white-space:nowrap;
+  opacity:0; transition: opacity .3s ease, transform .3s ease; pointer-events:none;
+  width:max-content; max-width:calc(100vw - 32px); text-align:center; line-height:1.35;
 }
 .pr-toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+/* confettis d'un record (désactivés si « réduire les animations ») */
+.confetti-box{ position:fixed; inset:0; pointer-events:none; z-index:199; overflow:hidden; }
+.confetti-box i{
+  position:absolute; top:-12px; width:8px; height:12px; border-radius:2px; opacity:0;
+  animation: confetti-fall 2.2s ease-in forwards;
+}
+@keyframes confetti-fall{
+  0%{ opacity:1; transform: translate(0, 0) rotate(0); }
+  100%{ opacity:0; transform: translate(var(--dx), 90vh) rotate(540deg); }
+}
+
+/* ---------- remplacer un exercice en séance ---------- */
+.live-exo-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.live-replace-btn{
+  flex-shrink:0; border:1px solid var(--line); background: var(--surface-2); color: var(--text-muted);
+  border-radius:999px; padding:8px 12px; min-height:36px; font-family:'Work Sans'; font-weight:600; font-size:12px; cursor:pointer;
+}
+.replace-panel{
+  background: var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:14px; margin:8px 0 12px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.replace-title{ font-size:12.5px; color: var(--text-muted); }
+.replace-choice{
+  text-align:left; border:1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius:12px; padding:12px 14px; min-height:44px; font-family:'Work Sans'; font-weight:600; font-size:14px; cursor:pointer;
+}
+.replace-choice:hover{ border-color: var(--volt); }
+.replace-foot{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+.replace-cancel{
+  border:none; background: transparent; color: var(--text-muted); font-family:'Work Sans'; font-weight:600;
+  font-size:12.5px; padding:8px 10px; min-height:36px; cursor:pointer;
+}
+.summary-records{ border-color: var(--flame); }
+@media (pointer: coarse){
+  .rest-opt, .live-replace-btn, .replace-cancel{ min-height:44px; }
+}
 
 /* ---------- récupération musculaire ---------- */
 .recovery-card{ background: var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:0 0 16px; }
@@ -861,3 +904,23 @@ body{ display:flex; min-height:100vh; }
 }
 .detail-notes span{ display:block; font-size:11px; font-weight:700; color: var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
 .hero-notes{ font-size:12.5px; color: var(--text-muted); margin:-4px 0 12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* ---------- Mes records ---------- */
+.records-search{
+  width:100%; box-sizing:border-box; margin:4px 0 12px; padding:11px 14px; border-radius:12px;
+  border:1px solid var(--line); background: var(--surface-2); color: var(--text); font-family:'Work Sans'; font-size:14px;
+}
+.rec-card{
+  display:block; width:100%; text-align:left; background: var(--surface-2); border:1px solid var(--line);
+  border-radius:16px; padding:12px 14px; margin-bottom:10px; color: var(--text); cursor:pointer;
+}
+.rec-card:hover{ border-color: var(--volt); }
+.rec-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.rec-name{ font-weight:700; font-size:14.5px; }
+.rec-card .eh-stats{ margin:10px 0 0; }
+.rec-card .eh-record{ margin-top:0; }
+
+/* ---------- cardio : allure calculée ---------- */
+.pace-line{ grid-column:1 / -1; flex-basis:100%; font-size:12px; color: var(--volt); font-weight:600; min-height:0; }
+.pace-line:empty{ display:none; }
+.detail-set-val small{ display:block; color: var(--text-muted); font-size:11.5px; }
