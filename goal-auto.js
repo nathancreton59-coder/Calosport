@@ -132,18 +132,31 @@ async function applyAdaptiveResult(result){
   return true;
 }
 
+// Message d'ajustement : gardé en local tant qu'il n'a pas été vu, et affiché seulement
+// une fois le tuto terminé (sinon la fenêtre bloque le tuto, qui ne peut plus être fermé).
+const adaptiveMsgKey = () => "calosport-adaptive-msg-" + (currentUser ? currentUser.id : "");
+async function showPendingAdaptiveMessage(){
+  let msg = null;
+  try { msg = localStorage.getItem(adaptiveMsgKey()); } catch (e) {}
+  if (!msg) return;
+  if (window.tutoFinished) await window.tutoFinished;
+  try { if (localStorage.getItem(adaptiveMsgKey()) !== msg) return; localStorage.removeItem(adaptiveMsgKey()); } catch (e) {}
+  appAlert(msg);
+}
+
 // Appelé à l'ouverture de l'accueil : analyse, corrige si besoin et prévient l'utilisateur
 async function autoAdjustGoalIfNeeded(){
   try {
     const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).single();
     const r = await analyzeAdaptiveGoal(profile);
-    if (r.status !== "adjust") return null;
-    if (!await applyAdaptiveResult(r)) return null;
+    if (r.status !== "adjust" || !await applyAdaptiveResult(r)){ showPendingAdaptiveMessage(); return null; }
     const e = kcal => Math.round(kcalToDisplayEnergy(kcal)).toLocaleString("fr-FR");
     const unit = energyUnitLabel();
-    appAlert(`Ton objectif calorique a été ajusté automatiquement : ${e(r.currentGoal)} → ${e(r.proposed)} ${unit}/jour.\n\n`
+    const msg = `Ton objectif calorique a été ajusté automatiquement : ${e(r.currentGoal)} → ${e(r.proposed)} ${unit}/jour.\n\n`
       + `D'après tes repas et tes pesées des 4 dernières semaines, ta dépense réelle est d'environ ${e(r.realTdee)} ${unit}/jour. `
-      + `Détails dans la page Objectifs.`);
+      + `Détails dans la page Objectifs.`;
+    try { localStorage.setItem(adaptiveMsgKey(), msg); } catch (e) {}
+    showPendingAdaptiveMessage();
     return r;
   } catch (e){
     console.error(e);

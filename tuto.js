@@ -66,7 +66,10 @@
       await supabaseClient.from("profiles").update({ tutorial_done_at: new Date().toISOString() }).eq("id", session.user.id);
     } catch(e){}
   }
-  function finish(){ clear(); setStep(null); markDone(); }
+  // Promesse résolue quand le tuto est fini (ou s'il n'y en a pas sur cette page) :
+  // les autres fenêtres (ex. objectif ajusté, goal-auto.js) l'attendent pour ne pas le bloquer.
+  let tutoDone; window.tutoFinished = new Promise(r => { tutoDone = r; });
+  function finish(){ clear(); setStep(null); markDone(); tutoDone(); }
 
   // ---------- Écrans de présentation ----------
   function showIntro(i = 0){
@@ -166,7 +169,7 @@
         <div class="tuto-actions" style="justify-content:center;"><button type="button" class="tuto-next">Commencer</button></div>
       </div>`;
     document.body.appendChild(wrap);
-    wrap.querySelector(".tuto-next").onclick = clear;
+    wrap.querySelector(".tuto-next").onclick = () => { clear(); tutoDone(); };
     document.addEventListener("keydown", onKey);
     wrap.querySelector(".tuto-next").focus();
   }
@@ -175,28 +178,30 @@
   // Relancer depuis Réglages
   window.restartTuto = function(){ setStep("intro"); location.href = "index.html"; };
 
-  async function start(){
+  async function start(){  // renvoie true si le tuto s'affiche sur cette page
     const step = getStep();
-    if (step === "intro"){ if (here() === "index.html") showIntro(0); return; }
-    if (step === "end"){ showEnd(); return; }
+    if (step === "intro"){ if (here() === "index.html"){ showIntro(0); return true; } return false; }
+    if (step === "end"){ showEnd(); return true; }
     if (step !== null){
       const n = parseInt(step, 10);
-      if (!isNaN(n) && STEPS[n]){ STEPS[n].page === here() ? showStep(n) : setStep(null); }
-      return;
+      if (!isNaN(n) && STEPS[n] && STEPS[n].page === here()){ showStep(n); return true; }
+      if (!isNaN(n) && STEPS[n]) setStep(null);
+      return false;
     }
     // Première visite de l'accueil : le compte a-t-il déjà vu le tuto ?
-    if (here() !== "index.html") return;
+    if (here() !== "index.html") return false;
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) return;
-      try { if (localStorage.getItem("calosport-tuto-done-" + session.user.id)) return; } catch(e){}
+      if (!session) return false;
+      try { if (localStorage.getItem("calosport-tuto-done-" + session.user.id)) return false; } catch(e){}
       const { data, error } = await supabaseClient.from("profiles").select("onboarding_completed, tutorial_done_at").eq("id", session.user.id).single();
-      if (error || !data || !data.onboarding_completed || data.tutorial_done_at) return;
+      if (error || !data || !data.onboarding_completed || data.tutorial_done_at) return false;
       showIntro(0);
-    } catch(e){}
+      return true;
+    } catch(e){ return false; }
   }
 
   // Laisser la page se charger (et auth-guard rediriger si besoin) avant d'afficher quoi que ce soit
-  const go = () => setTimeout(start, 600);
+  const go = () => setTimeout(async () => { if (!await start()) tutoDone(); }, 600);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();

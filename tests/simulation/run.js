@@ -160,6 +160,18 @@ async function handleTuto(page, p, url, rec){
   if (await page.locator(sel).count()) rec("tuto", url, "Le tuto ne se ferme pas");
 }
 
+// Fenêtres de message de l'appli (appAlert de pwa.js) : le robot les lit et appuie sur OK, comme un vrai utilisateur
+async function closeAppDialogs(page, url, rec){
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 3; i++){
+    const d = page.locator("dialog.app-dialog[open]").first();
+    if (!await d.count()) return;
+    rec("dialogue", url, "message : " + ((await d.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 120), true);
+    await d.locator("button.ok").click({ timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(200);
+  }
+}
+
 async function runPersona(browser, p){
   const findings = [];
   const rec = (kind, page, msg, soft = false, extra = {}) => findings.push({ kind, page, msg, soft, type: p.type, device: p.device.key, idx: p.idx, ...("persona" in extra ? { persona: { sex: p.sex, age: p.age, height: p.height, weight: p.weight, goal: p.goal, act: p.act, bmi: p.bmi } } : {}) });
@@ -187,6 +199,7 @@ async function runPersona(browser, p){
     await page.goto(BASE + url, { waitUntil: "load", timeout: 20000 }).catch(e => rec("chargement", url, e.message.slice(0, 100)));
     await page.waitForTimeout(700);
     await handleTuto(page, p, url, rec);
+    await closeAppDialogs(page, url, rec);
     const loadMs = Date.now() - t0;
     if (loadMs > 3500) rec("lenteur", url, `Page affichée en ${(loadMs / 1000).toFixed(1)} s`, true);
     const landed = await pageChecks(page, p, url, rec);
