@@ -18,6 +18,20 @@ const NUTRI = {
   feta: [260, 15, 1, 21], mozzarella_light: [165, 19, 1.5, 9], emmental: [380, 28, 0, 29], parmesan: [400, 33, 0, 29],
   tortilla: [300, 8.5, 50, 7], pain_burger: [270, 9, 49, 4.5], cacao: [230, 20, 25, 14], chocolat_noir: [580, 8, 33, 43],
   pomme: [52, 0.3, 12, 0.2], chia: [490, 17, 8, 31], mais: [85, 3, 15, 1.2], tofu: [125, 13, 1.5, 7.5],
+  haricots_verts: [31, 1.8, 4.5, 0.2], champignons: [22, 3, 1, 0.3], nouilles: [370, 13, 70, 3], pesto: [450, 5, 6, 45],
+  potiron: [26, 1, 5, 0.1], endive: [17, 1, 2.5, 0.2], biere: [43, 0.5, 3.5, 0], pain_epices: [330, 4, 75, 1.5],
+  galette_riz: [385, 8, 80, 3], houmous: [300, 8, 15, 23], noix: [650, 15, 7, 65], yaourt_grec: [120, 6, 4, 9.5],
+  cottage: [100, 11.5, 3, 4.5], boudoirs: [390, 8, 82, 4], creme_legere: [165, 3, 4, 15], boeuf_braise: [140, 22, 0, 6],
+  aubergine: [25, 1, 4, 0.2], maizena: [350, 0.3, 87, 0.1], eau: [0, 0, 0, 0], pain_mie_complet: [250, 9, 43, 4], haricots_blancs: [110, 7, 16, 0.6],
+};
+
+// Poids une fois cuit / poids cru (pour estimer le poids d'une part dans l'assiette) ; 1 si absent
+const COOK = {
+  riz: 2.6, pates: 2.2, quinoa: 2.7, semoule: 2.3, lentilles_corail: 2.3, nouilles: 2.3,
+  poulet: 0.75, dinde: 0.75, boeuf_5: 0.75, boeuf_braise: 0.7, saumon: 0.8, cabillaud: 0.8, tofu: 0.9,
+  pomme_de_terre: 0.9, patate_douce: 0.85, courgette: 0.7, poivron: 0.75, oignon: 0.6, epinards: 0.3,
+  brocoli: 0.9, carotte: 0.9, tomates_concassees: 0.7, champignons: 0.6, haricots_verts: 0.9, potiron: 0.85,
+  endive: 0.6, aubergine: 0.65, biere: 0.4, lait_coco_leger: 0.8,
 };
 
 // cat : petit-dej | plat | collation | dessert — tags : seche, masse, maintien, vegetarien, budget
@@ -113,17 +127,87 @@ const RECIPES = [
   { id: "pommes-four", nom: "Pommes au four, skyr et amandes", emoji: "🍎", cat: "dessert", temps: 25, parts: 2, tags: ["seche", "vegetarien", "budget"],
     ing: [["pomme", 300, "2 pommes"], ["skyr", 200, "200 g de skyr"], ["amandes", 20, "20 g d'amandes effilées"], ["miel", 15, "1 c. à soupe de miel"]],
     etapes: ["Coupe les pommes en quartiers, saupoudre de cannelle, 20 min à 180 °C.", "Sers tiède sur le skyr, avec les amandes et le miel."] },
+  // ---------- ajoutées le 14 déc. 2026 ----------
+  { id: "oeufs-brouilles", nom: "Œufs brouillés et toasts complets", emoji: "🍞", cat: "petit-dej", temps: 10, parts: 1, tags: ["maintien", "vegetarien", "budget"],
+    ing: [["oeuf", 165, "3 œufs"], ["pain_complet", 80, "2 tranches de pain complet"], ["tomate", 100, "1 tomate"], ["huile", 5, "1 c. à café d'huile ou de beurre"]],
+    etapes: ["Bats les œufs avec sel et poivre.", "Cuis-les à feu doux dans la poêle huilée en remuant sans arrêt, retire-les encore crémeux.", "Sers sur les toasts avec la tomate en tranches."] },
+  { id: "yaourt-grec-noix", nom: "Yaourt grec, miel et noix", emoji: "🍯", cat: "collation", temps: 3, parts: 1, tags: ["maintien", "vegetarien"],
+    ing: [["yaourt_grec", 150, "150 g de yaourt grec"], ["miel", 10, "1 c. à café de miel"], ["noix", 15, "15 g de cerneaux de noix"]],
+    etapes: ["Verse le yaourt dans un bol, ajoute le miel et les noix concassées."] },
+  { id: "galettes-riz-cacahuete", nom: "Galettes de riz, beurre de cacahuète et banane", emoji: "🍘", cat: "collation", temps: 3, parts: 1, tags: ["masse", "vegetarien", "budget"],
+    ing: [["galette_riz", 30, "3 galettes de riz"], ["beurre_cacahuete", 20, "20 g de beurre de cacahuète"], ["banane", 100, "1 petite banane"]],
+    etapes: ["Tartine les galettes de beurre de cacahuète.", "Ajoute la banane en rondelles. Idéal 1 h avant l'entraînement."] },
+  { id: "houmous-crudites", nom: "Houmous et crudités", emoji: "🥕", cat: "collation", temps: 5, parts: 1, tags: ["seche", "vegetarien"],
+    ing: [["houmous", 60, "60 g de houmous"], ["carotte", 100, "1 carotte"], ["concombre", 100, "1/3 de concombre"], ["poivron", 80, "1/2 poivron"]],
+    etapes: ["Coupe les légumes en bâtonnets.", "Trempe-les dans le houmous."] },
+  { id: "cottage-tartines", nom: "Tartines cottage cheese et concombre", emoji: "🥒", cat: "collation", temps: 5, parts: 1, tags: ["seche", "vegetarien"],
+    ing: [["pain_complet", 60, "2 petites tranches de pain complet"], ["cottage", 150, "150 g de cottage cheese"], ["concombre", 80, "quelques rondelles de concombre"]],
+    etapes: ["Étale le cottage cheese sur le pain.", "Ajoute le concombre, sel, poivre et ciboulette."] },
+  { id: "steak-haricots-verts", nom: "Steak haché, haricots verts et pommes de terre", emoji: "🥩", cat: "plat", temps: 25, parts: 1, tags: ["maintien", "budget"],
+    ing: [["boeuf_5", 150, "1 steak haché 5 % (150 g)"], ["haricots_verts", 200, "200 g de haricots verts"], ["pomme_de_terre", 250, "250 g de pommes de terre"], ["huile", 5, "1 c. à café d'huile"]],
+    etapes: ["Cuis les pommes de terre 20 min à l'eau (ou vapeur) et les haricots verts 10 min.", "Saisis le steak 2-3 min par face dans l'huile.", "Assaisonne et sers."] },
+  { id: "salade-nicoise", nom: "Salade niçoise", emoji: "🥗", cat: "plat", temps: 20, parts: 2, tags: ["seche"],
+    ing: [["thon", 140, "1 boîte de thon au naturel égoutté"], ["oeuf", 110, "2 œufs durs"], ["pomme_de_terre", 250, "250 g de pommes de terre"], ["haricots_verts", 150, "150 g de haricots verts"], ["tomate", 200, "2 tomates"], ["salade", 80, "salade"], ["huile", 15, "1 c. à soupe d'huile d'olive"]],
+    etapes: ["Cuis pommes de terre, haricots verts et œufs (10 min pour des œufs durs).", "Laisse refroidir, coupe en morceaux.", "Assemble avec la salade, les tomates et le thon. Huile, vinaigre, sel, poivre."] },
+  { id: "pates-pesto-poulet", nom: "Pâtes au pesto et poulet", emoji: "🌿", cat: "plat", temps: 20, parts: 2, tags: ["masse"],
+    ing: [["pates", 180, "180 g de pâtes (crues)"], ["poulet", 250, "250 g de blanc de poulet"], ["pesto", 40, "2 c. à soupe de pesto"], ["tomate", 150, "10 tomates cerises"], ["parmesan", 15, "15 g de parmesan"]],
+    etapes: ["Cuis les pâtes.", "Fais dorer le poulet en dés à la poêle.", "Mélange pâtes, poulet, pesto et tomates cerises coupées, parsème de parmesan."] },
+  { id: "risotto-champignons", nom: "Risotto poulet et champignons", emoji: "🍄", cat: "plat", temps: 35, parts: 3, tags: ["maintien"],
+    ing: [["riz", 240, "240 g de riz à risotto"], ["poulet", 300, "300 g de poulet"], ["champignons", 250, "250 g de champignons"], ["oignon", 80, "1 oignon"], ["parmesan", 30, "30 g de parmesan"], ["huile", 10, "1 c. à soupe d'huile d'olive"]],
+    etapes: ["Fais revenir l'oignon et le poulet en dés dans l'huile, puis les champignons.", "Ajoute le riz, nacre-le 1 min, puis verse 1 L de bouillon chaud louche par louche en remuant (18 min).", "Hors du feu, ajoute le parmesan."] },
+  { id: "wok-boeuf", nom: "Wok de bœuf aux légumes et nouilles", emoji: "🥢", cat: "plat", temps: 20, parts: 2, tags: ["masse"],
+    ing: [["boeuf_5", 250, "250 g de bœuf en lanières"], ["nouilles", 140, "140 g de nouilles"], ["poivron", 150, "1 poivron"], ["carotte", 100, "1 carotte"], ["brocoli", 150, "150 g de brocolis"], ["sauce_soja", 25, "2 c. à soupe de sauce soja"], ["huile", 10, "1 c. à soupe d'huile"]],
+    etapes: ["Cuis les nouilles selon le paquet.", "Saisis le bœuf 2 min dans le wok très chaud, réserve.", "Fais sauter les légumes 5 min, remets le bœuf, ajoute les nouilles et la sauce soja."] },
+  { id: "poke-saumon", nom: "Poke bowl au saumon", emoji: "🍣", cat: "plat", temps: 20, parts: 2, tags: ["maintien"],
+    ing: [["riz", 140, "140 g de riz (cru)"], ["saumon", 200, "200 g de saumon frais (qualité sashimi) ou cuit"], ["avocat", 100, "1 avocat"], ["concombre", 150, "1/2 concombre"], ["mais", 80, "80 g de maïs"], ["sauce_soja", 20, "2 c. à soupe de sauce soja"]],
+    etapes: ["Cuis le riz et laisse-le tiédir (poids du riz cuit : environ 360 g).", "Coupe saumon, avocat et concombre en dés.", "Dresse dans des bols et arrose de sauce soja."] },
+  { id: "quiche-sans-pate", nom: "Quiche sans pâte jambon et légumes", emoji: "🥧", cat: "plat", temps: 45, parts: 4, tags: ["seche"],
+    ing: [["oeuf", 275, "5 œufs"], ["lait", 300, "300 ml de lait"], ["jambon", 150, "3 tranches de jambon"], ["courgette", 200, "1 courgette"], ["emmental", 60, "60 g d'emmental râpé"], ["maizena", 15, "2 c. à soupe de maïzena (facultatif)"]],
+    etapes: ["Bats les œufs avec le lait, sel, poivre, muscade.", "Ajoute le jambon et la courgette en dés, l'emmental.", "Verse dans un moule et enfourne 35 min à 180 °C."] },
+  { id: "lasagnes-legeres", nom: "Lasagnes légères", emoji: "🍝", cat: "plat", temps: 60, parts: 4, tags: ["masse", "budget"],
+    ing: [["pates", 200, "200 g de feuilles de lasagne"], ["boeuf_5", 400, "400 g de bœuf haché 5 %"], ["tomates_concassees", 600, "600 g de tomates concassées"], ["oignon", 100, "1 oignon"], ["fromage_blanc", 250, "250 g de fromage blanc 0 % (à la place de la béchamel)"], ["mozzarella_light", 125, "1 mozzarella allégée"]],
+    etapes: ["Prépare une sauce bolognaise : oignon, viande, tomates, 15 min.", "Mélange le fromage blanc avec sel, poivre et muscade.", "Alterne pâtes, sauce et fromage blanc dans un plat, finis par la mozzarella. 35 min à 180 °C."] },
+  { id: "ratatouille-oeufs", nom: "Ratatouille et œufs au plat", emoji: "🍆", cat: "plat", temps: 40, parts: 2, tags: ["seche", "vegetarien", "budget"],
+    ing: [["aubergine", 250, "1 aubergine"], ["courgette", 250, "1 courgette"], ["poivron", 150, "1 poivron"], ["tomates_concassees", 400, "400 g de tomates concassées"], ["oignon", 100, "1 oignon"], ["huile", 15, "1 c. à soupe d'huile d'olive"], ["oeuf", 220, "4 œufs"]],
+    etapes: ["Coupe les légumes en dés et fais-les revenir dans l'huile 10 min.", "Ajoute les tomates, herbes de Provence, sel, poivre. Mijote 20 min.", "Cuis les œufs au plat et sers-les sur la ratatouille."] },
+  { id: "soupe-lentilles", nom: "Soupe de légumes et lentilles", emoji: "🥣", cat: "plat", temps: 35, parts: 3, tags: ["seche", "vegetarien", "budget"],
+    ing: [["lentilles_corail", 150, "150 g de lentilles corail"], ["carotte", 200, "2 carottes"], ["potiron", 300, "300 g de potiron ou butternut"], ["oignon", 100, "1 oignon"], ["huile", 10, "1 c. à soupe d'huile"], ["eau", 800, "1 L d'eau + 1 cube de bouillon"]],
+    etapes: ["Fais revenir l'oignon dans l'huile, ajoute les légumes en morceaux et les lentilles.", "Couvre avec l'eau et le bouillon, cuis 25 min.", "Mixe et rectifie l'assaisonnement."] },
+  { id: "tortilla-espagnole", nom: "Tortilla espagnole (omelette aux pommes de terre)", emoji: "🍳", cat: "plat", temps: 30, parts: 3, tags: ["vegetarien", "budget", "maintien"],
+    ing: [["oeuf", 330, "6 œufs"], ["pomme_de_terre", 500, "500 g de pommes de terre"], ["oignon", 100, "1 oignon"], ["huile", 15, "1 c. à soupe d'huile d'olive"]],
+    etapes: ["Coupe les pommes de terre en fines tranches et fais-les cuire 15 min à la poêle avec l'oignon et l'huile, à couvert.", "Verse les œufs battus salés dessus, cuis 6 min à feu doux.", "Retourne avec une assiette et cuis encore 3 min."] },
+  { id: "croque-proteine", nom: "Croque-monsieur protéiné", emoji: "🥪", cat: "plat", temps: 15, parts: 1, tags: ["maintien"],
+    ing: [["pain_mie_complet", 100, "4 tranches de pain de mie complet"], ["jambon", 80, "2 tranches de jambon"], ["emmental", 30, "30 g d'emmental"], ["fromage_blanc", 40, "2 c. à soupe de fromage blanc 0 %"]],
+    etapes: ["Tartine le pain de fromage blanc, ajoute jambon et emmental.", "Referme et cuis 8 min au four à 200 °C ou à l'appareil à croque."] },
+  { id: "tacos-poulet", nom: "Tacos de poulet, haricots et maïs", emoji: "🌮", cat: "plat", temps: 20, parts: 2, tags: ["masse"],
+    ing: [["tortilla", 180, "4 petites tortillas"], ["poulet", 250, "250 g de poulet"], ["haricots_rouges", 150, "150 g de haricots rouges"], ["mais", 80, "80 g de maïs"], ["tomate", 100, "1 tomate"], ["skyr", 60, "60 g de skyr (crème)"]],
+    etapes: ["Fais griller le poulet en lanières avec paprika et cumin.", "Réchauffe haricots et maïs.", "Garnis les tortillas, ajoute tomate en dés et skyr."] },
+  { id: "endives-jambon", nom: "Endives au jambon (version légère)", emoji: "🧀", cat: "plat", temps: 50, parts: 3, tags: ["seche", "budget"],
+    ing: [["endive", 600, "6 endives"], ["jambon", 180, "6 tranches de jambon"], ["lait", 400, "400 ml de lait demi-écrémé"], ["maizena", 30, "30 g de maïzena"], ["emmental", 60, "60 g d'emmental râpé"]],
+    etapes: ["Cuis les endives 20 min à la vapeur, presse-les pour enlever l'eau.", "Fais une béchamel légère : lait + maïzena, sel, poivre, muscade, en remuant jusqu'à épaississement.", "Roule chaque endive dans une tranche de jambon, nappe de sauce, emmental, 20 min à 200 °C."] },
+  { id: "carbonade-legere", nom: "Carbonade flamande légère", emoji: "🍺", cat: "plat", temps: 150, parts: 4, tags: ["masse"],
+    ing: [["boeuf_braise", 600, "600 g de bœuf à braiser"], ["oignon", 300, "3 oignons"], ["biere", 330, "33 cl de bière brune"], ["pain_epices", 40, "1 tranche de pain d'épices"], ["huile", 10, "1 c. à soupe d'huile"], ["pomme_de_terre", 800, "800 g de pommes de terre"]],
+    etapes: ["Fais dorer la viande en cubes dans l'huile, puis les oignons émincés.", "Ajoute la bière, le pain d'épices émietté, thym, laurier. Couvre et mijote 2 h à feu doux.", "Sers avec les pommes de terre vapeur (plutôt que des frites)."] },
+  { id: "tiramisu-proteine", nom: "Tiramisu protéiné", emoji: "🍰", cat: "dessert", temps: 15, parts: 4, tags: ["maintien", "vegetarien"], nuit: true,
+    ing: [["skyr", 400, "400 g de skyr"], ["boudoirs", 60, "8 biscuits boudoirs"], ["miel", 30, "30 g de miel"], ["cacao", 10, "cacao non sucré"], ["oeuf", 55, "1 œuf (jaune seulement, facultatif)"]],
+    etapes: ["Mélange le skyr avec le miel (et le jaune d'œuf).", "Trempe rapidement les boudoirs dans un café froid, dispose-les dans des verrines.", "Couvre de crème au skyr, saupoudre de cacao. Au frigo au moins 4 h."] },
+  { id: "crumble-pommes", nom: "Crumble pommes et avoine", emoji: "🥧", cat: "dessert", temps: 35, parts: 4, tags: ["maintien", "vegetarien", "budget"],
+    ing: [["pomme", 600, "4 pommes"], ["avoine", 80, "80 g de flocons d'avoine"], ["amandes", 30, "30 g de poudre d'amande"], ["miel", 30, "30 g de miel"], ["huile", 20, "20 g de beurre ou d'huile de coco"]],
+    etapes: ["Coupe les pommes en dés dans un plat, ajoute de la cannelle.", "Mélange avoine, amande, miel et beurre du bout des doigts, émiette sur les pommes.", "Enfourne 25 min à 180 °C."] },
 ];
 
 // Calories et macros d'une part (arrondies)
 function recipePerPortion(r){
   const t = [0, 0, 0, 0];
-  let grams = 0;
+  let grams = 0, plate = 0;
   r.ing.forEach(([key, g]) => {
     const n = NUTRI[key];
     if (!n) return;
     for (let i = 0; i < 4; i++) t[i] += n[i] * g / 100;
     grams += g;
+    plate += g * (r.cru ? 1 : (COOK[key] || 1));
   });
-  return { kcal: Math.round(t[0] / r.parts), p: Math.round(t[1] / r.parts), g: Math.round(t[2] / r.parts), l: Math.round(t[3] / r.parts), grams: Math.round(grams / r.parts) };
+  // plate : poids d'une part dans l'assiette, arrondi à 10 g (estimation)
+  return { kcal: Math.round(t[0] / r.parts), p: Math.round(t[1] / r.parts), g: Math.round(t[2] / r.parts), l: Math.round(t[3] / r.parts),
+    grams: Math.round(grams / r.parts), plate: Math.round(plate / r.parts / 10) * 10 };
 }
