@@ -3,39 +3,39 @@
 // Dessin original Calosport (formes simples), couleurs prises dans les variables du thème.
 
 // Zones dessinées : forme SVG (moitié gauche, recopiée en miroir sauf `center`) + groupes musculaires de l'appli
+const BM_DELT = "M38 44C31 44 27 50 27 59C31 59 36 56 39 52C40 48 40 45 38 44Z";
+const BM_ARM = "M28 63C31 61 35 62 36 65L35 84C33 88 29 88 27 85L26 72Z";
+const BM_FORE = "M26 91C29 89 33 90 33 93L29 116C27 120 23 120 22 117Z";
 const BODY_MAP_ZONES = {
   front: [
-    { id: "shoulders", label: "Épaules", groups: ["Épaules"], d: "M29 52a9 8 0 1 0 18 0a9 8 0 1 0-18 0Z" },
-    { id: "chest", label: "Pectoraux", groups: ["Pectoraux"], d: "M58 45L58 70Q47 74 41 66Q38 53 46 46Z" },
-    { id: "biceps", label: "Biceps", groups: ["Biceps"], d: "M27 62Q31 58 36 62L37 84Q32 89 27 84Z" },
-    { id: "forearms", label: "Avant-bras", groups: ["Avant-bras"], d: "M25 92Q30 89 34 93L28 124Q24 126 21 123Z" },
-    { id: "abs", label: "Abdominaux", groups: ["Abdominaux"], center: true, d: "M51 75H69Q71 75 71 78V112Q71 116 66 117H54Q49 116 49 112V78Q49 75 51 75Z" },
-    { id: "abs", label: "Abdominaux", groups: ["Abdominaux"], d: "M42 77L47 77L47 113Q43 108 42 96Z" },
-    { id: "quads", label: "Quadriceps", groups: ["Quadriceps", "Jambes"], d: "M43 132Q38 160 44 185L57 185Q60 160 58 134Z" },
-    { id: "calves", label: "Mollets", groups: ["Mollets", "Jambes"], d: "M44 200Q43 220 47 238L53 238Q56 220 55 200Z" },
+    { label: "Épaules", groups: ["Épaules"], d: BM_DELT },
+    { label: "Pectoraux", groups: ["Pectoraux"], d: "M59 45L59 66C53 70 45 69 41 63C39 56 40 49 44 46C49 44 54 44 59 45Z" },
+    { label: "Biceps", groups: ["Biceps"], d: BM_ARM },
+    { label: "Avant-bras", groups: ["Avant-bras"], d: BM_FORE },
+    // abdominaux : 3 paires de « tablettes » + obliques
+    { label: "Abdominaux", groups: ["Abdominaux"], d: "M51 72H58.5V83H51Q50 83 50 82V73Q50 72 51 72Z" },
+    { label: "Abdominaux", groups: ["Abdominaux"], d: "M51 85H58.5V96H51Q50 96 50 95V86Q50 85 51 85Z" },
+    { label: "Abdominaux", groups: ["Abdominaux"], d: "M51 98H58.5V113Q55 115 52 112Q50 108 50 104V99Q50 98 51 98Z" },
+    { label: "Abdominaux", groups: ["Abdominaux"], d: "M42 70C44 73 46 75 48 77L48 110C45 106 43 98 42 88Z" },
+    { label: "Quadriceps", groups: ["Quadriceps", "Jambes"], d: "M43 128C40 145 40 165 44 182C48 186 54 186 57 182C59 165 59 145 58 132Z" },
+    { label: "Mollets", groups: ["Mollets", "Jambes"], d: "M43 198C42 212 44 226 46 236L52 236C54 224 55 210 54 198C51 195 46 195 43 198Z" },
   ],
   back: [
-    { id: "shoulders", label: "Épaules", groups: ["Épaules"], d: "M29 52a9 8 0 1 0 18 0a9 8 0 1 0-18 0Z" },
-    { id: "upperback", label: "Dos", groups: ["Dos"], d: "M52 37L59 36L59 60Q50 56 44 47Z" },
-    { id: "lats", label: "Dos", groups: ["Dos"], d: "M44 53Q51 61 59 64L59 99Q50 97 44 84Q40 68 44 53Z" },
-    { id: "lowerback", label: "Dos", groups: ["Dos"], center: true, d: "M52 102H68Q70 102 70 104V114Q70 116 68 116H52Q50 116 50 114V104Q50 102 52 102Z" },
-    { id: "triceps", label: "Triceps", groups: ["Triceps"], d: "M27 62Q31 58 36 62L37 84Q32 89 27 84Z" },
-    { id: "forearms", label: "Avant-bras", groups: ["Avant-bras"], d: "M25 92Q30 89 34 93L28 124Q24 126 21 123Z" },
-    { id: "glutes", label: "Fessiers", groups: ["Fessiers", "Jambes"], d: "M59 120L59 141Q47 145 42 134Q41 122 47 120Z" },
-    { id: "hams", label: "Ischios", groups: ["Ischios", "Jambes"], d: "M43 146Q40 166 45 185L57 185Q59 166 58 146Z" },
-    { id: "calves", label: "Mollets", groups: ["Mollets", "Jambes"], d: "M44 198Q41 214 46 230L54 230Q57 214 55 198Z" },
+    { label: "Épaules", groups: ["Épaules"], d: BM_DELT },
+    { label: "Dos", groups: ["Dos"], d: "M54 37C56 36 58 36 59 36L59 61C53 57 47 52 43 47C46 43 50 40 54 37Z" },
+    { label: "Dos", groups: ["Dos"], d: "M42 52C47 58 53 63 59 65L59 98C52 96 46 90 43 82C40 72 40 60 42 52Z" },
+    { label: "Dos", groups: ["Dos"], center: true, d: "M52 101H68Q70 101 70 103V114Q70 117 67 117H53Q50 117 50 114V103Q50 101 52 101Z" },
+    { label: "Triceps", groups: ["Triceps"], d: BM_ARM },
+    { label: "Avant-bras", groups: ["Avant-bras"], d: BM_FORE },
+    { label: "Fessiers", groups: ["Fessiers", "Jambes"], d: "M59 120L59 142C52 146 44 144 42 136C41 128 43 122 47 120Z" },
+    { label: "Ischios", groups: ["Ischios", "Jambes"], d: "M43 146C40 160 41 172 44 184C48 187 54 187 57 184C59 170 59 158 58 147Z" },
+    { label: "Mollets", groups: ["Mollets", "Jambes"], d: "M43 196C40 206 41 220 45 230C48 232 52 232 54 229C57 218 57 206 54 196C51 192 46 192 43 196Z" },
   ],
 };
 
-// Parties neutres (tête, cou, mains, bassin, genoux, pieds) : moitié gauche sauf `center`
+// Silhouette d'un seul tenant (moitié gauche, recopiée en miroir) : tête, bras, torse, jambes
 const BODY_MAP_BASE = [
-  { center: true, d: "M47 20a13 13 0 1 0 26 0a13 13 0 1 0-26 0Z" },
-  { center: true, d: "M54 31H66V40H54Z" },
-  { center: true, d: "M41 42Q60 35 79 42L83 66Q79 92 76 118H44Q41 92 37 66Z" },
-  { d: "M16 128a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0Z" },
-  { center: true, d: "M45 119H75L72 131H48Z" },
-  { d: "M45 191a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z" },
-  { d: "M42 244a7 3.5 0 1 0 14 0a7 3.5 0 1 0-14 0Z" },
+  { d: "M60.5 6C52 6 47 12 47 20C47 27 50 32 54 34L54 39C47 40 40 41 35 44C29 47 26 53 26 60L24 88L19 120C18 126 18 132 22 133C25 133 26 129 27 124L33 94L36 70L39 68C39 84 40 96 42 112C42 116 42 120 42 124C39 142 39 162 42 182C42 190 40 198 41 206C41 220 44 232 44 240C40 244 39 249 45 249L54 249C55 244 54 238 55 232C57 218 57 204 56 192C57 170 59 150 59.5 132L60.5 132Z" },
 ];
 
 // Intensité de couleur selon le nombre de séries des 7 derniers jours
