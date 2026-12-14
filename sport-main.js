@@ -295,11 +295,11 @@ async function loadSport(){
   renderRecovery(user);
 }
 
-// ---------- récupération musculaire : quand chaque groupe a été travaillé pour la dernière fois ----------
+// ---------- carte du corps + récupération musculaire ----------
+// Séries de la semaine par muscle (carte) et dernière séance de chaque muscle (< 48 h = en récupération)
 async function renderRecovery(user){
   const container = document.getElementById("recovery-card");
   if (!container) return;
-  container.innerHTML = "";
 
   const since = new Date();
   since.setDate(since.getDate() - 14);
@@ -308,50 +308,76 @@ async function renderRecovery(user){
     .eq("user_id", user.id).eq("completed", true)
     .gte("scheduled_at", since.toISOString());
   const list = workouts || [];
-  if (!list.length) return;
 
-  const { data: exercises } = await supabaseClient
-    .from("exercises").select("workout_id, exercise_library_id")
-    .in("workout_id", list.map(w => w.id));
-  const exo = (exercises || []).filter(e => e.exercise_library_id);
-  const libIds = [...new Set(exo.map(e => e.exercise_library_id))];
+  let exo = [];
+  if (list.length){
+    const { data: exercises } = await supabaseClient
+      .from("exercises").select("id, workout_id, exercise_library_id, name")
+      .in("workout_id", list.map(w => w.id));
+    exo = exercises || [];
+  }
+  const libIds = [...new Set(exo.map(e => e.exercise_library_id).filter(Boolean))];
   const muscleById = {};
   if (libIds.length){
     const { data: lib } = await supabaseClient
       .from("exercise_library").select("id, muscle_group").in("id", libIds);
     (lib || []).forEach(l => { if (l.muscle_group) muscleById[l.id] = l.muscle_group; });
   }
+  const muscleOf = e => muscleById[e.exercise_library_id] || muscleOfExercise(e.name) || "";
+
+  // séries faites (hors échauffement) sur les 7 derniers jours (pas vide le lundi matin)
+  const weekStart = new Date(Date.now() - 7 * 86400000);
+  const weekIds = new Set(list.filter(w => new Date(w.scheduled_at) >= weekStart).map(w => w.id));
+  const weekExo = exo.filter(e => weekIds.has(e.workout_id));
+  const setsByExo = {};
+  if (weekExo.length){
+    const { data: sets } = await supabaseClient
+      .from("workout_sets").select("exercise_id")
+      .in("exercise_id", weekExo.map(e => e.id))
+      .eq("completed", true).eq("is_warmup", false);
+    (sets || []).forEach(s => { setsByExo[s.exercise_id] = (setsByExo[s.exercise_id] || 0) + 1; });
+  }
 
   const dateByWorkout = {};
   list.forEach(w => { dateByWorkout[w.id] = new Date(w.scheduled_at); });
-  const lastByMuscle = {};
+  const now = new Date();
+  const stats = {}; // { muscle: { sets, hours } } (liste)
+  const mapStats = {}; // pareil, muscles composés séparés (carte)
   exo.forEach(e => {
-    const muscle = muscleById[e.exercise_library_id];
+    const muscle = muscleOf(e);
     const d = dateByWorkout[e.workout_id];
     if (!muscle || !d) return;
-    if (!lastByMuscle[muscle] || d > lastByMuscle[muscle]) lastByMuscle[muscle] = d;
+    const st = stats[muscle] || (stats[muscle] = { sets: 0, hours: Infinity });
+    st.hours = Math.min(st.hours, Math.max(0, (now - d) / 3600000));
+    st.sets += setsByExo[e.id] || 0;
+    // pour la carte : « Jambes / Dos » compte pour Jambes et pour Dos
+    muscle.split("/").map(m => m.trim()).filter(Boolean).forEach(m => {
+      const ms = mapStats[m] || (mapStats[m] = { sets: 0, hours: Infinity });
+      ms.hours = Math.min(ms.hours, st.hours);
+      ms.sets += setsByExo[e.id] || 0;
+    });
   });
 
-  const now = new Date();
-  const rows = Object.entries(lastByMuscle)
-    .map(([muscle, d]) => ({ muscle, hours: (now - d) / 3600000 }))
+  const rows = Object.entries(stats)
+    .map(([muscle, s]) => ({ muscle, hours: s.hours, sets: s.sets }))
     .sort((a, b) => a.hours - b.hours);
-  if (!rows.length) return;
 
   const statusOf = h => h < 48
     ? { label: "En récupération", cls: "flame" }
     : h < 72 ? { label: "Presque prêt", cls: "volt" } : { label: "Prêt", cls: "lime" };
 
   container.innerHTML = `
-    <div class="recovery-title">Récupération musculaire</div>
+    <div class="recovery-title">Carte du corps · 7 derniers jours</div>
+    ${bodyMapHtml(mapStats)}
+    ${rows.length ? "" : `<p class="bm-empty">Termine une séance pour voir tes muscles se colorer.</p>`}
     ${rows.map(r => {
       const s = statusOf(r.hours);
       const ago = r.hours < 24
         ? `il y a ${Math.max(1, Math.round(r.hours))} h`
         : `il y a ${Math.floor(r.hours / 24)} j`;
+      const setsTxt = r.sets ? `${r.sets} série${r.sets > 1 ? "s" : ""} · ` : "";
       return `<div class="recovery-row">
-        <div class="recovery-name">${escHtml(r.muscle)}</div>
-        <div class="recovery-ago">${ago}</div>
+        <div class="recovery-name">${escHtml(r.muscle)}<span class="recovery-ago">${setsTxt}${ago}</span></div>
         <span class="recovery-badge ${s.cls}">${s.label}</span>
       </div>`;
     }).join("")}`;
