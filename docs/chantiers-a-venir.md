@@ -17,7 +17,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Rappels intelligents : seulement si utile (rien noté au déjeuner à 13 h 30, eau < 50 % à 16 h, séance prévue pas commencée à 18 h…), 3 par jour au maximum.
 - Stockage des réglages (migration + RLS), adaptation et redéploiement de `send-reminders` (`supabase/functions/send-reminders/`, sans vérification JWT, clés dans le coffre : ne jamais les afficher).
 
-## 2. Sport : minuteur de repos, remplacer un exercice, records, cardio — FAIT le 14 déc. sur la branche, en attente du « oui, mets en ligne » (exécuter `schema_v34` avant)
+## 2. Sport : minuteur de repos, remplacer un exercice, records, cardio — EN LIGNE le 14 déc. (schema_v34 exécutée)
 - Minuteur de repos qui vibre et sonne, notification quand l'écran est éteint (via `sw.js`), son réglable.
 - « Remplacer un exercice » en séance (`sport-live.js`) : 3 propositions du même muscle (`exercise_library.muscle_group`), séries conservées.
 - Page / onglet Records : meilleure charge, 1RM estimé (`estimated1rm`), meilleur volume ; célébration quand un record tombe (`priorRecords`).
