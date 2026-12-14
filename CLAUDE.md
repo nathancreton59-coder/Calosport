@@ -59,6 +59,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - Simulation longue : les tâches de fond sont coupées à 2 h ; lancer `run.js` avec `timeout -s KILL 6900` et relancer, sinon les profils en cours au moment de la coupure sont marqués « faits » à tort (erreurs « robot … has been closed » à retirer de `done.txt`).
 
 **En attente du « oui, mets en ligne » de Nathan**
+- Chantier 1 Notifications (branche `claude/happy-davinci-60glsz`, 14 déc.) : Réglages → Notifications, « ✨ Rappels intelligents » (par défaut : pesée lundi 8 h si pas pesé depuis 7 j, petit-déj 10 h s'il est noté d'habitude, déjeuner 14 h si rien noté, eau 16 h si < 50 %, séance 18 h, dîner 21 h ; 3 par jour max) ou heure choisie par rappel (6 h-23 h, « Coupé ») ; réglages dans `profiles.notif_settings` (jsonb). Pour mettre en ligne : exécuter `schema_v35.sql`, redéployer `send-reminders` (sans vérification JWT), fusionner dans `main`.
 - Maquettes validées par Nathan, pas encore construites : compléments + choix d'exercice (https://claude.ai/artifact/PCo7qrS2jXxW974zwvyqY7) ; maquette gratuit / Calosport+ (https://claude.ai/artifact/AAsa6Z7BEhDAhrZA9gZgXY).
 
 - (en ligne) Chantier 2 Sport mis en ligne le 14 déc. (minuteur de repos avec son réglable `calosport-rest-sound`, vibration et notification écran éteint via `sw.js` ; « 🔄 Remplacer » en séance ; fenêtre « 🏆 Mes records » + confettis quand un record tombe ; cardio : durée + distance + allure pour le groupe « Cardio »). `schema_v34` exécutée (colonnes `workout_sets.distance_km`, `duration_sec`).

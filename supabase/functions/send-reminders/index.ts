@@ -7,9 +7,10 @@
 //   - "cron"       : appelée toutes les heures par la tâche planifiée (en-tête x-cron-secret) ;
 //                    envoie les rappels prévus pour l'heure en cours (heure de Paris).
 //
-// Les rappels respectent les préférences du profil (notifications_enabled, notif_meals,
-// notif_workouts, notif_water, notif_weighin) et ne partent qu'aux comptes ayant donné
-// leur accord sur les données de santé. Chaque rappel part au plus une fois par jour.
+// Les rappels suivent les réglages du profil (notifications_enabled + notif_settings : mode
+// intelligent ou heures choisies) et ne partent qu'aux comptes ayant donné leur accord sur
+// les données de santé. Chaque rappel part au plus une fois par jour ; 3 par jour au maximum
+// en mode intelligent.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -82,14 +83,46 @@ function parisParts(d: Date) {
 const parisDay = (iso: string) => parisParts(new Date(iso)).day;
 const parisHour = (iso: string) => parisParts(new Date(iso)).hour;
 
-// ---------- rappels planifiés ----------
-const WATER_SLOTS: Record<number, number> = { 11: 0.25, 15: 0.5, 18: 0.75 };
+// ---------- réglages des rappels ----------
+// profiles.notif_settings = { mode: "smart" | "custom", hours: { breakfast, lunch, dinner, water, workout, weighin } }
+// Heure à null = rappel coupé. Colonne vide : mode intelligent, rappels déduits des anciens interrupteurs.
+type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin";
+const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20 };
+// Mode intelligent : heure fixe de chaque rappel
+const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21 };
+const SMART_MAX_PER_DAY = 3;
 
+type Settings = { mode: "smart" | "custom"; hours: Record<Key, number | null> };
+// deno-lint-ignore no-explicit-any
+function settingsOf(p: any): Settings {
+  const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
+  const old: Record<Key, boolean | null> = {
+    breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
+    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin,
+  };
+  const hours = {} as Record<Key, number | null>;
+  for (const k of Object.keys(DEFAULT_HOURS) as Key[]) {
+    if (s.hours && k in s.hours) hours[k] = s.hours[k] == null ? null : Number(s.hours[k]);
+    else hours[k] = old[k] === false ? null : DEFAULT_HOURS[k];
+  }
+  return { mode: s.mode === "custom" ? "custom" : "smart", hours };
+}
+
+// Textes génériques : jamais de chiffre de santé dans une notification (voir registre RGPD)
+const TEXTS: Record<Key, Msg> = {
+  weighin:   { tag: "weighin", url: "progress.html", title: "⚖️ Pesée", body: "Pense à noter ton poids." },
+  breakfast: { tag: "meal", url: "calories.html?add=1", title: "🌅 Ton petit-déjeuner", body: "Pense à noter ce que tu as mangé ce matin." },
+  lunch:     { tag: "meal", url: "calories.html?add=1", title: "☀️ Ton déjeuner", body: "Tu n'as pas encore noté ton déjeuner." },
+  dinner:    { tag: "meal", url: "calories.html?add=1", title: "🌙 Ton dîner", body: "Pense à noter ton repas du soir." },
+  water:     { tag: "water", url: "index.html", title: "💧 Pense à boire", body: "Tu es en retard sur ton objectif d'eau du jour." },
+  workout:   { tag: "workout", url: "sport.html", title: "🏋️ Séance prévue aujourd'hui", body: "Ta séance t'attend." },
+};
+
+// ---------- rappels planifiés ----------
 async function runCron() {
   const now = new Date();
   const { day: today, hour } = parisParts(now);
-  const relevant = [9, 13, 20].includes(hour) || hour in WATER_SLOTS;
-  if (!relevant) return { hour, sent: 0 };
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay(); // 1 = lundi
 
   await ensureKeys();
 
@@ -97,60 +130,93 @@ async function runCron() {
   if (!subs?.length) return { hour, sent: 0 };
   const byUser = new Map<string, Sub[]>();
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
-  const userIds = [...byUser.keys()];
 
-  const { data: profiles } = await admin.from("profiles")
-    .select("id, full_name, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, water_goal_ml, health_consent_at")
-    .in("id", userIds);
+  const { data: profileRows } = await admin.from("profiles")
+    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, health_consent_at")
+    .in("id", [...byUser.keys()]);
 
-  // Données des dernières 36 h, triées ensuite par jour de Paris
-  const since = new Date(now.getTime() - 36 * 3600 * 1000).toISOString();
+  // Qui a un rappel possible à cette heure-ci ?
+  const due = new Map<string, Key[]>();
+  for (const p of profileRows || []) {
+    if (p.notifications_enabled === false || !p.health_consent_at) continue;
+    const st = settingsOf(p);
+    const keys = (Object.keys(DEFAULT_HOURS) as Key[]).filter((k) => {
+      if (st.hours[k] == null) return false;
+      if (st.mode === "custom") return st.hours[k] === hour;
+      if (k === "weighin" && weekday !== 1) return false;
+      return SMART_HOURS[k] === hour;
+    });
+    if (keys.length) due.set(p.id, keys);
+  }
+  if (!due.size) return { hour, sent: 0 };
+  const userIds = [...due.keys()];
+  // deno-lint-ignore no-explicit-any
+  const profiles = new Map<string, any>((profileRows || []).map((p: { id: string }) => [p.id, p]));
+
+  // Données récentes : 14 jours (pour savoir si la personne utilise encore le suivi), tri par jour de Paris
+  const since = new Date(now.getTime() - 14 * 24 * 3600 * 1000).toISOString();
   const [meals, water, weights, workouts, sent] = await Promise.all([
-    admin.from("meals").select("user_id, logged_at").in("user_id", userIds).gte("logged_at", since),
+    admin.from("meals").select("user_id, logged_at, meal_type").in("user_id", userIds).gte("logged_at", since),
     admin.from("water_logs").select("user_id, amount_ml, logged_at").in("user_id", userIds).gte("logged_at", since),
     admin.from("weight_logs").select("user_id, logged_at").in("user_id", userIds).gte("logged_at", since),
-    admin.from("workouts").select("user_id, name, scheduled_at, completed").in("user_id", userIds)
-      .gte("scheduled_at", since).lte("scheduled_at", new Date(now.getTime() + 36 * 3600 * 1000).toISOString()),
+    admin.from("workouts").select("user_id, scheduled_at, completed").in("user_id", userIds)
+      .gte("scheduled_at", new Date(now.getTime() - 36 * 3600 * 1000).toISOString())
+      .lte("scheduled_at", new Date(now.getTime() + 36 * 3600 * 1000).toISOString()),
     admin.from("reminder_sends").select("user_id, code").eq("day", today).in("user_id", userIds),
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
-  const todayRows = <T extends { user_id: string }>(rows: T[] | null, uid: string, col: keyof T) =>
-    (rows || []).filter((r) => r.user_id === uid && parisDay(r[col] as unknown as string) === today);
+  const sentToday = new Map<string, number>();
+  for (const r of sent.data || []) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
+
+  type Row = { user_id: string; logged_at: string };
+  const mine = <T extends Row>(rows: T[] | null, uid: string) => (rows || []).filter((r) => r.user_id === uid);
+  const ofToday = <T extends Row>(rows: T[]) => rows.filter((r) => parisDay(r.logged_at) === today);
+  const isMeal = (m: Row & { meal_type?: string }, type: string, fromHour: number, toHour = 24) =>
+    m.meal_type ? m.meal_type === type : parisHour(m.logged_at) >= fromHour && parisHour(m.logged_at) < toHour;
 
   let total = 0;
-  for (const p of profiles || []) {
-    if (p.notifications_enabled === false || !p.health_consent_at) continue;
-    const msgs: (Msg & { code: string })[] = [];
-    const prenom = p.full_name ? ` ${String(p.full_name).split(" ")[0]}` : "";
+  for (const [uid, keys] of due) {
+    const p = profiles.get(uid)!;
+    const smart = settingsOf(p).mode === "smart";
+    const userMeals = mine(meals.data, uid), mealsToday = ofToday(userMeals);
+    const userWater = mine(water.data, uid), waterToday = ofToday(userWater);
+    const userWeights = mine(weights.data, uid);
 
-    if (hour === 9 && p.notif_weighin !== false && !todayRows(weights.data, p.id, "logged_at").length) {
-      msgs.push({ code: "weighin", tag: "weighin", url: "progress.html", title: "⚖️ Pesée du matin", body: `Bonjour${prenom} ! Pense à noter ton poids.` });
-    }
-    if (hour === 9 && p.notif_workouts !== false) {
-      const w = todayRows(workouts.data, p.id, "scheduled_at").find((x) => !x.completed);
-      if (w) msgs.push({ code: "workout", tag: "workout", url: "sport.html", title: "🏋️ Séance prévue aujourd'hui", body: w.name || "Ta séance t'attend." });
-    }
-    if (hour === 13 && p.notif_meals !== false && !todayRows(meals.data, p.id, "logged_at").length) {
-      msgs.push({ code: "meal_lunch", tag: "meal", url: "calories.html", title: "🍽️ Ton déjeuner", body: "Tu n'as encore rien noté aujourd'hui. Ajoute ton repas !" });
-    }
-    if (hour === 20 && p.notif_meals !== false &&
-        !todayRows(meals.data, p.id, "logged_at").some((m) => parisHour(m.logged_at) >= 17)) {
-      msgs.push({ code: "meal_dinner", tag: "meal", url: "calories.html", title: "🍽️ Ton dîner", body: "Pense à noter ton repas du soir." });
-    }
-    if (hour in WATER_SLOTS && p.notif_water !== false) {
-      const goal = p.water_goal_ml || 2000;
-      const drunk = todayRows(water.data, p.id, "logged_at").reduce((s, r) => s + (r.amount_ml || 0), 0);
-      if (drunk < goal * WATER_SLOTS[hour]) {
-        msgs.push({ code: `water_${hour}`, tag: "water", url: "index.html", title: "💧 Pense à boire", body: `${(drunk / 1000).toFixed(1).replace(".", ",")} L sur ${(goal / 1000).toFixed(1).replace(".", ",")} L pour l'instant.` });
-      }
-    }
+    // La chose est-elle déjà faite ? (true = rappel utile)
+    const useful: Record<Key, () => boolean> = {
+      weighin: () => smart
+        ? !userWeights.some((w) => now.getTime() - new Date(w.logged_at).getTime() < 7 * 24 * 3600 * 1000)
+        : !ofToday(userWeights).length,
+      breakfast: () => {
+        const isBreakfast = (m: Row & { meal_type?: string }) => isMeal(m, "petit-dejeuner", 0, 11);
+        if (mealsToday.some(isBreakfast)) return false;
+        // intelligent : seulement si un petit-déjeuner a été noté dans la dernière semaine
+        return !smart || userMeals.some((m) => isBreakfast(m) && now.getTime() - new Date(m.logged_at).getTime() < 7 * 24 * 3600 * 1000);
+      },
+      lunch: () => smart
+        ? userMeals.length > 0 && !mealsToday.length                      // suit ses repas mais rien aujourd'hui
+        : !mealsToday.some((m) => isMeal(m, "dejeuner", 11, 16)),
+      dinner: () => smart
+        ? mealsToday.length > 0 && !mealsToday.some((m) => isMeal(m, "diner", 17))  // a noté la journée mais pas le soir
+        : !mealsToday.some((m) => isMeal(m, "diner", 17)),
+      water: () => {
+        if (smart && !userWater.length) return false;                      // ne suit pas son eau : pas de rappel
+        const goal = p.water_goal_ml || 2000;
+        const drunk = waterToday.reduce((s, r) => s + ((r as { amount_ml?: number }).amount_ml || 0), 0);
+        const part = smart ? 0.5 : Math.min(1, Math.max(0.25, (hour - 7) / 14)); // en retard sur la journée
+        return drunk < goal * part;
+      },
+      workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today),
+    };
 
-    for (const m of msgs) {
-      if (already.has(`${p.id}:${m.code}`)) continue;
+    for (const k of keys) {
+      if (smart && (sentToday.get(uid) || 0) >= SMART_MAX_PER_DAY) break;
+      if (already.has(`${uid}:${k}`) || !useful[k]()) continue;
       // On réserve le créneau avant d'envoyer : si la fonction est relancée, pas de doublon
-      const { error } = await admin.from("reminder_sends").insert({ user_id: p.id, code: m.code, day: today });
+      const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code: k, day: today });
       if (error) continue;
-      total += await sendTo(byUser.get(p.id) || [], { title: m.title, body: m.body, url: m.url, tag: m.tag });
+      sentToday.set(uid, (sentToday.get(uid) || 0) + 1);
+      total += await sendTo(byUser.get(uid) || [], TEXTS[k]);
     }
   }
   return { hour, sent: total };
