@@ -257,6 +257,26 @@ body{ display:flex; min-height:100vh; }
   font-family:'Work Sans'; font-weight:600; font-size:12px; padding:8px 12px; cursor:pointer; flex-shrink:0;
 }
 
+/* Portions en unités (« 1 œuf (55 g) ») */
+.unit-row{
+  display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap;
+  background: var(--volt-dim); border:1px solid var(--line); border-radius:14px;
+  padding:10px 12px; margin-bottom:14px;
+}
+.unit-row-txt{ flex:1 1 120px; min-width:0; }
+.unit-row-title{ font-size:11.5px; font-weight:600; color:var(--text-muted); }
+.unit-row-sub{ font-size:13.5px; font-weight:600; color:var(--text); overflow-wrap:break-word; }
+.unit-stepper{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.unit-stepper input{
+  width:64px; text-align:center; padding:10px 6px; border-radius:10px; border:1px solid var(--line);
+  background: var(--surface); color: var(--text); font-family:'Work Sans'; font-size:15px; font-weight:600;
+}
+.unit-step{
+  width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background: var(--surface);
+  color: var(--text); font-size:20px; font-weight:600; cursor:pointer; line-height:1;
+}
+.unit-step:hover{ border-color: var(--volt); }
+
 .computed-preview{
   display:flex; gap:8px; background: var(--surface); border:1px solid var(--line);
   border-radius:14px; padding:14px; margin-bottom:14px;
