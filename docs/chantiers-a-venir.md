@@ -43,7 +43,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Liste de courses depuis les recettes (`recettes-data.js` + « Mes recettes » en base), ingrédients additionnés, cases à cocher, partage.
 - Plan de 7 jours ajusté aux objectifs (`profiles`, `nutrition-calc.js`), « changer ce repas », bouton liste de courses. Candidat Calosport+ plus tard.
 
-## 8. Portions en unités
+## 8. Portions en unités — EN LIGNE le 15 déc. (schema_v39 exécutée)
 - « 1 œuf (55 g) », « 1 tranche (35 g) », « 1 pot (125 g) »… dans l'ajout d'aliment (`calories.html`) ; colonnes d'unité sur `food_library` (migration, mise à jour des aliments communs), unité personnalisable pour ses aliments.
 
 ## 9. Mode hors ligne fiable à la salle
