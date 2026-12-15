@@ -46,7 +46,12 @@ let mpProfile = null, mpLoaded = false, mpSaveTimer = null;
 const mpLocalKey = () => "calosport-courses-" + (currentUser ? currentUser.id : "x");
 
 function ingName(key){ return ING_NAME[key] || (key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ")); }
-const fmtNum = n => String(Math.round(n * 10) / 10).replace(".", ",");
+// Nom affiché d'un article : le nom enregistré reste en français ; en anglais, ingrédient d'une recette Calosport traduit (recettes-data-en.js)
+function shName(x){
+  if (window.i18nLang === "en" && typeof ING_NAME_EN !== "undefined" && x.k && x.k.startsWith("n:")) return ING_NAME_EN[x.k.slice(2)] || x.n;
+  return x.n;
+}
+const fmtNum = n => fmtDec(Math.round(n * 10) / 10);
 function fmtQty(it){
   if (it.g == null) return "";
   const g = it.g;
@@ -161,7 +166,7 @@ function renderPlan(){
       total += kcal;
       return `<div class="mp-meal"><span class="mp-slot">${slot[1]}</span>
         <button type="button" class="mp-recipe btn-reset" onclick="openRecipe('${r.id}', ${m.portions})"><span aria-hidden="true">${r.emoji}</span> ${escHtml(r.nom)}
-          <small>${String(m.portions).replace(".", ",")} part${m.portions > 1 ? "s" : ""} · ${formatEnergy(kcal)}</small></button>
+          <small>${fmtDec(m.portions)} part${m.portions > 1 ? "s" : ""} · ${formatEnergy(kcal)}</small></button>
         <span class="mp-actions"><button type="button" class="mp-mini" onclick="changeMeal(${d}, '${slot[0]}')" aria-label="Changer ce repas">🔄 Changer</button>
         <button type="button" class="mp-mini" onclick="removeMeal(${d}, '${slot[0]}')" aria-label="Retirer ce repas">✕</button></span></div>`;
     }).join("");
@@ -229,7 +234,7 @@ function shoppingText(){
     const its = MP.shopping.filter(x => x.r === r && !x.c);
     if (!its.length) return;
     lines.push("", t(r));
-    its.forEach(x => lines.push(`- ${x.n}${x.g != null ? " : " + fmtQty(x) : ""}`));
+    its.forEach(x => lines.push(`- ${shName(x)}${x.g != null ? " : " + fmtQty(x) : ""}`));
   });
   return lines.join("\n");
 }
@@ -255,11 +260,11 @@ function renderShopping(){
   el.innerHTML = RAYONS.map(r => {
     const its = MP.shopping.map((x, i) => [x, i]).filter(([x]) => x.r === r);
     if (!its.length) return "";
-    its.sort((a, b) => (a[0].c - b[0].c) || a[0].n.localeCompare(b[0].n, "fr"));
+    its.sort((a, b) => (a[0].c - b[0].c) || shName(a[0]).localeCompare(shName(b[0]), window.i18nLang === "en" ? "en" : "fr"));
     return `<div class="sh-rayon">${r}</div>` + its.map(([x, i]) => `<div class="sh-item${x.c ? " done" : ""}">
         <label class="sh-check"><input type="checkbox" ${x.c ? "checked" : ""} onchange="toggleItem(${i})">
-          <span class="sh-name">${escHtml(x.n)}</span><span class="sh-qty">${fmtQty(x)}</span></label>
-        <button type="button" class="sh-remove btn-reset" onclick="removeItem(${i})" aria-label="Retirer ${escHtml(x.n)}">✕</button></div>`).join("");
+          <span class="sh-name">${escHtml(shName(x))}</span><span class="sh-qty">${fmtQty(x)}</span></label>
+        <button type="button" class="sh-remove btn-reset" onclick="removeItem(${i})" aria-label="Retirer ${escHtml(shName(x))}">✕</button></div>`).join("");
   }).join("");
 }
 
