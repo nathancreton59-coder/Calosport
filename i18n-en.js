@@ -1240,4 +1240,6 @@ i18nAdd({
   "Aucun défi pour l'instant.": "No challenges yet.",
   "Lance-en un à tes amis : le plus de séances, d'eau bue… sur une semaine ou un mois.": "Start one with your friends: most workouts, most water drunk… over a week or a month.",
   "Invitations": "Invitations", "En cours et à venir": "Ongoing and upcoming", "Terminés": "Finished",
+  // Notifications faites sur l'appareil (minuteur de repos)
+  "Repos terminé": "Rest over", "C'est reparti : {x}": "Back to it: {x}", "C'est reparti !": "Back to it!",
 });

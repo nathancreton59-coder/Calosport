@@ -88,6 +88,11 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > Version anglaise (chantier 11, déc. 2026) : **aucune nouvelle donnée collectée**. La langue choisie est gardée sur
 > l'appareil seulement (localStorage `calosport-lang`), comme le thème ; sans choix, l'appli suit la langue du navigateur.
 > Les textes légaux anglais sont une traduction pour information, la version française fait foi.
+>
+> Notifications en anglais (déc. 2026, `schema_v40`) : la langue de l'appli (`fr` ou `en`) est aussi recopiée dans le
+> profil (`profiles.lang`, `fr` par défaut) pour que les rappels envoyés par le serveur soient écrits dans cette langue.
+> Donnée de **préférence** (pas une donnée de santé), base légale : exécution du service ; conservée avec le profil et
+> effacée avec le compte ; sur l'appareil, un repère `calosport-lang-synced` évite de la renvoyer à chaque page.
 
 ## Traitement n° 5 — Scan de codes-barres
 

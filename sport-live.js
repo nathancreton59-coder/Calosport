@@ -544,7 +544,7 @@ async function restNotifySchedule(){
     if (!reg || !reg.active) return;
     const next = live.exercises[live.nextExoIdx];
     reg.active.postMessage({ type: "rest-timer", at: live.restEndAt,
-      title: "Repos terminé 💪", body: next ? `C'est reparti : ${next.name}` : "C'est reparti !" });
+      title: t("Repos terminé") + " 💪", body: next ? t("C'est reparti : {x}", { x: next.name }) : t("C'est reparti !") });
   } catch (e) {}
 }
 async function restNotifyCancel(){
