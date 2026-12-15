@@ -53,11 +53,10 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Réglages → « Importer mes données » : CSV d'export MyFitnessPal (repas, poids) et CSV générique, lus dans le navigateur uniquement, aperçu puis import sans doublons dans `meals` et `weight_logs`. Vérifier le format exact de l'export avant de coder.
 - Fait : `import-data.js` + fenêtre `#import-overlay` de `settings.html`. Format vérifié (plusieurs sources concordantes) : `.zip` contenant `Nutrition-Summary-…csv` (`Date,Meal,[Time],Calories,Fat (g),…,Carbohydrates (g),…,Protein (g),…,Note`, une ligne = totaux d'un repas d'un jour, sans nom d'aliment → ligne « MyFitnessPal · Déjeuner »), `Measurement-Summary-…csv` (`Date,Body Fat %,Weight`, unité kg/lb choisie dans l'aperçu), `Exercise-Summary` ignoré. CSV générique : `,` `;` ou tabulation, virgule décimale, dates AAAA-MM-JJ ou JJ/MM/AAAA. Doublons : même jour + repas + nom + kcal ; une seule pesée par jour (jour déjà pesé ignoré). Non vérifié sur un vrai export de Nathan (il faut un compte Premium).
 
-## 11. Version anglaise — ÉTAPES 1-4 FAITES le 15 déc. (pas de migration)
+## 11. Version anglaise — FAIT le 15 déc. (pas de migration)
 - Fait : `i18n.js` + `i18n-en.js` (voir CLAUDE.md), choix de langue dans Réglages → Apparence et sur la page de connexion, connexion / accord / onboarding / menus / tuto / Réglages traduits, textes légaux en anglais « pour information » (`legal-texts-en.js`).
-- Accueil (étape 2), Objectifs (étape 3) et Social (étape 4) traduits.
-- Reste : traduire les autres pages une par une (Nutrition, Sport, Progression, Calendrier, Bibliothèques, Recettes, Bilan mensuel) en ajoutant leurs textes à `i18n-en.js` ; noms des aliments / exercices / recettes (données) ; notifications (`send-reminders`) ; faire relire la traduction des textes légaux.
-- Note d'origine : proposer d'abord la méthode à Nathan (ex. `i18n.js`, attributs `data-i18n`, `t()`, choix dans Réglages, détection de la langue), commencer par login + onboarding. Textes légaux : traduction à faire relire, pas de mise en ligne sans accord.
+- Toutes les pages traduites : accueil, Objectifs, Social, puis (suite du 15 déc.) Nutrition, Sport (séance en cours, programmes, records, carte du corps, image à partager), Progression (succès, quêtes, image « Ma progression »), Calendrier, Bibliothèques, Recettes (+ Ma semaine, Courses), Bilan mensuel.
+- Reste (facultatif) : contenu des 52 recettes (`recettes-data.js`), noms des aliments / exercices communs (données en base), ingrédients de la liste de courses, notifications (`send-reminders`) ; faire relire la traduction des textes légaux.
 
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
