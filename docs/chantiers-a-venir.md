@@ -6,8 +6,8 @@ dans la session du 14 déc. Les chantiers ci-dessous restent à faire, **un par 
 
 Pour lancer : ouvrir une nouvelle session et écrire par exemple « Fais le chantier 1 de docs/chantiers-a-venir.md ».
 
-Règles communes (voir CLAUDE.md) : nouvelle fonctionnalité ou base de données → branche + attendre le « oui, mets en ligne » de Nathan ;
-ne jamais exécuter une migration (vérifier le numéro libre avec `list_migrations`) ni déployer une fonction avant ce oui ; RLS sur toute
+Règles communes (voir CLAUDE.md) : depuis le 15 déc., Nathan autorise tous ces chantiers sans redemander : branche, vérifications, puis
+fusion sur `main`, migration (vérifier le numéro libre avec `list_migrations`) et déploiement, en le prévenant après ; RLS sur toute
 nouvelle table ; registre RGPD `docs/registre-des-traitements.md` ; numéro `?v=` changé partout à chaque modif de .css/.js ; tester avec la
 simulation (`tests/simulation/`, `ONLY=…`, serveur `python3 -m http.server 8765`) et `node tests/simulation/tuto-check.js` si une page du tuto
 change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAlert` / `appConfirm` au lieu de alert / confirm.
