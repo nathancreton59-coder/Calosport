@@ -1075,4 +1075,19 @@ i18nAdd({
   "Push day, Course à pied…": "Push day, Running…",
   "Type (optionnel)": "Type (optional)",
   "Musculation, Cardio…": "Weight training, Cardio…",
+
+  /* ---------- Bibliothèques (library.html) ---------- */
+  "Retrouve, modifie ou supprime les aliments et exercices que tu as créés toi-même.": "Find, edit or delete the foods and exercises you created yourself.",
+  "Aliments": "Foods",
+  "Rechercher…": "Search…",
+  "Aucun résultat.": "No results.",
+  "Tu n'as pas encore créé d'aliment personnalisé. Ils apparaîtront ici dès que tu en ajoutes un depuis la page Calories.": "You haven't created any custom foods yet. They'll appear here as soon as you add one from the Nutrition page.",
+  "Tu n'as pas encore créé d'exercice personnalisé. Ils apparaîtront ici dès que tu en ajoutes un depuis la création de séance.": "You haven't created any custom exercises yet. They'll appear here as soon as you add one when creating a workout.",
+  "{a} {u} · {b}g P · {c}g G · {g}g L (/100g) · {x}": "{a} {u} · {b}g P · {c}g C · {g}g F (/100g) · {x}",
+  "scanné": "scanned",
+  "Unité (ex. tranche)": "Unit (e.g. slice)",
+  "Poids d'une unité en grammes": "Weight of one unit in grams",
+  "Matériel": "Equipment", "Perso": "Custom",
+  "Supprimer cet aliment de ta bibliothèque ? Les repas déjà loggés avec ne seront pas affectés.": "Delete this food from your library? Meals already logged with it won't be affected.",
+  "Supprimer cet exercice de ta bibliothèque ? Les séances passées qui l'utilisent ne seront pas affectées.": "Delete this exercise from your library? Past workouts that use it won't be affected.",
 });
