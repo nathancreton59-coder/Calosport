@@ -2,7 +2,7 @@
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
-const LEGAL_UPDATED = "1er décembre 2026";
+const LEGAL_UPDATED = "15 décembre 2026";
 
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
@@ -46,7 +46,8 @@ const LEGAL_POLICY_HTML = `
   </ul>
 
   <h4>6. Ce qui est stocké sur ton appareil</h4>
-  <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage, quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif) et, pour que l'application s'ouvre même sans réseau, une copie des pages du site (jamais tes données).</p>
+  <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage, quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif) et, pour que l'application s'ouvre même sans réseau, une copie des pages du site.</p>
+  <p><b>Mode hors ligne</b> : pour que tu puisses utiliser Calosport sans réseau (par exemple à la salle), ton navigateur garde aussi sur ton appareil une copie des dernières données que tu as consultées (repas, séances, pesées…) ainsi que les repas, séances, pesées et verres d'eau notés sans réseau, en attendant de les envoyer dès que la connexion revient. Cette copie reste sur ton appareil, n'est partagée avec personne et est effacée quand tu te déconnectes (Calosport te prévient si des éléments n'ont pas encore été envoyés) ou quand un autre compte se connecte sur le même appareil.</p>
 
   <h4>7. Combien de temps elles sont conservées</h4>
   <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, elles sont effacées de façon définitive, photos comprises. Un compte resté inactif pendant deux ans pourra être supprimé par l'éditeur.</p>
