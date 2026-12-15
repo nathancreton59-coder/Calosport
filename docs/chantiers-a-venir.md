@@ -52,9 +52,10 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 ## 10. Import depuis MyFitnessPal et autres applis
 - Réglages → « Importer mes données » : CSV d'export MyFitnessPal (repas, poids) et CSV générique, lus dans le navigateur uniquement, aperçu puis import sans doublons dans `meals` et `weight_logs`. Vérifier le format exact de l'export avant de coder.
 
-## 11. Version anglaise — ÉTAPE 1 FAITE le 15 déc. (pas de migration)
+## 11. Version anglaise — ÉTAPES 1-2 FAITES le 15 déc. (pas de migration)
 - Fait : `i18n.js` + `i18n-en.js` (voir CLAUDE.md), choix de langue dans Réglages → Apparence et sur la page de connexion, connexion / accord / onboarding / menus / tuto / Réglages traduits, textes légaux en anglais « pour information » (`legal-texts-en.js`).
-- Reste : traduire les autres pages une par une (accueil, Nutrition, Sport, Progression, Objectifs, Calendrier, Social, Bibliothèques, Recettes, Bilan mensuel) en ajoutant leurs textes à `i18n-en.js` ; noms des aliments / exercices / recettes (données) ; notifications (`send-reminders`) ; faire relire la traduction des textes légaux.
+- Accueil traduit (étape 2).
+- Reste : traduire les autres pages une par une (Nutrition, Sport, Progression, Objectifs, Calendrier, Social, Bibliothèques, Recettes, Bilan mensuel) en ajoutant leurs textes à `i18n-en.js` ; noms des aliments / exercices / recettes (données) ; notifications (`send-reminders`) ; faire relire la traduction des textes légaux.
 - Note d'origine : proposer d'abord la méthode à Nathan (ex. `i18n.js`, attributs `data-i18n`, `t()`, choix dans Réglages, détection de la langue), commencer par login + onboarding. Textes légaux : traduction à faire relire, pas de mise en ligne sans accord.
 
 ## En attente d'informations de Nathan
