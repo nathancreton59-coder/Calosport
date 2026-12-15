@@ -5,6 +5,8 @@
 // Aucune donnée de poids corporel n'est mise sur l'image : seulement la séance.
 // Chargé par sport.html, après sport-history.js (utilise cardioSetText, histWeight).
 
+// Texte dans la langue choisie (i18n.js) : l'image est dessinée, elle ne passe pas par la traduction de la page
+const shareT = (s, v) => (typeof t === "function" ? t(s, v) : s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : "")));
 // Couleurs fixes (style Nature, vert sapin / crème), identiques en thème clair et sombre
 const SHARE_COLORS = { bg: "#2F5A3E", bg2: "#264A33", cream: "#F5F0E4", muted: "#C9D6C0", gold: "#E3B45C", card: "rgba(245,240,228,0.09)" };
 
@@ -81,9 +83,9 @@ async function drawWorkoutCard(data){
 
   // Titre : séance terminée + nom + date
   ctx.fillStyle = C.gold; ctx.font = "600 30px 'Work Sans', sans-serif";
-  ctx.fillText("SÉANCE TERMINÉE", P, 250);
+  ctx.fillText(shareT("SÉANCE TERMINÉE"), P, 250);
   ctx.fillStyle = C.cream; ctx.font = "700 74px Fraunces, serif";
-  ctx.fillText(shareFit(ctx, data.name || "Ma séance", W - 2 * P), P, 340);
+  ctx.fillText(shareFit(ctx, data.name || shareT("Ma séance"), W - 2 * P), P, 340);
   const dateTxt = (data.date || new Date()).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   ctx.fillStyle = C.muted; ctx.font = "500 32px 'Work Sans', sans-serif";
   ctx.fillText(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1), P, 395);
@@ -93,10 +95,10 @@ async function drawWorkoutCard(data){
   const nbSets = exos.reduce((t, e) => t + e.sets.length, 0);
   const volume = exos.reduce((t, e) => t + e.sets.reduce((v, s) => v + ((s.kg > 0 && s.reps > 0) ? s.kg * s.reps : 0), 0), 0);
   const tiles = [
-    [data.durationMin ? String(data.durationMin) : "—", "minutes"],
-    [String(nbSets), nbSets > 1 ? "séries" : "série"],
+    [data.durationMin ? String(data.durationMin) : "—", shareT("minutes")],
+    [String(nbSets), shareT(nbSets > 1 ? "séries" : "série")],
     [volume > 0 ? Math.round(kgToDisplayWeight(volume)).toLocaleString("fr-FR") : String(exos.length),
-     volume > 0 ? `${weightUnitLabel()} soulevés` : (exos.length > 1 ? "exercices" : "exercice")]
+     volume > 0 ? shareT("{u} soulevés", { u: weightUnitLabel() }) : shareT(exos.length > 1 ? "exercices" : "exercice")]
   ];
   const tw = (W - 2 * P - 2 * 24) / 3;
   tiles.forEach((t, i) => {
@@ -112,7 +114,7 @@ async function drawWorkoutCard(data){
   const records = new Set(data.records || []);
   let y = 690;
   ctx.fillStyle = C.gold; ctx.font = "600 28px 'Work Sans', sans-serif";
-  ctx.fillText(exos.length ? "AU PROGRAMME" : "", P, y);
+  ctx.fillText(exos.length ? shareT("AU PROGRAMME") : "", P, y);
   y += 30;
   // Nombre de lignes qui tiennent avant le bandeau des records (ou le pied de page)
   const ROW = 76, STEP = 88, bottom = records.size ? 1140 : 1250;
@@ -135,19 +137,19 @@ async function drawWorkoutCard(data){
   });
   if (exos.length > shown.length){
     ctx.fillStyle = C.muted; ctx.font = "500 28px 'Work Sans', sans-serif";
-    ctx.fillText(`+ ${exos.length - shown.length} autre${exos.length - shown.length > 1 ? "s" : ""} exercice${exos.length - shown.length > 1 ? "s" : ""}`, P + 30, y + 26);
+    ctx.fillText(shareT(exos.length - shown.length > 1 ? "+ {n} autres exercices" : "+ {n} autre exercice", { n: exos.length - shown.length }), P + 30, y + 26);
   }
 
   // Records battus
   if (records.size){
     shareRoundRect(ctx, P, 1160, W - 2 * P, 74, 37); ctx.fillStyle = C.gold; ctx.fill();
     ctx.fillStyle = C.bg2; ctx.font = "700 32px 'Work Sans', sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`🏆 ${records.size} record${records.size > 1 ? "s" : ""} battu${records.size > 1 ? "s" : ""} aujourd'hui`, W / 2, 1208);
+    ctx.fillText("🏆 " + shareT(records.size > 1 ? "{n} records battus aujourd'hui" : "{n} record battu aujourd'hui", { n: records.size }), W / 2, 1208);
     ctx.textAlign = "left";
   }
 
   ctx.fillStyle = C.muted; ctx.font = "500 26px 'Work Sans', sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("Suivi calories & sport — Calosport", W / 2, 1300);
+  ctx.fillText(shareT("Suivi calories & sport — Calosport"), W / 2, 1300);
   ctx.textAlign = "left";
   return canvas;
 }
@@ -203,7 +205,7 @@ async function sendShareCard(){
   if (!shareCardBlob) return;
   const file = new File([shareCardBlob], shareCardName, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })){
-    try { await navigator.share({ files: [file], title: "Ma séance Calosport" }); return; }
+    try { await navigator.share({ files: [file], title: shareT("Ma séance Calosport") }); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
   // Pas de partage natif : téléchargement de l'image

@@ -334,8 +334,9 @@ function computeProgression(sessions, muscle, planned){
   const [low, high] = repRange(Math.max(...all.map(s => s.reps)));
   const doneAtKg = sumReps(top);                  // reps faites à cette charge la dernière fois
   const unit = weightUnitLabel();
-  const load = kg > 0 ? `à ${histWeight(kg)} ${unit}` : "au poids du corps";
-  const lastTxt = `dernière fois : ${doneAtKg} reps ${load}${top.length < all.length ? ` (sur ${top.length} série${top.length > 1 ? "s" : ""})` : ""}`;
+  const load = kg > 0 ? t("à {w} {u}", { w: histWeight(kg), u: unit }) : t("au poids du corps");
+  const lastTxt = t("dernière fois : {r} reps {x}", { r: doneAtKg, x: load })
+    + (top.length < all.length ? " " + t(top.length > 1 ? "(sur {n} séries)" : "(sur {n} série)", { n: top.length }) : "");
   const result = (type, w, reps, text, extra = {}) => ({
     type, kg: w, reps, sets: reps.map(r => ({ kg: w, reps: r })), total: reps.reduce((t, r) => t + r, 0),
     lastTotal: doneAtKg, topKg: kg, text, ...extra
@@ -350,7 +351,7 @@ function computeProgression(sessions, muscle, planned){
   }
   if (kg > 0 && fails >= 2){
     const down = Math.max(0.5, Math.round(kg * 0.9 * 2) / 2);
-    return result("down", down, Array(n).fill(low), `2 séances de suite en dessous ${load} : on allège un peu pour repartir.`);
+    return result("down", down, Array(n).fill(low), t("2 séances de suite en dessous {x} : on allège un peu pour repartir.", { x: load }));
   }
 
   // Toutes les séries de la dernière fois à cette charge et au haut de la fourchette : on monte
@@ -358,9 +359,9 @@ function computeProgression(sessions, muscle, planned){
     if (kg > 0){
       const step = progressionStepKg(kg, muscle);
       return result("up", kg + step, Array(n).fill(low),
-        `${n} × ${high} reps atteintes ${load} : charge augmentée, retour à ${low} reps.`, { step });
+        t("{n} × {h} reps atteintes {x} : charge augmentée, retour à {l} reps.", { n, h: high, x: load, l: low }), { step });
     }
-    return result("reps", 0, Array(n).fill(high + 1), `${n} × ${high} reps atteintes : vise ${high + 1} reps (ou ajoute du lest).`);
+    return result("reps", 0, Array(n).fill(high + 1), t("{n} × {h} reps atteintes : vise {k} reps (ou ajoute du lest).", { n, h: high, k: high + 1 }));
   }
 
   // Objectif de reps à cette charge sur toutes les séries.
@@ -372,7 +373,7 @@ function computeProgression(sessions, muscle, planned){
   const total = Math.min(n * high, base + (fails ? 0 : 1));
   const reps = spreadReps(total, n, high);
   return result(fails ? "keep" : "reps", kg, reps,
-    `${lastTxt}. Objectif : ${total} reps au total sur ${n} séries ${load}.`);
+    lastTxt + ". " + t("Objectif : {k} reps au total sur {n} séries {x}.", { k: total, n, x: load }));
 }
 
 // Vrai si les séries prévues sont exactement celles de la dernière séance (séance dupliquée ou refaite) :
@@ -388,8 +389,8 @@ function setsCopyLastSession(planned, lastSession){
 function progressionSummary(p){
   const unit = weightUnitLabel();
   const n = p.sets.length;
-  return (p.kg > 0 ? `${n} × ${histWeight(p.kg)} ${unit}` : `${n} séries`) + ` · ${p.total} reps au total (${p.reps.join(" · ")})`
-    + (p.type === "up" ? " — charge augmentée" : p.type === "down" ? " — charge allégée" : "");
+  return (p.kg > 0 ? `${n} × ${histWeight(p.kg)} ${unit}` : t("{n} séries", { n })) + " · " + t("{k} reps au total ({x})", { k: p.total, x: p.reps.join(" · ") })
+    + (p.type === "up" ? " — " + t("charge augmentée") : p.type === "down" ? " — " + t("charge allégée") : "");
 }
 
 // Muscle d'un exercice d'après la bibliothèque (pour choisir la hausse de poids)

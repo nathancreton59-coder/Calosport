@@ -1,7 +1,7 @@
 // Calosport — page Sport : bibliothèque d'exercices, favoris, formulaire de séance
 // (séries prévues, superset / circuit / dropset) et enregistrement de la séance.
 
-const DAY_LABELS = ["L", "M", "M", "J", "V", "S", "D"];
+const DAY_LABELS = window.i18nLang === "en" ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "M", "J", "V", "S", "D"];
 let activeWorkoutId = null;
 let exoRowCount = 0;
 let EXERCISE_LIBRARY = [];

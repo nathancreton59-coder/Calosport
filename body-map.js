@@ -72,11 +72,13 @@ function bodyMapSummary(stats){
   const worked = Object.entries(stats).filter(([g, s]) => s.sets > 0 && onMap(g))
     .sort((a, b) => b[1].sets - a[1].sets);
   const rec = Object.entries(stats).filter(([g, s]) => s.hours < 48 && onMap(g)).map(([g]) => g);
-  let txt = "Carte du corps. ";
+  // T : texte dans la langue choisie (i18n.js) ; en français, phrase identique
+  const T = (s, v) => (typeof t === "function" ? t(s, v) : s.replace(/\{(\w+)\}/g, (_, k) => v[k]));
+  let txt = T("Carte du corps.") + " ";
   txt += worked.length
-    ? "Sur 7 jours : " + worked.map(([g, s]) => `${g} ${s.sets} série${s.sets > 1 ? "s" : ""}`).join(", ") + ". "
-    : "Aucun muscle travaillé ces 7 derniers jours. ";
-  if (rec.length) txt += "En récupération : " + rec.join(", ") + ".";
+    ? T("Sur 7 jours :") + " " + worked.map(([g, s]) => T(g) + " " + T(s.sets > 1 ? "{n} séries" : "{n} série", { n: s.sets })).join(", ") + ". "
+    : T("Aucun muscle travaillé ces 7 derniers jours.") + " ";
+  if (rec.length) txt += T("En récupération :") + " " + rec.map(g => T(g)).join(", ") + ".";
   return txt;
 }
 
