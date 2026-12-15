@@ -14,7 +14,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(",").flatMap(r => { const
 const out = fs.createWriteStream(OUT + "/findings.jsonl", { flags: ONLY ? "w" : "a" });
 const progressFile = OUT + "/progress.txt";
 
-const DENY = /supprimer mon compte|supprimer définitivement|déconnexion|se déconnecter|me déconnecter|retirer mon accord|scanner|scan|photo|partager|installer|notification d'essai|exporter|télécharger|google/i;
+const DENY = /supprimer mon compte|supprimer définitivement|déconnexion|se déconnecter|me déconnecter|retirer mon accord|scanner|scan|photo|partager|installer|notification d'essai|exporter|télécharger|google|setAppLang|langue|language|delete my account|delete permanently|log out|withdraw my consent|install|test notification|export|download|share/i;
 const EDGE_NUMBERS = ["0", "-5", "1", "72.5", "99999", "", "1e3", "12,5"];
 const EDGE_TEXT = ["Poulet", "<img src=x onerror=alert(1)>", "é".repeat(120), "🍕 Pizza", "  ", "Pâtes à la carbonara"];
 
