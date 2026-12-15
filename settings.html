@@ -310,6 +310,13 @@
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4-4m4 4 4-4M4 21h16"/></svg>
         </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openImportModal()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Importer mes données</div>
+            <div class="settings-row-sub">MyFitnessPal (.zip ou .csv) ou autre fichier CSV</div>
+          </div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8m0 0-4 4m4-4 4 4M4 3h16"/></svg>
+        </button>
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openModal('withdraw-consent-overlay')">
           <div class="settings-row-body">
             <div class="settings-row-label">Accord sur mes données de santé</div>
@@ -447,6 +454,39 @@
   </div>
 </div>
 
+<!-- ===== Modale : importer mes données (import-data.js) ===== -->
+<div class="modal-overlay" id="import-overlay">
+  <div class="modal-sheet">
+    <div class="modal-title">Importer mes données</div>
+    <div id="import-step-pick">
+      <p class="modal-text">
+        Ajoute tes anciens repas et pesées. Depuis MyFitnessPal (offre Premium) : sur le site, « Rapports » → « Exporter les données »,
+        puis choisis ici le fichier .zip reçu par e-mail (ou les fichiers .csv qu'il contient).
+        Autre appli ou Excel : un fichier .csv avec une colonne « date » et une colonne « calories » (et si tu veux « repas », « nom »,
+        « protéines », « glucides », « lipides ») ou une colonne « poids ».
+      </p>
+      <p class="modal-text">
+        Le fichier est lu sur ton appareil uniquement. Tu verras un aperçu avant l'import. Rien d'existant n'est modifié ni supprimé,
+        et les lignes déjà présentes ne sont pas ajoutées deux fois.
+      </p>
+      <button type="button" class="import-pick modal-btn confirm" onclick="document.getElementById('import-file').click()">Choisir un fichier</button>
+      <input type="file" id="import-file" hidden accept=".csv,.zip,.txt,text/csv,application/zip" multiple onchange="importFilesChosen(this)">
+      <div class="modal-actions import-actions">
+        <button type="button" class="modal-btn cancel" onclick="closeImportModal()">Fermer</button>
+      </div>
+    </div>
+    <div id="import-step-preview" style="display:none">
+      <div class="import-subtitle">Aperçu avant import</div>
+      <div id="import-preview"></div>
+      <div class="modal-actions import-actions">
+        <button type="button" class="modal-btn cancel" onclick="importBack()">Retour</button>
+        <button type="button" class="modal-btn confirm" id="import-go" onclick="importRun()">Importer</button>
+      </div>
+    </div>
+    <div class="modal-msg" id="import-msg" aria-live="polite"></div>
+  </div>
+</div>
+
 <!-- ===== Modale : politique de confidentialite (texte dans legal-texts.js) ===== -->
 <div class="modal-overlay" id="policy-overlay">
   <div class="modal-sheet">
@@ -472,6 +512,7 @@
 <script src="legal-texts-en.js?v=20261215c9"></script>
 <script src="auth-guard.js?v=20261215c9"></script>
 <script src="tuto.js?v=20261215c9"></script>
+<script src="import-data.js?v=20261215c9"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

@@ -39,7 +39,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 ## 6. Défis entre amis
 - Dans `social.html` : créer un défi (séances, jours notés, eau…), inviter des amis, classement, fin avec gagnant. Nouvelles tables + RLS stricte (seul le score est visible des amis), nettoyage dans `delete_user`, registre RGPD.
 
-## 7. Liste de courses et plan de repas de la semaine
+## 7. Liste de courses et plan de repas de la semaine — EN LIGNE le 15 déc. (schema_v38 exécutée : table `meal_plans`)
 - Liste de courses depuis les recettes (`recettes-data.js` + « Mes recettes » en base), ingrédients additionnés, cases à cocher, partage.
 - Plan de 7 jours ajusté aux objectifs (`profiles`, `nutrition-calc.js`), « changer ce repas », bouton liste de courses. Candidat Calosport+ plus tard.
 
@@ -49,13 +49,14 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 ## 9. Mode hors ligne fiable à la salle — EN LIGNE le 15 déc. (pas de migration)
 - Pages principales ouvrables sans réseau, file d'attente locale (IndexedDB) des écritures de séance et de repas, envoi automatique au retour du réseau sans doublon, bandeau « hors ligne », session expirée gérée, file vidée à la déconnexion. Changer `CACHE` dans `sw.js`.
 
-## 10. Import depuis MyFitnessPal et autres applis
+## 10. Import depuis MyFitnessPal et autres applis — EN LIGNE le 15 déc. (pas de migration)
 - Réglages → « Importer mes données » : CSV d'export MyFitnessPal (repas, poids) et CSV générique, lus dans le navigateur uniquement, aperçu puis import sans doublons dans `meals` et `weight_logs`. Vérifier le format exact de l'export avant de coder.
+- Fait : `import-data.js` + fenêtre `#import-overlay` de `settings.html`. Format vérifié (plusieurs sources concordantes) : `.zip` contenant `Nutrition-Summary-…csv` (`Date,Meal,[Time],Calories,Fat (g),…,Carbohydrates (g),…,Protein (g),…,Note`, une ligne = totaux d'un repas d'un jour, sans nom d'aliment → ligne « MyFitnessPal · Déjeuner »), `Measurement-Summary-…csv` (`Date,Body Fat %,Weight`, unité kg/lb choisie dans l'aperçu), `Exercise-Summary` ignoré. CSV générique : `,` `;` ou tabulation, virgule décimale, dates AAAA-MM-JJ ou JJ/MM/AAAA. Doublons : même jour + repas + nom + kcal ; une seule pesée par jour (jour déjà pesé ignoré). Non vérifié sur un vrai export de Nathan (il faut un compte Premium).
 
-## 11. Version anglaise — ÉTAPES 1-2 FAITES le 15 déc. (pas de migration)
+## 11. Version anglaise — ÉTAPES 1-3 FAITES le 15 déc. (pas de migration)
 - Fait : `i18n.js` + `i18n-en.js` (voir CLAUDE.md), choix de langue dans Réglages → Apparence et sur la page de connexion, connexion / accord / onboarding / menus / tuto / Réglages traduits, textes légaux en anglais « pour information » (`legal-texts-en.js`).
-- Accueil traduit (étape 2).
-- Reste : traduire les autres pages une par une (Nutrition, Sport, Progression, Objectifs, Calendrier, Social, Bibliothèques, Recettes, Bilan mensuel) en ajoutant leurs textes à `i18n-en.js` ; noms des aliments / exercices / recettes (données) ; notifications (`send-reminders`) ; faire relire la traduction des textes légaux.
+- Accueil (étape 2) et Objectifs (étape 3) traduits.
+- Reste : traduire les autres pages une par une (Nutrition, Sport, Progression, Calendrier, Social, Bibliothèques, Recettes, Bilan mensuel) en ajoutant leurs textes à `i18n-en.js` ; noms des aliments / exercices / recettes (données) ; notifications (`send-reminders`) ; faire relire la traduction des textes légaux.
 - Note d'origine : proposer d'abord la méthode à Nathan (ex. `i18n.js`, attributs `data-i18n`, `t()`, choix dans Réglages, détection de la langue), commencer par login + onboarding. Textes légaux : traduction à faire relire, pas de mise en ligne sans accord.
 
 ## En attente d'informations de Nathan
