@@ -23,7 +23,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Page / onglet Records : meilleure charge, 1RM estimé (`estimated1rm`), meilleur volume ; célébration quand un record tombe (`priorRecords`).
 - Cardio : distance, durée, allure pour le groupe « Cardio » (migration si besoin).
 
-## 3. Carte du corps — FAIT sur la branche `claude/carte-du-corps` (14 déc.), en attente du « oui, mets en ligne »
+## 3. Carte du corps — EN LIGNE le 14 déc.
 - Fait : `body-map.js` (silhouette face + dos), carte dans Sport → « Muscles travaillés » (carte `#recovery-card`, `renderRecovery` de `sport-main.js`) ; séries faites des 7 derniers jours (hors échauffement), contour orangé si < 48 h ; muscles composés (« Jambes / Dos ») comptés pour les deux ; résumé lu par le lecteur d'écran (`aria-label`). Pas de nouvelle donnée ni migration.
 - Silhouette SVG originale (face + dos) aux couleurs de l'appli, muscles colorés selon les séries de la semaine, « en récupération » si travaillé < 48 h (s'appuyer sur le calcul `recovery-row` de `sport-main.js`). Dans Progression et/ou Sport. Accessible au lecteur d'écran.
 
