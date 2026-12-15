@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215n2">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215n2">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215n2">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215n3">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215n3">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215n3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215n2"></script>
-<script src="i18n-en.js?v=20261215n2"></script>
-<link rel="stylesheet" href="recettes.css?v=20261215n2">
+<script src="i18n.js?v=20261215n3"></script>
+<script src="i18n-en.js?v=20261215n3"></script>
+<link rel="stylesheet" href="recettes.css?v=20261215n3">
 </head>
 <body>
 
@@ -194,18 +194,26 @@
     <div class="rf-total" id="rf-total"></div>
     <label class="rf-label" for="rf-steps">Préparation (une étape par ligne)</label>
     <textarea class="rf-input" id="rf-steps" rows="5" maxlength="3000" placeholder="Fais revenir l'oignon…&#10;Ajoute le poulet…"></textarea>
+    <details class="rf-en" id="rf-en">
+      <summary>🇬🇧 Version anglaise (facultatif)</summary>
+      <p class="rf-hint">Affichée à la place du français quand l'appli est en anglais. Laisse vide pour garder le texte d'origine.</p>
+      <label class="rf-label" for="rf-name-en">Nom en anglais</label>
+      <input type="text" class="rf-input" id="rf-name-en" maxlength="80" placeholder="Ex. Zucchini and chicken gratin" lang="en">
+      <label class="rf-label" for="rf-steps-en">Préparation en anglais (une étape par ligne)</label>
+      <textarea class="rf-input" id="rf-steps-en" rows="4" maxlength="3000" placeholder="Fry the onion…&#10;Add the chicken…" lang="en"></textarea>
+    </details>
     <div class="rec-msg err" id="rf-msg" role="status"></div>
     <button type="button" class="rec-eat-btn" id="rf-save" onclick="saveRecipeForm()">Enregistrer ma recette</button>
   </div>
 </div>
 
-<script src="offline.js?v=20261215n2"></script>
-<script src="config.js?v=20261215n2"></script>
-<script src="pwa.js?v=20261215n2"></script>
-<script src="auth-guard.js?v=20261215n2"></script>
-<script src="recettes-data.js?v=20261215n2"></script>
-<script src="recettes-data-en.js?v=20261215n2"></script>
-<script src="courses.js?v=20261215n2"></script>
+<script src="offline.js?v=20261215n3"></script>
+<script src="config.js?v=20261215n3"></script>
+<script src="pwa.js?v=20261215n3"></script>
+<script src="auth-guard.js?v=20261215n3"></script>
+<script src="recettes-data.js?v=20261215n3"></script>
+<script src="recettes-data-en.js?v=20261215n3"></script>
+<script src="courses.js?v=20261215n3"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -248,7 +256,7 @@
     const list = ALL().filter(r => {
       if (curCat === "mine" ? !r.own : (curCat !== "all" && r.cat !== curCat)) return false;
       for (const t of curTags){ if (t === "rapide" ? !isQuick(r) : !r.tags.includes(t)) return false; }
-      const hay = norm(r.nom + " " + r.ing.map(i => i[2]).join(" "));
+      const hay = norm(r.nom + " " + (r.nomAlt || "") + " " + r.ing.map(i => i[2]).join(" "));
       return words.every(w => hay.includes(w));
     });
     document.getElementById("rec-count").textContent = `${list.length} recette${list.length > 1 ? "s" : ""}`;
@@ -336,11 +344,17 @@
       .eq("user_id", currentUser.id).eq("kind", "recette").order("created_at", { ascending: false });
     if (error || !recs || !recs.length){ OWN = []; return; }
     const { data: items } = await supabaseClient.from("recipe_items").select("*").in("recipe_id", recs.map(r => r.id));
+    const splitSteps = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
+    const en = window.i18nLang === "en";
     OWN = recs.map(r => {
       const its = (items || []).filter(i => i.recipe_id === r.id);
-      return { id: "u-" + r.id, dbId: r.id, own: true, nom: r.name, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
+      // version anglaise facultative (schema_v36) : affichée si l'appli est en anglais et qu'elle est remplie
+      const nameEn = String(r.name_en || "").trim(), stepsEn = splitSteps(r.steps_en);
+      const nom = en && nameEn ? nameEn : r.name;
+      return { id: "u-" + r.id, dbId: r.id, own: true, nom, nomAlt: nom === r.name ? nameEn : r.name,
+        nomFr: r.name, nomEn: nameEn, etapesFr: splitSteps(r.steps), etapesEn: stepsEn, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
         temps: r.prep_min || 0, parts: r.parts || 1, tags: [], items: its,
-        etapes: String(r.steps || "").split("\n").map(x => x.trim()).filter(Boolean),
+        etapes: en && stepsEn.length ? stepsEn : splitSteps(r.steps),
         ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${i.name}`]) };
     });
   }
@@ -360,11 +374,14 @@
     editingDbId = dbId || null;
     const r = dbId ? OWN.find(x => x.dbId === dbId) : null;
     document.getElementById("rf-title").textContent = r ? "Modifier ma recette" : "Créer ma recette";
-    document.getElementById("rf-name").value = r ? r.nom : "";
+    document.getElementById("rf-name").value = r ? r.nomFr : "";
+    document.getElementById("rf-name-en").value = r ? r.nomEn : "";
+    document.getElementById("rf-steps-en").value = r ? r.etapesEn.join("\n") : "";
+    document.getElementById("rf-en").open = !!(r && (r.nomEn || r.etapesEn.length));
     document.getElementById("rf-cat").value = r ? r.cat : "plat";
     document.getElementById("rf-parts").value = r ? r.parts : 2;
     document.getElementById("rf-time").value = r ? r.temps : 20;
-    document.getElementById("rf-steps").value = r ? r.etapes.join("\n") : "";
+    document.getElementById("rf-steps").value = r ? r.etapesFr.join("\n") : "";
     formItems = r ? r.items.map(i => ({ food_library_id: i.food_library_id, name: i.name, grams: Math.round(+i.weight_g),
       per100: +i.weight_g > 0 ? [i.calories, i.protein_g, i.carbs_g, i.fat_g].map(v => (+v || 0) * 100 / +i.weight_g) : [0, 0, 0, 0] })) : [];
     document.getElementById("rf-food").value = "";
@@ -426,7 +443,9 @@
     const btn = document.getElementById("rf-save");
     btn.disabled = true; msg.textContent = "";
     const row = { user_id: currentUser.id, name: name.slice(0, 80), kind: "recette", parts, prep_min: prep,
-      category: document.getElementById("rf-cat").value, steps: document.getElementById("rf-steps").value.trim().slice(0, 3000) };
+      category: document.getElementById("rf-cat").value, steps: document.getElementById("rf-steps").value.trim().slice(0, 3000),
+      name_en: document.getElementById("rf-name-en").value.trim().slice(0, 80) || null,
+      steps_en: document.getElementById("rf-steps-en").value.trim().slice(0, 3000) || null };
     let recipeId = editingDbId, error;
     if (editingDbId){
       ({ error } = await supabaseClient.from("recipes").update(row).eq("id", editingDbId));
