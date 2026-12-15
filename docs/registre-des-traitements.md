@@ -99,6 +99,16 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Traitement local** | L'image de la caméra est analysée sur l'appareil et n'est jamais envoyée |
 | **Durée de conservation** | Rien n'est conservé par Calosport hors du repas ajouté par l'utilisateur |
 
+## Traitement n° 6 — Import de données depuis une autre application (MyFitnessPal, CSV)
+
+| | |
+|---|---|
+| **Finalité** | Permettre à l'utilisateur de récupérer ses anciens repas et pesées (portabilité, art. 20 RGPD) — Réglages → « Importer mes données » |
+| **Base légale** | Consentement explicite déjà donné pour les données de santé (traitement n° 2) ; import lancé par l'utilisateur lui-même après un aperçu |
+| **Données** | Date, type de repas, nom éventuel, calories, protéines, glucides, lipides ; date et poids. Les autres colonnes du fichier (sodium, vitamines, masse grasse, notes, séances…) sont ignorées et ne sont pas envoyées |
+| **Traitement local** | Le fichier (.zip ou .csv) est lu et analysé sur l'appareil, jamais envoyé ni conservé : seules les lignes acceptées par l'utilisateur sont ajoutées à son compte (tables `meals` et `weight_logs`, mêmes règles RLS que le traitement n° 2) |
+| **Destinataires / durée** | Identiques au traitement n° 2 |
+
 ---
 
 ## Droits des personnes : comment ils s'exercent
