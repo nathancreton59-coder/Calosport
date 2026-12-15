@@ -4,6 +4,19 @@
 let currentUser = null;
 window.userUnits = { weight: "kg", energy: "kcal", distance: "km" };
 
+// Recopie la langue de l'appli dans profiles.lang (le serveur écrit les notifications dans cette langue).
+// Une seule fois par compte et par langue (repère localStorage) ; réessayé au prochain chargement si l'envoi échoue.
+// setAppLang() recharge la page : la nouvelle langue est donc envoyée tout de suite.
+function syncProfileLang(userId) {
+  const lang = window.i18nLang === "en" ? "en" : "fr";
+  const KEY = "calosport-lang-synced", mark = userId + ":" + lang;
+  try { if (localStorage.getItem(KEY) === mark) return; } catch (e) {}
+  if (navigator.onLine === false) return;
+  supabaseClient.from("profiles").update({ lang }).eq("id", userId)
+    .then(({ error }) => { if (!error) { try { localStorage.setItem(KEY, mark); } catch (e) {} } })
+    .catch(() => {});
+}
+
 async function requireAuth(opts = {}) {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) {
@@ -11,6 +24,7 @@ async function requireAuth(opts = {}) {
     return null;
   }
   currentUser = session.user;
+  syncProfileLang(session.user.id);
 
   const { data: profile } = await supabaseClient
     .from("profiles")

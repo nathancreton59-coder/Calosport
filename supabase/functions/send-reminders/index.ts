@@ -10,7 +10,7 @@
 // Les rappels suivent les réglages du profil (notifications_enabled + notif_settings : mode
 // intelligent ou heures choisies) et ne partent qu'aux comptes ayant donné leur accord sur
 // les données de santé. Chaque rappel part au plus une fois par jour ; 3 par jour au maximum
-// en mode intelligent.
+// en mode intelligent. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -120,6 +120,23 @@ const TEXTS: Record<Key, Msg> = {
   weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Ta semaine en 30 secondes", body: "Ton bilan de la semaine est prêt." },
 };
 
+// Même textes en anglais, pour les profils dont la langue est 'en' (profiles.lang, schema_v40)
+const TEXTS_EN: Record<Key, Msg> = {
+  weighin:   { tag: "weighin", url: "progress.html", title: "⚖️ Weigh-in", body: "Remember to log your weight." },
+  breakfast: { tag: "meal", url: "calories.html?add=1", title: "🌅 Your breakfast", body: "Remember to log what you ate this morning." },
+  lunch:     { tag: "meal", url: "calories.html?add=1", title: "☀️ Your lunch", body: "You haven't logged your lunch yet." },
+  dinner:    { tag: "meal", url: "calories.html?add=1", title: "🌙 Your dinner", body: "Remember to log your evening meal." },
+  water:     { tag: "water", url: "index.html", title: "💧 Time to drink", body: "You're behind on today's water goal." },
+  workout:   { tag: "workout", url: "sport.html", title: "🏋️ Workout planned today", body: "Your workout is waiting for you." },
+  weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Your week in 30 seconds", body: "Your weekly summary is ready." },
+};
+const TEST_TEXT = {
+  fr: "Les notifications fonctionnent sur cet appareil ✅",
+  en: "Notifications are working on this device ✅",
+};
+// Langue du profil : anglais seulement si 'en', sinon français
+const langOf = (p: { lang?: string | null } | null | undefined): "fr" | "en" => (p?.lang === "en" ? "en" : "fr");
+
 // ---------- rappels planifiés ----------
 async function runCron() {
   const now = new Date();
@@ -134,7 +151,7 @@ async function runCron() {
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
 
   const { data: profileRows } = await admin.from("profiles")
-    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, health_consent_at")
+    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, health_consent_at, lang")
     .in("id", [...byUser.keys()]);
 
   // Qui a un rappel possible à cette heure-ci ?
@@ -222,7 +239,7 @@ async function runCron() {
       const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code: k, day: today });
       if (error) continue;
       if (k !== "weekly") sentToday.set(uid, (sentToday.get(uid) || 0) + 1);
-      total += await sendTo(byUser.get(uid) || [], TEXTS[k]);
+      total += await sendTo(byUser.get(uid) || [], (langOf(p) === "en" ? TEXTS_EN : TEXTS)[k]);
     }
   }
   return { hour, sent: total };
@@ -248,8 +265,9 @@ Deno.serve(async (req) => {
       if (!user) return json({ error: "Non connecté" }, 401);
       await ensureKeys();
       const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").eq("user_id", user.id);
+      const { data: prof } = await admin.from("profiles").select("lang").eq("id", user.id).maybeSingle();
       const sent = await sendTo((subs || []) as Sub[], {
-        title: "Calosport", body: "Les notifications fonctionnent sur cet appareil ✅", url: "settings.html", tag: "test",
+        title: "Calosport", body: TEST_TEXT[langOf(prof)], url: "settings.html", tag: "test",
       });
       return json({ sent });
     }

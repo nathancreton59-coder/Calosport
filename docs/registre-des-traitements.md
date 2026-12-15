@@ -50,7 +50,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Fournir le service : calcul des objectifs (recalculés automatiquement à chaque pesée et recalés au plus toutes les 2 semaines d'après les repas et pesées : ±300 kcal max, l'utilisateur est prévenu et peut refaire le calcul dans Objectifs), journal des repas, de l'eau, des compléments, séances de sport, pesées, mensurations, photos, sommeil, statistiques et bilans |
 | **Base légale** | Consentement explicite (art. 9-2-a RGPD), recueilli séparément sur l'écran d'accord avant tout usage ; retirable dans Réglages → Confidentialité |
 | **Personnes concernées** | Utilisateurs ayant donné leur accord |
-| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments (dont unité de portion facultative, ex. « 1 tranche = 35 g »), recettes (dont recettes personnelles : ingrédients, nombre de parts, temps, étapes), plan de repas de la semaine et liste de courses (table `meal_plans` : recettes choisies par repas, nombre de parts, articles et cases cochées ; copie sur l'appareil pour l'utiliser au magasin), eau, compléments ; séances, exercices, séries, charges, durée et distance du cardio, ressenti (RPE), note libre de séance (privée, non visible des amis) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
+| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments (dont unité de portion facultative, ex. « 1 tranche = 35 g »), recettes (dont recettes personnelles : ingrédients, nombre de parts, temps, étapes, et version anglaise facultative du nom et des étapes saisie par l'utilisateur), plan de repas de la semaine et liste de courses (table `meal_plans` : recettes choisies par repas, nombre de parts, articles et cases cochées ; copie sur l'appareil pour l'utiliser au magasin), eau, compléments ; séances, exercices, séries, charges, durée et distance du cardio, ressenti (RPE), note libre de séance (privée, non visible des amis) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
 | **Catégorie particulière** | **Oui : données de santé** |
 | **Destinataires** | L'utilisateur seul ; l'éditeur (accès technique, engagement de ne pas consulter sans nécessité) ; Supabase (sous-traitant) |
 | **Transferts hors UE** | Non (voir traitement n° 1) |
@@ -88,6 +88,11 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > Version anglaise (chantier 11, déc. 2026) : **aucune nouvelle donnée collectée**. La langue choisie est gardée sur
 > l'appareil seulement (localStorage `calosport-lang`), comme le thème ; sans choix, l'appli suit la langue du navigateur.
 > Les textes légaux anglais sont une traduction pour information, la version française fait foi.
+>
+> Notifications en anglais (déc. 2026, `schema_v40`) : la langue de l'appli (`fr` ou `en`) est aussi recopiée dans le
+> profil (`profiles.lang`, `fr` par défaut) pour que les rappels envoyés par le serveur soient écrits dans cette langue.
+> Donnée de **préférence** (pas une donnée de santé), base légale : exécution du service ; conservée avec le profil et
+> effacée avec le compte ; sur l'appareil, un repère `calosport-lang-synced` évite de la renvoyer à chaque page.
 
 ## Traitement n° 5 — Scan de codes-barres
 
