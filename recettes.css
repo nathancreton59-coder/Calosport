@@ -258,3 +258,54 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
 .rf-total:empty{ display:none; }
 .rec-msg.err{ color: var(--flame); margin:10px 0 4px; }
 #rf-save{ width:100%; margin-top:6px; }
+
+/* ---------- onglets Recettes / Ma semaine / Courses (chantier 7) ---------- */
+[hidden]{ display:none !important; }
+.rec-tabs{ display:flex; gap:6px; background: var(--surface); border:1px solid var(--line); border-radius:999px; padding:4px; margin-bottom:22px; }
+.rec-tab{ flex:1; min-width:0; border:none; background:none; color: var(--text-muted); border-radius:999px; padding:10px 8px;
+  font:700 13.5px 'Work Sans'; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rec-tab[aria-selected="true"]{ background: var(--lime); color: var(--on-accent); }
+.rec-shop-btn{ border:1px solid var(--line); border-radius:999px; padding:12px; background: var(--surface); color: var(--text); font:600 14px 'Work Sans'; cursor:pointer; }
+.rec-create-btn.alt{ background: var(--surface); color: var(--text); border:1px solid var(--line); }
+
+/* plan de la semaine */
+.mp-intro{ font-size:13.5px; color: var(--text-muted); margin-bottom:16px; line-height:1.45; }
+.mp-intro b{ color: var(--text); }
+.mp-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin-bottom:6px; }
+.mp-bar .rec-create-btn{ margin:0 0 8px; }
+.mp-veg{ display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; min-height:44px; margin-bottom:8px; cursor:pointer; }
+.mp-veg input{ width:20px; height:20px; accent-color: var(--lime); }
+.mp-days{ display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
+.mp-day{ background: var(--surface); border:1px solid var(--line); border-radius:18px; padding:12px 14px; min-width:0; }
+.mp-day-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; font-size:14px; }
+.mp-day-head span{ font-size:12.5px; color: var(--text-muted); white-space:nowrap; }
+.mp-day-head span.warn{ color: var(--flame); }
+.mp-meal{ display:grid; grid-template-columns: minmax(0,1fr) auto; gap:2px 8px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+.mp-slot{ grid-column:1 / -1; font-size:11.5px; font-weight:700; color: var(--text-muted); text-transform:uppercase; letter-spacing:.03em; }
+.mp-meal.empty .mp-slot{ grid-column:1; }
+.mp-recipe{ min-width:0; font-size:14px; font-weight:600; text-align:left; overflow-wrap:anywhere; padding:4px 0; }
+.mp-recipe small{ display:block; font-size:12px; font-weight:500; color: var(--text-muted); margin-top:2px; }
+.mp-actions{ display:flex; gap:4px; }
+.mp-mini{ border:1px solid var(--line); background: var(--bg); color: var(--text); border-radius:999px; padding:8px 12px; font:600 12.5px 'Work Sans'; cursor:pointer; white-space:nowrap; }
+.mp-mini.danger{ color: var(--flame); }
+.mp-note{ font-size:12.5px; color: var(--text-muted); margin-top:14px; }
+
+/* liste de courses */
+.sh-add{ display:flex; gap:8px; align-items:flex-start; }
+.sh-add .search-input{ flex:1; min-width:0; margin-bottom:12px; font-size:16px; }
+.sh-add .rec-create-btn{ margin:0; padding:13px 18px; }
+.sh-tools{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.sh-list{ max-width:640px; }
+.sh-rayon{ font-weight:700; font-size:14px; margin:16px 2px 6px; }
+.sh-item{ display:flex; align-items:center; gap:6px; background: var(--surface); border:1px solid var(--line); border-radius:14px; margin-bottom:6px; padding-right:4px; }
+.sh-check{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; padding:10px 12px; min-height:48px; cursor:pointer; }
+.sh-check input{ width:22px; height:22px; flex:none; accent-color: var(--lime); }
+.sh-name{ flex:1; min-width:0; font-size:14.5px; font-weight:600; overflow-wrap:anywhere; }
+.sh-qty{ font-size:13px; color: var(--text-muted); white-space:nowrap; }
+.sh-item.done .sh-name, .sh-item.done .sh-qty{ text-decoration: line-through; opacity:.55; }
+.sh-remove{ width:40px; height:40px; flex:none; border-radius:10px; color: var(--text-muted); display:grid; place-items:center; }
+
+@media (max-width: 600px){
+  .mp-days{ grid-template-columns: minmax(0,1fr); }
+  .rec-tab{ font-size:12.5px; padding:10px 4px; }
+}
