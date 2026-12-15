@@ -11,7 +11,8 @@
      on suit la langue du navigateur (anglais si elle est anglaise, sinon
      français).
    - Dictionnaire : i18nAdd({ "Texte français": "English text" }).
-     Avec des trous : i18nAdd({ "{n} kcal restantes": "{n} kcal left" }).
+     Avec des trous : i18nAdd({ "{n} kcal restantes": "{n} kcal left" }) ;
+     {n} {a} {b} {c} {g} {h} {r} {s} = nombre, autre nom ({x}, {e}…) = texte libre.
    - Dans le JS : t("Texte français", { n: 3 }) renvoie la bonne langue.
    - Ne pas traduire un élément : attribut translate="no" ou classe notranslate.
    ===================================================================== */
@@ -50,7 +51,11 @@
       if (!k || en == null) continue;
       if (/\{\w+\}/.test(k)) {
         var names = [];
-        var src = escRe(k).replace(/\\\{(\w+)\\\}/g, function (_, n) { names.push(n); return "([\\s\\S]+?)"; });
+        /* {n} {a} {b} {c} {g} {h} {r} {s} = un nombre ; les autres noms ({x}, {e}, {u}…) = n'importe quel texte */
+        var src = escRe(k).replace(/\\\{(\w+)\\\}/g, function (_, n) {
+          names.push(n);
+          return /^[abcghnrs]$/.test(n) ? "([−+\\-]?\\d[\\d\\s.,]*)" : "([\\s\\S]+?)";
+        });
         PATTERNS.push({ re: new RegExp("^" + src + "$"), names: names, en: en });
         TPL[k] = en;
       } else {
