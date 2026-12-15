@@ -5,7 +5,7 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "1er décembre 2026";
+const LEGAL_EN_FOR = "15 décembre 2026";
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
@@ -52,7 +52,8 @@ const LEGAL_POLICY_HTML_EN = `
   </ul>
 
   <h4>6. What is stored on your device</h4>
-  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language) and, so that the app opens even without a network, a copy of the site's pages (never your data).</p>
+  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language) and, so that the app opens even without a network, a copy of the site's pages.</p>
+  <p><b>Offline mode</b>: so that you can use Calosport without a network (for example at the gym), your browser also keeps on your device a copy of the latest data you viewed (meals, workouts, weigh-ins…) as well as the meals, workouts, weigh-ins and glasses of water logged without a network, until they can be sent once the connection is back. This copy stays on your device, is not shared with anyone and is erased when you log out (Calosport warns you if some entries have not been sent yet) or when another account logs in on the same device.</p>
 
   <h4>7. How long it is kept</h4>
   <p>Your data is kept as long as your account exists. When you delete your account, it is permanently erased, photos included. An account inactive for two years may be deleted by the publisher.</p>
