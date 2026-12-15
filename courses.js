@@ -9,7 +9,7 @@ const PLAN_SLOTS = [
   ["collation", "🍎 Collation", 0.10, ["collation", "dessert"], 0.5, 2],
   ["diner", "🌙 Dîner", 0.30, ["plat"], 0.5, 3],
 ];
-const JOURS = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
+const JOURS = window.i18nLang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
 
 // Rayons du magasin (ordre d'affichage) et rayon de chaque ingrédient des recettes Calosport
 const RAYONS = ["🥦 Fruits et légumes", "🥩 Viandes, poissons, œufs", "🧀 Crèmerie", "🍞 Pain et céréales", "🥫 Épicerie", "🥤 Boissons", "📝 Autres"];
@@ -224,18 +224,18 @@ async function clearShopping(){
 }
 
 function shoppingText(){
-  const lines = ["🛒 Ma liste de courses (Calosport)"];
+  const lines = [t("🛒 Ma liste de courses (Calosport)")];
   RAYONS.forEach(r => {
     const its = MP.shopping.filter(x => x.r === r && !x.c);
     if (!its.length) return;
-    lines.push("", r);
+    lines.push("", t(r));
     its.forEach(x => lines.push(`- ${x.n}${x.g != null ? " : " + fmtQty(x) : ""}`));
   });
   return lines.join("\n");
 }
 async function shareShopping(){
   const text = shoppingText();
-  if (navigator.share){ try { await navigator.share({ title: "Liste de courses", text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  if (navigator.share){ try { await navigator.share({ title: t("Liste de courses"), text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text); appAlert("Liste copiée : colle-la dans un message ou une note."); }
   catch (e) { appAlert(text); }
 }
