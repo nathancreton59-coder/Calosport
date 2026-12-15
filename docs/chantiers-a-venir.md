@@ -39,7 +39,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 ## 6. Défis entre amis
 - Dans `social.html` : créer un défi (séances, jours notés, eau…), inviter des amis, classement, fin avec gagnant. Nouvelles tables + RLS stricte (seul le score est visible des amis), nettoyage dans `delete_user`, registre RGPD.
 
-## 7. Liste de courses et plan de repas de la semaine
+## 7. Liste de courses et plan de repas de la semaine — EN LIGNE le 15 déc. (schema_v38 exécutée : table `meal_plans`)
 - Liste de courses depuis les recettes (`recettes-data.js` + « Mes recettes » en base), ingrédients additionnés, cases à cocher, partage.
 - Plan de 7 jours ajusté aux objectifs (`profiles`, `nutrition-calc.js`), « changer ce repas », bouton liste de courses. Candidat Calosport+ plus tard.
 
