@@ -1059,4 +1059,20 @@ i18nAdd({
   "Aucune donnée musculaire": "No muscle data",
   "Termine des séances avec des poids pour voir ce graphique.": "Finish workouts with weights to see this chart.",
   "Jambes / Dos": "Legs / Back",
+
+  /* ---------- Calendrier (calendar.html) ---------- */
+  "Vue mensuelle de tes séances planifiées et terminées.": "Monthly view of your planned and finished workouts.",
+  "Mois précédent": "Previous month", "Mois suivant": "Next month",
+  "terminées": "done", "planifiées": "planned",
+  "Séance terminée": "Workout done", "Séance planifiée": "Workout planned",
+  "Terminée": "Done", "Planifiée": "Planned",
+  "+{n} autre": "+{n} more", "+{n} autres": "+{n} more",
+  "{n} séance": "{n} workout", "{n} séances": "{n} workouts",
+  "Aucune séance ce jour-là": "No workout that day",
+  "Rien de prévu. Ajoute une séance ci-dessous.": "Nothing planned. Add a workout below.",
+  "+ Ajouter une séance ce jour-là": "+ Add a workout on that day",
+  "Supprimer cette séance et tout ce qu'elle contient ?": "Delete this workout and everything in it?",
+  "Push day, Course à pied…": "Push day, Running…",
+  "Type (optionnel)": "Type (optional)",
+  "Musculation, Cardio…": "Weight training, Cardio…",
 });

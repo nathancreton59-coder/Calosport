@@ -144,7 +144,7 @@
     </div>
 
     <div class="cal-card">
-      <div class="cal-weekdays">
+      <div class="cal-weekdays notranslate" id="cal-weekdays">
         <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
@@ -206,7 +206,11 @@
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <script>
-  const MONTH_NAMES = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  // Jours de la semaine en anglais (« Mar » ne passe pas par le dictionnaire : c'est aussi un mois en anglais)
+  if (window.i18nLang === "en") document.getElementById("cal-weekdays").innerHTML = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => `<div>${d}</div>`).join("");
+  const MONTH_NAMES = window.i18nLang === "en"
+    ? ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    : ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   let viewYear, viewMonth; // viewMonth: 0-11
   let monthWorkouts = [];
   let selectedDateStr = null;
