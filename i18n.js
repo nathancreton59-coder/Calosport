@@ -81,6 +81,8 @@
       var vars = {};
       for (var j = 0; j < p.names.length; j++) {
         var part = m[j + 1], sub = EXACT[norm(part)];
+        /* Trou de texte libre ({x}) : on traduit aussi un morceau qui suit un modèle (« Fer 3 ») */
+        if (sub == null && !/^[abcghnrs]$/.test(p.names[j]) && norm(part) !== k) sub = tr(part);
         vars[p.names[j]] = sub != null ? sub : part;
       }
       return fill(p.en, vars);

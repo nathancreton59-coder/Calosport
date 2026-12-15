@@ -188,7 +188,7 @@
         <div class="heatmap-inner">
           <div class="heatmap-months" id="heatmap-months"></div>
           <div class="heatmap-body">
-            <div class="heatmap-daylabels">
+            <div class="heatmap-daylabels notranslate" id="heatmap-daylabels">
               <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
             </div>
             <div id="heatmap-weeks" style="display:flex; gap:3px;"></div>
@@ -1037,7 +1037,8 @@
 
   // ---------- volume par muscle dans le temps ----------
   let muscleHistoryData = {}; // muscle -> [{label, value}] (volume mensuel, en kg)
-  const MONTH_SHORT = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  const MONTH_SHORT = window.i18nLang === "en" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    : ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 
   async function loadMuscleProgress(){
     const { data: workouts } = await supabaseClient
@@ -1241,6 +1242,8 @@
     document.getElementById("heatmap-year").textContent = String(year);
 
     const yearWorkouts = COMPLETED_WORKOUTS.filter(w => w.date.startsWith(String(year)));
+    // Jours en anglais (« Mar » ne passe pas par le dictionnaire : c'est aussi « Mar » = mars en anglais)
+    if (window.i18nLang === "en") document.getElementById("heatmap-daylabels").innerHTML = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => `<div>${d}</div>`).join("");
     document.getElementById("heatmap-count").textContent = `${yearWorkouts.length} entraînement${yearWorkouts.length > 1 ? "s" : ""}`;
 
     const volumeByDate = {};
@@ -1569,7 +1572,7 @@
     ctx.fillText(new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), 80, 166);
 
     ctx.fillStyle = themeColor("text"); ctx.font = "700 76px Fraunces, sans-serif";
-    ctx.fillText("Ma progression", 80, 300);
+    ctx.fillText(t("Ma progression"), 80, 300);
 
     // Niveau
     canvasRoundRect(ctx, 80, 350, 920, 170, 36); ctx.fillStyle = themeColor("surface"); ctx.fill();
@@ -1577,17 +1580,18 @@
     ctx.fillStyle = themeColor("bg"); ctx.font = "800 44px Fraunces, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(String(badgeStats.level || "—"), 165, 452);
     ctx.textAlign = "left"; ctx.fillStyle = themeColor("text-muted"); ctx.font = "600 26px 'Work Sans', sans-serif";
-    ctx.fillText("Niveau", 252, 420);
+    ctx.fillText(t("Niveau"), 252, 420);
     ctx.fillStyle = themeColor("text"); ctx.font = "700 42px Fraunces, sans-serif";
-    ctx.fillText((currentLevelInfo && currentLevelInfo.name) || "—", 252, 474);
+    const lvlName = (currentLevelInfo && currentLevelInfo.name) || "—";
+    ctx.fillText((window.i18nTr && window.i18nTr(lvlName)) || lvlName, 252, 474);
 
     // 4 statistiques
     const tonnes = badgeStats.volume / 1000;
     const tiles = [
-      [badgeStats.workouts.toLocaleString("fr-FR"), "séances terminées", themeColor("volt")],
-      [(tonnes >= 100 ? Math.round(tonnes) : Math.round(tonnes * 10) / 10).toLocaleString("fr-FR") + " t", "soulevées au total", themeColor("lime")],
-      [badgeStats.bestStreak + " j", "meilleure série", themeColor("flame")],
-      [badgeStats.records.toLocaleString("fr-FR"), "records battus", themeColor("grape")],
+      [badgeStats.workouts.toLocaleString("fr-FR"), t("séances terminées"), themeColor("volt")],
+      [(tonnes >= 100 ? Math.round(tonnes) : Math.round(tonnes * 10) / 10).toLocaleString("fr-FR") + " t", t("soulevées au total"), themeColor("lime")],
+      [badgeStats.bestStreak + " j", t("meilleure série"), themeColor("flame")],
+      [badgeStats.records.toLocaleString("fr-FR"), t("records battus"), themeColor("grape")],
     ];
     tiles.forEach((t, i) => {
       const x = 80 + (i % 2) * 470, y = 560 + Math.floor(i / 2) * 250;
@@ -1600,19 +1604,19 @@
     const unlocked = badgeResults.filter(b => b.unlocked);
     canvasRoundRect(ctx, 80, 1070, 920, 170, 36); ctx.fillStyle = themeColor("surface"); ctx.fill();
     ctx.fillStyle = themeColor("text"); ctx.font = "700 34px 'Work Sans', sans-serif";
-    ctx.fillText(`${unlocked.length} / ${badgeResults.length} succès débloqués`, 120, 1130);
+    ctx.fillText(t("{a} / {b} succès débloqués", { a: unlocked.length, b: badgeResults.length }), 120, 1130);
     ctx.font = "52px sans-serif";
     unlocked.slice(-10).forEach((b, i) => ctx.fillText(b.icon, 120 + i * 84, 1205));
 
     ctx.fillStyle = themeColor("text-muted"); ctx.font = "500 26px 'Work Sans', sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("Suivi calories & sport — Calosport", W / 2, 1300);
+    ctx.fillText(t("Suivi calories & sport — Calosport"), W / 2, 1300);
     ctx.textAlign = "left";
 
     canvas.toBlob(async blob => {
       if (!blob){ alert("Impossible de créer l'image sur cet appareil."); return; }
       const file = new File([blob], "calosport-progression.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })){
-        try { await navigator.share({ files: [file], title: "Ma progression Calosport" }); return; }
+        try { await navigator.share({ files: [file], title: t("Ma progression Calosport") }); return; }
         catch (e) { if (e && e.name === "AbortError") return; }
       }
       // Pas de partage natif (ordinateur) : on télécharge l'image
