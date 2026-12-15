@@ -18,7 +18,7 @@ const LEGAL_POLICY_HTML = `
     <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments.</li>
     <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris.</li>
     <li><b>Progression</b> : pesées, mensurations, photos de progression, sommeil, points d'expérience et succès.</li>
-    <li><b>Social</b> : liste d'amis, réactions et commentaires.</li>
+    <li><b>Social</b> : liste d'amis, réactions et commentaires, défis entre amis (nom du défi, type, dates, participants).</li>
   </ul>
   <p>Calosport n'enregistre que ce que tu saisis toi-même. Il n'y a ni publicité, ni traceur publicitaire, ni mesure d'audience, et tes données ne sont ni vendues ni cédées.</p>
 
@@ -28,7 +28,7 @@ const LEGAL_POLICY_HTML = `
   <h4>4. Pourquoi ces données sont utilisées</h4>
   <ul>
     <li>Te fournir le service : calcul de tes objectifs, suivi, historique, statistiques, rappels dans l'application et, si tu les actives, notifications sur ton appareil (base : exécution du service que tu as demandé ; pour les données de santé : ton accord explicite).</li>
-    <li>Faire fonctionner les fonctions sociales, si tu ajoutes des amis.</li>
+    <li>Faire fonctionner les fonctions sociales, si tu ajoutes des amis (dont les défis entre amis et leur classement).</li>
     <li>Assurer la sécurité et le bon fonctionnement de l'application.</li>
   </ul>
   <p>Aucune décision automatisée produisant un effet juridique n'est prise à partir de tes données. Les suggestions (objectif calorique, charge conseillée) sont de simples calculs indicatifs.</p>
@@ -37,6 +37,7 @@ const LEGAL_POLICY_HTML = `
   <ul>
     <li><b>Toi seul</b>, pour tes repas, ton poids, tes mensurations, ton sommeil et tes photos.</li>
     <li><b>Les autres utilisateurs</b> qui recherchent ton pseudo voient ton pseudo et ton prénom. <b>Tes amis</b> voient en plus tes séances terminées (exercices, volume, durée, calories brûlées, records), ton niveau et tes points.</li>
+    <li><b>Les participants d'un défi</b> que tu as accepté voient ton prénom ou ton pseudo et ton <b>score</b> sur la durée du défi : nombre de séances terminées, nombre de jours où tu as noté au moins un repas, litres d'eau bus ou points gagnés, selon le type de défi. Seul ce nombre est partagé, jamais le détail de tes repas ou de tes séances. Tant que tu n'as pas accepté une invitation, personne ne voit ton score.</li>
     <li><b>L'éditeur</b> a un accès technique à la base de données pour la maintenance. Il s'engage à ne pas consulter tes données sans nécessité.</li>
     <li><b>Supabase</b>, le prestataire qui héberge la base de données et les photos, sur des serveurs situés dans l'Union européenne (Irlande). Supabase est une société américaine qui agit comme sous-traitant.</li>
     <li><b>L'hébergeur du site</b> reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
@@ -96,6 +97,7 @@ const LEGAL_TERMS_HTML = `
 
   <h4>5. Fonctions sociales</h4>
   <p>Si tu choisis un pseudo, les autres utilisateurs peuvent te trouver en le recherchant et voient alors ton pseudo et ton nom. Quand tu acceptes une demande d'ami, cette personne voit tes séances terminées (exercices, volume, durée, calories brûlées, records), ton niveau et tes points, et peut y réagir ou les commenter. Tes repas, ton poids, tes mensurations, ton sommeil et tes photos ne sont jamais visibles par les autres. Tu peux retirer un ami à tout moment.</p>
+  <p><b>Défis entre amis</b> : tu peux lancer un défi à tes amis (par exemple le plus de séances sur une semaine) ou accepter celui d'un ami. Les participants qui ont accepté voient le score de chacun (un simple nombre : séances, jours avec repas notés, litres d'eau ou points), jamais le détail. Tu peux refuser une invitation ou quitter un défi à tout moment ; celui qui a créé le défi peut le supprimer. Si tu supprimes ton compte, ta participation et les défis que tu as créés sont effacés.</p>
 
   <h4>6. Tes contenus</h4>
   <p>Les données que tu saisis et les photos que tu ajoutes restent les tiennes. Tu autorises seulement l'éditeur à les stocker et à les afficher dans l'application pour te fournir le service. L'éditeur peut supprimer un contenu qui ne respecte pas ces conditions.</p>
