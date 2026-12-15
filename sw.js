@@ -2,18 +2,46 @@
 //
 // Cache : « réseau d'abord ». On charge toujours la version en ligne (les mises à jour
 // arrivent donc tout de suite) ; la copie en cache ne sert que si le réseau est coupé.
-// Seuls les fichiers du site sont mis en cache, jamais les appels à Supabase ni à Open Food Facts.
+// Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
+// (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
 
-const CACHE = "calosport-v9";
-const SHELL = [
-  "index.html", "calories.html", "sport.html", "progress.html", "objectifs.html", "calendar.html",
-  "library.html", "social.html", "monthly-report.html", "settings.html", "login.html",
-  "config.js", "auth-guard.js", "pwa.js", "nutrition-calc.js", "legal-texts.js",
-  "vendor/supabase.js", "vendor/fonts.css", "calosport-icon-192.png", "manifest.webmanifest",
+const CACHE = "calosport-v10-hl";
+// Pages ouvrables sans réseau (mode hors ligne à la salle). À l'installation, chaque page est lue et
+// tous les fichiers du site qu'elle charge (scripts, styles, polices, images) sont aussi mis en cache :
+// un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
+const PAGES = [
+  "index.html", "calories.html", "sport.html", "recettes.html", "progress.html", "objectifs.html", "calendar.html",
+  "library.html", "social.html", "monthly-report.html", "settings.html", "login.html", "consent.html",
+  "onboarding.html", "legal.html",
 ];
+const SHELL = [
+  "./", ...PAGES, "offline.js", "config.js", "auth-guard.js", "pwa.js", "nutrition-calc.js", "legal-texts.js",
+  "vendor/supabase.js", "vendor/fonts.css", "calosport-icon-192.png", "calosport-badge-96.png", "manifest.webmanifest",
+];
+const NAV_TIMEOUT_MS = 6000; // réseau trop lent à la salle : on affiche la copie au bout de 6 s
+
+async function precache(){
+  const c = await caches.open(CACHE);
+  await Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {})));
+  // Fichiers chargés par chaque page (même nom, avec ?v= : la recherche ignore ce paramètre)
+  const assets = new Set();
+  for (const p of PAGES){
+    try {
+      const res = await c.match(p);
+      if (!res) continue;
+      const html = await res.text();
+      for (const m of html.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|png|svg|webmanifest)(?:\?[^"]*)?)"/g)) assets.add(m[1]);
+    } catch (e) {}
+  }
+  try {
+    const fres = await c.match("vendor/fonts.css");
+    if (fres) for (const m of (await fres.text()).matchAll(/url\(([^)]+\.woff2)\)/g)) assets.add("vendor/" + m[1].replace(/^["']|["']$/g, ""));
+  } catch (e) {}
+  await Promise.all([...assets].map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {})));
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
+  event.waitUntil(precache().catch(() => {}));
   self.skipWaiting();
 });
 
@@ -25,22 +53,39 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function fromCache(req){
+  const c = await caches.open(CACHE);
+  return (await c.match(req, { ignoreSearch: true }))
+    || (req.mode === "navigate" ? (await c.match("index.html")) : undefined)
+    || Response.error();
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   // cache: "no-cache" : on redemande toujours au site si le fichier a changé (sinon le navigateur
   // peut servir une ancienne feuille de style avec une nouvelle page)
-  const fresh = req.mode === "navigate"
+  const fresh = (req.mode === "navigate"
     ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-    : fetch(req, { cache: "no-cache" });
-  event.respondWith(
-    fresh
-      .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
-  );
+    : fetch(req, { cache: "no-cache" })
+  ).then((res) => {
+    if (res.ok){ const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return res;
+  });
+  if (req.mode !== "navigate"){
+    event.respondWith(fresh.catch(() => fromCache(req)));
+    return;
+  }
+  // Page : réseau d'abord, mais copie au bout de NAV_TIMEOUT_MS si le réseau traîne
+  event.respondWith(new Promise((resolve) => {
+    let done = false;
+    const timer = setTimeout(async () => {
+      const c = await caches.match(req, { ignoreSearch: true });
+      if (c && !done){ done = true; resolve(c); }
+    }, NAV_TIMEOUT_MS);
+    fresh.then((res) => { if (!done){ done = true; clearTimeout(timer); resolve(res); } })
+      .catch(async () => { clearTimeout(timer); if (!done){ done = true; resolve(await fromCache(req)); } });
+  }));
 });
 
 // ---------- notifications ----------

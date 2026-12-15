@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Bibliothèques — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215c6">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215c6">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215c6">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215c6b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215c6b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215c6b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215c6"></script>
-<script src="i18n-en.js?v=20261215c6"></script>
-<link rel="stylesheet" href="library.css?v=20261215c6">
+<script src="i18n.js?v=20261215c6b"></script>
+<script src="i18n-en.js?v=20261215c6b"></script>
+<link rel="stylesheet" href="library.css?v=20261215c6b">
 </head>
 <body>
 
@@ -131,9 +131,10 @@
   </div>
 </div>
 
-<script src="config.js?v=20261215c6"></script>
-<script src="pwa.js?v=20261215c6"></script>
-<script src="auth-guard.js?v=20261215c6"></script>
+<script src="offline.js?v=20261215c6b"></script>
+<script src="config.js?v=20261215c6b"></script>
+<script src="pwa.js?v=20261215c6b"></script>
+<script src="auth-guard.js?v=20261215c6b"></script>
 <script>
 // Protège un texte saisi par l'utilisateur avant de l'insérer dans du HTML ou un attribut
 // (sinon un guillemet coupe le nom dans le champ de modification).
@@ -179,7 +180,7 @@ function escAttr(str){
         row.innerHTML = `
           <div class="lib-main">
             <div class="lib-name">${escAttr(item.name)}</div>
-            <div class="lib-detail">${Math.round(kcalToDisplayEnergy(item.calories_per_100g))} ${energyUnitLabel()} · ${item.protein_per_100g}g P · ${item.carbs_per_100g}g G · ${item.fat_per_100g}g L (/100g)${item.barcode ? " · scanné" : ""}</div>
+            <div class="lib-detail">${Math.round(kcalToDisplayEnergy(item.calories_per_100g))} ${energyUnitLabel()} · ${item.protein_per_100g}g P · ${item.carbs_per_100g}g G · ${item.fat_per_100g}g L (/100g)${item.unit_g > 0 && item.unit_label ? ` · 1 ${escAttr(item.unit_label)} = ${String(Math.round(item.unit_g * 10) / 10).replace(".", ",")} g` : ""}${item.barcode ? " · scanné" : ""}</div>
           </div>
           <div class="lib-actions">
             <button class="lib-btn edit" onclick="startEditFood('${item.id}')" title="Modifier">
@@ -218,6 +219,8 @@ function escAttr(str){
         <input class="num-input" id="ef-protein-${id}" type="number" step="0.1" value="${item.protein_per_100g}" title="Protéines/100g">
         <input class="num-input" id="ef-carbs-${id}" type="number" step="0.1" value="${item.carbs_per_100g}" title="Glucides/100g">
         <input class="num-input" id="ef-fat-${id}" type="number" step="0.1" value="${item.fat_per_100g}" title="Lipides/100g">
+        <input class="name-input" id="ef-unit-label-${id}" maxlength="40" value="${escAttr(item.unit_label || "")}" placeholder="Unité (ex. tranche)" title="Unité (facultatif)" aria-label="Unité (facultatif)">
+        <input class="num-input" id="ef-unit-g-${id}" type="number" step="any" min="0" value="${item.unit_g || ""}" placeholder="g" title="Poids d'une unité (g)" aria-label="Poids d'une unité en grammes">
       </div>
       <div class="lib-actions">
         <button class="lib-btn edit" onclick="saveEditFood('${id}')" title="Enregistrer">
@@ -237,6 +240,11 @@ function escAttr(str){
       carbs_per_100g: parseFloat(document.getElementById(`ef-carbs-${id}`).value) || 0,
       fat_per_100g: parseFloat(document.getElementById(`ef-fat-${id}`).value) || 0,
     };
+    const unitLabel = document.getElementById(`ef-unit-label-${id}`).value.trim().slice(0, 40);
+    const unitG = parseFloat(document.getElementById(`ef-unit-g-${id}`).value);
+    if (unitLabel && unitG > 0 && unitG <= 5000){ payload.unit_label = unitLabel; payload.unit_g = unitG; }
+    else if (!unitLabel && !(unitG > 0)){ payload.unit_label = null; payload.unit_g = null; }
+    else { await appAlert("Pour l'unité, indique son nom et son poids en grammes (ou laisse les deux vides)."); return; }
     const { error } = await supabaseClient.from("food_library").update(payload).eq("id", id);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadLibraries();

@@ -97,9 +97,20 @@ supabaseClient.auth.onAuthStateChange((event) => {
 });
 
 async function logout() {
+  // Enregistrements faits hors ligne pas encore envoyés : on prévient avant de les perdre
+  try {
+    const pending = window.offlinePendingCount ? await window.offlinePendingCount() : 0;
+    if (pending){
+      if (navigator.onLine !== false && window.offlineFlush) await window.offlineFlush();
+      const left = await window.offlinePendingCount();
+      if (left && !(await appConfirm(`${left} enregistrement(s) fait(s) hors ligne ne sont pas encore envoyés. Si tu te déconnectes maintenant, ils seront perdus.`, { ok: "Me déconnecter quand même", danger: true }))) return;
+    }
+  } catch (e) {}
   // Cet appareil ne doit plus recevoir les rappels du compte qui se déconnecte
   try { if (typeof pushDisable === "function") await pushDisable(); } catch (e) {}
   await supabaseClient.auth.signOut();
+  // File d'attente et copies locales des données effacées de l'appareil
+  try { if (window.offlineClearAll) await window.offlineClearAll(); } catch (e) {}
   window.location.href = "login.html";
 }
 

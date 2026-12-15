@@ -1,0 +1,471 @@
+// Calosport — mode hors ligne (chantier 9).
+//
+// Chargé AVANT config.js : config.js passe offlineFetch à Supabase (global.fetch) puis appelle offlineInstall(client).
+//
+// 1. Lectures (GET/HEAD vers /rest/v1/) : « réseau d'abord ». Chaque réponse est copiée dans IndexedDB
+//    (base « calosport-offline », sur l'appareil seulement) ; sans réseau, on renvoie la dernière copie.
+// 2. Écritures (POST/PATCH/DELETE) sur les tables de séance et de repas (QUEUE_TABLES) : sans réseau, la demande
+//    est rangée dans une file d'attente et une réponse « réussie » est rendue tout de suite à la page.
+//    Chaque nouvelle ligne reçoit son identifiant (uuid) AVANT l'envoi : renvoyée deux fois, elle n'est créée
+//    qu'une fois (Prefer: resolution=ignore-duplicates). Pas de doublon même si le réseau coupe au mauvais moment.
+// 3. Au retour du réseau (événement « online », chargement de page, toutes les 30 s), la file est envoyée dans l'ordre.
+// 4. Session expirée hors ligne : on garde la session enregistrée (pas de renvoi vers la connexion) ; elle est
+//    renouvelée au retour du réseau. Si elle est vraiment refusée, le bandeau propose de se reconnecter.
+// 5. Déconnexion (offlineClearAll) : file et copies effacées. Autre compte sur le même appareil : idem.
+
+(function(){
+  const DB_NAME = "calosport-offline";
+  const QUEUE_TABLES = ["meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs"];
+  // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
+  // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
+  const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
+  const QUEUE_RPC = ["award_xp"]; // sans effet si rejoué (une seule fois par clé)
+  const MAX_READS = 400;          // nombre de réponses gardées
+  const SLOW_MS = 8000;           // réseau trop lent : on sert la copie (le réseau continue de la mettre à jour)
+  const realFetch = window.fetch.bind(window);
+  const tr = (s, v) => (typeof window.t === "function" ? window.t(s, v) : s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : "")));
+
+  let client = null, origGetSession = null;
+  let flushing = null, authBlocked = false, failedCount = 0, lastSentCount = 0;
+
+  // ---------- IndexedDB ----------
+  let dbp = null;
+  function db(){
+    if (dbp) return dbp;
+    dbp = new Promise((resolve, reject) => {
+      if (!window.indexedDB){ reject(new Error("IndexedDB indisponible")); return; }
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains("queue")) d.createObjectStore("queue", { keyPath: "seq", autoIncrement: true });
+        if (!d.objectStoreNames.contains("reads")) d.createObjectStore("reads", { keyPath: "key" });
+        if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", { keyPath: "k" });
+      };
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    dbp.catch(() => { dbp = null; });
+    return dbp;
+  }
+  async function tx(store, mode, fn){
+    const d = await db();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction(store, mode);
+      const s = t.objectStore(store);
+      let out;
+      Promise.resolve(fn(s)).then(v => { out = v; });
+      t.oncomplete = () => resolve(out);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error);
+    });
+  }
+  const req2p = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function queueAll(){ try { return await tx("queue", "readonly", s => req2p(s.getAll())); } catch (e){ return []; } }
+  async function queueCount(){ try { return await tx("queue", "readonly", s => req2p(s.count())); } catch (e){ return 0; } }
+
+  // ---------- session enregistrée (lecture directe, sans réseau) ----------
+  function storageKey(){
+    try { return "sb-" + new URL(window.SUPABASE_URL || SUPABASE_URL).hostname.split(".")[0] + "-auth-token"; } catch (e){ return null; }
+  }
+  function storedSession(){
+    try {
+      const raw = localStorage.getItem(storageKey());
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      const sess = s && s.currentSession ? s.currentSession : s;
+      return sess && sess.access_token && sess.user ? sess : null;
+    } catch (e){ return null; }
+  }
+  function currentUserId(){ const s = storedSession(); return s ? s.user.id : null; }
+  const isOffline = () => navigator.onLine === false;
+
+  // ---------- outils ----------
+  function parseUrl(url){
+    const u = new URL(url);
+    const m = u.pathname.match(/\/rest\/v1\/(rpc\/)?([^/?]+)$/);
+    return m ? { u, rpc: !!m[1], name: decodeURIComponent(m[2]) } : null;
+  }
+  function headersObj(h){
+    const o = {};
+    new Headers(h || {}).forEach((v, k) => { o[k] = v; });
+    return o;
+  }
+  function uuid(){
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
+  function jsonResponse(body, status, accept, extra){
+    const single = /vnd\.pgrst\.object/.test(accept || "");
+    let data = body;
+    if (single && Array.isArray(body)) data = body[0] ?? null;
+    const text = data === undefined ? "" : JSON.stringify(data);
+    return new Response(status === 204 ? null : text, {
+      status, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "x-calosport-offline": "1" }, extra || {}),
+    });
+  }
+
+  // ---------- filtres PostgREST simples (pour montrer les écritures en attente dans les copies) ----------
+  function matchFilters(row, params){
+    for (const [k, v] of params){
+      if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k) || k.includes(".")) continue;
+      if (!(k in row)) continue;
+      const m = String(v).match(/^(not\.)?(eq|neq|gt|gte|lt|lte|in|is)\.(.*)$/);
+      if (!m) continue;
+      const [, neg, op, raw] = m;
+      const val = row[k];
+      let ok = true;
+      const cmp = (a, b) => {
+        const na = Number(a), nb = Number(b);
+        if (a != null && !isNaN(na) && !isNaN(nb) && String(a).trim() !== "" && !/^\d{4}-\d\d-\d\d/.test(String(a))) return na - nb;
+        const da = Date.parse(a), dbb = Date.parse(b);
+        if (!isNaN(da) && !isNaN(dbb)) return da - dbb;
+        return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0;
+      };
+      if (op === "eq") ok = val != null && String(val) === raw;
+      else if (op === "neq") ok = String(val) !== raw;
+      else if (op === "is") ok = raw === "null" ? val == null : raw === "true" ? val === true : raw === "false" ? val === false : true;
+      else if (op === "in"){ const list = raw.replace(/^\(|\)$/g, "").split(",").map(x => x.replace(/^"|"$/g, "")); ok = val != null && list.includes(String(val)); }
+      else if (val == null) ok = false;
+      else { const c = cmp(val, raw); ok = op === "gt" ? c > 0 : op === "gte" ? c >= 0 : op === "lt" ? c < 0 : c <= 0; }
+      if (neg) ok = !ok;
+      if (!ok) return false;
+    }
+    return true;
+  }
+  function idsTargeted(params){
+    const v = params.get("id");
+    if (!v) return null;
+    let m = v.match(/^eq\.(.+)$/); if (m) return [m[1]];
+    m = v.match(/^in\.\((.*)\)$/); if (m) return m[1].split(",").map(x => x.replace(/^"|"$/g, ""));
+    return null;
+  }
+  // Applique la file d'attente à une copie lue (ajouts, modifications et suppressions repérables)
+  function overlay(table, params, data, queue){
+    if (!Array.isArray(data)) return data;
+    let rows = data.slice();
+    for (const q of queue){
+      if (q.rpc || q.table !== table) continue;
+      const qp = new URLSearchParams(q.query || "");
+      if (q.method === "POST"){
+        const body = q.rows || [];
+        for (const r of body){ if (!rows.some(x => x && x.id === r.id) && matchFilters(r, params)) rows.push(Object.assign({}, r)); }
+      } else {
+        const ids = idsTargeted(qp);
+        const hit = (x) => x && (ids ? ids.includes(String(x.id)) : matchFilters(x, qp));
+        if (q.method === "DELETE") rows = rows.filter(x => !hit(x));
+        else if (q.method === "PATCH" && q.patch) rows = rows.map(x => (hit(x) ? Object.assign({}, x, q.patch) : x));
+      }
+    }
+    return rows;
+  }
+
+  // ---------- copies des lectures ----------
+  async function saveRead(key, res){
+    try {
+      const text = await res.text();
+      const uid = currentUserId();
+      const rec = { key, uid, at: Date.now(), status: res.status, text,
+        ct: res.headers.get("content-type") || "application/json", range: res.headers.get("content-range") };
+      const fz = fuzzyKey(key);
+      await tx("reads", "readwrite", s => { s.put(rec); if (fz !== key) s.put(Object.assign({}, rec, { key: fz })); });
+      if (Math.random() < 0.05) pruneReads();
+    } catch (e){}
+  }
+  async function pruneReads(){
+    try {
+      const all = await tx("reads", "readonly", s => req2p(s.getAll()));
+      if (all.length <= MAX_READS) return;
+      all.sort((a, b) => a.at - b.at);
+      const del = all.slice(0, all.length - MAX_READS);
+      await tx("reads", "readwrite", s => { del.forEach(r => s.delete(r.key)); });
+    } catch (e){}
+  }
+  // Les requêtes « depuis maintenant moins 7 jours » changent d'adresse à chaque seconde : sans copie exacte,
+  // on prend la dernière copie de la même requête avec d'autres heures (dates du jour gardées)
+  function fuzzyKey(key){
+    return "fz:" + key.replace(/(\d{4}-\d\d-\d\d)T[0-9:.%A-F]+(Z|%2B\d\d(%3A|:)\d\d|\+\d\d:\d\d)?/gi, "$1T");
+  }
+  async function cachedRead(key, info, accept){
+    let rec = null;
+    try { rec = await tx("reads", "readonly", s => req2p(s.get(key))); } catch (e){}
+    if (!rec){ try { rec = await tx("reads", "readonly", s => req2p(s.get(fuzzyKey(key)))); } catch (e){} }
+    if (!rec || (rec.uid && rec.uid !== currentUserId())) return null;
+    let text = rec.text;
+    const queue = await queueAll();
+    if (queue.length && !info.rpc && text){
+      try {
+        const data = JSON.parse(text);
+        const single = /vnd\.pgrst\.object/.test(accept || "");
+        const merged = overlay(info.name, info.u.searchParams, single ? [data] : data, queue);
+        text = JSON.stringify(single ? (merged[0] ?? data) : merged);
+      } catch (e){}
+    }
+    const h = { "content-type": rec.ct, "x-calosport-offline": "1" };
+    if (rec.range) h["content-range"] = rec.range;
+    return new Response(rec.status === 204 || key.startsWith("HEAD ") ? null : text, { status: rec.status, headers: h });
+  }
+
+  // ---------- file d'attente des écritures ----------
+  function queueable(info, method){
+    if (!info) return false;
+    if (info.rpc) return method === "POST" && QUEUE_RPC.includes(info.name);
+    return ["POST", "PATCH", "DELETE"].includes(method) && QUEUE_TABLES.includes(info.name);
+  }
+  // Prépare la demande : identifiants ajoutés aux nouvelles lignes, envoi « sans doublon »
+  function prepare(info, method, init, url){
+    const headers = headersObj(init.headers);
+    let body = init.body, rows = null, patch = null;
+    if (!info.rpc && method === "POST" && typeof body === "string"){
+      try {
+        const parsed = JSON.parse(body);
+        const arr = Array.isArray(parsed) ? parsed : [parsed];
+        const now = new Date().toISOString(), tcol = TIME_COLS[info.name];
+        arr.forEach(r => {
+          if (!r || typeof r !== "object") return;
+          if (!r.id) r.id = uuid();
+          if (tcol && r[tcol] == null) r[tcol] = now;
+        });
+        rows = arr;
+        body = JSON.stringify(Array.isArray(parsed) ? arr : arr[0]);
+        const prefer = (headers["prefer"] || "").split(",").map(x => x.trim()).filter(Boolean);
+        if (!prefer.some(p => p.startsWith("resolution="))) prefer.push("resolution=ignore-duplicates");
+        headers["prefer"] = prefer.join(",");
+        // Toutes les lignes doivent avoir les mêmes colonnes (PostgREST) : on garde la liste envoyée
+        if (Array.isArray(parsed)){
+          const cols = new Set(); arr.forEach(r => Object.keys(r).forEach(k => cols.add(k)));
+          arr.forEach(r => cols.forEach(k => { if (!(k in r)) r[k] = null; }));
+          body = JSON.stringify(arr);
+        }
+        // Liste de colonnes ajoutée par Supabase pour un envoi groupé : l'identifiant doit en faire partie
+        const u = new URL(url), cols = u.searchParams.get("columns");
+        if (cols){
+          const have = cols.split(",").map(c => c.replace(/"/g, ""));
+          const extra = ["id", tcol].filter(c => c && !have.includes(c));
+          if (extra.length){ u.searchParams.set("columns", cols + "," + extra.map(c => `"${c}"`).join(",")); url = u.toString(); }
+        }
+      } catch (e){}
+    }
+    if (!info.rpc && method === "PATCH" && typeof body === "string"){ try { patch = JSON.parse(body); } catch (e){} }
+    return { headers, body, rows, patch, url };
+  }
+  async function enqueue(info, method, url, prep){
+    const item = { uid: currentUserId(), at: Date.now(), method, url, table: info.name, rpc: info.rpc,
+      query: info.u.search, headers: prep.headers, body: prep.body, rows: prep.rows, patch: prep.patch };
+    delete item.headers["authorization"]; // le jeton du moment de l'envoi sera utilisé
+    await tx("queue", "readwrite", s => { s.add(item); });
+    updateBanner();
+  }
+  function fakeWriteResponse(info, method, prep, accept){
+    const wantsRows = /return=representation/.test(prep.headers["prefer"] || "");
+    if (info.rpc) return jsonResponse(info.name === "award_xp" ? false : null, 200, accept);
+    if (method === "POST") return wantsRows ? jsonResponse(prep.rows || [], 201, accept) : new Response(null, { status: 201, headers: { "x-calosport-offline": "1" } });
+    if (method === "PATCH" && wantsRows) return jsonResponse(prep.patch ? [prep.patch] : [], 200, accept);
+    return new Response(null, { status: 204, headers: { "x-calosport-offline": "1" } });
+  }
+
+  async function freshToken(force){
+    if (!client || !origGetSession) return null;
+    try {
+      if (force && client.auth.refreshSession){ const { data } = await client.auth.refreshSession(); if (data && data.session) return data.session.access_token; }
+      const { data } = await origGetSession();
+      return data && data.session ? data.session.access_token : null;
+    } catch (e){ return null; }
+  }
+
+  // Envoie la file dans l'ordre. Une seule fois à la fois (et un seul onglet grâce au verrou du navigateur).
+  function flushQueue(){
+    if (flushing) return flushing;
+    const run = async () => {
+      if (isOffline()) return;
+      const items = await queueAll();
+      if (!items.length){ authBlocked = false; return; }
+      const uid = currentUserId();
+      let token = await freshToken(false), retried = false, sent = 0;
+      for (const it of items){
+        if (it.uid && uid && it.uid !== uid){ await tx("queue", "readwrite", s => { s.delete(it.seq); }); continue; }
+        if (!token){ authBlocked = true; break; }
+        let res;
+        try {
+          const h = Object.assign({}, it.headers, { authorization: "Bearer " + token });
+          res = await realFetch(it.url, { method: it.method, headers: h, body: it.method === "DELETE" ? undefined : it.body });
+        } catch (e){ break; } // toujours pas de réseau : on réessaiera
+        if (res.status === 401 && !retried){
+          retried = true; token = await freshToken(true);
+          if (!token){ authBlocked = true; break; }
+          try { res = await realFetch(it.url, { method: it.method, headers: Object.assign({}, it.headers, { authorization: "Bearer " + token }), body: it.method === "DELETE" ? undefined : it.body }); }
+          catch (e){ break; }
+        }
+        if (res.status === 401){ authBlocked = true; break; }
+        if (res.status >= 500 || res.status === 408 || res.status === 429) break; // serveur indisponible : plus tard
+        if (!res.ok && res.status !== 409){
+          failedCount++;
+          try { console.error("Hors ligne : envoi refusé", it.method, it.table, res.status, await res.text()); } catch (e){}
+        }
+        await tx("queue", "readwrite", s => { s.delete(it.seq); });
+        sent++; authBlocked = false;
+      }
+      if (sent){
+        lastSentCount += sent;
+        try { await tx("reads", "readwrite", s => { s.clear(); }); } catch (e){} // copies périmées
+        window.dispatchEvent(new CustomEvent("calosport-synced", { detail: { sent } }));
+      }
+    };
+    const locked = navigator.locks && navigator.locks.request ? () => navigator.locks.request("calosport-offline-flush", run) : run;
+    flushing = Promise.resolve().then(locked).catch(e => console.error("Hors ligne : envoi", e)).finally(() => { flushing = null; updateBanner(); });
+    return flushing;
+  }
+
+  // ---------- fetch utilisé par Supabase ----------
+  async function offlineFetch(input, init){
+    init = init || {};
+    const url = typeof input === "string" ? input : input.url;
+    const method = (init.method || (typeof input === "object" && input.method) || "GET").toUpperCase();
+    const info = (() => { try { return parseUrl(url); } catch (e){ return null; } })();
+    if (!info) return realFetch(input, init);
+    const accept = headersObj(init.headers)["accept"] || "";
+
+    if (method === "GET" || method === "HEAD"){
+      const key = method + " " + accept + " " + url;
+      // Écritures en attente : on les envoie d'abord pour lire des données à jour
+      if (!isOffline() && (await queueCount())) await flushQueue();
+      if (isOffline()){
+        const c = await cachedRead(key, info, accept);
+        if (c) return c;
+        throw new TypeError("Failed to fetch (hors ligne)");
+      }
+      const net = realFetch(input, init).then(res => { if (res.ok) saveRead(key, res.clone()); return res; });
+      let timer;
+      const slow = new Promise(resolve => { timer = setTimeout(resolve, SLOW_MS, "slow"); });
+      try {
+        const first = await Promise.race([net, slow]);
+        if (first !== "slow") return first;
+        const c = await cachedRead(key, info, accept);
+        if (c) return c;
+        return await net;
+      } catch (e){
+        const c = await cachedRead(key, info, accept);
+        if (c){ markOffline(); return c; }
+        throw e;
+      } finally { clearTimeout(timer); }
+    }
+
+    if (!queueable(info, method)) return realFetch(input, init);
+    const prep = prepare(info, method, init, url);
+    // Ordre respecté : tant que des écritures attendent, les nouvelles passent derrière
+    if (isOffline() || (await queueCount())){
+      await enqueue(info, method, prep.url, prep);
+      if (!isOffline()) flushQueue();
+      return fakeWriteResponse(info, method, prep, accept);
+    }
+    try {
+      return await realFetch(prep.url, Object.assign({}, init, { method, headers: prep.headers, body: prep.body }));
+    } catch (e){
+      // Coupure pendant l'envoi : la demande est gardée et renvoyée plus tard (sans doublon grâce à l'identifiant)
+      await enqueue(info, method, prep.url, prep);
+      markOffline();
+      return fakeWriteResponse(info, method, prep, accept);
+    }
+  }
+
+  // ---------- bandeau ----------
+  let netDown = false;
+  function markOffline(){ netDown = true; updateBanner(); setTimeout(() => { netDown = false; flushQueue(); }, 20000); }
+  let styled = false;
+  function addStyle(){
+    if (styled) return; styled = true;
+    const st = document.createElement("style");
+    st.textContent = `
+      .offline-banner{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom, 0px)); z-index:9000;
+        max-width:min(520px, calc(100vw - 32px)); width:max-content; box-sizing:border-box; padding:10px 16px; border-radius:16px;
+        font:600 13px/1.4 'Work Sans', system-ui, sans-serif; background:var(--text, #1d2a22); color:var(--bg, #f6f1e6);
+        box-shadow:0 8px 24px rgba(0,0,0,0.25); display:flex; gap:10px; align-items:center; }
+      .offline-banner[hidden]{ display:none; }
+      .offline-banner a, .offline-banner button{ color:inherit; font:inherit; text-decoration:underline; background:none; border:0; padding:0; min-height:44px; cursor:pointer; }
+      @media (max-width: 600px){ .offline-banner{ width:calc(100vw - 32px); } }`;
+    document.head.appendChild(st);
+  }
+  let bannerTimer = null;
+  async function updateBanner(){
+    if (!document.body) return;
+    const n = await queueCount();
+    let el = document.getElementById("offline-banner");
+    let html = "";
+    if (isOffline() || netDown){
+      html = "📴 " + (n ? tr("Hors ligne : {n} enregistrement(s) gardé(s) sur le téléphone, envoi au retour du réseau.", { n })
+                        : tr("Hors ligne : tes séances et repas restent enregistrés sur le téléphone."));
+    } else if (n && authBlocked){
+      html = "🔑 " + escText(tr("Session expirée : {n} enregistrement(s) en attente.", { n })) + ` <a href="login.html">${escText(tr("Se reconnecter"))}</a>`;
+    } else if (n){
+      html = "⏳ " + tr("Envoi de {n} enregistrement(s)…", { n });
+    } else if (lastSentCount){
+      html = "✅ " + tr("De retour en ligne : tout est envoyé.");
+      lastSentCount = 0;
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => { const b = document.getElementById("offline-banner"); if (b) b.hidden = true; }, 4000);
+    } else if (failedCount){
+      html = "⚠️ " + tr("{n} enregistrement(s) n'ont pas pu être envoyés.", { n: failedCount });
+      failedCount = 0;
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => { const b = document.getElementById("offline-banner"); if (b) b.hidden = true; }, 8000);
+    }
+    if (!html){ if (el && !bannerTimer) el.hidden = true; return; }
+    addStyle();
+    if (!el){
+      el = document.createElement("div");
+      el.id = "offline-banner"; el.className = "offline-banner";
+      el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    if (html.includes("<a ")) el.innerHTML = html; else el.textContent = html;
+    el.hidden = false;
+    if (!html.startsWith("✅") && !html.startsWith("⚠️")){ clearTimeout(bannerTimer); bannerTimer = null; }
+  }
+  function escText(s){ return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  // ---------- installation sur le client Supabase ----------
+  function offlineInstall(c){
+    client = c;
+    if (!c || !c.auth || !c.auth.getSession) return;
+    origGetSession = c.auth.getSession.bind(c.auth);
+    // Hors ligne, on ne tente pas de renouveler une session expirée (le client réessaierait ~30 s
+    // et renverrait vers la connexion) : on garde la session enregistrée jusqu'au retour du réseau.
+    c.auth.getSession = async function(){
+      if (isOffline()){ const s = storedSession(); if (s) return { data: { session: s }, error: null }; }
+      return origGetSession();
+    };
+    // Autre compte connecté sur cet appareil : on efface les copies et la file de l'ancien compte
+    c.auth.onAuthStateChange((event, session) => {
+      if (!session || !session.user) return;
+      setTimeout(async () => {
+        try {
+          const meta = await tx("meta", "readonly", s => req2p(s.get("owner")));
+          if (meta && meta.uid && meta.uid !== session.user.id) await offlineClearAll();
+          await tx("meta", "readwrite", s => { s.put({ k: "owner", uid: session.user.id }); });
+        } catch (e){}
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){ authBlocked = false; flushQueue(); }
+      }, 0);
+    });
+  }
+
+  async function offlineClearAll(){
+    try { await tx("queue", "readwrite", s => { s.clear(); }); } catch (e){}
+    try { await tx("reads", "readwrite", s => { s.clear(); }); } catch (e){}
+    try { await tx("meta", "readwrite", s => { s.clear(); }); } catch (e){}
+    updateBanner();
+  }
+
+  window.addEventListener("online", () => { netDown = false; updateBanner(); flushQueue(); });
+  window.addEventListener("offline", () => updateBanner());
+  const start = () => { updateBanner(); if (!isOffline()) setTimeout(flushQueue, 1500); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  setInterval(async () => { if (!isOffline() && (await queueCount())) flushQueue(); }, 30000);
+
+  window.offlineFetch = offlineFetch;
+  window.offlineInstall = offlineInstall;
+  window.offlineClearAll = offlineClearAll;
+  window.offlinePendingCount = queueCount;
+  window.offlineFlush = flushQueue;
+})();

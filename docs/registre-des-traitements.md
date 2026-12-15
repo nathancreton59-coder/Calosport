@@ -50,12 +50,12 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Fournir le service : calcul des objectifs (recalculés automatiquement à chaque pesée et recalés au plus toutes les 2 semaines d'après les repas et pesées : ±300 kcal max, l'utilisateur est prévenu et peut refaire le calcul dans Objectifs), journal des repas, de l'eau, des compléments, séances de sport, pesées, mensurations, photos, sommeil, statistiques et bilans |
 | **Base légale** | Consentement explicite (art. 9-2-a RGPD), recueilli séparément sur l'écran d'accord avant tout usage ; retirable dans Réglages → Confidentialité |
 | **Personnes concernées** | Utilisateurs ayant donné leur accord |
-| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments, recettes (dont recettes personnelles : ingrédients, nombre de parts, temps, étapes), eau, compléments ; séances, exercices, séries, charges, durée et distance du cardio, ressenti (RPE), note libre de séance (privée, non visible des amis) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
+| **Données** | Sexe, âge, taille, poids, niveau d'activité, objectif ; repas, aliments (dont unité de portion facultative, ex. « 1 tranche = 35 g »), recettes (dont recettes personnelles : ingrédients, nombre de parts, temps, étapes), plan de repas de la semaine et liste de courses (table `meal_plans` : recettes choisies par repas, nombre de parts, articles et cases cochées ; copie sur l'appareil pour l'utiliser au magasin), eau, compléments ; séances, exercices, séries, charges, durée et distance du cardio, ressenti (RPE), note libre de séance (privée, non visible des amis) ; pesées, mensurations, photos de progression, sommeil ; points d'expérience et succès |
 | **Catégorie particulière** | **Oui : données de santé** |
 | **Destinataires** | L'utilisateur seul ; l'éditeur (accès technique, engagement de ne pas consulter sans nécessité) ; Supabase (sous-traitant) |
 | **Transferts hors UE** | Non (voir traitement n° 1) |
-| **Durée de conservation** | Tant que le compte existe ; effacement définitif, photos comprises, à la suppression du compte |
-| **Sécurité** | Règles RLS sur chaque table ; photos dans un espace privé propre à chaque compte (bucket `progress-photos`) ; aucune décision automatisée produisant un effet juridique ; l'image de séance à partager (page Sport) et la comparaison avant / après (curseur) sont calculées sur l'appareil, rien n'est envoyé à un serveur, et l'image ne contient pas le poids corporel : c'est l'utilisateur qui choisit de la partager |
+| **Durée de conservation** | Tant que le compte existe ; effacement définitif, photos comprises, à la suppression du compte. **Copie locale hors ligne** (depuis le 15 déc. 2026) : sur l'appareil de l'utilisateur seulement (IndexedDB `calosport-offline`), dernière copie des données lues et file des séances / repas notés sans réseau, envoyés dès le retour du réseau ; effacée à la déconnexion (l'utilisateur est prévenu si des envois sont en attente) et si un autre compte se connecte sur le même appareil |
+| **Sécurité** | Règles RLS sur chaque table ; photos dans un espace privé propre à chaque compte (bucket `progress-photos`) ; aucune décision automatisée produisant un effet juridique ; l'image de séance à partager (page Sport) et la comparaison avant / après (curseur) sont calculées sur l'appareil, rien n'est envoyé à un serveur, et l'image ne contient pas le poids corporel : c'est l'utilisateur qui choisit de la partager ; le partage de la liste de courses n'envoie que le texte de la liste (aucun objectif ni donnée de santé), par l'outil de partage du téléphone, à l'initiative de l'utilisateur |
 
 ## Traitement n° 3 — Fonctions sociales
 
@@ -98,6 +98,16 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Données** | Code-barres du produit ; adresse IP transmise à Open Food Facts |
 | **Traitement local** | L'image de la caméra est analysée sur l'appareil et n'est jamais envoyée |
 | **Durée de conservation** | Rien n'est conservé par Calosport hors du repas ajouté par l'utilisateur |
+
+## Traitement n° 6 — Import de données depuis une autre application (MyFitnessPal, CSV)
+
+| | |
+|---|---|
+| **Finalité** | Permettre à l'utilisateur de récupérer ses anciens repas et pesées (portabilité, art. 20 RGPD) — Réglages → « Importer mes données » |
+| **Base légale** | Consentement explicite déjà donné pour les données de santé (traitement n° 2) ; import lancé par l'utilisateur lui-même après un aperçu |
+| **Données** | Date, type de repas, nom éventuel, calories, protéines, glucides, lipides ; date et poids. Les autres colonnes du fichier (sodium, vitamines, masse grasse, notes, séances…) sont ignorées et ne sont pas envoyées |
+| **Traitement local** | Le fichier (.zip ou .csv) est lu et analysé sur l'appareil, jamais envoyé ni conservé : seules les lignes acceptées par l'utilisateur sont ajoutées à son compte (tables `meals` et `weight_logs`, mêmes règles RLS que le traitement n° 2) |
+| **Destinataires / durée** | Identiques au traitement n° 2 |
 
 ---
 
