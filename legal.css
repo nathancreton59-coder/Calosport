@@ -90,3 +90,6 @@ body{ padding:24px 12px 48px; }
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Traduction anglaise des textes légaux (legal-texts-en.js) */
+.legal-text .legal-translation-note{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12.5px; }

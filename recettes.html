@@ -15,6 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
+<script src="i18n.js?v=20261215c8"></script>
+<script src="i18n-en.js?v=20261215c8"></script>
 <link rel="stylesheet" href="recettes.css?v=20261215c8">
 </head>
 <body>
@@ -118,12 +120,47 @@
     <div class="page-title">Recettes</div>
     <div class="page-sub">Des recettes simples pour sportifs, avec les calories et macros par part. Un clic sur « J'ai mangé ça » l'ajoute à ton journal.</div>
 
+    <div class="rec-tabs" role="tablist" aria-label="Recettes, plan et courses">
+      <button type="button" class="rec-tab" id="tabbtn-recettes" role="tab" aria-selected="true" onclick="showTab('recettes')">🍳 Recettes</button>
+      <button type="button" class="rec-tab" id="tabbtn-plan" role="tab" aria-selected="false" onclick="showTab('plan')">📅 Ma semaine</button>
+      <button type="button" class="rec-tab" id="tabbtn-courses" role="tab" aria-selected="false" onclick="showTab('courses')">🛒 Courses<span id="tab-courses-count"></span></button>
+    </div>
+
+    <!-- Plan de repas de la semaine (courses.js) -->
+    <div id="tab-plan" hidden>
+      <div class="mp-intro" id="mp-head"></div>
+      <div class="mp-bar">
+        <button type="button" class="rec-create-btn" onclick="newPlan()">✨ Créer mon plan de la semaine</button>
+        <label class="mp-veg"><input type="checkbox" id="mp-veg"> 🌱 Végétarien</label>
+        <button type="button" class="rec-create-btn alt" id="mp-shop-btn" hidden onclick="planToShopping()">🛒 Faire ma liste de courses</button>
+      </div>
+      <div class="mp-days" id="mp-days"></div>
+      <div class="rec-msg" id="mp-save-msg" role="status"></div>
+      <div class="mp-note">Un repas du plan s'ouvre d'un clic : tu peux l'ajouter à ton journal avec « J'ai mangé ça ». Repères indicatifs, à adapter à ta faim.</div>
+    </div>
+
+    <!-- Liste de courses (courses.js) -->
+    <div id="tab-courses" hidden>
+      <div class="sh-add">
+        <input type="text" class="search-input" id="sh-new" maxlength="80" placeholder="Ajouter un article (ex. éponges, café…)" aria-label="Ajouter un article" onkeydown="if(event.key==='Enter')addManualItem()">
+        <button type="button" class="rec-create-btn" onclick="addManualItem()">Ajouter</button>
+      </div>
+      <div class="sh-tools" id="sh-tools" hidden>
+        <button type="button" class="mp-mini" onclick="shareShopping()">📤 Partager la liste</button>
+        <button type="button" class="mp-mini" onclick="removeChecked()">✓ Retirer les cochés</button>
+        <button type="button" class="mp-mini danger" onclick="clearShopping()">🗑️ Vider</button>
+      </div>
+      <div class="sh-list" id="sh-list"></div>
+    </div>
+
+    <div id="tab-recettes">
     <button type="button" class="rec-create-btn" onclick="openRecipeForm()">+ Créer ma recette</button>
     <input type="search" class="search-input" id="rec-search" placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher une recette" oninput="renderRecipes()">
     <div class="rec-filters" id="rec-cats" role="group" aria-label="Type de recette"></div>
     <div class="rec-filters" id="rec-tags" role="group" aria-label="Filtres"></div>
     <div class="rec-count" id="rec-count"></div>
     <div class="rec-grid" id="rec-list"></div>
+    </div>
   </div>
 </div>
 
@@ -166,6 +203,7 @@
 <script src="pwa.js?v=20261215c8"></script>
 <script src="auth-guard.js?v=20261215c8"></script>
 <script src="recettes-data.js?v=20261215c8"></script>
+<script src="courses.js?v=20261215c8"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -223,8 +261,8 @@
       : `<div class="empty-state">Aucune recette ne correspond. Essaie d'enlever un filtre.</div>`);
   }
 
-  function openRecipe(id){
-    openId = id; portions = 1;
+  function openRecipe(id, parts){
+    openId = id; portions = parts || 1;
     renderDetail();
     document.getElementById("rec-overlay").classList.add("open");
   }
@@ -256,6 +294,7 @@
           <button type="button" onclick="setPortions(0.5)" aria-label="Une demi-part de plus">+</button>
         </div>
         <button type="button" class="rec-eat-btn" id="rec-eat-btn" onclick="logRecipeMeal()">J'ai mangé ça</button>
+        <button type="button" class="rec-shop-btn" onclick="addRecipeToShopping()">🛒 Ajouter à ma liste de courses</button>
         <div class="rec-msg" id="rec-msg" role="status"></div>
       </div>`;
   }
@@ -426,8 +465,12 @@
     if (!user) return;
     renderFilters();
     renderRecipes();
+    const tab = new URLSearchParams(location.search).get("tab");
+    if (tab === "plan" || tab === "courses") showTab(tab);
+    renderPlan(); renderShopping();
     await loadOwnRecipes();
     renderRecipes();
+    await loadMealPlan();
   })();
 </script>
 </body>

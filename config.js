@@ -13,11 +13,12 @@ const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
 
 // Renvoie un message en français si le mot de passe ne respecte pas les règles, sinon null
 function passwordProblem(pw){
+  const _t = s => (typeof t === "function" ? t(s) : s);   // traduction (i18n.js)
   const missing = [];
-  if (!/[a-z]/.test(pw)) missing.push("une minuscule");
-  if (!/[A-Z]/.test(pw)) missing.push("une majuscule");
-  if (!/[0-9]/.test(pw)) missing.push("un chiffre");
-  if (![...pw].some(c => PASSWORD_SYMBOLS.includes(c))) missing.push("un symbole (par ex. ! ? # @ - _)");
+  if (!/[a-z]/.test(pw)) missing.push(_t("une minuscule"));
+  if (!/[A-Z]/.test(pw)) missing.push(_t("une majuscule"));
+  if (!/[0-9]/.test(pw)) missing.push(_t("un chiffre"));
+  if (![...pw].some(c => PASSWORD_SYMBOLS.includes(c))) missing.push(_t("un symbole (par ex. ! ? # @ - _)"));
   if (pw.length < 12) return `Ton mot de passe doit faire au moins 12 caractères (il en fait ${pw.length}).` + (missing.length ? ` Il manque aussi ${missing.join(", ")}.` : "");
   if (missing.length) return `Il manque à ton mot de passe : ${missing.join(", ")}.`;
   return null;

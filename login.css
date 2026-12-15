@@ -103,3 +103,8 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Choix de la langue (i18n.js) */
+.lang-switch{ display:flex; justify-content:center; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.lang-switch button{ min-height:44px; padding:0 14px; border-radius:999px; font-size:12.5px; color: var(--text-muted); }
+.lang-switch button.active{ color: var(--text); font-weight:600; background: var(--surface-2, rgba(127,127,127,.12)); }

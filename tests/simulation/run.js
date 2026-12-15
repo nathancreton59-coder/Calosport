@@ -14,7 +14,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(",").flatMap(r => { const
 const out = fs.createWriteStream(OUT + "/findings.jsonl", { flags: ONLY ? "w" : "a" });
 const progressFile = OUT + "/progress.txt";
 
-const DENY = /supprimer mon compte|supprimer définitivement|déconnexion|se déconnecter|me déconnecter|retirer mon accord|scanner|scan|photo|partager|installer|notification d'essai|exporter|télécharger|google/i;
+const DENY = /supprimer mon compte|supprimer définitivement|déconnexion|se déconnecter|me déconnecter|retirer mon accord|scanner|scan|photo|partager|installer|notification d'essai|exporter|télécharger|google|setAppLang|langue|language|delete my account|delete permanently|log out|withdraw my consent|install|test notification|export|download|share/i;
 const EDGE_NUMBERS = ["0", "-5", "1", "72.5", "99999", "", "1e3", "12,5"];
 const EDGE_TEXT = ["Poulet", "<img src=x onerror=alert(1)>", "é".repeat(120), "🍕 Pizza", "  ", "Pâtes à la carbonara"];
 
@@ -27,6 +27,7 @@ function journey(p){
   const extra = ["settings.html", "social.html", "library.html", "monthly-report.html", "calendar.html", "objectifs.html", "progress.html"];
   pages.push(extra[p.idx % extra.length]);
   if (p.type === "intensif" || p.type === "sportif_confirme") pages.push("monthly-report.html");
+  if (p.food && p.idx % 3 === 0) pages.push("recettes.html");   // plan de la semaine + liste de courses (chantier 7)
   return [...new Set(pages)];
 }
 
@@ -135,6 +136,24 @@ async function targeted(page, p, url, rec){
       const n = await page.$$eval("#food-results .food-result-item:not(.create-new)", els => els.length);
       if (!n && q !== "xyzinconnu") rec("recherche", url, `Aucun résultat pour « ${q} »`);
       if (n){ await page.click("#food-results .food-result-item:not(.create-new)"); await page.fill("#m-weight", String([150, 0, 2500, 80][p.idx % 4])).catch(() => {}); await page.waitForTimeout(150); await page.click("#submit-meal-btn").catch(() => {}); await page.waitForTimeout(400); }
+    }
+    if (url === "recettes.html"){
+      // Plan de 7 jours → liste de courses → un article coché, gardé après rechargement
+      await page.click("#tabbtn-plan"); await page.waitForTimeout(150);
+      await page.click("button[onclick='newPlan()']"); await page.waitForTimeout(300);
+      await closeAppDialogs(page, url, rec);
+      const days = await page.$$eval("#mp-days .mp-day", els => els.length);
+      if (days !== 7) rec("parcours", url, `Plan de la semaine : ${days} jour(s) au lieu de 7`);
+      await page.click("button[onclick*='changeMeal(0']").catch(() => {}); await page.waitForTimeout(150);
+      await page.click("#mp-shop-btn"); await page.waitForTimeout(300);
+      await closeAppDialogs(page, url, rec);
+      const items = await page.$$eval("#sh-list .sh-item", els => els.length);
+      if (!items) rec("parcours", url, "Liste de courses vide après « Faire ma liste de courses »");
+      else {
+        await page.click("#sh-list .sh-check input"); await page.waitForTimeout(900);
+        await page.goto(BASE + "recettes.html?tab=courses", { waitUntil: "load" }); await page.waitForTimeout(900);
+        if (!await page.$("#sh-list .sh-item.done")) rec("parcours", url, "Liste de courses : l'article coché n'est pas gardé après rechargement");
+      }
     }
     if (url === "progress.html" && await page.$("#weight-input")){
       await page.fill("#weight-input", String([p.weight, 0, -3, 999][p.idx % 4])); await page.click("button[onclick='logWeight()']").catch(() => {}); await page.waitForTimeout(400);
