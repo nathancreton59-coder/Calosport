@@ -32,7 +32,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - « Ta semaine en 30 secondes » (calories vs objectif, séances, poids, sommeil, eau, conseil), notification le dimanche soir (avec le chantier 1). Réutiliser le style de `monthly-report.html`.
 - Séries (jours avec repas notés, semaines avec séances) et badges, célébration ; voir `xp_events` / `award_xp`.
 
-## 5. Photos avant / après et partage de séance en image
+## 5. Photos avant / après et partage de séance en image — EN LIGNE le 15 déc. (pas de migration)
 - `progress.html` : comparer deux photos (`progress_photos`, bucket privé `progress-photos`) avec un curseur, écart de poids entre les dates.
 - Image de fin de séance (canvas, style Calosport) à partager (Web Share API avec fichier, sinon téléchargement) ; pas de poids corporel par défaut.
 

@@ -182,6 +182,7 @@ async function viewWorkoutDetail(workoutId){
   document.getElementById("detail-title").textContent = workout.name;
 
   let totalVolume = 0, totalSets = 0;
+  const recordNames = new Set();
   let html = `<div class="detail-summary">
     <div class="item"><div class="v">${workout.duration_min || "?"}</div><div class="k">Minutes</div></div>
     <div class="item"><div class="v">${workout.calories_burned ? Math.round(kcalToDisplayEnergy(workout.calories_burned)) : "?"}</div><div class="k">${energyUnitLabel()} brûlées</div></div>
@@ -191,12 +192,13 @@ async function viewWorkoutDetail(workoutId){
 
   exercises.forEach(ex => {
     const exoSets = (sets || []).filter(s => s.exercise_id === ex.id);
-    html += `<div class="detail-exo"><div class="detail-exo-name">${ex.name}<button type="button" class="detail-hist-link" data-name="${histEsc(ex.name)}" onclick="openExerciseHistory(this.dataset.name)">Historique ›</button></div>`;
+    html += `<div class="detail-exo"><div class="detail-exo-name">${escHtml(ex.name)}<button type="button" class="detail-hist-link" data-name="${histEsc(ex.name)}" onclick="openExerciseHistory(this.dataset.name)">Historique ›</button></div>`;
     if (!exoSets.length){
       html += `<div class="detail-empty" style="padding:8px 0;">Pas de série loggée en mode live.</div>`;
     } else {
       exoSets.forEach(s => {
         const isRecord = s.weight_kg != null && recordsByName[ex.name] === s.weight_kg && s.weight_kg > 0;
+        if (isRecord) recordNames.add(ex.name);
         if (s.weight_kg != null && s.reps != null) totalVolume += s.weight_kg * s.reps;
         totalSets++;
         html += `<div class="detail-set-row">
@@ -210,6 +212,20 @@ async function viewWorkoutDetail(workoutId){
     }
     html += `</div>`;
   });
+
+  // Données pour l'image à partager (share-card.js), sans les échauffements
+  shareDetailData = {
+    name: workout.name,
+    date: new Date(workout.scheduled_at || workout.created_at),
+    durationMin: workout.duration_min || null,
+    exercises: exercises.map(ex => ({
+      name: ex.name,
+      sets: (sets || []).filter(s => s.exercise_id === ex.id && !s.is_warmup)
+        .map(s => ({ kg: s.weight_kg, reps: s.reps, km: s.distance_km ?? null, sec: s.duration_sec ?? null }))
+    })),
+    records: [...recordNames]
+  };
+  html += `<button type="button" class="share-workout-btn" onclick="shareDetailWorkout()">📸 Partager en image</button>`;
 
   body.innerHTML = html;
   const volEl = document.getElementById("detail-volume");
