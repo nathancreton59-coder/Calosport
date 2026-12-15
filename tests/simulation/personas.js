@@ -148,6 +148,18 @@ function buildDb(p){
     for (let k = 0; k < int(1, 6); k++) db.__friends.push({ friendship_id: uuid(), friend_id: uuid(), username: "ami" + k, full_name: pick(FIRST), xp_total: int(0, 5000), status: chance(0.8) ? "accepted" : "pending", is_incoming_request: chance(0.5), created_at: iso(int(1, 60)), weekly_xp: int(0, 900) });
     db.__feed = db.__friends.filter(f => f.status === "accepted").map(f => ({ workout_id: uuid(), user_id: f.friend_id, username: f.username, full_name: f.full_name, scheduled_at: iso(int(0, 6)), duration_min: int(30, 90), calories_burned: int(200, 600), muscle_groups: "Pectoraux, Triceps", exercise_names: "Développé couché, Dips", volume_kg: int(1000, 12000), records_count: int(0, 2), reactions_count: int(0, 5), my_reaction: chance(0.3), comments_count: int(0, 3) }));
   }
+  // défis entre amis (chantier 6) : une invitation, un défi en cours, un défi terminé
+  const acc = (db.__friends || []).filter(f => f.status === "accepted");
+  if (acc.length && chance(0.7)){
+    const ds = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+    const mk = (title, metric, a, b, meStatus, mine) => ({ id: uuid(), creator_id: mine ? p.id : acc[0].friend_id, title, metric, start_date: ds(a), end_date: ds(b),
+      parts: [{ user_id: p.id, status: meStatus }, ...acc.map((f, i) => ({ user_id: f.friend_id, status: i === 0 || chance(0.6) ? "accepted" : "invited" }))] });
+    db.__challenges = [
+      mk("Le plus de séances", "workouts", -3, 3, "accepted", true),
+      mk(pick(["Défi eau 💧", "<b>Hydratation</b>", "é".repeat(60)]), "water_ml", 0, 13, "invited", false),
+      mk("Défi de novembre", pick(["meal_days", "xp"]), -40, -10, "accepted", false)
+    ];
+  }
   return db;
 }
 

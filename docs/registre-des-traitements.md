@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 1er décembre 2026 (ajout de la connexion avec Google)
+- **Dernière mise à jour** : 15 décembre 2026 (défis entre amis)
 
 ## Responsable du traitement
 
@@ -61,13 +61,13 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 
 | | |
 |---|---|
-| **Finalité** | Ajouter des amis, voir leurs séances terminées, réagir et commenter, classement hebdomadaire de points |
+| **Finalité** | Ajouter des amis, voir leurs séances terminées, réagir et commenter, classement hebdomadaire de points, défis entre amis (créer un défi, inviter des amis, classement, gagnant) |
 | **Base légale** | Exécution du contrat (fonction facultative, activée par l'utilisateur en choisissant un pseudo et en ajoutant des amis) |
-| **Données** | Pseudo, prénom, liste d'amis, séances terminées (exercices, volume, durée, calories brûlées, records), niveau et points, réactions, commentaires |
-| **Destinataires** | Tout utilisateur recherchant le pseudo (pseudo et prénom seulement) ; les amis acceptés (séances terminées, niveau, points) |
-| **Données jamais partagées** | Repas, poids, mensurations, sommeil, photos |
-| **Durée de conservation** | Jusqu'au retrait de l'ami ou à la suppression du compte |
-| **Sécurité** | Fonctions serveur qui vérifient l'identité et le lien d'amitié avant toute lecture ou écriture (`can_view_workouts`) |
+| **Données** | Pseudo, prénom, liste d'amis, séances terminées (exercices, volume, durée, calories brûlées, records), niveau et points, réactions, commentaires ; défis (titre, type, dates, participants invités / acceptés) et, pour chaque participant ayant accepté, un **score calculé** sur la période du défi : nombre de séances terminées, nombre de jours avec au moins un repas noté, litres d'eau bus ou points gagnés |
+| **Destinataires** | Tout utilisateur recherchant le pseudo (pseudo et prénom seulement) ; les amis acceptés (séances terminées, niveau, points) ; les participants d'un défi (prénom/pseudo des autres participants et, seulement après avoir accepté le défi, le score de chacun) |
+| **Données jamais partagées** | Détail des repas (aliments, calories), poids, mensurations, sommeil, photos. Dans un défi, seul le score (un nombre) est transmis, jamais le détail ; un défi n'est visible qu'après l'avoir accepté, et on peut le quitter à tout moment |
+| **Durée de conservation** | Jusqu'au retrait de l'ami ou à la suppression du compte ; défis : jusqu'à ce qu'on le quitte, que son créateur le supprime, ou à la suppression du compte (`delete_user` retire la participation et les défis créés) |
+| **Sécurité** | Fonctions serveur qui vérifient l'identité et le lien d'amitié avant toute lecture ou écriture (`can_view_workouts`) ; défis : tables `challenges` / `challenge_participants` avec RLS (lecture par les seuls membres, aucune écriture directe), score calculé côté serveur par `get_challenge_scores`, invitation limitée aux amis acceptés (`schema_v37`) |
 
 ## Traitement n° 4 — Notifications de rappel
 

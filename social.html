@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Social — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215e1">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215e1">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215e1">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215e2">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215e2">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215e2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215e1"></script>
-<script src="i18n-en.js?v=20261215e1"></script>
-<link rel="stylesheet" href="social.css?v=20261215e1">
+<script src="i18n.js?v=20261215e2"></script>
+<script src="i18n-en.js?v=20261215e2"></script>
+<link rel="stylesheet" href="social.css?v=20261215e2">
 </head>
 <body>
 
@@ -118,11 +118,12 @@
 <div class="main">
   <div class="main-inner">
     <div class="page-title">Social</div>
-    <div class="page-sub">Amis, flux d'activité et classement.</div>
+    <div class="page-sub">Amis, flux d'activité, défis et classement.</div>
 
     <div class="tab-row social-tabs">
       <button class="tab-btn active" id="social-tab-flux" onclick="switchSocialTab('flux')">Flux</button>
       <button class="tab-btn" id="social-tab-amis" onclick="switchSocialTab('amis')">Amis</button>
+      <button class="tab-btn" id="social-tab-defis" onclick="switchSocialTab('defis')">Défis</button>
       <button class="tab-btn" id="social-tab-classement" onclick="switchSocialTab('classement')">Classement</button>
     </div>
 
@@ -162,6 +163,48 @@
       </div>
     </div>
 
+    <!-- ===== PANNEAU DÉFIS (challenges.js) ===== -->
+    <div id="social-panel-defis" style="display:none;">
+      <button class="search-btn ch-new-btn" id="ch-new-btn" onclick="chToggleForm(true)">+ Nouveau défi</button>
+      <div class="ch-form" id="ch-form" style="display:none;">
+        <div class="ch-form-title">Nouveau défi</div>
+        <label class="ch-label" for="ch-metric">Le gagnant est celui qui a…</label>
+        <select id="ch-metric" class="ch-input">
+          <option value="workouts">🏋️ Fait le plus de séances</option>
+          <option value="meal_days">🍽️ Noté ses repas le plus de jours</option>
+          <option value="water_ml">💧 Bu le plus d'eau</option>
+          <option value="xp">⚡ Gagné le plus d'XP</option>
+        </select>
+        <div class="ch-row">
+          <div>
+            <label class="ch-label" for="ch-duration">Durée</label>
+            <select id="ch-duration" class="ch-input">
+              <option value="7">1 semaine</option>
+              <option value="14">2 semaines</option>
+              <option value="30">30 jours</option>
+            </select>
+          </div>
+          <div>
+            <label class="ch-label" for="ch-start">Début</label>
+            <select id="ch-start" class="ch-input">
+              <option value="today">Aujourd'hui</option>
+              <option value="monday">Lundi prochain</option>
+            </select>
+          </div>
+        </div>
+        <label class="ch-label" for="ch-title">Nom du défi (facultatif)</label>
+        <input type="text" id="ch-title" class="ch-input" maxlength="60" placeholder="Ex. : Défi de janvier">
+        <div class="ch-label">Amis à défier</div>
+        <div class="ch-friends" id="ch-friends"></div>
+        <div class="ch-note">Tes amis ne verront que ton score (nombre de séances, de jours, de litres ou d'XP), jamais le détail.</div>
+        <div class="ch-form-actions">
+          <button class="pbtn decline" onclick="chToggleForm(false)">Annuler</button>
+          <button class="pbtn accept" onclick="chCreate(this)">Lancer le défi</button>
+        </div>
+      </div>
+      <div id="ch-list"><div class="empty-state">Chargement…</div></div>
+    </div>
+
     <!-- ===== PANNEAU CLASSEMENT ===== -->
     <div id="social-panel-classement" style="display:none;">
       <div class="tab-row">
@@ -175,11 +218,12 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261215e1"></script>
-<script src="config.js?v=20261215e1"></script>
-<script src="pwa.js?v=20261215e1"></script>
-<script src="auth-guard.js?v=20261215e1"></script>
-<script src="tuto.js?v=20261215e1"></script>
+<script src="offline.js?v=20261215e2"></script>
+<script src="config.js?v=20261215e2"></script>
+<script src="pwa.js?v=20261215e2"></script>
+<script src="auth-guard.js?v=20261215e2"></script>
+<script src="tuto.js?v=20261215e2"></script>
+<script src="challenges.js?v=20261215e2"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -197,9 +241,11 @@
   function switchSocialTab(tab){
     document.getElementById("social-tab-flux").classList.toggle("active", tab === "flux");
     document.getElementById("social-tab-amis").classList.toggle("active", tab === "amis");
+    document.getElementById("social-tab-defis").classList.toggle("active", tab === "defis");
     document.getElementById("social-tab-classement").classList.toggle("active", tab === "classement");
     document.getElementById("social-panel-flux").style.display = tab === "flux" ? "block" : "none";
     document.getElementById("social-panel-amis").style.display = tab === "amis" ? "block" : "none";
+    document.getElementById("social-panel-defis").style.display = tab === "defis" ? "block" : "none";
     document.getElementById("social-panel-classement").style.display = tab === "classement" ? "block" : "none";
   }
 
@@ -538,6 +584,7 @@
     await loadFeed();
     await loadFriends();
     await loadLeaderboardData();
+    await initChallenges(user.id);
   })();
 </script>
 </body>
