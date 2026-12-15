@@ -36,7 +36,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - `progress.html` : comparer deux photos (`progress_photos`, bucket privé `progress-photos`) avec un curseur, écart de poids entre les dates.
 - Image de fin de séance (canvas, style Calosport) à partager (Web Share API avec fichier, sinon téléchargement) ; pas de poids corporel par défaut.
 
-## 6. Défis entre amis
+## 6. Défis entre amis — EN LIGNE le 15 déc. (schema_v37 exécutée)
 - Dans `social.html` : créer un défi (séances, jours notés, eau…), inviter des amis, classement, fin avec gagnant. Nouvelles tables + RLS stricte (seul le score est visible des amis), nettoyage dans `delete_user`, registre RGPD.
 
 ## 7. Liste de courses et plan de repas de la semaine
