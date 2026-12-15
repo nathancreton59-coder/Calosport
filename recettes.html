@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215e2">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215e2">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215e2">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215a1">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215a1">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215a1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,9 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215e2"></script>
-<script src="i18n-en.js?v=20261215e2"></script>
-<link rel="stylesheet" href="recettes.css?v=20261215e2">
+<script src="i18n.js?v=20261215a1"></script>
+<script src="i18n-en.js?v=20261215a1"></script>
+<script src="names-en.js?v=20261215a1"></script>
+<link rel="stylesheet" href="recettes.css?v=20261215a1">
 </head>
 <body>
 
@@ -199,12 +200,12 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261215e2"></script>
-<script src="config.js?v=20261215e2"></script>
-<script src="pwa.js?v=20261215e2"></script>
-<script src="auth-guard.js?v=20261215e2"></script>
-<script src="recettes-data.js?v=20261215e2"></script>
-<script src="courses.js?v=20261215e2"></script>
+<script src="offline.js?v=20261215a1"></script>
+<script src="config.js?v=20261215a1"></script>
+<script src="pwa.js?v=20261215a1"></script>
+<script src="auth-guard.js?v=20261215a1"></script>
+<script src="recettes-data.js?v=20261215a1"></script>
+<script src="courses.js?v=20261215a1"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -336,7 +337,7 @@
       return { id: "u-" + r.id, dbId: r.id, own: true, nom: r.name, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
         temps: r.prep_min || 0, parts: r.parts || 1, tags: [], items: its,
         etapes: String(r.steps || "").split("\n").map(x => x.trim()).filter(Boolean),
-        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${i.name}`]) };
+        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${nameEn(i.name)}`]) };
     });
   }
 
@@ -345,7 +346,7 @@
     FOODS = [];
     for (let from = 0; from < 5000; from += 1000){
       const { data } = await supabaseClient.from("food_library")
-        .select("id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g").order("name").range(from, from + 999);
+        .select("id, user_id, name, name_en, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g").order("name").range(from, from + 999);
       FOODS.push(...(data || []));
       if (!data || data.length < 1000) break;
     }
@@ -377,9 +378,10 @@
     const words = norm(document.getElementById("rf-food").value.trim()).split(/\s+/).filter(Boolean);
     if (!words.length){ el.innerHTML = ""; return; }
     if (!FOODS || !FOODS.length){ el.innerHTML = `<div class="rf-hint">Chargement des aliments…</div>`; return; }
-    const found = FOODS.filter(f => words.every(w => norm(f.name).includes(w))).slice(0, 8);
+    // En anglais : on cherche aussi dans le nom anglais des aliments communs (name_en)
+    const found = FOODS.filter(f => words.every(w => norm(f.name + (window.i18nLang === "en" && !f.user_id && f.name_en ? " " + f.name_en : "")).includes(w))).slice(0, 8);
     el.innerHTML = found.length ? found.map(f => `<button type="button" class="rf-food btn-reset" onclick="addFormItem('${f.id}')">
-        <b>${escHtml(f.name)}</b><span>${Math.round(f.calories_per_100g || 0)} kcal / 100 g</span></button>`).join("")
+        <b translate="no">${escHtml(libName(f))}</b><span>${Math.round(f.calories_per_100g || 0)} kcal / 100 g</span></button>`).join("")
       : `<div class="rf-hint">Aucun aliment trouvé. Tu peux le créer dans Nutrition (bouton « + »), puis revenir ici.</div>`;
   }
   function addFormItem(foodId){
@@ -394,7 +396,7 @@
   function removeFormItem(i){ formItems.splice(i, 1); renderFormItems(); }
   function renderFormItems(){
     document.getElementById("rf-items").innerHTML = formItems.length ? formItems.map((it, i) => `<div class="rf-item">
-        <span class="rf-item-name">${escHtml(it.name)}</span>
+        <span class="rf-item-name" translate="no">${escHtml(nameEn(it.name))}</span>
         <input type="number" class="rf-input rf-grams" min="0" max="5000" step="any" inputmode="decimal" value="${it.grams}" aria-label="Grammes de ${escHtml(it.name)}" oninput="setFormGrams(${i}, this.value)"><span class="rf-unit">g</span>
         <button type="button" class="rf-remove btn-reset" onclick="removeFormItem(${i})" aria-label="Retirer ${escHtml(it.name)}">✕</button></div>`).join("")
       : `<div class="rf-hint">Aucun ingrédient pour l'instant : cherche-les ci-dessous.</div>`;

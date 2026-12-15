@@ -474,7 +474,7 @@ function renderRecords(){
     return;
   }
   const q = normalizeExoName(document.getElementById("records-search").value || "");
-  const list = q ? recordsList.filter(r => normalizeExoName(r.name).includes(q)) : recordsList;
+  const list = q ? recordsList.filter(r => normalizeExoName(window.nameBoth ? nameBoth(r.name) : r.name).includes(q)) : recordsList; // nom français ou anglais
   const unit = weightUnitLabel();
   const recent = Date.now() - 14 * 86400000;
   body.innerHTML = list.length ? list.map(r => `

@@ -128,7 +128,7 @@ async function drawWorkoutCard(data){
     const bestW = best ? ctx.measureText(best).width : 0;
     ctx.fillStyle = C.cream; ctx.font = "600 32px 'Work Sans', sans-serif";
     const prefix = records.has(e.name) ? "🏆 " : "";
-    ctx.fillText(shareFit(ctx, prefix + e.name, W - 2 * P - 60 - bestW - 30), P + 30, y + 49);
+    ctx.fillText(shareFit(ctx, prefix + (window.nameEn ? nameEn(e.name) : e.name), W - 2 * P - 60 - bestW - 30), P + 30, y + 49);
     if (best){
       ctx.fillStyle = C.muted; ctx.font = "600 30px 'Work Sans', sans-serif"; ctx.textAlign = "right";
       ctx.fillText(best, W - P - 30, y + 49); ctx.textAlign = "left";

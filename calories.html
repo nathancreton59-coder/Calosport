@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215e2">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215e2">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215e2">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215a1">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215a1">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215a1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215e2"></script>
-<script src="i18n-en.js?v=20261215e2"></script>
+<script src="i18n.js?v=20261215a1"></script>
+<script src="i18n-en.js?v=20261215a1"></script>
+<script src="names-en.js?v=20261215a1"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261215e2">
+<link rel="stylesheet" href="calories.css?v=20261215a1">
 </head>
 <body>
 
@@ -266,7 +267,7 @@
 
       <div id="selected-food-box" class="selected-food-box" style="display:none;">
         <div class="selected-food-info">
-          <div class="selected-food-name" id="selected-food-name">—</div>
+          <div class="selected-food-name" id="selected-food-name" translate="no">—</div>
           <div class="selected-food-macros" id="selected-food-macros">—</div>
         </div>
         <button type="button" class="selected-food-change" onclick="clearSelectedFood()">Changer</button>
@@ -414,11 +415,11 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261215e2"></script>
-<script src="config.js?v=20261215e2"></script>
-<script src="pwa.js?v=20261215e2"></script>
-<script src="auth-guard.js?v=20261215e2"></script>
-<script src="tuto.js?v=20261215e2"></script>
+<script src="offline.js?v=20261215a1"></script>
+<script src="config.js?v=20261215a1"></script>
+<script src="pwa.js?v=20261215a1"></script>
+<script src="auth-guard.js?v=20261215a1"></script>
+<script src="tuto.js?v=20261215a1"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -452,7 +453,16 @@
       if (data.length < 1000) break;
     }
     FOOD_LIBRARY = all;
+    if (window.i18nNamesFromRows) i18nNamesFromRows(all); // noms anglais des aliments communs (name_en)
   }
+  // Nom affiché d'un aliment de la bibliothèque : anglais pour un aliment commun si l'anglais est choisi
+  function foodDisplayName(f){
+    if (!f) return "";
+    if (f.user_id || window.i18nLang !== "en") return f.name;
+    return f.name_en || (window.nameEn ? nameEn(f.name) : f.name);
+  }
+  // Nom d'un repas / favori enregistré (texte) : traduit seulement s'il est exactement celui d'un aliment commun
+  function mealDisplayName(name){ return window.nameEn ? nameEn(name) : name; }
 
   // Recherche tolérante : sans accents ni majuscules (« bechamel » trouve « Sauce béchamel »),
   // mots dans n'importe quel ordre (« poulet pane » trouve « Escalope de poulet panée »)
@@ -468,17 +478,25 @@
     const words = q.split(" ").filter(Boolean);
     if (!words.length) return [];
     const scored = [];
+    // En anglais : on cherche dans le nom anglais (name_en) ET le nom français
+    const en = window.i18nLang === "en";
     for (const f of FOOD_LIBRARY){
-      const n = normalizeFoodText(f.name);
-      if (!words.every(w => n.includes(w))) continue;
-      const nameWords = n.split(" ");
-      let score = 0;
-      if (n === q) score += 100;
-      if (n.startsWith(q)) score += 50;
-      score += words.filter(w => nameWords.some(nw => nw.startsWith(w))).length * 10;
-      if (f.user_id) score += 5;                                  // ses propres aliments d'abord à égalité
-      score -= n.length / 100;                                    // puis les noms les plus courts
-      scored.push({ f, score });
+      const names = [f.name];
+      if (en && !f.user_id && f.name_en) names.push(f.name_en);
+      let best = null;
+      for (const name of names){
+        const n = normalizeFoodText(name);
+        if (!words.every(w => n.includes(w))) continue;
+        const nameWords = n.split(" ");
+        let score = 0;
+        if (n === q) score += 100;
+        if (n.startsWith(q)) score += 50;
+        score += words.filter(w => nameWords.some(nw => nw.startsWith(w))).length * 10;
+        if (f.user_id) score += 5;                                  // ses propres aliments d'abord à égalité
+        score -= n.length / 100;                                    // puis les noms les plus courts
+        if (best === null || score > best) best = score;
+      }
+      if (best !== null) scored.push({ f, score: best });
     }
     return scored.sort((a, b) => b.score - a.score).map(x => x.f);
   }
@@ -499,7 +517,7 @@
     FAVORITE_MEALS.forEach(f => {
       const chip = document.createElement("div");
       chip.className = "fav-chip";
-      chip.innerHTML = `<div class="fc-name">${escapeMealHtml(f.name)}</div><div class="fc-detail">${f.weight_g}g · ${formatEnergy(f.calories)}</div>`;
+      chip.innerHTML = `<div class="fc-name" translate="no">${escapeMealHtml(mealDisplayName(f.name))}</div><div class="fc-detail">${f.weight_g}g · ${formatEnergy(f.calories)}</div>`;
       chip.onclick = () => selectFavorite(f);
       row.appendChild(chip);
     });
@@ -628,7 +646,7 @@
     matches.forEach(f => {
       const row = document.createElement("div");
       row.className = "food-result-item";
-      row.innerHTML = `<div class="food-result-name">${escapeFoodHtml(f.name)}</div><div class="food-result-kcal">${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()}/100g${foodUnit(f) ? ` · 1 ${escapeFoodHtml(f.unit_label)} = ${fmtNum(+f.unit_g)} g` : ""}</div>`;
+      row.innerHTML = `<div class="food-result-name" translate="no">${escapeFoodHtml(foodDisplayName(f))}</div><div class="food-result-kcal">${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()}/100g${foodUnit(f) ? ` · 1 ${escapeFoodHtml(foodUnit(f).label)} = ${fmtNum(+f.unit_g)} g` : ""}</div>`;
       row.onclick = () => selectFood(f);
       resultsEl.appendChild(row);
     });
@@ -648,7 +666,7 @@
     document.getElementById("custom-food-fields").style.display = "none";
     document.getElementById("favorites-row-wrap").style.display = "none";
 
-    document.getElementById("selected-food-name").textContent = food.name;
+    document.getElementById("selected-food-name").textContent = foodDisplayName(food);
     document.getElementById("selected-food-macros").textContent =
       `${Math.round(kcalToDisplayEnergy(food.calories_per_100g))} ${energyUnitLabel()} · ${food.protein_per_100g}g P · ${food.carbs_per_100g}g G · ${food.fat_per_100g}g L (/100g)`;
     document.getElementById("selected-food-box").style.display = "flex";
@@ -662,7 +680,10 @@
   // unit_label / unit_g sur food_library ; le poids en grammes (#m-weight) reste la valeur enregistrée.
   function foodUnit(food){
     const g = food ? Number(food.unit_g) : 0;
-    return g > 0 && food.unit_label ? { label: food.unit_label, g } : null;
+    if (!(g > 0 && food.unit_label)) return null;
+    // Libellé affiché : anglais pour un aliment commun si l'anglais est choisi
+    const label = (!food.user_id && window.i18nLang === "en") ? (food.unit_label_en || (window.unitEn ? unitEn(food.unit_label) : food.unit_label)) : food.unit_label;
+    return { label, g };
   }
   function fmtNum(n){ return String(Math.round(n * 10) / 10).replace(".", ","); }
   function setupUnitRow(food){
@@ -832,7 +853,7 @@
         foodEl.innerHTML = `
           <div class="food-icon a">🍽️</div>
           <div class="food-meta">
-            <div class="food-name">${escapeMealHtml(m.name)}</div>
+            <div class="food-name" translate="no">${escapeMealHtml(mealDisplayName(m.name))}</div>
             <div class="food-detail">${weightLabel}</div>
           </div>
           <div class="food-kcal">${formatEnergy(m.calories)}</div>
@@ -1278,7 +1299,7 @@
       </div>`;
 
     resultsEl.innerHTML = remainingHtml + suggestions.map((s, idx) => {
-      const title = s.items.map(it => `${escapeMealHtml(it.name)} (${it.weight}g)`).join(" + ");
+      const title = s.items.map(it => `${escapeMealHtml(mealDisplayName(it.name))} (${it.weight}g)`).join(" + ");
       return `
       <div class="suggest-item">
         <div class="suggest-item-title">${title}</div>
@@ -1323,7 +1344,7 @@
       picker.innerHTML = TODAYS_MEALS.map(m => `
         <div class="picker-row">
           <input type="checkbox" value="${m.id}" checked>
-          <div class="picker-name">${escapeMealHtml(m.name)}</div>
+          <div class="picker-name" translate="no">${escapeMealHtml(mealDisplayName(m.name))}</div>
           <div class="picker-meta">${m.weight_g ? m.weight_g + "g · " : ""}${formatEnergy(m.calories)}</div>
         </div>`).join("");
     }

@@ -107,6 +107,57 @@
   };
   window.i18nTr = function (s) { return LANG === "en" ? tr(s) : null; };
 
+  /* Noms des aliments / exercices communs (names-en.js, colonnes name_en en base).
+     nameEn(nom) : nom anglais si l'anglais est choisi et que le nom est exactement
+     celui d'un aliment ou exercice commun ; sinon le nom tel quel (noms des
+     utilisateurs inchangés). Les données enregistrées ne changent jamais. */
+  var NAMES = Object.create(null), UNITS = Object.create(null);
+  window.i18nAddNames = function (dict, isUnits) {
+    for (var fr in dict) {
+      if (!Object.prototype.hasOwnProperty.call(dict, fr) || !dict[fr]) continue;
+      var k = norm(fr);
+      if (isUnits) { UNITS[k] = dict[fr]; continue; }
+      NAMES[k] = dict[fr];
+      /* Texte affiché seul (ex. <span>Riz blanc cuit</span>) : traduit par l'observateur */
+      if (LANG === "en" && EXACT[k] == null) EXACT[k] = dict[fr];
+    }
+  };
+  /* Lignes lues dans food_library / exercise_library : on prend name_en des lignes communes */
+  window.i18nNamesFromRows = function (rows) {
+    if (!rows || !rows.length) return;
+    var d = {}, u = {};
+    rows.forEach(function (r) {
+      if (!r || r.user_id) return;
+      if (r.name && r.name_en) d[r.name] = r.name_en;
+      if (r.unit_label && r.unit_label_en) u[r.unit_label] = r.unit_label_en;
+    });
+    window.i18nAddNames(d);
+    window.i18nAddNames(u, true);
+  };
+  window.nameEn = function (name) {
+    if (LANG !== "en" || name == null) return name;
+    var v = NAMES[norm(name)];
+    return v != null ? v : name;
+  };
+  window.unitEn = function (label) {
+    if (LANG !== "en" || label == null) return label;
+    var v = UNITS[norm(label)];
+    return v != null ? v : label;
+  };
+  /* Nom affiché d'une ligne de food_library / exercise_library : anglais pour une ligne
+     commune (user_id NULL), nom tel quel pour une ligne créée par un utilisateur */
+  window.libName = function (row) {
+    if (!row) return "";
+    if (LANG !== "en" || row.user_id) return row.name;
+    return row.name_en || window.nameEn(row.name);
+  };
+  /* Les deux noms (français + anglais) pour la recherche */
+  window.nameBoth = function (name) {
+    if (LANG !== "en") return name || "";
+    var en = NAMES[norm(name || "")];
+    return en ? name + " " + en : (name || "");
+  };
+
   /* Change la langue puis recharge la page */
   window.setAppLang = function (l) {
     if (l !== "fr" && l !== "en") return;

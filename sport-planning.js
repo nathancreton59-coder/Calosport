@@ -12,6 +12,7 @@ async function loadExerciseLibrary(){
     .order("muscle_group", { ascending: true })
     .order("name", { ascending: true });
   EXERCISE_LIBRARY = data || [];
+  if (window.i18nNamesFromRows) i18nNamesFromRows(EXERCISE_LIBRARY); // noms anglais des exercices communs (name_en)
 
   // Favoris (si la table n'existe pas encore, on continue simplement sans favoris)
   const { data: favs } = await supabaseClient.from("favorite_exercises").select("exercise_library_id");
@@ -94,15 +95,15 @@ function exerciseSelectOptionsHtml(){
   let html = `<option value="" disabled selected>Choisir un exercice…</option>`;
   const favorites = EXERCISE_LIBRARY
     .filter(ex => FAVORITE_EXERCISE_IDS.has(ex.id))
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    .sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
   if (favorites.length){
     html += `<optgroup label="⭐ Favoris">`;
-    favorites.forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(ex.name)}</option>`; });
+    favorites.forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(libName(ex))}</option>`; });
     html += `</optgroup>`;
   }
   Object.keys(groups).forEach(g => {
     html += `<optgroup label="${g}">`;
-    groups[g].forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(ex.name)}</option>`; });
+    groups[g].forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(libName(ex))}</option>`; });
     html += `</optgroup>`;
   });
   html += `<option value="__custom__">➕ Créer un nouvel exercice…</option>`;
@@ -701,7 +702,9 @@ async function saveWorkoutForm(){
       exName = customInput.value.trim();
       if (!exName) continue;
       // Un exercice du même nom existe déjà : on le réutilise au lieu d'en créer un double
-      const same = EXERCISE_LIBRARY.find(e => e.name.trim().toLowerCase() === exName.toLowerCase());
+      // Nom déjà dans la bibliothèque (en français, ou nom anglais d'un exercice commun) : on le réutilise
+      const same = EXERCISE_LIBRARY.find(e => e.name.trim().toLowerCase() === exName.toLowerCase())
+        || (window.i18nLang === "en" && EXERCISE_LIBRARY.find(e => !e.user_id && e.name_en && e.name_en.trim().toLowerCase() === exName.toLowerCase()));
       if (same){ libraryId = same.id; exName = same.name; }
       else {
       const { data: newLib, error: libErr } = await supabaseClient
@@ -850,7 +853,7 @@ function syncExoPick(row){
   const ex = val && val !== "__custom__" ? EXERCISE_LIBRARY.find(e => e.id === val) : null;
   btn.classList.toggle("empty", !val);
   if (ex){
-    nameEl.textContent = ex.name;
+    nameEl.textContent = libName(ex);
     subEl.textContent = ex.muscle_group || "";
     ic.textContent = muscleAbbr(ex.muscle_group);
   } else if (val === "__custom__"){
@@ -932,16 +935,16 @@ function drawExoPicker(){
   const words = q.split(/\s+/).filter(Boolean);
   let list;
   if (words.length){
-    list = lib.filter(e => words.every(w => pickerNorm(e.name + " " + (e.muscle_group || "")).includes(w)));
-    list.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    list = lib.filter(e => words.every(w => pickerNorm(e.name + " " + (window.i18nLang === "en" && !e.user_id && e.name_en ? e.name_en + " " : "") + (e.muscle_group || "") + (window.i18nLang === "en" ? " " + t(e.muscle_group || "") : "")).includes(w)));
+    list.sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
   } else if (pickerFilter === "Récents"){
     list = lib.filter(e => last[pickerNorm(e.name)]).sort((a, b) => last[pickerNorm(b.name)] - last[pickerNorm(a.name)]).slice(0, 15);
   } else if (pickerFilter === "⭐ Favoris"){
-    list = lib.filter(e => FAVORITE_EXERCISE_IDS.has(e.id)).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    list = lib.filter(e => FAVORITE_EXERCISE_IDS.has(e.id)).sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
   } else if (pickerFilter === "Tous"){
-    list = lib.slice().sort((a, b) => (a.muscle_group || "").localeCompare(b.muscle_group || "", "fr") || a.name.localeCompare(b.name, "fr"));
+    list = lib.slice().sort((a, b) => (a.muscle_group || "").localeCompare(b.muscle_group || "", "fr") || libName(a).localeCompare(libName(b), "fr"));
   } else {
-    list = lib.filter(e => (e.muscle_group || "Autre") === pickerFilter).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    list = lib.filter(e => (e.muscle_group || "Autre") === pickerFilter).sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
   }
 
   const currentVal = pickerRowId ? (document.querySelector(`#${pickerRowId} .exo-select`) || {}).value : "";
@@ -951,10 +954,10 @@ function drawExoPicker(){
     return `<div class="xp-item${e.id === currentVal ? " current" : ""}">
       <button type="button" class="xp-pick btn-reset" data-id="${escHtml(e.id)}">
         <span class="xp-ic" aria-hidden="true">${escHtml(muscleAbbr(e.muscle_group))}</span>
-        <span class="xp-txt"><span class="xp-nm">${escHtml(e.name)}</span>
+        <span class="xp-txt"><span class="xp-nm" translate="no">${escHtml(libName(e))}</span>
         <span class="xp-sub">${escHtml(e.muscle_group || "Autre")}${d ? " · Dernière fois : " + escHtml(histShortDate(d)) : ""}</span></span>
       </button>
-      <button type="button" class="xp-star btn-reset" data-fav="${escHtml(e.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"} : ${escHtml(e.name)}">${isFav ? "★" : "☆"}</button>
+      <button type="button" class="xp-star btn-reset" data-fav="${escHtml(e.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"} : ${escHtml(libName(e))}">${isFav ? "★" : "☆"}</button>
     </div>`;
   }).join("");
   if (!list.length){
@@ -963,7 +966,7 @@ function drawExoPicker(){
       : pickerFilter === "Récents" ? "Aucun exercice fait pour l'instant." : "Aucun exercice."}</div>`;
   }
   // Créer un exercice à partir de ce qui est tapé (s'il n'existe pas déjà)
-  if (raw && !lib.some(e => pickerNorm(e.name) === q)){
+  if (raw && !lib.some(e => pickerNorm(e.name) === q || pickerNorm(libName(e)) === q)){
     html += `<div class="xp-create">
       <div class="xp-create-t">+ Créer « ${escHtml(raw)} »</div>
       <div class="xp-sub">Quel muscle travaille-t-il ?</div>
