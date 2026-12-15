@@ -85,6 +85,10 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > (table `xp_events`, déjà existante). Sur l'appareil seulement (localStorage) : la semaine du dernier bilan affiché
 > (`calosport-bilan-seen-<id>`) et la liste des succès déjà fêtés (`calosport-badges-seen-<id>`).
 
+> Version anglaise (chantier 11, déc. 2026) : **aucune nouvelle donnée collectée**. La langue choisie est gardée sur
+> l'appareil seulement (localStorage `calosport-lang`), comme le thème ; sans choix, l'appli suit la langue du navigateur.
+> Les textes légaux anglais sont une traduction pour information, la version française fait foi.
+
 ## Traitement n° 5 — Scan de codes-barres
 
 | | |

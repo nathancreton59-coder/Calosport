@@ -1,0 +1,135 @@
+// Calosport — traduction anglaise des textes légaux, POUR INFORMATION.
+// La version française (legal-texts.js) reste la seule qui fait foi.
+// LEGAL_EN_FOR = date de la version française traduite ici. Si quelqu'un modifie
+// le texte français (et donc LEGAL_UPDATED) sans mettre à jour cette traduction,
+// l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
+// À faire relire avant une publication sur les stores.
+
+const LEGAL_EN_FOR = "1er décembre 2026";
+
+const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
+const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
+
+const LEGAL_POLICY_HTML_EN = `
+  <p class="legal-date">Last updated: December 1, 2026</p>
+
+  <h4>1. Who is responsible for your data</h4>
+  <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, contact the publisher through the means that gave you access to the app.</p>
+
+  <h4>2. The data Calosport stores</h4>
+  <ul>
+    <li><b>Account</b>: email address, password (stored encrypted, unreadable by the publisher), first name, username if you choose one. If you sign in with Google: your name, email address and Google profile photo (no password).</li>
+    <li><b>Profile</b>: sex, age, height, weight, activity level, goal, unit, theme and reminder preferences.</li>
+    <li><b>Notifications</b>: if you turn them on, the technical subscription address of each device (provided by your browser) and the history of reminders sent over the last 7 days.</li>
+    <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements.</li>
+    <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises.</li>
+    <li><b>Progress</b>: weigh-ins, body measurements, progress photos, sleep, experience points and achievements.</li>
+    <li><b>Social</b>: friends list, reactions and comments.</li>
+  </ul>
+  <p>Calosport only stores what you enter yourself. There is no advertising, no advertising tracker and no audience measurement, and your data is never sold or transferred.</p>
+
+  <h4>3. Health data</h4>
+  <p>Your weight, measurements, photos and sleep, combined with your diet and activity, reveal information about your health: the law considers them sensitive data. Calosport only processes them with your explicit consent, asked separately on first use. You can withdraw this consent at any time in Settings → Privacy.</p>
+
+  <h4>4. Why this data is used</h4>
+  <ul>
+    <li>To provide the service: calculating your goals, tracking, history, statistics, in-app reminders and, if you turn them on, notifications on your device (legal basis: performance of the service you requested; for health data: your explicit consent).</li>
+    <li>To run the social features, if you add friends.</li>
+    <li>To ensure the security and proper functioning of the app.</li>
+  </ul>
+  <p>No automated decision with legal effect is made from your data. Suggestions (calorie goal, recommended load) are simple indicative calculations.</p>
+
+  <h4>5. Who can see your data</h4>
+  <ul>
+    <li><b>Only you</b>, for your meals, weight, measurements, sleep and photos.</li>
+    <li><b>Other users</b> who search for your username see your username and first name. <b>Your friends</b> also see your completed workouts (exercises, volume, duration, calories burned, records), your level and your points.</li>
+    <li><b>The publisher</b> has technical access to the database for maintenance and undertakes not to look at your data unless necessary.</li>
+    <li><b>Supabase</b>, the provider hosting the database and photos, on servers located in the European Union (Ireland). Supabase is a US company acting as a processor.</li>
+    <li><b>The website host</b> receives, as for any website, your IP address when you load the pages.</li>
+    <li><b>Google</b>, only if you choose “Continue with Google”: Google knows you are signing in to Calosport and sends us your name, email and profile photo. Calosport does not send any of your tracking data to Google.</li>
+    <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals.</li>
+    <li><b>Open Food Facts</b> receives the barcode (and your IP address) when you scan a product, to return its nutritional values. The camera image is analysed on your device and is not sent.</li>
+  </ul>
+
+  <h4>6. What is stored on your device</h4>
+  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language) and, so that the app opens even without a network, a copy of the site's pages (never your data).</p>
+
+  <h4>7. How long it is kept</h4>
+  <p>Your data is kept as long as your account exists. When you delete your account, it is permanently erased, photos included. An account inactive for two years may be deleted by the publisher.</p>
+
+  <h4>8. Your rights</h4>
+  <p>At any time you can:</p>
+  <ul>
+    <li><b>view and correct</b> your data directly in the app;</li>
+    <li><b>get a copy</b>: Settings → Privacy → Export all my data;</li>
+    <li><b>withdraw your consent</b> for health data: Settings → Privacy;</li>
+    <li><b>stop notifications</b> at any time: Settings → Notifications;</li>
+    <li><b>erase everything</b>: Settings → Privacy → Delete my data;</li>
+    <li>request the restriction of, or object to, processing by contacting the publisher.</li>
+  </ul>
+  <p>If you believe your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority (cnil.fr).</p>
+
+  <h4>9. Security</h4>
+  <p>Exchanges with the app are encrypted. Every database table is protected by rules that only allow a user to read and modify their own data. Photos are stored in a private space specific to each account.</p>
+
+  <h4>10. Minors</h4>
+  <p>Calosport is reserved for people aged 15 and over.</p>
+
+  <h4>11. Changes to this policy</h4>
+  <p>This policy may change. The date at the top of the page shows the version in force. If a change affects the use of your health data, your consent will be asked again.</p>
+`;
+
+const LEGAL_TERMS_HTML_EN = `
+  <p class="legal-date">Last updated: December 1, 2026</p>
+  <h4>1. What Calosport is</h4>
+  <p>Calosport is an app for tracking diet, workouts and physical progress. It is offered free of charge, on a non-professional basis, by its creator (“the publisher”). By creating an account, you accept these terms.</p>
+
+  <h4>2. Your account</h4>
+  <p>You must be at least 15 years old to create an account. You agree to provide a valid email address, keep your password confidential and not share your account. You are responsible for what is done from your account. Let the publisher know if you think someone else has accessed it.</p>
+
+  <h4>3. Calosport is not medical advice</h4>
+  <p>Calorie goals, expenditure estimates, load suggestions, programs and weight forecasts are automatic calculations for information only. They do not replace the advice of a doctor, dietitian or sports professional. Seek medical advice before starting a diet or training program, especially if you have a health problem, are pregnant or are a minor. You exercise at your own risk.</p>
+
+  <h4>4. What you may and may not do</h4>
+  <p>The app is for personal use only. You agree not to:</p>
+  <ul>
+    <li>try to access another user's data or bypass the app's protections;</li>
+    <li>disrupt its operation, use it in an automated way or extract its data in bulk;</li>
+    <li>publish, in your username, name or comments, content that is insulting, hateful, sexual, misleading or unlawful;</li>
+    <li>harass other users or impersonate anyone.</li>
+  </ul>
+
+  <h4>5. Social features</h4>
+  <p>If you choose a username, other users can find you by searching for it and then see your username and name. When you accept a friend request, that person sees your completed workouts (exercises, volume, duration, calories burned, records), your level and your points, and can react to or comment on them. Your meals, weight, measurements, sleep and photos are never visible to others. You can remove a friend at any time.</p>
+
+  <h4>6. Your content</h4>
+  <p>The data you enter and the photos you add remain yours. You only authorise the publisher to store and display them in the app to provide the service. The publisher may remove content that does not comply with these terms.</p>
+
+  <h4>7. Service availability</h4>
+  <p>Calosport is provided “as is”, with no guarantee of availability or freedom from errors. The app may change, be interrupted for maintenance or be discontinued. Nutritional values come partly from external sources (Open Food Facts) and from your own entries: they may be inaccurate. Remember to export your data if you want to keep a copy.</p>
+
+  <h4>8. Liability</h4>
+  <p>To the extent permitted by law, the publisher cannot be held liable for any injury, health problem or data loss related to the use of the app or the guidance it provides. Nothing in these terms limits the rights the law grants you as a consumer.</p>
+
+  <h4>9. Personal data</h4>
+  <p>The use of your data is described in the “Privacy policy” section of the settings. You can export all your data and delete your account from the “Privacy” section.</p>
+
+  <h4>10. Closing your account</h4>
+  <p>You can delete your account at any time from the settings: your data is then permanently erased. The publisher may suspend or delete an account that does not comply with these terms.</p>
+
+  <h4>11. Changes to these terms</h4>
+  <p>These terms may be modified. The date at the top of this page shows the latest version in force.</p>
+
+  <h4>12. Governing law and contact</h4>
+  <p>These terms are governed by French law. For any question or complaint, contact the publisher through the means that gave you access to the app.</p>
+`;
+
+/* Texte à afficher selon la langue choisie (i18n.js). En français : inchangé.
+   Le bloc est marqué "notranslate" pour que le dictionnaire n'y touche pas. */
+function legalHtml(which){
+  const fr = which === "terms" ? LEGAL_TERMS_HTML : LEGAL_POLICY_HTML;
+  if (window.i18nLang !== "en") return fr;
+  if (LEGAL_EN_FOR !== LEGAL_UPDATED) return `<div class="notranslate">${LEGAL_EN_OUTDATED}${fr}</div>`;
+  const en = which === "terms" ? LEGAL_TERMS_HTML_EN : LEGAL_POLICY_HTML_EN;
+  return `<div class="notranslate">${LEGAL_EN_NOTICE}${en}</div>`;
+}
