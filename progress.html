@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Progression — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215e">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215e">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215e">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215c5">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215c5">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215c5">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<link rel="stylesheet" href="progress.css?v=20261215e">
+<link rel="stylesheet" href="progress.css?v=20261215c5">
 </head>
 <body>
 
@@ -306,10 +306,14 @@
       <div class="card-top">
         <div>
           <div class="card-title">Photos de progression</div>
-          <div class="card-delta" id="photo-sub">Compare ton avant / après côte à côte. Tes photos restent privées.</div>
+          <div class="card-delta" id="photo-sub">Compare ton avant / après côte à côte ou avec le curseur. Tes photos restent privées.</div>
         </div>
       </div>
-      <div class="photo-compare">
+      <div class="photo-mode" role="group" aria-label="Affichage de la comparaison">
+        <button type="button" class="photo-mode-btn active" data-mode="cote" aria-pressed="true" onclick="setPhotoMode('cote')">Côte à côte</button>
+        <button type="button" class="photo-mode-btn" data-mode="curseur" aria-pressed="false" onclick="setPhotoMode('curseur')">↔ Curseur</button>
+      </div>
+      <div class="photo-compare" id="photo-compare">
         <div class="photo-slot">
           <select id="photo-select-a" onchange="renderPhotoCompare()"></select>
           <div class="photo-frame" id="photo-frame-a"><span>Avant</span></div>
@@ -320,6 +324,17 @@
           <div class="photo-frame" id="photo-frame-b"><span>Après</span></div>
           <div class="photo-cap" id="photo-cap-b"></div>
         </div>
+      </div>
+      <div class="photo-slider" id="photo-slider" style="display:none;">
+        <div class="photo-slider-frame" id="photo-slider-frame">
+          <img id="photo-slider-b" alt="">
+          <div class="photo-slider-top" id="photo-slider-top"><img id="photo-slider-a" alt=""></div>
+          <div class="photo-slider-line" id="photo-slider-line" aria-hidden="true"><span>↔</span></div>
+          <div class="photo-slider-tag left">Avant</div>
+          <div class="photo-slider-tag right">Après</div>
+          <input type="range" min="0" max="100" value="50" id="photo-slider-range" aria-label="Glisser pour comparer avant et après" oninput="movePhotoSlider(this.value)">
+        </div>
+        <div class="photo-cap" id="photo-slider-cap"></div>
       </div>
       <div class="photo-summary" id="photo-summary"></div>
       <div class="photo-actions">
@@ -377,12 +392,12 @@
   </div>
 </div>
 
-<script src="config.js?v=20261215e"></script>
-<script src="pwa.js?v=20261215e"></script>
-<script src="auth-guard.js?v=20261215e"></script>
-<script src="nutrition-calc.js?v=20261215e"></script>
-<script src="goal-auto.js?v=20261215e"></script>
-<script src="streaks.js?v=20261215e"></script>
+<script src="config.js?v=20261215c5"></script>
+<script src="pwa.js?v=20261215c5"></script>
+<script src="auth-guard.js?v=20261215c5"></script>
+<script src="nutrition-calc.js?v=20261215c5"></script>
+<script src="goal-auto.js?v=20261215c5"></script>
+<script src="streaks.js?v=20261215c5"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -748,7 +763,36 @@
     return photoUrlCache[p.id] || null;
   }
 
+  // Mode d'affichage : « cote » (deux photos) ou « curseur » (superposées, on glisse pour comparer)
+  let photoMode = "cote";
+  try { if (localStorage.getItem("calosport-photo-mode") === "curseur") photoMode = "curseur"; } catch (e) {}
+  function setPhotoMode(mode){
+    photoMode = mode === "curseur" ? "curseur" : "cote";
+    try { localStorage.setItem("calosport-photo-mode", photoMode); } catch (e) {}
+    renderPhotoCompare();
+  }
+  function movePhotoSlider(v){
+    const pct = Math.max(0, Math.min(100, parseFloat(v) || 0));
+    document.getElementById("photo-slider-top").style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    document.getElementById("photo-slider-line").style.left = pct + "%";
+  }
+  // Poids d'une photo : celui enregistré avec elle, sinon la pesée la plus proche (à 3 jours près)
+  function photoWeightKg(p){
+    if (p.weight_kg != null) return parseFloat(p.weight_kg);
+    let w = null, best = Infinity;
+    const target = new Date(p.taken_at + "T12:00:00").getTime();
+    weightLogsCache.forEach(l => {
+      const gap = Math.abs(new Date(l.logged_at).getTime() - target) / 86400000;
+      if (gap <= 3 && gap < best){ best = gap; w = parseFloat(l.weight_kg); }
+    });
+    return w;
+  }
+
   async function renderPhotoCompare(){
+    document.querySelectorAll(".photo-mode-btn").forEach(b => {
+      const on = b.dataset.mode === photoMode;
+      b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     const sides = [["a", "Avant"], ["b", "Après"]];
     const picked = {};
     for (const [side, placeholder] of sides){
@@ -769,11 +813,28 @@
 
     const summary = document.getElementById("photo-summary");
     const a = picked.a, b = picked.b;
+
+    // Curseur : seulement avec deux photos différentes
+    const canSlide = photoMode === "curseur" && a && b && a.id !== b.id;
+    document.getElementById("photo-compare").style.display = canSlide ? "none" : "";
+    document.getElementById("photo-slider").style.display = canSlide ? "" : "none";
+    if (canSlide){
+      const [urlA, urlB] = await Promise.all([signedPhotoUrl(a), signedPhotoUrl(b)]);
+      const imgA = document.getElementById("photo-slider-a"), imgB = document.getElementById("photo-slider-b");
+      if (urlA) imgA.src = urlA;
+      if (urlB) imgB.src = urlB;
+      imgA.alt = "Avant : photo du " + photoLabel(a);
+      imgB.alt = "Après : photo du " + photoLabel(b);
+      document.getElementById("photo-slider-cap").textContent = `Avant : ${photoLabel(a)} · Après : ${photoLabel(b)}`;
+      movePhotoSlider(document.getElementById("photo-slider-range").value);
+    }
+
     if (a && b && a.id !== b.id){
       const days = Math.round((new Date(b.taken_at) - new Date(a.taken_at)) / 86400000);
       let txt = `${Math.abs(days)} jour${Math.abs(days) > 1 ? "s" : ""} d'écart`;
-      if (a.weight_kg != null && b.weight_kg != null){
-        const d = parseFloat(b.weight_kg) - parseFloat(a.weight_kg);
+      const wa = photoWeightKg(a), wb = photoWeightKg(b);
+      if (wa != null && wb != null){
+        const d = wb - wa;
         txt += ` · ${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(kgToDisplayWeight(d)).toFixed(1)} ${weightUnitLabel()}`;
       }
       summary.textContent = txt;

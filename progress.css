@@ -223,6 +223,41 @@ body{ display:flex; min-height:100vh; }
   padding:11px 14px; font-weight:700; font-size:13px; cursor:pointer; font-family:'Work Sans'; text-align:center;
 }
 
+/* comparaison avec curseur (avant / après superposés) */
+.photo-mode{ display:flex; gap:6px; margin-top:12px; background: var(--bg); border:1px solid var(--line); border-radius:999px; padding:4px; width:max-content; max-width:100%; }
+.photo-mode-btn{
+  min-height:36px; padding:6px 14px; border-radius:999px; border:none; background:transparent; color: var(--text-muted);
+  font-family:'Work Sans'; font-weight:700; font-size:12.5px; cursor:pointer;
+}
+.photo-mode-btn.active{ background: var(--lime); color: var(--on-accent); }
+.photo-slider{ margin-top:14px; }
+.photo-slider-frame{
+  position:relative; aspect-ratio: 3 / 4; max-height:70vh; margin:0 auto; background: var(--bg); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; touch-action: pan-y; user-select:none; -webkit-user-select:none;
+}
+.photo-slider-frame img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+.photo-slider-top{ position:absolute; inset:0; clip-path: inset(0 50% 0 0); }
+.photo-slider-line{
+  position:absolute; top:0; bottom:0; left:50%; width:3px; margin-left:-1.5px; background:#F5F0E4;
+  box-shadow:0 0 6px rgba(0,0,0,0.45); pointer-events:none;
+}
+.photo-slider-line span{
+  position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:40px; height:40px; border-radius:50%;
+  background:#F5F0E4; color:#2F5A3E; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.35);
+}
+.photo-slider-tag{
+  position:absolute; top:10px; padding:4px 10px; border-radius:999px; background:rgba(20,26,21,0.65); color:#F5F0E4;
+  font-size:11.5px; font-weight:700; pointer-events:none;
+}
+.photo-slider-tag.left{ left:10px; }
+.photo-slider-tag.right{ right:10px; }
+.photo-slider-frame input[type="range"]{
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; -webkit-appearance:none; appearance:none;
+}
+.photo-slider-frame input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; width:44px; height:100%; }
+.photo-slider-frame input[type="range"]::-moz-range-thumb{ width:44px; height:100%; border:none; }
+
 /* ---------- succès / badges ---------- */
 .badge-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap:8px; margin-top:14px; }
 .badge-tile{ background: var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px; }

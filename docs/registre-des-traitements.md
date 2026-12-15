@@ -55,7 +55,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Destinataires** | L'utilisateur seul ; l'éditeur (accès technique, engagement de ne pas consulter sans nécessité) ; Supabase (sous-traitant) |
 | **Transferts hors UE** | Non (voir traitement n° 1) |
 | **Durée de conservation** | Tant que le compte existe ; effacement définitif, photos comprises, à la suppression du compte |
-| **Sécurité** | Règles RLS sur chaque table ; photos dans un espace privé propre à chaque compte (bucket `progress-photos`) ; aucune décision automatisée produisant un effet juridique |
+| **Sécurité** | Règles RLS sur chaque table ; photos dans un espace privé propre à chaque compte (bucket `progress-photos`) ; aucune décision automatisée produisant un effet juridique ; l'image de séance à partager (page Sport) et la comparaison avant / après (curseur) sont calculées sur l'appareil, rien n'est envoyé à un serveur, et l'image ne contient pas le poids corporel : c'est l'utilisateur qui choisit de la partager |
 
 ## Traitement n° 3 — Fonctions sociales
 

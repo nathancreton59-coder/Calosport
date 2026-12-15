@@ -767,6 +767,7 @@ function renderLiveBody(){
         <h2>Séance terminée !</h2>
         <p>Beau travail. Vérifie les derniers détails avant d'enregistrer.</p>
         ${liveRecordsSummaryHtml()}
+        <button type="button" class="share-workout-btn" onclick="shareLiveWorkout()">📸 Partager ma séance en image</button>
         <div class="summary-times">
           <div class="st-title">Temps par exercice (repos compris)</div>
           ${timeRows}
