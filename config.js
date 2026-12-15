@@ -3,7 +3,10 @@ const SUPABASE_URL = "https://chudgiyvesnjftggbpyx.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_QDQvVoRo42uwxTvH_vUAFA_0ay9nXqh";
 
 // Client global réutilisé sur toutes les pages
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// offlineFetch (offline.js) : copies locales des lectures + file d'attente des écritures sans réseau
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+  window.offlineFetch ? { global: { fetch: window.offlineFetch } } : undefined);
+if (window.offlineInstall) window.offlineInstall(supabaseClient);
 
 // Règles des mots de passe — identiques à celles réglées dans Supabase
 // (Authentication → Sign In / Providers → Email) : 12 caractères minimum, avec au moins

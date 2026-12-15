@@ -54,7 +54,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Catégorie particulière** | **Oui : données de santé** |
 | **Destinataires** | L'utilisateur seul ; l'éditeur (accès technique, engagement de ne pas consulter sans nécessité) ; Supabase (sous-traitant) |
 | **Transferts hors UE** | Non (voir traitement n° 1) |
-| **Durée de conservation** | Tant que le compte existe ; effacement définitif, photos comprises, à la suppression du compte |
+| **Durée de conservation** | Tant que le compte existe ; effacement définitif, photos comprises, à la suppression du compte. **Copie locale hors ligne** (depuis le 15 déc. 2026) : sur l'appareil de l'utilisateur seulement (IndexedDB `calosport-offline`), dernière copie des données lues et file des séances / repas notés sans réseau, envoyés dès le retour du réseau ; effacée à la déconnexion (l'utilisateur est prévenu si des envois sont en attente) et si un autre compte se connecte sur le même appareil |
 | **Sécurité** | Règles RLS sur chaque table ; photos dans un espace privé propre à chaque compte (bucket `progress-photos`) ; aucune décision automatisée produisant un effet juridique ; l'image de séance à partager (page Sport) et la comparaison avant / après (curseur) sont calculées sur l'appareil, rien n'est envoyé à un serveur, et l'image ne contient pas le poids corporel : c'est l'utilisateur qui choisit de la partager |
 
 ## Traitement n° 3 — Fonctions sociales

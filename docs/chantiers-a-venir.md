@@ -46,7 +46,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 ## 8. Portions en unités
 - « 1 œuf (55 g) », « 1 tranche (35 g) », « 1 pot (125 g) »… dans l'ajout d'aliment (`calories.html`) ; colonnes d'unité sur `food_library` (migration, mise à jour des aliments communs), unité personnalisable pour ses aliments.
 
-## 9. Mode hors ligne fiable à la salle
+## 9. Mode hors ligne fiable à la salle — EN LIGNE le 15 déc. (pas de migration)
 - Pages principales ouvrables sans réseau, file d'attente locale (IndexedDB) des écritures de séance et de repas, envoi automatique au retour du réseau sans doublon, bandeau « hors ligne », session expirée gérée, file vidée à la déconnexion. Changer `CACHE` dans `sw.js`.
 
 ## 10. Import depuis MyFitnessPal et autres applis

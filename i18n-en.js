@@ -445,4 +445,12 @@ i18nAdd({
   "Reviens loguer un repas ou une séance demain pour garder ta régularité.": "Come back and log a meal or a workout tomorrow to stay consistent.",
   "Score excellent aujourd'hui 🎉 Continue comme ça !": "Excellent score today 🎉 Keep it up!",
   "Pour passer à <b>{x}</b> aujourd'hui : ": "To reach <b>{x}</b> today: ",
+  // Mode hors ligne (offline.js)
+  "Hors ligne : {n} enregistrement(s) gardé(s) sur le téléphone, envoi au retour du réseau.": "Offline: {n} entry(ies) saved on your phone, they will be sent when you're back online.",
+  "Hors ligne : tes séances et repas restent enregistrés sur le téléphone.": "Offline: your workouts and meals are saved on your phone.",
+  "Session expirée : {n} enregistrement(s) en attente.": "Session expired: {n} entry(ies) waiting.",
+  "Se reconnecter": "Log in again",
+  "Envoi de {n} enregistrement(s)…": "Sending {n} entry(ies)…",
+  "De retour en ligne : tout est envoyé.": "Back online: everything has been sent.",
+  "{n} enregistrement(s) n'ont pas pu être envoyés.": "{n} entry(ies) could not be sent.",
 });
