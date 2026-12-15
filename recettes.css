@@ -309,3 +309,7 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
   .mp-days{ grid-template-columns: minmax(0,1fr); }
   .rec-tab{ font-size:12.5px; padding:10px 4px; }
 }
+/* version anglaise facultative d'une recette perso */
+.rf-en{ margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.rf-en summary{ cursor:pointer; font-weight:700; font-size:14px; min-height:28px; display:flex; align-items:center; }
+.rf-en[open] summary{ margin-bottom:4px; }
