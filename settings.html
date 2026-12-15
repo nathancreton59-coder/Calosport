@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215a2">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215a2">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215a2">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215s2">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215s2">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215s2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215a2"></script>
-<script src="i18n-en.js?v=20261215a2"></script>
-<script src="names-en.js?v=20261215a2"></script>
-<link rel="stylesheet" href="settings.css?v=20261215a2">
+<script src="i18n.js?v=20261215s2"></script>
+<script src="i18n-en.js?v=20261215s2"></script>
+<script src="names-en.js?v=20261215s2"></script>
+<link rel="stylesheet" href="settings.css?v=20261215s2">
 </head>
 <body>
 
@@ -203,6 +203,25 @@
         <div id="notif-reminders"></div>
         <div class="settings-note" id="notif-note"></div>
       </div>
+      </div>
+    </div>
+
+    <!-- ===== SÉANCE ===== -->
+    <div class="settings-group">
+      <div class="settings-group-header">🏋️ Séance</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Son de fin de repos</div>
+            <div class="settings-row-sub">Joué à la fin du minuteur de repos, avec une vibration.</div>
+          </div>
+          <select id="rest-sound-select" onchange="setRestSound(this.value)" aria-label="Son de fin de repos">
+            <option value="bip">🔔 Bip</option>
+            <option value="cloche">🛎️ Cloche</option>
+            <option value="muet">🔕 Muet</option>
+          </select>
+        </div>
+        <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos (si tu l'as autorisée).</div>
       </div>
     </div>
 
@@ -507,14 +526,14 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261215a2"></script>
-<script src="config.js?v=20261215a2"></script>
-<script src="pwa.js?v=20261215a2"></script>
-<script src="legal-texts.js?v=20261215a2"></script>
-<script src="legal-texts-en.js?v=20261215a2"></script>
-<script src="auth-guard.js?v=20261215a2"></script>
-<script src="tuto.js?v=20261215a2"></script>
-<script src="import-data.js?v=20261215a2"></script>
+<script src="offline.js?v=20261215s2"></script>
+<script src="config.js?v=20261215s2"></script>
+<script src="pwa.js?v=20261215s2"></script>
+<script src="legal-texts.js?v=20261215s2"></script>
+<script src="legal-texts-en.js?v=20261215s2"></script>
+<script src="auth-guard.js?v=20261215s2"></script>
+<script src="tuto.js?v=20261215s2"></script>
+<script src="import-data.js?v=20261215s2"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -731,6 +750,8 @@
     { key: "workout",   label: "🏋️ Séance prévue",  def: 18, smart: "à 18 h si ta séance du jour n'est pas faite" },
     { key: "dinner",    label: "🌙 Dîner",          def: 20, smart: "à 21 h si ton dîner n'est pas noté" },
     { key: "weekly",    label: "📊 Bilan du dimanche", def: 19, smart: "le dimanche à 19 h : ta semaine en 30 secondes" },
+    // Compléments : pas d'heure à choisir, le rappel suit les horaires de prise (Nutrition → Compléments)
+    { key: "supplements", label: "💊 Compléments", def: 1, onOff: true, smart: "à chaque horaire de prise, si elle n'est pas cochée" },
   ];
   let notifSettings = null;
   function notifSettingsFromProfile(p){
@@ -751,13 +772,13 @@
       .map(h => `<option value="${h}" ${sel === h ? "selected" : ""}>${h} h</option>`).join("");
     document.getElementById("notif-reminders").innerHTML = NOTIF_REMINDERS.map(r => {
       const h = notifSettings.hours[r.key];
-      const opts = smart
+      const opts = (smart || r.onOff)
         ? `<option value="auto" ${h != null ? "selected" : ""}>Activé</option>`
         : hourOpts(h);
       return `<div class="settings-row">
         <div class="settings-row-body">
           <div class="settings-row-label">${r.label}</div>
-          ${smart ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
+          ${(smart || r.onOff) ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
         </div>
         <select onchange="setNotifHour('${r.key}', this.value)" aria-label="Rappel ${r.label}">
           <option value="off" ${h == null ? "selected" : ""}>Coupé</option>${opts}
@@ -765,8 +786,8 @@
       </div>`;
     }).join("");
     document.getElementById("notif-note").textContent = smart
-      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour."
-      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée). Le bilan part le dimanche seulement.";
+      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments)."
+      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée). Le bilan part le dimanche seulement. Les compléments suivent leurs horaires de prise.";
   }
   async function saveNotifSettings(){
     await supabaseClient.from("profiles").update({ notif_settings: notifSettings }).eq("id", currentUser.id);
@@ -782,6 +803,36 @@
     notifSettings.hours[key] = value === "off" ? null : value === "auto" ? (prev ?? def) : Number(value);
     renderNotifReminders();
     saveNotifSettings();
+  }
+
+  // ---------- son de fin de repos (lu par sport-live.js, clé calosport-rest-sound) ----------
+  (function(){
+    const v = localStorage.getItem("calosport-rest-sound");
+    document.getElementById("rest-sound-select").value = ["bip", "cloche", "muet"].includes(v) ? v : "bip";
+  })();
+  let restPreviewCtx = null;
+  function setRestSound(v){
+    localStorage.setItem("calosport-rest-sound", v);
+    if (v === "muet") return;
+    // Aperçu : mêmes notes que le minuteur (sport-live.js, restBeep)
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!restPreviewCtx) restPreviewCtx = new AC();
+      const ctx = restPreviewCtx;
+      if (ctx.state === "suspended") ctx.resume();
+      const tone = (freq, start, dur, vol) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + start); osc.stop(ctx.currentTime + start + dur + 0.05);
+      };
+      if (v === "cloche"){ tone(660, 0, 1.2, 0.35); tone(990, 0, 1.2, 0.15); }
+      else { tone(880, 0, 0.18, 0.3); tone(880, 0.25, 0.18, 0.3); tone(1175, 0.5, 0.35, 0.3); }
+    } catch (e) {}
   }
 
   // ---------- unites ----------

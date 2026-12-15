@@ -479,22 +479,15 @@ function setRpe(setIdx, value){
 
 // ---------- minuteur de repos ----------
 // Le décompte s'appuie sur l'heure de fin (et non sur un compteur), pour rester juste même si le
-// téléphone ralentit la page en arrière-plan. À la fin : son (réglable) + vibration ; écran éteint ou
-// appli en arrière-plan : notification envoyée par le service worker (sw.js) si elle est autorisée.
+// téléphone ralentit la page en arrière-plan. À la fin : son (choisi dans Réglages → Séance, clé
+// calosport-rest-sound) + vibration ; écran éteint ou appli en arrière-plan : notification envoyée par le
+// service worker (sw.js). L'autorisation est demandée toute seule au premier repos (une fois par appareil).
 const REST_SOUNDS = [["bip", "🔔 Bip"], ["cloche", "🛎️ Cloche"], ["muet", "🔕 Muet"]];
 let restAudioCtx = null;
 
 function restSoundPref(){
   const v = localStorage.getItem("calosport-rest-sound");
   return REST_SOUNDS.some(x => x[0] === v) ? v : "bip";
-}
-function cycleRestSound(){
-  const i = REST_SOUNDS.findIndex(x => x[0] === restSoundPref());
-  const next = REST_SOUNDS[(i + 1) % REST_SOUNDS.length][0];
-  localStorage.setItem("calosport-rest-sound", next);
-  const btn = document.getElementById("rest-sound-btn");
-  if (btn) btn.textContent = REST_SOUNDS.find(x => x[0] === next)[1];
-  if (next !== "muet"){ unlockRestAudio(); restBeep(next, true); }
 }
 
 // Les navigateurs (iPhone surtout) n'autorisent le son qu'après un geste : on prépare le son au clic « valider »
@@ -555,11 +548,14 @@ async function restNotifyCancel(){
     (await reg.getNotifications({ tag: "calosport-rest" })).forEach(n => n.close());
   } catch (e) {}
 }
-async function askRestNotifPermission(){
-  if (!("Notification" in window)) return;
-  await Notification.requestPermission();
-  const el = document.getElementById("rest-notif-ask");
-  if (el) el.remove();
+// Demandée au premier repos (le clic « valider la série » compte comme geste de l'utilisateur), une seule fois
+function autoAskRestNotif(){
+  try {
+    if (!("Notification" in window) || Notification.permission !== "default") return;
+    if (localStorage.getItem("calosport-rest-notif-asked")) return;
+    localStorage.setItem("calosport-rest-notif-asked", "1");
+    Notification.requestPermission().catch(() => {});
+  } catch (e) {}
 }
 document.addEventListener("visibilitychange", () => {
   if (!live || live.phase !== "rest") return;
@@ -574,6 +570,7 @@ function startRest(seconds, justCompletedSetIdx){
   live.restRemaining = seconds;
   live.restLastTick = null;
   live.pendingSetIdx = justCompletedSetIdx;
+  autoAskRestNotif();
   renderLiveBody();
   clearInterval(live.timer);
   live.timer = setInterval(restTick, 250);
@@ -602,10 +599,14 @@ function updateRestUI(){
   if (bar) bar.style.width = Math.max(0, (live.restRemaining / live.restTotal) * 100) + "%";
 }
 
+// +15 s ou −15 s (sec négatif) ; à zéro, le repos se termine comme à la fin du décompte
 function addRestTime(sec){
-  live.restEndAt += sec * 1000; live.restTotal += sec;
+  live.restEndAt += sec * 1000;
+  live.restTotal = Math.max(1, live.restTotal + sec);
   live.restRemaining = Math.max(0, Math.ceil((live.restEndAt - Date.now()) / 1000));
+  if (live.restRemaining > live.restTotal) live.restTotal = live.restRemaining;
   updateRestUI();
+  if (live.restRemaining <= 0) restTick();
 }
 
 function skipRest(){
@@ -744,7 +745,26 @@ async function finishWorkout(){
   loadSport();
 }
 
+// Garde ce qui a été tapé dans les séries pas encore validées avant de redessiner la séance
+// (sinon, en validant la série 1, les kg / reps saisis dans les séries 2, 3… étaient effacés)
+function liveKeepDrafts(){
+  const exo = live.rowsExoIdx != null ? live.exercises[live.rowsExoIdx] : null;
+  if (!exo) return;
+  exo.loggedSets.forEach((s, i) => {
+    const row = document.getElementById("set-row-" + i);
+    if (!row || s.completed) return;
+    const w = row.querySelector(".set-weight"), r = row.querySelector(".set-reps");
+    if (w){ const v = parseFloat(String(w.value).replace(",", ".")); s.weight_kg = isNaN(v) ? null : displayWeightToKg(v); }
+    if (r){ const v = parseInt(r.value); s.reps = isNaN(v) ? null : v; }
+    const d = row.querySelector(".set-dur"), k = row.querySelector(".set-dist");
+    if (d){ const v = parseFloat(String(d.value).replace(",", ".")); s.duration_sec = isNaN(v) ? null : Math.round(v * 60); }
+    if (k){ const v = parseFloat(String(k.value).replace(",", ".")); s.distance_km = isNaN(v) ? null : v; }
+  });
+}
+
 function renderLiveBody(){
+  liveKeepDrafts();
+  live.rowsExoIdx = null;
   const progressLbl = document.getElementById("live-progress-lbl");
   const body = document.getElementById("live-body");
   const footer = document.getElementById("live-footer");
@@ -793,19 +813,16 @@ function renderLiveBody(){
         <div class="rest-time" id="rest-time-display">${formatTime(live.restRemaining)}</div>
         <div class="rest-bar-track"><div class="rest-bar-fill" id="rest-bar-fill" style="width:${(live.restRemaining / live.restTotal) * 100}%"></div></div>
         <div class="rest-actions">
-          <button class="rest-btn add" onclick="addRestTime(15)">+15s</button>
+          <button class="rest-btn add" onclick="addRestTime(-15)" aria-label="Retirer 15 secondes">−15s</button>
           <button class="rest-btn skip" onclick="skipRest()">Passer le repos</button>
-        </div>
-        <div class="rest-options">
-          <button type="button" class="rest-opt" id="rest-sound-btn" onclick="cycleRestSound()" aria-label="Changer le son de fin de repos">${REST_SOUNDS.find(x => x[0] === restSoundPref())[1]}</button>
-          ${("Notification" in window && Notification.permission === "default")
-            ? '<button type="button" class="rest-opt" id="rest-notif-ask" onclick="askRestNotifPermission()">Me prévenir écran éteint</button>' : ""}
+          <button class="rest-btn add" onclick="addRestTime(15)" aria-label="Ajouter 15 secondes">+15s</button>
         </div>
       </div>`;
     footer.innerHTML = "";
     return;
   }
 
+  live.rowsExoIdx = live.currentExoIndex; // séries de cet exercice affichées (voir liveKeepDrafts)
   const block = exo.blockId ? live.blocks[exo.blockId] : null;
   let blockBanner = "";
   if (block){

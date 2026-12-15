@@ -10,7 +10,9 @@
 // Les rappels suivent les réglages du profil (notifications_enabled + notif_settings : mode
 // intelligent ou heures choisies) et ne partent qu'aux comptes ayant donné leur accord sur
 // les données de santé. Chaque rappel part au plus une fois par jour ; 3 par jour au maximum
-// en mode intelligent. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
+// en mode intelligent. Compléments (notif_settings.hours.supplements, null = coupé) : un rappel par
+// horaire de prise (user_supplements.times), au passage horaire le plus proche, seulement si la prise
+// n'est pas cochée (supplement_logs), hors limite de 3 par jour. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -137,6 +139,63 @@ const TEST_TEXT = {
 // Langue du profil : anglais seulement si 'en', sinon français
 const langOf = (p: { lang?: string | null } | null | undefined): "fr" | "en" => (p?.lang === "en" ? "en" : "fr");
 
+// ---------- compléments ----------
+// Heure d'envoi d'un horaire « HH:MM » : la tâche passe à HH:05 → arrondi au passage le plus proche
+// (08:00-08:34 → 8 h, 08:35-08:59 → 9 h).
+function suppSendHour(time: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(time || "");
+  if (!m) return null;
+  const h = Number(m[1]), min = Number(m[2]);
+  return min >= 35 && h < 23 ? h + 1 : h; // 23:35-23:59 : à 23 h, pour rester le même jour
+}
+const SUPP_TEXT = {
+  fr: { title: "💊 Tes compléments", body: (l: string) => `${l} : c'est l'heure.` },
+  en: { title: "💊 Your supplements", body: (l: string) => `${l}: time to take them.` },
+};
+
+// deno-lint-ignore no-explicit-any
+async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, today: string, hour: number): Promise<number> {
+  const users = profileRows.filter((p) => {
+    if (p.notifications_enabled === false || !p.health_consent_at) return false;
+    const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
+    return !(s.hours && "supplements" in s.hours && s.hours.supplements == null); // activé par défaut
+  });
+  if (!users.length) return 0;
+  const ids = users.map((p) => p.id);
+  const { data: supps } = await admin.from("user_supplements").select("id, user_id, name, dosage, times, active")
+    .in("user_id", ids).neq("active", false);
+  if (!supps?.length) return 0;
+  // Prises de cette heure-ci, regroupées par personne et par horaire
+  const slots = new Map<string, { uid: string; time: string; items: { id: string; label: string }[] }>();
+  for (const s of supps) for (const t of (s.times || []) as string[]) {
+    if (suppSendHour(t) !== hour) continue;
+    const k = `${s.user_id}|${t}`;
+    if (!slots.has(k)) slots.set(k, { uid: s.user_id, time: t, items: [] });
+    slots.get(k)!.items.push({ id: s.id, label: s.dosage ? `${s.name} (${s.dosage})` : s.name });
+  }
+  if (!slots.size) return 0;
+  const [logs, sent] = await Promise.all([
+    admin.from("supplement_logs").select("supplement_id, scheduled_time").eq("log_date", today).in("supplement_id", supps.map((s) => s.id)),
+    admin.from("reminder_sends").select("user_id, code").eq("day", today).in("user_id", ids).like("code", "supp:%"),
+  ]);
+  const taken = new Set((logs.data || []).map((l) => `${l.supplement_id}|${l.scheduled_time}`));
+  const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
+  const lang = new Map(profileRows.map((p) => [p.id, langOf(p)]));
+  let total = 0;
+  for (const { uid, time, items } of slots.values()) {
+    const left = items.filter((i) => !taken.has(`${i.id}|${time}`));
+    const code = `supp:${time}`;
+    if (!left.length || already.has(`${uid}:${code}`)) continue;
+    const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code, day: today });
+    if (error) continue;
+    const tx = SUPP_TEXT[lang.get(uid) || "fr"];
+    total += await sendTo(byUser.get(uid) || [], {
+      title: tx.title, body: tx.body(left.map((i) => i.label).join(", ")), url: "calories.html?tab=supplements", tag: `supp-${time}`,
+    });
+  }
+  return total;
+}
+
 // ---------- rappels planifiés ----------
 async function runCron() {
   const now = new Date();
@@ -168,7 +227,8 @@ async function runCron() {
     });
     if (keys.length) due.set(p.id, keys);
   }
-  if (!due.size) return { hour, sent: 0 };
+  const suppSent = await runSupplements(profileRows || [], byUser, today, hour);
+  if (!due.size) return { hour, sent: suppSent };
   const userIds = [...due.keys()];
   // deno-lint-ignore no-explicit-any
   const profiles = new Map<string, any>((profileRows || []).map((p: { id: string }) => [p.id, p]));
@@ -186,7 +246,7 @@ async function runCron() {
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();
-  for (const r of sent.data || []) if (r.code !== "weekly") sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
+  for (const r of sent.data || []) if (r.code !== "weekly" && !r.code.startsWith("supp:")) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
 
   type Row = { user_id: string; logged_at: string };
   const mine = <T extends Row>(rows: T[] | null, uid: string) => (rows || []).filter((r) => r.user_id === uid);
@@ -194,7 +254,7 @@ async function runCron() {
   const isMeal = (m: Row & { meal_type?: string }, type: string, fromHour: number, toHour = 24) =>
     m.meal_type ? m.meal_type === type : parisHour(m.logged_at) >= fromHour && parisHour(m.logged_at) < toHour;
 
-  let total = 0;
+  let total = suppSent;
   for (const [uid, keys] of due) {
     const p = profiles.get(uid)!;
     const smart = settingsOf(p).mode === "smart";

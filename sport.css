@@ -642,11 +642,7 @@ body{ display:flex; min-height:100vh; }
 }
 .rest-btn.skip{ background: var(--surface); color: var(--text-muted); border:1px solid var(--line); }
 .rest-btn.add{ background: var(--volt-dim); color: var(--volt); }
-.rest-options{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
-.rest-opt{
-  border:1px solid var(--line); background: transparent; color: var(--text-muted); border-radius:999px;
-  padding:8px 14px; min-height:36px; font-family:'Work Sans'; font-size:12px; font-weight:600; cursor:pointer;
-}
+.rest-btn.skip{ flex:1.4; }
 
 .live-footer{ padding: 12px 22px 26px; max-width:520px; margin:0 auto; width:100%; }
 .live-next-btn{
@@ -782,7 +778,7 @@ body{ display:flex; min-height:100vh; }
 }
 .summary-records{ border-color: var(--flame); }
 @media (pointer: coarse){
-  .rest-opt, .live-replace-btn, .replace-cancel{ min-height:44px; }
+  .rest-btn, .live-replace-btn, .replace-cancel{ min-height:44px; }
 }
 
 /* ---------- récupération musculaire ---------- */

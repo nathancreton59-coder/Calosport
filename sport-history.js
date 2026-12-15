@@ -156,7 +156,7 @@ function refreshExoLastLines(){
 function liveLastHtml(exo){
   const last = live && live.lastByName ? live.lastByName[exo.name] : null;
   const attr = `type="button" class="live-last btn-reset" data-name="${histEsc(exo.name)}" onclick="openExerciseHistory(this.dataset.name)"`;
-  if (!last) return `<button ${attr}>Première fois sur cet exercice : pas encore d'historique.</button>`;
+  if (!last) return `<button ${attr}>Première fois sur cet exercice : note tes séries, une progression te sera proposée la prochaine fois.</button>`;
   const prefill = !exo.prefilled ? ""
     : `<span class="prefill">${live.workout.is_deload ? "Charges pré-remplies à 60 % de cette séance (semaine de décharge)." : "Charges pré-remplies à partir de cette séance."}</span>`;
   return `<button ${attr}>Dernière fois (${histShortDate(last.date)}) : <b>${histSetsSummary(last)}</b>

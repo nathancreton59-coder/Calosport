@@ -93,6 +93,12 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > profil (`profiles.lang`, `fr` par défaut) pour que les rappels envoyés par le serveur soient écrits dans cette langue.
 > Donnée de **préférence** (pas une donnée de santé), base légale : exécution du service ; conservée avec le profil et
 > effacée avec le compte ; sur l'appareil, un repère `calosport-lang-synced` évite de la renvoyer à chaque page.
+>
+> Rappels de compléments (15 déc. 2026, sans migration) : à chaque horaire de prise d'un complément actif
+> (`user_supplements.times`), si la prise n'est pas cochée (`supplement_logs`), une notification reprend le **nom et la dose
+> saisis par l'utilisateur** (ex. « Créatine (5 g) : c'est l'heure. »). Aucune nouvelle donnée collectée ; désactivable
+> dans Réglages → Notifications → « 💊 Compléments » (`notif_settings.hours.supplements` = null). Le contenu est chiffré de
+> bout en bout (Web Push) : le service du navigateur ne peut pas le lire, mais le texte peut s'afficher sur l'écran verrouillé.
 
 ## Traitement n° 5 — Scan de codes-barres
 

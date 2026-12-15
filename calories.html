@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215a2">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215a2">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215a2">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215s2">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261215s2">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215s2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215a2"></script>
-<script src="i18n-en.js?v=20261215a2"></script>
-<script src="names-en.js?v=20261215a2"></script>
+<script src="i18n.js?v=20261215s2"></script>
+<script src="i18n-en.js?v=20261215s2"></script>
+<script src="names-en.js?v=20261215s2"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261215a2">
+<link rel="stylesheet" href="calories.css?v=20261215s2">
 </head>
 <body>
 
@@ -415,11 +415,11 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261215a2"></script>
-<script src="config.js?v=20261215a2"></script>
-<script src="pwa.js?v=20261215a2"></script>
-<script src="auth-guard.js?v=20261215a2"></script>
-<script src="tuto.js?v=20261215a2"></script>
+<script src="offline.js?v=20261215s2"></script>
+<script src="config.js?v=20261215s2"></script>
+<script src="pwa.js?v=20261215s2"></script>
+<script src="auth-guard.js?v=20261215s2"></script>
+<script src="tuto.js?v=20261215s2"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1461,6 +1461,11 @@
     if (new URLSearchParams(location.search).get("add") === "1"){
       history.replaceState(null, "", "calories.html");
       openModal();
+    }
+    // Notification « 💊 Tes compléments » : ouvre directement l'onglet Compléments
+    if (new URLSearchParams(location.search).get("tab") === "supplements"){
+      history.replaceState(null, "", "calories.html");
+      switchNutritionTab("supplements");
     }
   })();
 </script>
