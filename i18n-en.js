@@ -1090,4 +1090,19 @@ i18nAdd({
   "Matériel": "Equipment", "Perso": "Custom",
   "Supprimer cet aliment de ta bibliothèque ? Les repas déjà loggés avec ne seront pas affectés.": "Delete this food from your library? Meals already logged with it won't be affected.",
   "Supprimer cet exercice de ta bibliothèque ? Les séances passées qui l'utilisent ne seront pas affectées.": "Delete this exercise from your library? Past workouts that use it won't be affected.",
+
+  /* ---------- Bilan mensuel (monthly-report.html) ---------- */
+  "Rapport mensuel": "Monthly report",
+  "Exporter en PDF": "Export as PDF",
+  "Le détail de ta progression sur le mois sélectionné.": "The details of your progress over the selected month.",
+  "Séries réalisées": "Sets done",
+  "Le plus amélioré": "Most improved",
+  "1RM estimé — comparaison entre ta première et ta dernière séance du mois": "Estimated 1RM — comparison between your first and last workout of the month",
+  "{a} → {b} {u} 1RM estimé": "{a} → {b} {u} estimated 1RM",
+  "Répartition musculaire": "Muscle split",
+  "Volume et séries par groupe musculaire ce mois-ci": "Volume and sets per muscle group this month",
+  "Aucune séance terminée ce mois-ci.": "No workout finished this month.",
+  "Pas encore assez de données ce mois-ci pour mesurer une progression (il faut au moins 2 séances sur un même exercice).": "Not enough data this month yet to measure progress (you need at least 2 workouts on the same exercise).",
+  "Aucune donnée musculaire ce mois-ci.": "No muscle data this month.",
+  "Calosport — Bilan {x}": "Calosport — Report {x}",
 });

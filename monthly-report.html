@@ -179,7 +179,9 @@
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <script>
-  const MONTH_NAMES = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const MONTH_NAMES = window.i18nLang === "en"
+    ? ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    : ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   let viewYear, viewMonth;
   let currentMetric = "sets"; // "sets" | "volume"
   let MUSCLE_STATS = {}; // muscle -> { days:Set, sets:Number, volume:Number }
@@ -426,7 +428,7 @@
   function exportReportPdf(){
     const previousTitle = document.title;
     const label = (document.getElementById("month-label") || {}).textContent || "";
-    document.title = "Calosport — Bilan " + label.trim();
+    document.title = t("Calosport — Bilan {x}", { x: label.trim() });
     window.print();
     setTimeout(() => { document.title = previousTitle; }, 1000);
   }
