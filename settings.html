@@ -469,8 +469,8 @@
         Le fichier est lu sur ton appareil uniquement. Tu verras un aperçu avant l'import. Rien d'existant n'est modifié ni supprimé,
         et les lignes déjà présentes ne sont pas ajoutées deux fois.
       </p>
-      <label class="import-pick modal-btn confirm" for="import-file">Choisir un fichier</label>
-      <input type="file" id="import-file" class="import-file-input" accept=".csv,.zip,.txt,text/csv,application/zip" multiple onchange="importFilesChosen(this)">
+      <button type="button" class="import-pick modal-btn confirm" onclick="document.getElementById('import-file').click()">Choisir un fichier</button>
+      <input type="file" id="import-file" hidden accept=".csv,.zip,.txt,text/csv,application/zip" multiple onchange="importFilesChosen(this)">
       <div class="modal-actions import-actions">
         <button type="button" class="modal-btn cancel" onclick="closeImportModal()">Fermer</button>
       </div>
