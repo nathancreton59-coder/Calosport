@@ -169,7 +169,7 @@ async function runCron() {
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();
-  for (const r of sent.data || []) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
+  for (const r of sent.data || []) if (r.code !== "weekly") sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
 
   type Row = { user_id: string; logged_at: string };
   const mine = <T extends Row>(rows: T[] | null, uid: string) => (rows || []).filter((r) => r.user_id === uid);
@@ -221,7 +221,7 @@ async function runCron() {
       // On réserve le créneau avant d'envoyer : si la fonction est relancée, pas de doublon
       const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code: k, day: today });
       if (error) continue;
-      sentToday.set(uid, (sentToday.get(uid) || 0) + 1);
+      if (k !== "weekly") sentToday.set(uid, (sentToday.get(uid) || 0) + 1);
       total += await sendTo(byUser.get(uid) || [], TEXTS[k]);
     }
   }
