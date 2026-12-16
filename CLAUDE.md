@@ -76,7 +76,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - 11 chantiers demandés le 14 déc. (notifications à l'heure choisie / intelligentes, minuteur de repos, records, cardio, carte du corps, bilan du dimanche, badges, avant/après, défis, liste de courses, plan de repas, portions en unités, hors ligne, import MyFitnessPal, anglais) : détail et règles dans `docs/chantiers-a-venir.md`, un chantier par session.
 
 **Décidé, pas encore fait**
-- Gagner de l'argent (rien de mis en place) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
+- Gagner de l'argent (rien de mis en place ; **en pause à la demande de Nathan le 16 déc. 2026 : pas de bouton de dons ni de Calosport+ pour l'instant, ne pas le relancer**) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
 
 **À faire par Nathan**
 - Renseigner le nom et le contact de l'éditeur dans `legal-texts.js` et `docs/registre-des-traitements.md` (hébergeur : GitHub Pages, https://nathancreton59-coder.github.io/Calosport/).
