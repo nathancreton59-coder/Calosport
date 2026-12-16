@@ -2,7 +2,7 @@
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
-const LEGAL_UPDATED = "15 décembre 2026";
+const LEGAL_UPDATED = "16 décembre 2026";
 
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
@@ -13,7 +13,7 @@ const LEGAL_POLICY_HTML = `
   <h4>2. Les données que Calosport enregistre</h4>
   <ul>
     <li><b>Compte</b> : adresse e-mail, mot de passe (enregistré sous forme chiffrée, illisible par l'éditeur), prénom, pseudo si tu en choisis un. Si tu te connectes avec Google : ton nom, ton adresse e-mail et ta photo de profil Google (pas de mot de passe).</li>
-    <li><b>Profil</b> : sexe, âge, taille, poids, niveau d'activité, objectif, préférences d'unités, de thème et de rappels.</li>
+    <li><b>Profil</b> : sexe, âge, taille, poids, niveau d'activité, objectif, préférences d'unités, de langue, de thème et de rappels.</li>
     <li><b>Notifications</b> : si tu les actives, l'adresse technique d'abonnement de chaque appareil (fournie par ton navigateur) et l'historique des rappels envoyés sur les 7 derniers jours.</li>
     <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments.</li>
     <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris.</li>
@@ -42,12 +42,12 @@ const LEGAL_POLICY_HTML = `
     <li><b>Supabase</b>, le prestataire qui héberge la base de données et les photos, sur des serveurs situés dans l'Union européenne (Irlande). Supabase est une société américaine qui agit comme sous-traitant.</li>
     <li><b>L'hébergeur du site</b> reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
     <li><b>Google</b>, seulement si tu choisis « Continuer avec Google » : Google sait que tu te connectes à Calosport et nous transmet ton nom, ton e-mail et ta photo de profil. Calosport n'envoie aucune de tes données de suivi à Google.</li>
-    <li><b>Le service de notifications de ton navigateur</b> (Google pour Chrome et Android, Apple pour Safari et iPhone, Mozilla pour Firefox), si tu actives les rappels : il achemine le texte du rappel jusqu'à ton appareil (par exemple « Pense à noter ton poids »), sans tes chiffres de poids ni tes repas.</li>
+    <li><b>Le service de notifications de ton navigateur</b> (Google pour Chrome et Android, Apple pour Safari et iPhone, Mozilla pour Firefox), si tu actives les rappels : il achemine le texte du rappel jusqu'à ton appareil (par exemple « Pense à noter ton poids »), sans tes chiffres de poids ni tes repas. Seule exception : le rappel de compléments reprend le nom et la dose que tu as saisis (par exemple « Créatine (5 g) »), qui peuvent donc s'afficher sur ton écran verrouillé ; tu peux couper ce rappel dans Réglages → Notifications.</li>
     <li><b>Open Food Facts</b> reçoit le code-barres (et ton adresse IP) lorsque tu scannes un produit, pour en renvoyer les valeurs nutritionnelles. L'image de la caméra est analysée sur ton appareil et n'est pas envoyée.</li>
   </ul>
 
   <h4>6. Ce qui est stocké sur ton appareil</h4>
-  <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage, quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif) et, pour que l'application s'ouvre même sans réseau, une copie des pages du site.</p>
+  <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage, quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif, langue, son du minuteur de repos) et, pour que l'application s'ouvre même sans réseau, une copie des pages du site.</p>
   <p><b>Mode hors ligne</b> : pour que tu puisses utiliser Calosport sans réseau (par exemple à la salle), ton navigateur garde aussi sur ton appareil une copie des dernières données que tu as consultées (repas, séances, pesées…) ainsi que les repas, séances, pesées et verres d'eau notés sans réseau, en attendant de les envoyer dès que la connexion revient. Cette copie reste sur ton appareil, n'est partagée avec personne et est effacée quand tu te déconnectes (Calosport te prévient si des éléments n'ont pas encore été envoyés) ou quand un autre compte se connecte sur le même appareil.</p>
 
   <h4>7. Combien de temps elles sont conservées</h4>

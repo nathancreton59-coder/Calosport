@@ -5,13 +5,14 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "15 décembre 2026";
+const LEGAL_EN_FOR = "16 décembre 2026";
+const LEGAL_EN_DATE = "December 16, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
 
 const LEGAL_POLICY_HTML_EN = `
-  <p class="legal-date">Last updated: December 1, 2026</p>
+  <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
 
   <h4>1. Who is responsible for your data</h4>
   <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, contact the publisher through the means that gave you access to the app.</p>
@@ -19,7 +20,7 @@ const LEGAL_POLICY_HTML_EN = `
   <h4>2. The data Calosport stores</h4>
   <ul>
     <li><b>Account</b>: email address, password (stored encrypted, unreadable by the publisher), first name, username if you choose one. If you sign in with Google: your name, email address and Google profile photo (no password).</li>
-    <li><b>Profile</b>: sex, age, height, weight, activity level, goal, unit, theme and reminder preferences.</li>
+    <li><b>Profile</b>: sex, age, height, weight, activity level, goal, unit, language, theme and reminder preferences.</li>
     <li><b>Notifications</b>: if you turn them on, the technical subscription address of each device (provided by your browser) and the history of reminders sent over the last 7 days.</li>
     <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements.</li>
     <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises.</li>
@@ -48,12 +49,12 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Supabase</b>, the provider hosting the database and photos, on servers located in the European Union (Ireland). Supabase is a US company acting as a processor.</li>
     <li><b>The website host</b> receives, as for any website, your IP address when you load the pages.</li>
     <li><b>Google</b>, only if you choose “Continue with Google”: Google knows you are signing in to Calosport and sends us your name, email and profile photo. Calosport does not send any of your tracking data to Google.</li>
-    <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals.</li>
+    <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals. The only exception: the supplement reminder includes the name and dose you entered (for example “Creatine (5 g)”), which may therefore appear on your lock screen; you can turn this reminder off in Settings → Notifications.</li>
     <li><b>Open Food Facts</b> receives the barcode (and your IP address) when you scan a product, to return its nutritional values. The camera image is analysed on your device and is not sent.</li>
   </ul>
 
   <h4>6. What is stored on your device</h4>
-  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language) and, so that the app opens even without a network, a copy of the site's pages.</p>
+  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language, rest timer sound) and, so that the app opens even without a network, a copy of the site's pages.</p>
   <p><b>Offline mode</b>: so that you can use Calosport without a network (for example at the gym), your browser also keeps on your device a copy of the latest data you viewed (meals, workouts, weigh-ins…) as well as the meals, workouts, weigh-ins and glasses of water logged without a network, until they can be sent once the connection is back. This copy stays on your device, is not shared with anyone and is erased when you log out (Calosport warns you if some entries have not been sent yet) or when another account logs in on the same device.</p>
 
   <h4>7. How long it is kept</h4>
@@ -82,7 +83,7 @@ const LEGAL_POLICY_HTML_EN = `
 `;
 
 const LEGAL_TERMS_HTML_EN = `
-  <p class="legal-date">Last updated: December 1, 2026</p>
+  <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
   <h4>1. What Calosport is</h4>
   <p>Calosport is an app for tracking diet, workouts and physical progress. It is offered free of charge, on a non-professional basis, by its creator (“the publisher”). By creating an account, you accept these terms.</p>
 

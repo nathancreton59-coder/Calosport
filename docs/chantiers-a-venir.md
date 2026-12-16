@@ -57,7 +57,7 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Fait : `i18n.js` + `i18n-en.js` (voir CLAUDE.md), choix de langue dans Réglages → Apparence et sur la page de connexion, connexion / accord / onboarding / menus / tuto / Réglages traduits, textes légaux en anglais « pour information » (`legal-texts-en.js`).
 - Toutes les pages traduites : accueil, Objectifs, Social, puis (suite du 15 déc.) Nutrition, Sport (séance en cours, programmes, records, carte du corps, image à partager), Progression (succès, quêtes, image « Ma progression »), Calendrier, Bibliothèques, Recettes (+ Ma semaine, Courses), Bilan mensuel.
 - Fait aussi le 15 déc. : contenu des 52 recettes (`recettes-data-en.js`), ingrédients de la liste de courses, notifications (`send-reminders`, `profiles.lang`, schema_v40), version anglaise facultative des recettes perso (schema_v36), noms des aliments / exercices communs (`names-en.js`, schema_v41). Vérification finale de `main` le 15 déc. au soir : hors ligne OK, tuto 252 contrôles OK, simulation FR + EN.
-- Reste (facultatif) : version anglaise de « Mes repas » (Nutrition), qui demande d'abord de pouvoir modifier un repas enregistré ; faire relire la traduction des textes légaux.
+- Fait le 16 déc. : version anglaise de « Mes repas » (bouton ✏️ pour modifier le nom, nom anglais facultatif `recipes.name_en`) ; traduction des textes légaux relue (date anglaise corrigée, mention des rappels de compléments ajoutée dans les deux langues). Une relecture par un juriste reste conseillée avant les stores.
 
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
