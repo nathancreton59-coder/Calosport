@@ -540,6 +540,24 @@ async function restNotifySchedule(){
       title: t("Repos terminé") + " 💪", body: next ? t("C'est reparti : {x}", { x: next.name }) : t("C'est reparti !") });
   } catch (e) {}
 }
+// Fin du repos page cachée : la page (encore active) affiche elle-même l'alerte et arrête la minuterie du
+// service worker ; si la page est gelée par le téléphone, c'est le service worker qui l'affiche à sa place.
+async function restNotifyNow(){
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
+    if (reg.active) reg.active.postMessage({ type: "rest-cancel" });
+    const already = (await reg.getNotifications({ tag: "calosport-rest" })).length > 0;
+    const next = live.exercises[live.nextExoIdx];
+    await reg.showNotification(t("Repos terminé") + " 💪", {
+      body: next ? t("C'est reparti : {x}", { x: next.name }) : t("C'est reparti !"),
+      icon: "calosport-icon-192.png", badge: "calosport-badge-96.png", tag: "calosport-rest",
+      renotify: false, silent: already, // déjà affichée par le service worker : pas de deuxième sonnerie
+      vibrate: [250, 120, 250, 120, 400], requireInteraction: true, data: { url: "sport.html" },
+    });
+  } catch (e) {}
+}
 async function restNotifyCancel(){
   try {
     const reg = await navigator.serviceWorker.getRegistration();
@@ -586,8 +604,8 @@ function restTick(){
   }
   if (left <= 0){
     clearInterval(live.timer);
-    if (!document.hidden){ restBeep(restSoundPref(), true); restVibrate([250, 120, 250, 120, 400]); }
-    restNotifyCancel();
+    if (!document.hidden){ restBeep(restSoundPref(), true); restVibrate([250, 120, 250, 120, 400]); restNotifyCancel(); }
+    else restNotifyNow(); // écran éteint : ne surtout pas annuler l'alerte, la montrer tout de suite
     finishRest();
   }
 }

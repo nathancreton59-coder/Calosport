@@ -5,7 +5,7 @@
 // Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
 // (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
 
-const CACHE = "calosport-v10-hl";
+const CACHE = "calosport-v11-rest";
 // Pages ouvrables sans réseau (mode hors ligne à la salle). À l'installation, chaque page est lue et
 // tous les fichiers du site qu'elle charge (scripts, styles, polices, images) sont aussi mis en cache :
 // un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
@@ -126,6 +126,7 @@ self.addEventListener("message", (event) => {
         badge: "calosport-badge-96.png",
         tag: "calosport-rest",
         renotify: true,
+        requireInteraction: true, // reste affichée (et ne se ferme pas seule) jusqu'à ce qu'on la touche
         vibrate: [250, 120, 250, 120, 400],
         data: { url: "sport.html" },
       }).then(resolve, resolve);

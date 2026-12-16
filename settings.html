@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261215s2">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261215s2">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261215s2">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261216a1">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261216a1">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261216a1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261215s2"></script>
-<script src="i18n-en.js?v=20261215s2"></script>
-<script src="names-en.js?v=20261215s2"></script>
-<link rel="stylesheet" href="settings.css?v=20261215s2">
+<script src="i18n.js?v=20261216a1"></script>
+<script src="i18n-en.js?v=20261216a1"></script>
+<script src="names-en.js?v=20261216a1"></script>
+<link rel="stylesheet" href="settings.css?v=20261216a1">
 </head>
 <body>
 
@@ -221,7 +221,14 @@
             <option value="muet">🔕 Muet</option>
           </select>
         </div>
-        <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos (si tu l'as autorisée).</div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Alerte écran éteint</div>
+            <div class="settings-row-sub" id="rest-notif-sub">Vérification…</div>
+          </div>
+          <button type="button" class="theme-pill active" id="rest-notif-btn" style="display:none;" onclick="allowRestNotif()">Autoriser</button>
+        </div>
+        <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos, avec le son de notification du téléphone.</div>
       </div>
     </div>
 
@@ -526,14 +533,14 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261215s2"></script>
-<script src="config.js?v=20261215s2"></script>
-<script src="pwa.js?v=20261215s2"></script>
-<script src="legal-texts.js?v=20261215s2"></script>
-<script src="legal-texts-en.js?v=20261215s2"></script>
-<script src="auth-guard.js?v=20261215s2"></script>
-<script src="tuto.js?v=20261215s2"></script>
-<script src="import-data.js?v=20261215s2"></script>
+<script src="offline.js?v=20261216a1"></script>
+<script src="config.js?v=20261216a1"></script>
+<script src="pwa.js?v=20261216a1"></script>
+<script src="legal-texts.js?v=20261216a1"></script>
+<script src="legal-texts-en.js?v=20261216a1"></script>
+<script src="auth-guard.js?v=20261216a1"></script>
+<script src="tuto.js?v=20261216a1"></script>
+<script src="import-data.js?v=20261216a1"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -810,6 +817,21 @@
     const v = localStorage.getItem("calosport-rest-sound");
     document.getElementById("rest-sound-select").value = ["bip", "cloche", "muet"].includes(v) ? v : "bip";
   })();
+  // Autorisation des notifications du navigateur (alerte de fin de repos écran éteint)
+  function refreshRestNotifRow(){
+    const sub = document.getElementById("rest-notif-sub"), btn = document.getElementById("rest-notif-btn");
+    const perm = "Notification" in window ? Notification.permission : "unsupported";
+    btn.style.display = perm === "default" ? "" : "none";
+    sub.textContent = perm === "granted" ? "Activée sur cet appareil."
+      : perm === "denied" ? "Bloquée par le navigateur : autorise les notifications de Calosport dans les réglages du navigateur ou du téléphone."
+      : perm === "default" ? "Pas encore autorisée sur cet appareil."
+      : "Ce navigateur ne permet pas les notifications.";
+  }
+  async function allowRestNotif(){
+    try { await Notification.requestPermission(); } catch (e) {}
+    refreshRestNotifRow();
+  }
+  refreshRestNotifRow();
   let restPreviewCtx = null;
   function setRestSound(v){
     localStorage.setItem("calosport-rest-sound", v);
