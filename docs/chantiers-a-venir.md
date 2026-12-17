@@ -158,10 +158,16 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   Avertir qu'il s'agit d'une aide et pas d'une garantie (allergies graves : vérifier les étiquettes). Allergies = donnée de santé : registre RGPD
   + textes légaux → accord de Nathan.
 
-## 25. Générateur de programme (Sport) — `schema_v49` si besoin
+## 25. Générateur de programme (Sport) — EN LIGNE le 17 déc. (pas de migration, `schema_v49` non utilisée)
 - 4 questions (objectif force / muscle / perte de poids / remise en forme, jours par semaine 2-6, matériel salle / haltères / poids du corps,
   niveau) → programme de plusieurs semaines (split adapté, exercices de `exercise_library`, séries / reps), ajouté comme les programmes
   préconstruits de `sport-programs.js` (séances planifiées dans le calendrier). Progression automatique existante réutilisée.
+- Fait : `program-generator.js` (styles `.pg-*` dans `sport.css`), bouton « ✨ Créer mon programme » sur Sport et en tête des programmes.
+  Répartition selon les jours (full body, PPL, haut / bas, + cardio pour perte de poids / remise en forme), exercices selon le matériel
+  (salle, haltères, poids du corps), séries / reps / repos selon objectif et niveau. « Utiliser » = formulaire pré-rempli ; « Planifier »
+  = séances `workouts` non terminées sur 4 / 6 / 8 semaines aux jours et à l'heure choisis (dernière semaine en décharge si ≥ 6 semaines),
+  charges vides (proposées par la progression automatique). Réponses gardées en `localStorage` `calosport-gen-program-<id>`.
+  Test : `node tests/simulation/program-check.js` (87 contrôles).
 
 ## 26. Forme du jour avant la séance (Sport) — `schema_v50`
 - Au lancement d'une séance : 3 curseurs rapides (sommeil, énergie, courbatures), facultatif (« Passer »). Si forme basse : proposer d'alléger

@@ -98,7 +98,11 @@ function closeProgramsOverlay(){
 
 function renderProgramList(){
   document.getElementById("programs-title").textContent = "Programmes préconstruits";
-  document.getElementById("programs-body").innerHTML = PROGRAMS.map((p, pi) => `
+  document.getElementById("programs-body").innerHTML = `
+    <button type="button" class="prog-card pg-card btn-reset btn-block" onclick="openProgramGenerator()">
+      <div class="prog-name">✨ Créer mon programme</div>
+      <div class="prog-meta">4 questions (objectif, jours, matériel, niveau) : un programme sur mesure de 4 à 8 semaines, placé dans ton calendrier.</div>
+    </button>` + PROGRAMS.map((p, pi) => `
     <button type="button" class="prog-card btn-reset btn-block" onclick="renderProgramDetail(${pi})">
       <div class="prog-name">${p.name}</div>
       <div class="prog-meta">${p.desc}</div>
@@ -124,8 +128,9 @@ function renderProgramDetail(pi){
 }
 
 // Ouvre le formulaire "Nouvelle séance" pré-rempli avec la séance du programme
-function applyProgramDay(pi, di){
-  const p = PROGRAMS[pi];
+function applyProgramDay(pi, di){ applyProgramDayObj(PROGRAMS[pi], di); }
+// Aussi utilisé par le générateur de programme (program-generator.js)
+function applyProgramDayObj(p, di){
   const day = p.days[di];
   closeProgramsOverlay();
   closeWorkoutModal();
@@ -135,8 +140,9 @@ function applyProgramDay(pi, di){
   plannedSetsByRow = {};
 
   document.getElementById("w-name").value = `${p.short} — ${day.name.split(" — ")[0]}`;
-  document.getElementById("w-type").value = "Force";
-  document.getElementById("w-duration").value = programDayDuration(day);
+  const cardioOnly = day.exercises.every(([key]) => PROGRAM_EXERCISES[key].cardio);
+  document.getElementById("w-type").value = cardioOnly ? "Cardio" : "Force";
+  document.getElementById("w-duration").value = typeof pgDayDuration === "function" ? pgDayDuration(day) : programDayDuration(day);
 
   day.exercises.forEach(([key, sets, reps, rest]) => {
     const def = PROGRAM_EXERCISES[key];
@@ -155,8 +161,11 @@ function applyProgramDay(pi, di){
       row.dataset.muscle = def.group;
     }
     const plan = plannedSetsByRow[id];
-    plan.rest = rest;
-    plan.working = Array.from({ length: sets }, () => ({ reps: reps, weight: "" }));
+    plan.rest = rest || 60;
+    // Cardio (générateur) : « reps » = durée en minutes
+    plan.working = def.cardio && rowIsCardio(id)
+      ? [{ dur: reps, dist: "" }]
+      : Array.from({ length: sets }, () => ({ reps: reps, weight: "" }));
     const restInput = row.querySelector(".ecp-rest-row input");
     if (restInput) restInput.value = rest;
     renderPlannedSetRows(id, false);
