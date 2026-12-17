@@ -100,10 +100,14 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   « + Ajouter l'échauffement » qui insère ces séries dans l'exercice en cours comme séries d'échauffement (exclues des records, de la
   progression, du volume et de l'image partagée, comme les échauffements actuels), pour le premier exercice lourd de la séance.
 
-## 18. Bilan PDF à partager — pas de migration
+## 18. Bilan PDF à partager — EN LIGNE le 17 déc. (pas de migration)
 - Depuis le Bilan mensuel (`monthly-report.html`) : « 📄 Télécharger en PDF » (impression du navigateur avec une feuille de style `@media print`
   propre, ou génération sur l'appareil sans service extérieur) : poids, calories et protéines moyennes, séances, records, sur la période choisie.
   Rien n'est envoyé à un serveur. Avertir que le document contient des données de santé.
+- Fait : `bilan-pdf.js` (chargé par `monthly-report.html`) : fenêtre « 📄 Bilan PDF à partager » (période : mois affiché, 3, 6 ou 12 derniers
+  mois ; avertissement données de santé), bilan mis en page dans `#pdf-report` (visible seulement à l'impression, classe `body.pdf-printing`,
+  styles `.pdf-*` de `monthly-report.css`) puis `window.print()` → « Enregistrer au format PDF ». Records = meilleur 1RM estimé par exercice
+  sur la période, « 🏆 Record » s'il bat tout ce qui précède. Textes traduits, registre RGPD (traitement n° 2) complété.
 
 ## 19. Prévision réaliste de l'objectif de poids — pas de migration
 - Sur Objectifs et Progression : « À ce rythme, tu atteins X kg vers le … » à partir de la tendance réelle des pesées (moyenne lissée sur 2-4

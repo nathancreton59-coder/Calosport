@@ -123,7 +123,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </a>
       <div class="page-title">Rapport mensuel</div>
-      <button class="pdf-btn" onclick="exportReportPdf()">📄 Exporter en PDF</button>
+      <button type="button" class="pdf-btn" onclick="openPdfDialog()">📄 Télécharger en PDF</button>
     </div>
     <div class="page-sub">Le détail de ta progression sur le mois sélectionné.</div>
 
@@ -424,15 +424,24 @@
     await loadReport();
   })();
 </script>
-<script>
-  // Ouvre la fenêtre d'impression du navigateur : choisir « Enregistrer au format PDF » comme destination
-  function exportReportPdf(){
-    const previousTitle = document.title;
-    const label = (document.getElementById("month-label") || {}).textContent || "";
-    document.title = t("Calosport — Bilan {x}", { x: label.trim() });
-    window.print();
-    setTimeout(() => { document.title = previousTitle; }, 1000);
-  }
-</script>
+<!-- Bilan PDF (chantier 18) : choix de la période + avertissement données de santé -->
+<div class="pdf-overlay" id="pdf-overlay" onclick="if(event.target===this) closePdfDialog()">
+  <div class="pdf-dialog" role="dialog" aria-modal="true" aria-labelledby="pdf-dialog-title">
+    <div class="pdf-dialog-title" id="pdf-dialog-title">📄 Bilan PDF à partager</div>
+    <div class="pdf-dialog-sub">Poids, calories et protéines moyennes, séances et meilleures performances.</div>
+    <div class="pdf-label">Période</div>
+    <div class="pdf-periods" id="pdf-periods"></div>
+    <div class="pdf-health">⚠️ Ce document contient des données de santé (poids, alimentation, entraînement). Partage-le seulement avec des personnes de confiance, par exemple ton coach, ton médecin ou ton diététicien.</div>
+    <div class="pdf-hint">Le bilan est préparé sur ton appareil : rien n'est envoyé à un serveur. Dans la fenêtre d'impression, choisis « Enregistrer au format PDF ».</div>
+    <div class="pdf-status" id="pdf-status" role="status"></div>
+    <div class="pdf-actions">
+      <button type="button" class="pdf-cancel" onclick="closePdfDialog()">Annuler</button>
+      <button type="button" class="pdf-go" id="pdf-go" onclick="generatePdfReport()">Créer le PDF</button>
+    </div>
+  </div>
+</div>
+<!-- Bilan mis en page, visible seulement à l'impression -->
+<div id="pdf-report" class="pdf-report" aria-hidden="true"></div>
+<script src="bilan-pdf.js?v=20261216b1"></script>
 </body>
 </html>
