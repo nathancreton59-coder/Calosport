@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217n14e">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217n14e">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217n14e">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217v27">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217v27">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217v27">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217n14e"></script>
-<script src="i18n-en.js?v=20261217n14e"></script>
-<script src="names-en.js?v=20261217n14e"></script>
-<link rel="stylesheet" href="settings.css?v=20261217n14e">
+<script src="i18n.js?v=20261217v27"></script>
+<script src="i18n-en.js?v=20261217v27"></script>
+<script src="names-en.js?v=20261217v27"></script>
+<link rel="stylesheet" href="settings.css?v=20261217v27">
 </head>
 <body>
 
@@ -240,6 +240,19 @@
           </div>
           <button type="button" class="theme-pill active" id="rest-notif-btn" style="display:none;" onclick="allowRestNotif()">Autoriser</button>
         </div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">🗣️ Coach vocal</div>
+            <div class="settings-row-sub" id="voice-sub">Pendant la séance, la voix du téléphone annonce l'exercice et la série, « 10 secondes » et « C'est reparti » en fin de repos.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="voice-coach" onchange="toggleVoiceCoach(this.checked)" aria-label="Coach vocal"><span class="slider"></span></label>
+        </div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="voice-demo-row" style="display:none;" onclick="voiceDemo()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">▶️ Écouter un exemple</div>
+            <div class="settings-row-sub">Monte le volume du téléphone.</div>
+          </div>
+        </button>
         <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos, avec le son de notification du téléphone.</div>
       </div>
     </div>
@@ -545,14 +558,15 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217n14e"></script>
-<script src="config.js?v=20261217n14e"></script>
-<script src="pwa.js?v=20261217n14e"></script>
-<script src="legal-texts.js?v=20261217n14e"></script>
-<script src="legal-texts-en.js?v=20261217n14e"></script>
-<script src="auth-guard.js?v=20261217n14e"></script>
-<script src="tuto.js?v=20261217n14e"></script>
-<script src="import-data.js?v=20261217n14e"></script>
+<script src="offline.js?v=20261217v27"></script>
+<script src="config.js?v=20261217v27"></script>
+<script src="pwa.js?v=20261217v27"></script>
+<script src="legal-texts.js?v=20261217v27"></script>
+<script src="legal-texts-en.js?v=20261217v27"></script>
+<script src="auth-guard.js?v=20261217v27"></script>
+<script src="tuto.js?v=20261217v27"></script>
+<script src="import-data.js?v=20261217v27"></script>
+<script src="voice-coach.js?v=20261217v27"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -845,6 +859,22 @@
     refreshRestNotifRow();
   }
   refreshRestNotifRow();
+  // ---------- coach vocal (voice-coach.js, clé calosport-voice-coach) ----------
+  (function(){
+    const cb = document.getElementById("voice-coach");
+    if (!voiceSupported()){
+      cb.disabled = true;
+      document.getElementById("voice-sub").textContent = "Ce navigateur ne permet pas la voix.";
+      return;
+    }
+    cb.checked = voiceEnabled();
+    document.getElementById("voice-demo-row").style.display = cb.checked ? "" : "none";
+  })();
+  function toggleVoiceCoach(on){
+    voiceSetEnabled(on);
+    document.getElementById("voice-demo-row").style.display = on ? "" : "none";
+    if (on) voiceDemo();
+  }
   let restPreviewCtx = null;
   function setRestSound(v){
     localStorage.setItem("calosport-rest-sound", v);

@@ -165,7 +165,8 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   (-1 série ou -10 % de charge). Historique visible dans Progression. Donnée de santé : RLS, registre RGPD, export / suppression du compte,
   textes légaux → accord de Nathan.
 
-## 27. Coach vocal pendant la séance (Sport) — pas de migration
+## 27. Coach vocal pendant la séance (Sport) — EN LIGNE le 17 déc. (pas de migration)
+- Fait : `voice-coach.js` (chargé par `sport.html` et `settings.html`), interrupteur « 🗣️ Coach vocal » + « ▶️ Écouter un exemple » dans Réglages → Séance (clé `calosport-voice-coach`), appels depuis `sport-live.js` (`voiceUnlock`, `voiceRestTick`, `voiceAnnounce`) ; nom de l'exercice à sa 1re série ou quand il change, rien de dit écran éteint ; test `node tests/simulation/voice-check.js`.
 - Option (Réglages → Séance, coupée par défaut) : la voix du téléphone (`speechSynthesis`, rien d'envoyé) annonce l'exercice et la série
   (« Série 3, 80 kilos, 8 répétitions »), « 10 secondes » et « C'est reparti » en fin de repos ; français / anglais selon la langue de l'appli.
 

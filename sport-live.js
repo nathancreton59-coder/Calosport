@@ -355,6 +355,7 @@ async function saveSet(exo, setIdx){
 
 function validateSet(setIdx){
   unlockRestAudio();
+  if (typeof voiceUnlock === "function") voiceUnlock(); // coach vocal (voice-coach.js)
   const exo = live.exercises[live.currentExoIndex];
   const row = document.getElementById("set-row-" + setIdx);
   if (exo.cardio){
@@ -655,6 +656,7 @@ function restTick(){
     live.restRemaining = left;
     updateRestUI();
     if (left > 0 && left <= 3 && !document.hidden) restBeep(restSoundPref(), false);
+    if (typeof voiceRestTick === "function") voiceRestTick(left); // coach vocal
   }
   if (left <= 0){
     clearInterval(live.timer);
@@ -955,4 +957,5 @@ function renderLiveBody(){
 
   const isLast = live.currentExoIndex === live.exercises.length - 1;
   footer.innerHTML = `<button class="live-next-btn" onclick="${isLast ? "goToSummary()" : "skipToNextExercise()"}">${isLast ? "Terminer la séance" : "Passer à l'exercice suivant"}</button>`;
+  if (typeof voiceAnnounce === "function") voiceAnnounce(exo, currentSetIdx); // coach vocal
 }
