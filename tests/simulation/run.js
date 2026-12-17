@@ -136,6 +136,24 @@ async function targeted(page, p, url, rec){
       const n = await page.$$eval("#food-results .food-result-item:not(.create-new)", els => els.length);
       if (!n && q !== "xyzinconnu") rec("recherche", url, `Aucun résultat pour « ${q} »`);
       if (n){ await page.click("#food-results .food-result-item:not(.create-new)"); await page.fill("#m-weight", String([150, 0, 2500, 80][p.idx % 4])).catch(() => {}); await page.waitForTimeout(150); await page.click("#submit-meal-btn").catch(() => {}); await page.waitForTimeout(400); }
+      // Plat préparé (chantier 14) : 1 profil sur 2 prépare un plat de 3 portions puis en mange une
+      if (p.idx % 2 === 0 && await page.$("button[onclick='openPrepareModal()']")){
+        await page.click("button[onclick='openPrepareModal()']"); await page.waitForTimeout(150);
+        await page.fill("#prep-name", ["Poulet riz", "", "Chili 🌶️ <b>maison</b>"][p.idx % 3]);
+        await page.fill("#prep-portions", "3");
+        await page.fill("#prep-search", "riz"); await page.waitForTimeout(150);
+        await page.click("#prep-results .prep-food").catch(() => {}); await page.waitForTimeout(100);
+        await page.click("#prep-save-btn"); await page.waitForTimeout(500);
+        const stillOpen = await page.$eval("#prep-overlay", el => el.classList.contains("open"));
+        if (stillOpen){
+          if (p.idx % 3 !== 1) rec("parcours", url, "Plat préparé : la fenêtre reste ouverte après « Enregistrer » : " + await page.textContent("#prep-form-msg"));
+          await page.click("#prep-overlay .modal-btn.cancel");
+        } else {
+          await page.click("#prepared-list .prep-eat-btn"); await page.waitForTimeout(700);
+          const meta = await page.textContent("#prepared-list .recipe-meta").catch(() => "");
+          if (!/2 portions sur 3|2 of 3 servings/.test(meta)) rec("parcours", url, "Plat préparé : stock pas mis à jour après « Manger une portion » : " + meta.slice(0, 60));
+        }
+      }
     }
     if (url === "recettes.html"){
       // Plan de 7 jours → liste de courses → un article coché, gardé après rechargement
@@ -164,7 +182,7 @@ async function targeted(page, p, url, rec){
       await page.click("button[onclick='addExoRow()']").catch(() => {}); await page.waitForTimeout(150);
       await page.click("#workout-modal-submit").catch(() => {}); await page.waitForTimeout(500);
     }
-  } catch (e) { rec("parcours", url, "Étape impossible : " + e.message.split("\n")[0].slice(0, 140)); }
+  } catch (e) { rec("parcours", url, "Étape impossible : " + e.message.split("\n").slice(0, 3).join(" ").slice(0, 300)); }
 }
 
 // Tuto : les profils « nouveau » font le tour complet (une fois), les autres cliquent sur « Passer ».

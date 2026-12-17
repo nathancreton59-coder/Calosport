@@ -216,6 +216,7 @@
 <script src="recettes-data.js?v=20261217r24c"></script>
 <script src="recettes-data-en.js?v=20261217r24c"></script>
 <script src="courses.js?v=20261217r24c"></script>
+<script src="prepared.js?v=KEEPV"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -332,6 +333,7 @@
         </div>
         <button type="button" class="rec-eat-btn" id="rec-eat-btn" onclick="logRecipeMeal()">J'ai mangé ça</button>
         <button type="button" class="rec-shop-btn" onclick="addRecipeToShopping()">🛒 Ajouter à ma liste de courses</button>
+        <button type="button" class="rec-shop-btn" id="rec-prep-btn" onclick="prepareRecipe()">🍱 J'ai préparé plusieurs portions</button>
         <div class="rec-msg" id="rec-msg" role="status"></div>
       </div>`;
   }
@@ -368,6 +370,25 @@
     if (error){ msg.textContent = "Erreur : " + error.message; return; }
     const label = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" }[mealType];
     msg.textContent = `✓ Ajouté à ton ${label} d'aujourd'hui.`;
+  }
+
+  // Batch cooking : « J'ai préparé N portions » → Nutrition, « 🍱 Mes plats préparés » (prepared.js)
+  async function prepareRecipe(){
+    const r = ALL().find(x => x.id === openId);
+    if (!r) return;
+    const n = await preparedAskPortions(r.parts || 4);
+    if (!n) return;
+    const m = perPortion(r);
+    const btn = document.getElementById("rec-prep-btn");
+    if (btn) btn.disabled = true;
+    // Le nom enregistré reste en français (nom anglais à part, affiché si l'anglais est choisi)
+    const nameEn = r.own ? r.nomEn : (typeof RECIPES_EN !== "undefined" && RECIPES_EN[r.id] ? RECIPES_EN[r.id][0] : null);
+    const err = await preparedCreate(r.own ? r.nomFr : (r.nomFr || r.nom), "recette", n, { kcal: m.kcal, p: m.p, g: m.g, l: m.l, w: m.plate }, nameEn);
+    if (btn) btn.disabled = false;
+    const msg = document.getElementById("rec-msg");
+    if (!msg) return;
+    if (err){ msg.textContent = t("Erreur : {e}", { e: err.message }); return; }
+    msg.innerHTML = `${escHtml(t("✓ {n} portions rangées dans tes plats préparés.", { n: fmtDec(n) }))} <a href="calories.html#prepared-section">${escHtml(t("Voir dans Nutrition ›"))}</a>`;
   }
 
   // ---------- mes recettes ----------

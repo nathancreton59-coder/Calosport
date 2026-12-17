@@ -192,7 +192,7 @@ const ING_NAME_EN = {
     const en = RECIPES_EN[r.id];
     if (!en) return;
     const [nom, ing, etapes, unite] = en;
-    if (nom) r.nom = nom;
+    if (nom){ r.nomFr = r.nom; r.nom = nom; }   // nomFr : nom d'origine, gardé pour les données enregistrées
     if (Array.isArray(ing) && ing.length === r.ing.length) r.ing = r.ing.map((i, k) => [i[0], i[1], ing[k] || i[2]]);
     if (Array.isArray(etapes) && etapes.length === r.etapes.length) r.etapes = etapes.slice();
     if (unite && r.unite) r.unite = unite;

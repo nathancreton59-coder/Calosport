@@ -525,4 +525,27 @@ body{ display:flex; min-height:100vh; }
   .recipe-actions{ gap:6px; }
   .rp-actions{ width:100%; }
   .rp-eat, .rp-skip{ flex:1; }
+/* ---------- plats préparés (batch cooking) ---------- */
+.prep-msg{ font-size:12px; color: var(--lime); min-height:0; margin:-4px 0 8px; }
+.prep-msg:empty{ display:none; }
+.prep-row{ align-items:flex-start; }
+.prep-row .recipe-actions{ align-items:center; align-self:center; }
+.prep-eat-btn{
+  border:none; background: var(--lime); color: var(--on-accent); font-family:'Work Sans'; font-weight:700;
+  font-size:12px; padding:9px 12px; border-radius:11px; cursor:pointer; white-space:nowrap;
+}
+.prep-warn{ font-size:11.5px; color: var(--flame); margin-top:4px; }
+.prep-warn.soft{ color: var(--text-muted); }
+.prep-results{ display:flex; flex-direction:column; margin-top:6px; }
+.prep-food{ display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:13px; }
+.prep-food small{ color: var(--text-muted); white-space:nowrap; }
+.prep-items{ margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+.prep-item{ display:flex; align-items:center; gap:8px; font-size:13px; }
+.prep-item-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.modal-field .prep-item input{ width:84px; flex:0 0 auto; }
+.prep-hint{ font-size:11.5px; color: var(--text-muted); line-height:1.5; }
+.prep-total{ font-size:12.5px; font-weight:700; margin-top:10px; }
+@media (max-width: 520px){
+  .prep-row{ flex-wrap:wrap; }
+  .prep-row .recipe-actions{ width:100%; justify-content:flex-end; }
 }
