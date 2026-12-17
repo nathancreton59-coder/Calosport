@@ -22,7 +22,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Account</b>: email address, password (stored encrypted, unreadable by the publisher), first name, username if you choose one. If you sign in with Google: your name, email address and Google profile photo (no password).</li>
     <li><b>Profile</b>: sex, age, height, weight, activity level, goal, unit, language, theme and reminder preferences.</li>
     <li><b>Notifications</b>: if you turn them on, the technical subscription address of each device (provided by your browser) and the history of reminders sent over the last 7 days.</li>
-    <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements.</li>
+    <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements and, if you enter them, your allergies, intolerances or diet (gluten-free, lactose-free, no pork, no tree nuts or peanuts, no eggs, no fish or seafood, vegetarian).</li>
     <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises.</li>
     <li><b>Progress</b>: weigh-ins, body measurements, progress photos, sleep, experience points and achievements.</li>
     <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants), live workouts together (invited friend, sets completed during the shared workout, erased at the end).</li>
@@ -30,7 +30,7 @@ const LEGAL_POLICY_HTML_EN = `
   <p>Calosport only stores what you enter yourself. There is no advertising, no advertising tracker and no audience measurement, and your data is never sold or transferred.</p>
 
   <h4>3. Health data</h4>
-  <p>Your weight, measurements, photos and sleep, combined with your diet and activity, reveal information about your health: the law considers them sensitive data. Calosport only processes them with your explicit consent, asked separately on first use. You can withdraw this consent at any time in Settings → Privacy.</p>
+  <p>Your weight, measurements, photos, sleep and food allergies or intolerances, combined with your diet and activity, reveal information about your health: the law considers them sensitive data. Calosport only processes them with your explicit consent, asked separately on first use. You can withdraw this consent at any time in Settings → Privacy.</p>
 
   <h4>4. Why this data is used</h4>
   <ul>
@@ -93,6 +93,7 @@ const LEGAL_TERMS_HTML_EN = `
 
   <h4>3. Calosport is not medical advice</h4>
   <p>Calorie goals, expenditure estimates, load suggestions, programs and weight forecasts are automatic calculations for information only. They do not replace the advice of a doctor, dietitian or sports professional. Seek medical advice before starting a diet or training program, especially if you have a health problem, are pregnant or are a minor. You exercise at your own risk.</p>
+  <p>The "Allergies and diets" filters and the "Contains" note on recipes are based on the recipes' ingredients: they are an aid, not a guarantee. Shop-bought products may contain other allergens or traces. If you have an allergy, always check the labels and follow your doctor's advice.</p>
 
   <h4>4. What you may and may not do</h4>
   <p>The app is for personal use only. You agree not to:</p>

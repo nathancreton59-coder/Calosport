@@ -15,7 +15,7 @@ const LEGAL_POLICY_HTML = `
     <li><b>Compte</b> : adresse e-mail, mot de passe (enregistré sous forme chiffrée, illisible par l'éditeur), prénom, pseudo si tu en choisis un. Si tu te connectes avec Google : ton nom, ton adresse e-mail et ta photo de profil Google (pas de mot de passe).</li>
     <li><b>Profil</b> : sexe, âge, taille, poids, niveau d'activité, objectif, préférences d'unités, de langue, de thème et de rappels.</li>
     <li><b>Notifications</b> : si tu les actives, l'adresse technique d'abonnement de chaque appareil (fournie par ton navigateur) et l'historique des rappels envoyés sur les 7 derniers jours.</li>
-    <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments.</li>
+    <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments, et si tu les indiques, tes allergies, intolérances ou régime (sans gluten, sans lactose, sans porc, sans fruits à coque ni arachide, sans œuf, sans poisson ni fruits de mer, végétarien).</li>
     <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris.</li>
     <li><b>Progression</b> : pesées, mensurations, photos de progression, sommeil, points d'expérience et succès.</li>
     <li><b>Social</b> : liste d'amis, réactions et commentaires, défis entre amis (nom du défi, type, dates, participants), séances à deux en direct (ami invité, séries validées pendant la séance commune, effacées à la fin).</li>
@@ -23,7 +23,7 @@ const LEGAL_POLICY_HTML = `
   <p>Calosport n'enregistre que ce que tu saisis toi-même. Il n'y a ni publicité, ni traceur publicitaire, ni mesure d'audience, et tes données ne sont ni vendues ni cédées.</p>
 
   <h4>3. Des données de santé</h4>
-  <p>Ton poids, tes mensurations, tes photos, ton sommeil, croisés avec ton alimentation et ton activité, renseignent sur ton état de santé : la loi les considère comme des données sensibles. Calosport ne les traite qu'avec ton accord explicite, demandé séparément à la première utilisation. Tu peux retirer cet accord à tout moment dans Réglages → Confidentialité.</p>
+  <p>Ton poids, tes mensurations, tes photos, ton sommeil, tes allergies ou intolérances alimentaires, croisés avec ton alimentation et ton activité, renseignent sur ton état de santé : la loi les considère comme des données sensibles. Calosport ne les traite qu'avec ton accord explicite, demandé séparément à la première utilisation. Tu peux retirer cet accord à tout moment dans Réglages → Confidentialité.</p>
 
   <h4>4. Pourquoi ces données sont utilisées</h4>
   <ul>
@@ -86,6 +86,7 @@ const LEGAL_TERMS_HTML = `
 
   <h4>3. Calosport n'est pas un avis médical</h4>
   <p>Les objectifs caloriques, les estimations de dépense, les suggestions de charge, les programmes et les prévisions de poids sont des calculs automatiques à titre indicatif. Ils ne remplacent pas l'avis d'un médecin, d'un diététicien ou d'un professionnel du sport. Demande un avis médical avant de commencer un régime ou un programme d'entraînement, en particulier si tu as un problème de santé, si tu es enceinte ou si tu es mineur. Tu pratiques ton activité physique sous ta seule responsabilité.</p>
+  <p>Les filtres « Allergies et régimes » et la mention « Contient » des recettes sont établis d'après les ingrédients des recettes : c'est une aide, pas une garantie. Les produits du commerce peuvent contenir d'autres allergènes ou des traces. En cas d'allergie, vérifie toujours les étiquettes et suis l'avis de ton médecin.</p>
 
   <h4>4. Ce que tu peux et ne peux pas faire</h4>
   <p>L'application est réservée à un usage personnel. Tu t'engages à ne pas :</p>

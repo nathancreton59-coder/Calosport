@@ -65,9 +65,10 @@ function fmtQty(it){
 async function loadMealPlan(){
   const [{ data, error }, prof] = await Promise.all([
     supabaseClient.from("meal_plans").select("plan, shopping").eq("user_id", currentUser.id).maybeSingle(),
-    supabaseClient.from("profiles").select("calorie_goal, goal").eq("id", currentUser.id).maybeSingle(),
+    supabaseClient.from("profiles").select("calorie_goal, goal, diet_prefs").eq("id", currentUser.id).maybeSingle(),
   ]);
   mpProfile = prof && prof.data || {};
+  if (prof && !prof.error && prof.data && typeof setDietPrefs === "function") setDietPrefs(prof.data.diet_prefs);
   let local = null;
   try { local = JSON.parse(localStorage.getItem(mpLocalKey()) || "null"); } catch (e) {}
   if (!error && data) MP = { plan: data.plan && data.plan.days ? data.plan : null, shopping: Array.isArray(data.shopping) ? data.shopping : [] };
@@ -90,8 +91,14 @@ function saveMealPlan(){
 function goalTag(){ return mpProfile && mpProfile.goal === "seche" ? "seche" : mpProfile && mpProfile.goal === "prise_masse" ? "masse" : "maintien"; }
 function dayGoal(){ return Math.max(1200, +(mpProfile && mpProfile.calorie_goal) || 2200); }
 
+// Préférences du plan : allergies / régimes de Réglages (+ case « Végétarien » du plan)
+function planDiet(veg){
+  const d = typeof DIET_PREFS !== "undefined" ? DIET_PREFS : [];
+  return veg && !d.includes("vegetarien") ? [...d, "vegetarien"] : d;
+}
 function candidates(slot, veg){
-  return ALL().filter(r => slot[3].includes(r.cat) && (!veg || (!r.own && r.tags.includes("vegetarien"))) && perPortion(r).kcal > 0);
+  const diet = planDiet(veg);
+  return ALL().filter(r => slot[3].includes(r.cat) && (!diet.length || recipeFitsDiet(r, diet)) && perPortion(r).kcal > 0);
 }
 // Nombre de parts pour approcher la cible du repas (par demi-part)
 function portionsFor(r, slot){
@@ -120,7 +127,7 @@ function generatePlan(){
     }
     days.push(day);
   }
-  MP.plan = { start: localISODate(new Date()), veg, days };
+  MP.plan = { start: localISODate(new Date()), veg, diet: planDiet(veg), days };
   saveMealPlan(); renderPlan();
 }
 async function newPlan(){
@@ -133,7 +140,7 @@ function changeMeal(d, key){
   MP.plan.days.forEach(x => Object.values(x).forEach(m => { used[m.id] = (used[m.id] || 0) + 1; }));
   const avoid = Object.values(day).map(m => m.id);
   const r = pickRecipe(slot, used, avoid, MP.plan.veg) || pickRecipe(slot, used, day[key] ? [day[key].id] : [], MP.plan.veg);
-  if (!r){ appAlert("Pas d'autre recette disponible pour ce repas."); return; }
+  if (!r){ appAlert(planDiet(MP.plan.veg).length ? "Pas d'autre recette disponible pour ce repas avec tes préférences (allergies, régime)." : "Pas d'autre recette disponible pour ce repas."); return; }
   day[key] = { id: r.id, portions: portionsFor(r, slot) };
   saveMealPlan(); renderPlan();
 }
@@ -144,14 +151,18 @@ function renderPlan(){
   if (!el) return;
   const head = document.getElementById("mp-head");
   if (!mpLoaded){ el.innerHTML = `<div class="empty-state">Chargement…</div>`; return; }
-  head.innerHTML = `Objectif : <b>${formatEnergy(dayGoal())}</b> par jour · réparti 25 % petit-déj, 35 % déjeuner, 10 % collation, 30 % dîner.`;
+  const diet = planDiet(MP.plan && MP.plan.veg);
+  const vb = document.getElementById("mp-veg");
+  if (vb && typeof DIET_PREFS !== "undefined" && DIET_PREFS.includes("vegetarien")){ vb.checked = true; vb.disabled = true; }
+  head.innerHTML = `Objectif : <b>${formatEnergy(dayGoal())}</b> par jour · réparti 25 % petit-déj, 35 % déjeuner, 10 % collation, 30 % dîner.`
+    + (diet.length ? `<div class="mp-diet">🛡️ ${t("Recettes choisies selon tes préférences : {x}.", { x: dietPrefsText(diet) })} <a href="settings.html#diet">${t("Modifier")}</a></div>` : "");
   if (!MP.plan){
     el.innerHTML = `<div class="empty-state">Pas encore de plan. Appuie sur « ✨ Créer mon plan de la semaine » : Calosport choisit des recettes adaptées à ton objectif, avec le bon nombre de parts.</div>`;
     document.getElementById("mp-shop-btn").hidden = true;
     return;
   }
   document.getElementById("mp-shop-btn").hidden = false;
-  const vegBox = document.getElementById("mp-veg"); if (vegBox) vegBox.checked = !!MP.plan.veg;
+  const vegBox = document.getElementById("mp-veg"); if (vegBox && !vegBox.disabled) vegBox.checked = !!MP.plan.veg;
   const start = new Date(MP.plan.start + "T12:00:00");
   const recipes = ALL();
   el.innerHTML = MP.plan.days.map((day, d) => {
@@ -164,9 +175,11 @@ function renderPlan(){
         <button type="button" class="mp-mini" onclick="changeMeal(${d}, '${slot[0]}')">+ Ajouter</button></div>`;
       const kcal = Math.round(perPortion(r).kcal * m.portions);
       total += kcal;
+      // Plan créé avant de choisir ses préférences : on signale le repas qui ne les respecte pas
+      const bad = diet.length && !r.own && !recipeFitsDiet(r, diet) ? `<em class="mp-bad">⚠️ ${t("Contient : {x}", { x: allergenText(r, diet) })}</em>` : "";
       return `<div class="mp-meal"><span class="mp-slot">${slot[1]}</span>
         <button type="button" class="mp-recipe btn-reset" onclick="openRecipe('${r.id}', ${m.portions})"><span aria-hidden="true">${r.emoji}</span> ${escHtml(r.nom)}
-          <small>${fmtDec(m.portions)} part${m.portions > 1 ? "s" : ""} · ${formatEnergy(kcal)}</small></button>
+          <small>${fmtDec(m.portions)} part${m.portions > 1 ? "s" : ""} · ${formatEnergy(kcal)}</small>${bad}</button>
         <span class="mp-actions"><button type="button" class="mp-mini" onclick="changeMeal(${d}, '${slot[0]}')" aria-label="Changer ce repas">🔄 Changer</button>
         <button type="button" class="mp-mini" onclick="removeMeal(${d}, '${slot[0]}')" aria-label="Retirer ce repas">✕</button></span></div>`;
     }).join("");

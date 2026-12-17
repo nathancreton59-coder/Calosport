@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r21">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r21">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r21">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r24c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r24c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r24c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217r21"></script>
-<script src="i18n-en.js?v=20261217r21"></script>
-<script src="names-en.js?v=20261217r21"></script>
-<link rel="stylesheet" href="settings.css?v=20261217r21">
+<script src="i18n.js?v=20261217r24c"></script>
+<script src="i18n-en.js?v=20261217r24c"></script>
+<script src="names-en.js?v=20261217r24c"></script>
+<link rel="stylesheet" href="settings.css?v=20261217r24c">
 </head>
 <body>
 
@@ -162,6 +162,18 @@
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
+      </div>
+    </div>
+
+    <!-- ===== ALLERGIES ET RÉGIMES (chantier 24 : profiles.diet_prefs) ===== -->
+    <div class="settings-group" id="diet">
+      <div class="settings-group-header">🛡️ Allergies et régimes</div>
+      <div class="settings-card">
+        <div class="settings-row"><div class="settings-row-body">
+          <div class="settings-row-sub">Les recettes et ton plan de la semaine évitent ce que tu coches. C'est une aide, pas une garantie : en cas d'allergie grave, vérifie toujours les étiquettes (traces possibles).</div>
+        </div></div>
+        <div id="diet-rows"></div>
+        <div class="save-msg" id="diet-save-msg" style="display:none;" role="status"></div>
       </div>
     </div>
 
@@ -533,14 +545,14 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217r21"></script>
-<script src="config.js?v=20261217r21"></script>
-<script src="pwa.js?v=20261217r21"></script>
-<script src="legal-texts.js?v=20261217r21"></script>
-<script src="legal-texts-en.js?v=20261217r21"></script>
-<script src="auth-guard.js?v=20261217r21"></script>
-<script src="tuto.js?v=20261217r21"></script>
-<script src="import-data.js?v=20261217r21"></script>
+<script src="offline.js?v=20261217r24c"></script>
+<script src="config.js?v=20261217r24c"></script>
+<script src="pwa.js?v=20261217r24c"></script>
+<script src="legal-texts.js?v=20261217r24c"></script>
+<script src="legal-texts-en.js?v=20261217r24c"></script>
+<script src="auth-guard.js?v=20261217r24c"></script>
+<script src="tuto.js?v=20261217r24c"></script>
+<script src="import-data.js?v=20261217r24c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1077,6 +1089,25 @@
     window.location.href = "login.html";
   }
 
+  // ---------- allergies et régimes ----------
+  const DIET_OPTIONS = [["gluten", "🌾 Sans gluten"], ["lactose", "🥛 Sans lactose"], ["porc", "🐖 Sans porc"],
+    ["fruits_coque", "🥜 Sans fruits à coque ni arachide"], ["oeuf", "🥚 Sans œuf"], ["poisson", "🐟 Sans poisson ni fruits de mer"], ["vegetarien", "🌱 Végétarien"]];
+  let dietPrefs = [];
+  function renderDietRows(){
+    document.getElementById("diet-rows").innerHTML = DIET_OPTIONS.map(([k, l]) => `<label class="settings-row">
+      <div class="settings-row-body"><div class="settings-row-label">${l}</div></div>
+      <span class="switch"><input type="checkbox" ${dietPrefs.includes(k) ? "checked" : ""} onchange="toggleDiet('${k}', this.checked)"><span class="slider"></span></span>
+    </label>`).join("");
+  }
+  async function toggleDiet(k, on){
+    dietPrefs = DIET_OPTIONS.map(o => o[0]).filter(x => x === k ? on : dietPrefs.includes(x));
+    try { localStorage.setItem("calosport-diet-" + currentUser.id, JSON.stringify(dietPrefs)); } catch (e) {}
+    const { error } = await supabaseClient.from("profiles").update({ diet_prefs: dietPrefs }).eq("id", currentUser.id);
+    const msg = document.getElementById("diet-save-msg");
+    msg.textContent = error ? "⚠️ Pas enregistré, réessaie plus tard." : "Préférences enregistrées.";
+    msg.style.display = "";
+  }
+
   // ---------- chargement initial ----------
   (async function init(){
     const user = await requireAuth();
@@ -1097,7 +1128,10 @@
       document.getElementById("unit-distance").value = profile.distance_unit || "km";
       document.getElementById("unit-energy").value = profile.energy_unit || "kcal";
       markActiveThemePill(profile.theme_preference || "dark");
+      dietPrefs = Array.isArray(profile.diet_prefs) ? profile.diet_prefs : [];
     }
+    renderDietRows();
+    if (location.hash === "#diet") document.getElementById("diet").scrollIntoView();
     refreshInstallRow();
     refreshPushState();
     document.getElementById("layout-pref").value = layoutPref();

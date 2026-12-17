@@ -313,3 +313,16 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
 .rf-en{ margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
 .rf-en summary{ cursor:pointer; font-weight:700; font-size:14px; min-height:28px; display:flex; align-items:center; }
 .rf-en[open] summary{ margin-bottom:4px; }
+
+/* Allergies et régimes (chantier 24) */
+.rec-diet{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; font-size:13px; color: var(--text-muted); margin:-4px 0 12px; }
+.rec-diet a{ color: var(--lime); font-weight:600; min-height:44px; display:inline-flex; align-items:center; }
+.rec-diet .rec-chip{ margin:0; }
+.rec-contains{ display:block; font-size:11.5px; color: var(--text-muted); margin-top:3px; }
+.rec-contains.bad{ color: var(--flame); font-weight:600; }
+.rec-allergens{ font-size:13px; line-height:1.45; background: var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:10px 0 4px; }
+.rec-allergens.bad{ border-color: var(--flame); }
+.rec-diet-warn{ display:block; font-size:11.5px; color: var(--text-muted); margin-top:4px; }
+.mp-diet{ margin-top:6px; }
+.mp-diet a{ color: var(--lime); font-weight:600; }
+.mp-bad{ display:block; font-style:normal; font-size:11.5px; color: var(--flame); font-weight:600; }

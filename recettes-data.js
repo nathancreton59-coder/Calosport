@@ -211,3 +211,49 @@ function recipePerPortion(r){
   return { kcal: Math.round(t[0] / r.parts), p: Math.round(t[1] / r.parts), g: Math.round(t[2] / r.parts), l: Math.round(t[3] / r.parts),
     grams: Math.round(grams / r.parts), plate: Math.round(plate / r.parts / 10) * 10 };
 }
+
+// ---------- Allergies et régimes (chantier 24) ----------
+// Pour chaque restriction (clé enregistrée dans profiles.diet_prefs), les ingrédients NUTRI qui la contiennent.
+// Choix prudents (ex. avoine comptée avec le gluten, chocolat noir avec le lait, nouilles et pain burger avec l'œuf).
+// C'est une aide, pas une garantie : les produits du commerce peuvent contenir des traces (vérifier les étiquettes).
+const DIET_ALLERGENS = {
+  gluten: ["avoine", "pain_complet", "pates", "semoule", "tortilla", "pain_burger", "nouilles", "pain_epices", "boudoirs", "pain_mie_complet", "biere", "sauce_soja"],
+  lactose: ["lait", "fromage_blanc", "skyr", "whey", "feta", "mozzarella_light", "emmental", "parmesan", "yaourt_grec", "cottage", "creme_legere", "pesto", "chocolat_noir"],
+  porc: ["jambon"],
+  fruits_coque: ["amandes", "noix", "beurre_cacahuete", "pesto"],
+  oeuf: ["oeuf", "blanc_oeuf", "boudoirs", "nouilles", "pain_burger"],
+  poisson: ["saumon", "thon", "cabillaud"],
+};
+// Libellés : préférence (Réglages, filtres) et mention « Contient » sur les recettes
+const DIET_LABELS = {
+  gluten: ["🌾 Sans gluten", "gluten"], lactose: ["🥛 Sans lactose", "lait / lactose"], porc: ["🐖 Sans porc", "porc"],
+  fruits_coque: ["🥜 Sans fruits à coque ni arachide", "fruits à coque / arachide"], oeuf: ["🥚 Sans œuf", "œuf"],
+  poisson: ["🐟 Sans poisson ni fruits de mer", "poisson / fruits de mer"], vegetarien: ["🌱 Végétarien", "viande ou poisson"],
+};
+const DIET_KEYS = ["gluten", "lactose", "porc", "fruits_coque", "oeuf", "poisson", "vegetarien"];
+// Restrictions d'une recette Calosport (liste de clés de DIET_ALLERGENS) ; null pour « Mes recettes » (ingrédients inconnus)
+function recipeAllergens(r){
+  if (!r || r.own || !r.ing) return null;
+  const keys = new Set(r.ing.map(i => i[0]));
+  return Object.keys(DIET_ALLERGENS).filter(a => DIET_ALLERGENS[a].some(k => keys.has(k)));
+}
+// La recette respecte-t-elle les préférences (tableau de clés) ? Mes recettes : jamais garanti → false si une préférence est choisie
+function recipeFitsDiet(r, prefs){
+  if (!prefs || !prefs.length) return true;
+  const al = recipeAllergens(r);
+  if (!al) return false;
+  if (prefs.includes("vegetarien") && !(r.tags || []).includes("vegetarien")) return false;
+  return !prefs.some(p => al.includes(p));
+}
+const _tr = (s, v) => typeof t === "function" ? t(s, v) : s;
+// « gluten, lait / lactose » : ce que contient la recette (seulement les clés de « only » si donné)
+function allergenText(r, only){
+  let al = recipeAllergens(r) || [];
+  if (only && only.includes("vegetarien") && !(r.tags || []).includes("vegetarien")) al = [...al.filter(a => a !== "poisson"), "vegetarien"];
+  if (only) al = al.filter(a => only.includes(a));
+  return al.map(a => _tr(DIET_LABELS[a][1])).join(", ");
+}
+// « Sans gluten, Végétarien » : préférences choisies
+function dietPrefsText(prefs){
+  return DIET_KEYS.filter(k => prefs.includes(k)).map(k => _tr(DIET_LABELS[k][0].replace(/^\S+\s/, ""))).join(", ");
+}

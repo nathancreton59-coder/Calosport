@@ -260,3 +260,4 @@ body{ display:flex; min-height:100vh; }
 .import-table tr:last-child td{ border-bottom:0; }
 .import-skip{ font-size:12px; color: var(--text-muted); margin:0; padding-left:18px; line-height:1.6; word-break:break-word; }
 #import-go:disabled{ opacity:.45; cursor:default; }
+label.settings-row{ cursor:pointer; }

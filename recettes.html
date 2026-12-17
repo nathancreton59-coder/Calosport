@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r21">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r21">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r21">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r24c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r24c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r24c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217r21"></script>
-<script src="i18n-en.js?v=20261217r21"></script>
-<script src="names-en.js?v=20261217r21"></script>
-<link rel="stylesheet" href="recettes.css?v=20261217r21">
+<script src="i18n.js?v=20261217r24c"></script>
+<script src="i18n-en.js?v=20261217r24c"></script>
+<script src="names-en.js?v=20261217r24c"></script>
+<link rel="stylesheet" href="recettes.css?v=20261217r24c">
 </head>
 <body>
 
@@ -159,6 +159,7 @@
     <input type="search" class="search-input" id="rec-search" placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher une recette" oninput="renderRecipes()">
     <div class="rec-filters" id="rec-cats" role="group" aria-label="Type de recette"></div>
     <div class="rec-filters" id="rec-tags" role="group" aria-label="Filtres"></div>
+    <div class="rec-diet" id="rec-diet"></div>
     <div class="rec-count" id="rec-count"></div>
     <div class="rec-grid" id="rec-list"></div>
     </div>
@@ -208,13 +209,13 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217r21"></script>
-<script src="config.js?v=20261217r21"></script>
-<script src="pwa.js?v=20261217r21"></script>
-<script src="auth-guard.js?v=20261217r21"></script>
-<script src="recettes-data.js?v=20261217r21"></script>
-<script src="recettes-data-en.js?v=20261217r21"></script>
-<script src="courses.js?v=20261217r21"></script>
+<script src="offline.js?v=20261217r24c"></script>
+<script src="config.js?v=20261217r24c"></script>
+<script src="pwa.js?v=20261217r24c"></script>
+<script src="auth-guard.js?v=20261217r24c"></script>
+<script src="recettes-data.js?v=20261217r24c"></script>
+<script src="recettes-data-en.js?v=20261217r24c"></script>
+<script src="courses.js?v=20261217r24c"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -226,6 +227,24 @@
   let FOODS = null;      // aliments (communs + les miens) pour le formulaire
   let formItems = [], editingDbId = null;
   const ALL = () => [...OWN, ...RECIPES];
+  // Allergies et régimes (Réglages → Alimentation, profiles.diet_prefs ; copie sur l'appareil pour l'affichage immédiat)
+  let DIET_PREFS = [], dietShowAll = false;
+  const dietLocalKey = () => "calosport-diet-" + (currentUser ? currentUser.id : "x");
+  function setDietPrefs(list){
+    DIET_PREFS = (Array.isArray(list) ? list : []).filter(k => DIET_KEYS.includes(k));
+    try { localStorage.setItem(dietLocalKey(), JSON.stringify(DIET_PREFS)); } catch (e) {}
+    renderDietBar(); renderRecipes();
+    if (typeof renderPlan === "function" && mpLoaded) renderPlan();
+  }
+  function renderDietBar(){
+    const el = document.getElementById("rec-diet");
+    if (!el) return;
+    el.innerHTML = DIET_PREFS.length
+      ? `<span>🛡️ ${dietShowAll ? t("Toutes les recettes (tes préférences : {x})", { x: dietPrefsText(DIET_PREFS) }) : t("Recettes adaptées à tes préférences : {x}", { x: dietPrefsText(DIET_PREFS) })}</span>
+         <button type="button" class="rec-chip small" aria-pressed="${dietShowAll}" onclick="dietShowAll = !dietShowAll; renderDietBar(); renderRecipes()">${dietShowAll ? "Filtrer" : "Tout afficher"}</button>
+         <a href="settings.html#diet">Modifier</a>`
+      : `<a href="settings.html#diet">🛡️ Allergies et régimes</a>`;
+  }
   // Mes recettes : les macros sont celles enregistrées pour chaque ingrédient ; le poids est celui des ingrédients
   function perPortion(r){
     if (!r.own) return recipePerPortion(r);
@@ -256,6 +275,7 @@
     const words = norm(document.getElementById("rec-search").value.trim()).split(/\s+/).filter(Boolean);
     const list = ALL().filter(r => {
       if (curCat === "mine" ? !r.own : (curCat !== "all" && r.cat !== curCat)) return false;
+      if (!dietShowAll && !r.own && !recipeFitsDiet(r, DIET_PREFS)) return false;
       for (const t of curTags){ if (t === "rapide" ? !isQuick(r) : !r.tags.includes(t)) return false; }
       const hay = norm(r.nom + " " + (r.nomAlt || "") + " " + r.ing.map(i => i[2]).join(" "));
       return words.every(w => hay.includes(w));
@@ -269,6 +289,7 @@
           <span class="rec-name">${escHtml(r.nom)}</span>
           <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"} (≈ ${m.plate} g)</span>
           <span class="rec-tags">${r.own ? '<span class="mine">Ma recette</span>' : ""}${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
+          ${allergenText(r) ? `<span class="rec-contains${recipeFitsDiet(r, DIET_PREFS) ? "" : " bad"}">${t("Contient : {x}", { x: allergenText(r) })}</span>` : ""}
         </span>
       </button>`;
     }).join("") : (curCat === "mine" && !OWN.length
@@ -299,6 +320,7 @@
       </div>
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
       <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}</ul>
+      ${dietDetailHtml(r)}
       ${r.etapes.length ? `<div class="rec-section">Préparation</div>
       <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>` : ""}
       ${r.own ? `<div class="rec-own-actions"><button type="button" onclick="openRecipeForm('${r.dbId}')">✏️ Modifier</button><button type="button" class="danger" onclick="deleteOwnRecipe('${r.dbId}')">🗑️ Supprimer</button></div>` : ""}
@@ -312,6 +334,16 @@
         <button type="button" class="rec-shop-btn" onclick="addRecipeToShopping()">🛒 Ajouter à ma liste de courses</button>
         <div class="rec-msg" id="rec-msg" role="status"></div>
       </div>`;
+  }
+
+  // Mention « Contient » + avertissement (aide, pas une garantie)
+  function dietDetailHtml(r){
+    const warn = `<span class="rec-diet-warn">${t("Indication d'après les ingrédients de la recette, pas une garantie : en cas d'allergie, vérifie toujours les étiquettes (traces possibles).")}</span>`;
+    if (r.own) return DIET_PREFS.length ? `<div class="rec-allergens">🛡️ ${t("Allergènes non vérifiés pour tes propres recettes.")}${warn}</div>` : "";
+    const all = allergenText(r);
+    const bad = DIET_PREFS.length && !recipeFitsDiet(r, DIET_PREFS);
+    return `<div class="rec-allergens${bad ? " bad" : ""}">${bad ? "⚠️ " + t("Ne respecte pas tes préférences : {x}.", { x: allergenText(r, DIET_PREFS) }) + "<br>" : ""}
+      ${all ? t("Contient : {x}", { x: all }) : t("Aucun des allergènes suivis (gluten, lait, œuf, fruits à coque, poisson, porc).")}${warn}</div>`;
   }
 
   // Ajoute la recette au journal, dans le repas correspondant à l'heure actuelle
@@ -490,6 +522,8 @@
   (async function init(){
     const user = await requireAuth();
     if (!user) return;
+    try { DIET_PREFS = (JSON.parse(localStorage.getItem(dietLocalKey()) || "[]") || []).filter(k => DIET_KEYS.includes(k)); } catch (e) {}
+    renderDietBar();
     renderFilters();
     renderRecipes();
     const tab = new URLSearchParams(location.search).get("tab");
