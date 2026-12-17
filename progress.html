@@ -368,6 +368,16 @@
     <div class="card">
       <div class="card-top">
         <div>
+          <div class="card-title">Forme avant la séance</div>
+          <div class="card-delta" id="readiness-sub">Sommeil, énergie et courbatures notés au lancement de tes séances.</div>
+        </div>
+      </div>
+      <div id="readiness-history"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
           <div class="card-title">Charge par exercice</div>
           <div class="card-stat volt" id="exo-max">—</div>
           <div class="card-delta" id="exo-max-label">Meilleure charge</div>
@@ -403,6 +413,7 @@
 <script src="goal-auto.js?v=20261217s25d"></script>
 <script src="weight-forecast.js?v=20261217s25d"></script>
 <script src="streaks.js?v=20261217s25d"></script>
+<script src="readiness.js?v=20261217s25d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1582,6 +1593,7 @@
     await loadExerciseProgress();
     await loadMuscleProgress();
     await renderBadges();
+    await renderReadinessHistory("readiness-history");
   })();
 </script>
 </body>

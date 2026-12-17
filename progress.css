@@ -384,3 +384,19 @@ body{ display:flex; min-height:100vh; }
 
 /* Prévision de poids : une ligne par information (weight-forecast.js) */
 .forecast-sub .forecast-line + .forecast-line{ margin-top:3px; }
+
+/* ---------- Forme avant la séance (readiness.js, chantier 26) ---------- */
+.rd-empty{ font-size:13px; color: var(--text-muted); padding:8px 0; }
+.rd-avg{ display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin:12px 0; }
+.rd-avg div{ background: var(--surface-2); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:2px; font-size:12px; color: var(--text-muted); }
+.rd-avg b{ font-size:18px; color: var(--text); }
+.rd-list{ display:flex; flex-direction:column; gap:8px; }
+.rd-item{ border-top:1px solid var(--line); padding-top:8px; }
+.rd-item-top{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; }
+.rd-lvl{ font-weight:600; font-size:12px; }
+.rd-lvl.low{ color: var(--flame); } .rd-lvl.mid{ color: var(--gold); } .rd-lvl.good{ color: var(--lime); }
+.rd-bars{ display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:6px; font-size:12px; }
+.rd-bars > span{ display:flex; align-items:center; gap:4px; min-width:0; }
+.rd-bar{ flex:1; height:6px; border-radius:3px; background: var(--surface-2); overflow:hidden; }
+.rd-bar i{ display:block; height:100%; background: var(--lime); }
+.rd-bar.inv i{ background: var(--flame); }

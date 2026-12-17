@@ -66,7 +66,9 @@ async function fetchExerciseHistory(name){
     const ex = s.exercises, w = ex && ex.workouts;
     if (!w || (s.weight_kg == null && s.reps == null)) return;
     if (!byWorkout[w.id]){
-      byWorkout[w.id] = { workoutId: w.id, workoutName: w.name || "", date: new Date(w.scheduled_at || w.created_at), sets: [], deload: !!w.is_deload };
+      byWorkout[w.id] = { workoutId: w.id, workoutName: w.name || "", date: new Date(w.scheduled_at || w.created_at), sets: [], deload: !!w.is_deload
+        // séance allégée pour cause de forme basse (readiness.js) : ne sert pas de modèle non plus
+        || (typeof readinessLightIds !== "undefined" && readinessLightIds.has(w.id)) };
     }
     byWorkout[w.id].sets.push({
       pos: ex.position || 0, n: s.set_number || 0,
@@ -157,7 +159,8 @@ function liveLastHtml(exo){
   const last = live && live.lastByName ? live.lastByName[exo.name] : null;
   const attr = `type="button" class="live-last btn-reset" data-name="${histEsc(exo.name)}" onclick="openExerciseHistory(this.dataset.name)"`;
   if (!last) return `<button ${attr}>Première fois sur cet exercice : note tes séries, une progression te sera proposée la prochaine fois.</button>`;
-  const prefill = !exo.prefilled ? ""
+  const prefill = exo.lightened ? `<span class="prefill">${exo.lightened === "sets" ? "Forme basse : 1 série de moins aujourd'hui." : "Forme basse : charges allégées de 10 % aujourd'hui."}</span>`
+    : !exo.prefilled ? ""
     : `<span class="prefill">${live.workout.is_deload ? "Séries allégées pour la semaine de décharge." : "Charges pré-remplies à partir de cette séance."}</span>`;
   return `<button ${attr}>Dernière fois (${histShortDate(last.date)}) : <b>${histSetsSummary(last)}</b>
     ${prefill}<span class="more">Voir tout l'historique ›</span></button>`;
