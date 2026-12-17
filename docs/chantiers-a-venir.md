@@ -120,6 +120,58 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   confidentialité, les CGU (en français ET `legal-texts-en.js`, dates `LEGAL_UPDATED` / `LEGAL_EN_FOR` / `LEGAL_EN_DATE`) et le registre RGPD :
   **textes légaux = demander l'accord de Nathan avant de les mettre en ligne.**
 
+## Chantiers du 17 déc. 2026, 2e série (21 à 29)
+
+Mêmes règles que la série 12-20 (une session par chantier, mise en ligne sans redemander, `git fetch origin main` + rebase avant de fusionner,
+nouveau `?v=` après le rebase, traductions dans `i18n-en.js`, ce fichier et CLAUDE.md mis à jour). Migrations **réservées** : 22 → `schema_v46`,
+23 → `schema_v47`, 24 → `schema_v48`, 25 → `schema_v49`, 26 → `schema_v50`, 28 → `schema_v51`, 29 → `schema_v52` (21 et 27 : pas de
+migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = partage) : accord de Nathan obligatoire avant mise en ligne.**
+
+## 21. Ajout rapide (Nutrition) — pas de migration
+- Dans l'ajout d'aliment : « ⚡ Ajout rapide » = nom facultatif + kcal (obligatoire) + protéines / glucides / lipides facultatifs, rangé au repas
+  choisi, ligne `meals` sans `food_library_id` ni poids (vérifier que les écrans qui affichent des grammes le gèrent). Marche hors ligne.
+
+## 22. Fast-food et restaurants (aliments communs) — `schema_v46`
+- Ajouter les plats principaux des grandes chaînes en France (McDonald's, Burger King, KFC, Subway, Quick, O'Tacos, Domino's, Master Poulet si
+  dispo…) comme aliments communs, unité « 1 portion / 1 menu » (`unit_label` / `unit_g`) et `name_en`, + `names-en.js`.
+  **Uniquement des valeurs publiées par les enseignes (pages nutrition officielles) ou Open Food Facts : ne jamais inventer.** Si une source est
+  inaccessible depuis la session, ne pas ajouter la chaîne et le dire dans le résumé. Noter la source de chaque chaîne dans la migration.
+
+## 23. Calories selon le jour (séance / repos) — `schema_v47`
+- Option dans Objectifs : objectif plus haut les jours de séance (`workouts` du jour) et plus bas les jours de repos, même moyenne sur la semaine
+  (ex. +10 % / -7 % selon le nombre de séances prévues) ; surtout glucides qui bougent, protéines fixes. Affichage partout où l'objectif du jour
+  est utilisé (accueil, Nutrition, budget de la semaine, suggestions, bilans). Désactivée par défaut.
+
+## 24. Allergies et régimes (Recettes, plan de la semaine) — `schema_v48`
+- Préférences dans Réglages (sans gluten, sans lactose, sans porc, sans fruits à coque, sans œuf, sans poisson / fruits de mer, végétarien
+  existant) ; recettes et plan de la semaine filtrés (tags par ingrédient de `recettes-data.js` / `NUTRI`), mention « contient » sur chaque recette.
+  Avertir qu'il s'agit d'une aide et pas d'une garantie (allergies graves : vérifier les étiquettes). Allergies = donnée de santé : registre RGPD
+  + textes légaux → accord de Nathan.
+
+## 25. Générateur de programme (Sport) — `schema_v49` si besoin
+- 4 questions (objectif force / muscle / perte de poids / remise en forme, jours par semaine 2-6, matériel salle / haltères / poids du corps,
+  niveau) → programme de plusieurs semaines (split adapté, exercices de `exercise_library`, séries / reps), ajouté comme les programmes
+  préconstruits de `sport-programs.js` (séances planifiées dans le calendrier). Progression automatique existante réutilisée.
+
+## 26. Forme du jour avant la séance (Sport) — `schema_v50`
+- Au lancement d'une séance : 3 curseurs rapides (sommeil, énergie, courbatures), facultatif (« Passer »). Si forme basse : proposer d'alléger
+  (-1 série ou -10 % de charge). Historique visible dans Progression. Donnée de santé : RLS, registre RGPD, export / suppression du compte,
+  textes légaux → accord de Nathan.
+
+## 27. Coach vocal pendant la séance (Sport) — pas de migration
+- Option (Réglages → Séance, coupée par défaut) : la voix du téléphone (`speechSynthesis`, rien d'envoyé) annonce l'exercice et la série
+  (« Série 3, 80 kilos, 8 répétitions »), « 10 secondes » et « C'est reparti » en fin de repos ; français / anglais selon la langue de l'appli.
+
+## 28. Douleurs et blessures (Sport) — `schema_v51`
+- Signaler une zone douloureuse (carte du corps existante `body-map.js`) avec une date de fin ; pendant ce temps, avertir sur les exercices qui
+  sollicitent cette zone et proposer un remplacement (« 🔄 Remplacer » existant). Pas de conseil médical (renvoyer vers un professionnel si
+  douleur forte ou qui dure). Donnée de santé : RLS, registre, export / suppression, textes légaux → accord de Nathan.
+
+## 29. Partager une séance ou un programme avec un ami (Social) — `schema_v52`
+- Depuis une séance ou un programme : « Envoyer à un ami » (amis acceptés) ; l'ami la voit dans Social et la copie dans son Sport en un appui
+  (exercices, séries, reps, charges optionnelles). Rien d'autre n'est partagé. RLS + fonctions RPC comme les défis ; compléter politique de
+  confidentialité / CGU (FR + EN) → accord de Nathan.
+
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
 - **Parrainage** : dépend de Calosport+ (paiement pas encore en place).
