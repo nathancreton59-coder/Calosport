@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217p12b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217p12b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217p12b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r13b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r13b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r13b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217p12b"></script>
-<script src="i18n-en.js?v=20261217p12b"></script>
-<script src="names-en.js?v=20261217p12b"></script>
+<script src="i18n.js?v=20261217r13b"></script>
+<script src="i18n-en.js?v=20261217r13b"></script>
+<script src="names-en.js?v=20261217r13b"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261217p12b">
+<link rel="stylesheet" href="calories.css?v=20261217r13b">
 </head>
 <body>
 
@@ -222,6 +222,15 @@
       <div class="card-list" id="recipes-list">
         <div class="empty-state">Chargement…</div>
       </div>
+
+      <div class="recipe-header-row">
+        <div class="section-title" style="margin:0;">🔁 Repas habituels</div>
+        <button class="recipe-create-btn" onclick="openRecurringModal()">+ Ajouter un repas habituel</button>
+      </div>
+      <div class="recurring-intro">Ce que tu manges souvent (ex. ton petit-déj de tous les jours) : il te sera proposé au bon repas, à toi de confirmer d'un appui.</div>
+      <div class="card-list" id="recurring-list">
+        <div class="empty-state">Chargement…</div>
+      </div>
     </div>
     </div>
 
@@ -422,12 +431,49 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217p12b"></script>
-<script src="config.js?v=20261217p12b"></script>
-<script src="pwa.js?v=20261217p12b"></script>
-<script src="auth-guard.js?v=20261217p12b"></script>
-<script src="protein-gap.js?v=20261217p12b"></script>
-<script src="tuto.js?v=20261217p12b"></script>
+<div class="modal-overlay" id="recurring-overlay">
+  <div class="modal-sheet">
+    <div class="modal-title" id="rec-title">Repas habituel</div>
+    <p style="font-size:12px; color:var(--text-muted); margin:0 0 16px; line-height:1.5;">
+      Il sera proposé dans le repas choisi, les jours choisis. Rien n'est ajouté sans ton appui sur « ✓ Je l'ai mangé ».
+    </p>
+    <div class="modal-field" id="rec-source-field">
+      <label for="rec-source">Quoi ?</label>
+      <select id="rec-source"></select>
+    </div>
+    <div class="modal-field" id="rec-name-field" style="display:none;">
+      <label>Quoi ?</label>
+      <div id="rec-name" class="rec-name" translate="no"></div>
+    </div>
+    <div class="modal-field">
+      <label for="rec-type">À quel repas ?</label>
+      <select id="rec-type">
+        <option value="petit-dejeuner">🌅 Petit-déjeuner</option>
+        <option value="dejeuner">☀️ Déjeuner</option>
+        <option value="diner">🌙 Dîner</option>
+        <option value="collation">🍎 Collation</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Quels jours ?</label>
+      <div class="rec-days" id="rec-days" translate="no"></div>
+      <button type="button" class="link-btn btn-reset rec-all-days" onclick="setRecurringAllDays()">Tous les jours</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn cancel" onclick="closeRecurringModal()">Annuler</button>
+      <button type="button" class="modal-btn save" id="rec-save-btn" onclick="saveRecurring()">Enregistrer</button>
+    </div>
+    <div class="modal-msg" id="rec-msg" style="font-size:12px; margin-top:10px; color:var(--flame); text-align:center;"></div>
+  </div>
+</div>
+
+<script src="offline.js?v=20261217r13b"></script>
+<script src="config.js?v=20261217r13b"></script>
+<script src="pwa.js?v=20261217r13b"></script>
+<script src="auth-guard.js?v=20261217r13b"></script>
+<script src="protein-gap.js?v=20261217r13b"></script>
+<script src="tuto.js?v=20261217r13b"></script>
+<script src="recurring-meals.js?v=20261217r13b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -851,6 +897,7 @@
       header.className = "meal-group-header";
       header.innerHTML = `<div class="meal-group-title">${group.label}</div><div class="meal-group-kcal">${items.length ? formatEnergy(totalKcal) : "Pas encore ajouté"}</div>`;
       groupEl.appendChild(header);
+      if (typeof renderRecurringProposals === "function") renderRecurringProposals(groupEl, group.key);
 
       items.forEach(m => {
         const time = new Date(m.logged_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -1406,6 +1453,7 @@
       if (error){ msg.textContent = "Erreur : " + error.message; return; }
       closeRecipeOverlay();
       await loadRecipes();
+      await loadRecurring();
       return;
     }
     const checked = [...document.querySelectorAll("#recipe-meal-picker input[type=checkbox]:checked")].map(c => c.value);
@@ -1470,6 +1518,7 @@
           <button class="icon-btn" onclick="logRecipe('${r.id}')" title="Ajouter au journal">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>
+          <button class="icon-btn" onclick="openRecurringModal({ recipeId: '${r.id}' })" title="Repas habituel" aria-label="Marquer comme repas habituel">🔁</button>
           <button class="icon-btn" onclick="openEditRecipeModal('${r.id}')" title="Modifier" aria-label="Modifier">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
@@ -1502,6 +1551,7 @@
     const { error } = await supabaseClient.from("recipes").delete().eq("id", recipeId);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadRecipes();
+    await loadRecurring(); // ses repas habituels sont supprimés avec lui
   }
 
   (async function init(){
@@ -1514,6 +1564,7 @@
     await loadCalories();
     await loadSupplements();
     await loadRecipes();
+    await loadRecurring();
     // Raccourci de l'icône « Ajouter un repas » (appui long sur l'icône de l'appli)
     if (new URLSearchParams(location.search).get("add") === "1"){
       history.replaceState(null, "", "calories.html");

@@ -74,7 +74,8 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
 - Notification `protein` dans `send-reminders` (texte générique SANS chiffre, voir registre RGPD), interrupteur dans Réglages → Notifications
   (`notif_settings.hours.protein`), compte dans la limite de 3 par jour en mode intelligent. Redéployer la fonction.
 
-## 13. Repas récurrents — `schema_v43`
+## 13. Repas récurrents — `schema_v43` — EN LIGNE le 17 déc. (schema_v43 exécutée)
+- Fait : table `recurring_meals` (RLS), `recurring-meals.js` chargé par `calories.html` : section « 🔁 Repas habituels » sous « Mes repas » (+ Ajouter : choix parmi Mes repas, favoris, aliments notés aujourd'hui ; repas du jour ; jours, tous par défaut ; modifier / supprimer), bouton 🔁 sur chaque ligne de « Mes repas » ; proposition en pointillés dorés dans le bon repas les jours choisis (« ✓ Je l'ai mangé » = ajout au journal + `done_on`, « Pas aujourd'hui » = `skipped_on`, réaffiché le lendemain) ; table ajoutée à `QUEUE_TABLES` (marche hors ligne). Supprimer un repas enregistré supprime ses repas habituels.
 - Marquer un repas enregistré (« Mes repas ») ou un aliment comme habituel pour certains jours / un moment de la journée (ex. petit-déj tous les
   jours). Il apparaît alors pré-proposé dans Nutrition à ce moment-là : « ✓ Je l'ai mangé » en un appui, « Pas aujourd'hui » pour le masquer.
   Jamais ajouté automatiquement sans appui.
