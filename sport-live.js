@@ -146,6 +146,49 @@ function platesPerSide(totalKg, barKg = 20){
   return { plates: out, rest: Math.round(side * 2 * 100) / 100 };
 }
 
+// Séries d'échauffement conseillées (charge en kg, reps) pour la charge de travail la plus lourde ;
+// null si l'exercice est trop léger (< 30 kg), du cardio ou a déjà son échauffement
+function liveWarmupSteps(exo){
+  if (exo.cardio || exo.loggedSets.some(s => s.isWarmup)) return null;
+  const work = exo.loggedSets.filter(s => !s.isWarmup && s.weight_kg > 0).map(s => +s.weight_kg);
+  const kg = work.length ? Math.max(...work) : 0;
+  if (kg < 30) return null;
+  const steps = [[0.4, 10], [0.6, 5], [0.75, 3], [0.85, 1]]
+    .map(([pct, reps]) => [Math.max(20, roundTo(kg * pct, 2.5)), reps])
+    .filter((st, i, arr) => st[0] < kg && (i === 0 || st[0] > arr[i - 1][0]));
+  return steps.length ? steps : null;
+}
+
+// Premier exercice « lourd » de la séance (charge de travail ≥ 30 kg, hors cardio) : c'est lui qu'on échauffe
+function liveFirstHeavyIdx(){
+  return live.exercises.findIndex(e => !e.cardio &&
+    e.loggedSets.some(s => !s.isWarmup && s.weight_kg >= 30));
+}
+
+// Bouton « + Ajouter l'échauffement » : seulement sur le premier exercice lourd, avant toute série validée
+function liveWarmupBtnHtml(exo){
+  if (live.currentExoIndex !== liveFirstHeavyIdx() || exo.loggedSets.some(s => s.completed)) return "";
+  const steps = liveWarmupSteps(exo);
+  if (!steps) return "";
+  return `<button type="button" class="live-warmup-btn" onclick="addLiveWarmup()" aria-label="${t("Ajouter l'échauffement")}">+ <span>Ajouter l'échauffement</span> <span class="lwb-n">${t("{n} séries", { n: steps.length })}</span></button>`;
+}
+
+// Insère les séries d'échauffement conseillées en tête de l'exercice en cours (enregistrées comme
+// échauffement à la validation : hors records, progression, volume et image partagée)
+function addLiveWarmup(){
+  const exo = live.exercises[live.currentExoIndex];
+  const steps = exo ? liveWarmupSteps(exo) : null;
+  if (!steps || exo.loggedSets.some(s => s.completed)) return;
+  liveKeepDrafts();          // garde les kg / reps déjà tapés avant de décaler les lignes
+  live.rowsExoIdx = null;
+  const warm = steps.map(([kg, reps], i) => ({
+    set_number: i + 1, weight_kg: kg, reps, completed: false, dbId: null, isWarmup: true, rpe: null
+  }));
+  exo.loggedSets.unshift(...warm);
+  renderLiveBody();
+  showPRToast(t("🔥 Échauffement ajouté : {n} séries", { n: warm.length }));
+}
+
 function liveToolsHtml(exo){
   if (weightUnitLabel() !== "kg") return "";
   const work = exo.loggedSets.filter(s => !s.isWarmup && s.weight_kg > 0).map(s => +s.weight_kg);
@@ -159,10 +202,8 @@ function liveToolsHtml(exo){
     plates = `<div class="lt-line"><b>Disques pour ${fmt(kg)} kg</b> (barre de 20 kg) : ${r.plates.length ? r.plates.map(fmt).join(" + ") + " kg de chaque côté" : "barre seule"}${r.rest ? ` <span class="lt-muted">(il manque ${fmt(r.rest)} kg : arrondis à la charge possible la plus proche)</span>` : ""}</div>`;
   }
   let warm = "";
-  if (kg >= 30 && !exo.loggedSets.some(s => s.isWarmup)){
-    const steps = [[0.4, 10], [0.6, 5], [0.75, 3], [0.85, 1]]
-      .map(([pct, reps]) => [Math.max(20, roundTo(kg * pct, 2.5)), reps])
-      .filter((st, i, arr) => st[0] < kg && (i === 0 || st[0] > arr[i - 1][0]));
+  const steps = liveWarmupSteps(exo);
+  if (steps){
     warm = `<div class="lt-line"><b>Échauffement conseillé</b> : ${steps.map(([w, r]) => `${r} × ${fmt(w)} kg`).join(" · ")}<span class="lt-muted"> — sans aller à l'échec, 1 min de repos entre chaque.</span></div>`;
   }
   if (!plates && !warm) return "";
@@ -387,6 +428,8 @@ function computeNextStep(exoIdx, setIdx){
     return { rest: block.rest, exoIdx: after, label: `${blockLabel(block)} terminé · ensuite : ${live.exercises[after].name}` };
   }
 
+  // Entre deux séries d'échauffement (ou avant la première série de travail) : 1 min suffit
+  if (nextSet && cur.isWarmup) return { rest: Math.min(60, exo.rest_seconds || 90), exoIdx, label: "Repos avant la série suivante" };
   if (nextSet) return { rest: exo.rest_seconds || 90, exoIdx, label: "Repos avant la série suivante" };
   if (exoIdx >= live.exercises.length - 1) return { rest: 0, exoIdx: null };
   return { rest: exo.rest_seconds || 90, exoIdx: exoIdx + 1, label: `Ensuite : ${live.exercises[exoIdx + 1].name}` };
@@ -891,6 +934,7 @@ function renderLiveBody(){
     ${liveLastHtml(exo)}
     ${liveSuggestHtml(exo)}
     ${liveToolsHtml(exo)}
+    ${liveWarmupBtnHtml(exo)}
     ${setsHtml}`;
 
   const isLast = live.currentExoIndex === live.exercises.length - 1;

@@ -926,6 +926,11 @@ body{ display:flex; min-height:100vh; }
 .live-tools summary{ cursor:pointer; padding:12px 14px; font-weight:700; min-height:44px; list-style-position:inside; }
 .live-tools .lt-line{ padding:0 14px 10px; line-height:1.5; }
 .live-tools .lt-muted{ color: var(--text-muted); }
+/* Bouton « + Ajouter l'échauffement » (premier exercice lourd de la séance) */
+.live-warmup-btn{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px;
+  margin:0 0 14px; padding:10px 14px; border:1.5px dashed var(--flame); border-radius:14px;
+  background:transparent; color: var(--text); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.live-warmup-btn .lwb-n{ font-weight:500; color: var(--text-muted); }
 
 /* Carte du corps (body-map.js) */
 .bm-wrap{ display:flex; justify-content:center; gap:18px; margin:4px 0 6px; }

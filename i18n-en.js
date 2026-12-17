@@ -850,6 +850,8 @@ i18nAdd({
   "Échauffement conseillé": "Suggested warm-up",
   "— sans aller à l'échec, 1 min de repos entre chaque.": "— not to failure, 1 min rest between each.",
   "Disques et échauffement": "Plates and warm-up",
+  "Ajouter l'échauffement": "Add warm-up",
+  "🔥 Échauffement ajouté : {n} séries": "🔥 Warm-up added: {n} sets",
   "💡 On monte : {x}": "💡 Going up: {x}", "💡 On allège : {x}": "💡 Lightening: {x}", "💡 Objectif : {x}": "💡 Target: {x}",
   "✓ Appliqué aux séries restantes": "✓ Applied to the remaining sets",
   "Appliquer à mes séries": "Apply to my sets",

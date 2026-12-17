@@ -94,7 +94,8 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   (`calosport-rest-sound`), vibration, écran gardé allumé (Wake Lock), notification de fin si écran éteint (comme `restNotifyNow` de
   `sport-live.js`). Accessible depuis la séance en cours et depuis Sport. Peut enregistrer la durée en cardio.
 
-## 17. Échauffement en un appui (Sport) — pas de migration
+## 17. Échauffement en un appui (Sport) — EN LIGNE le 17 déc. (pas de migration)
+- Fait : bouton « + Ajouter l'échauffement » (`liveWarmupBtnHtml`, `addLiveWarmup`, `liveWarmupSteps`, `liveFirstHeavyIdx` dans `sport-live.js`), 1 min de repos après une série d'échauffement.
 - Existe déjà : le calcul d'échauffement dans « 🏋️ Disques et échauffement » (`liveToolsHtml` de `sport-live.js`). À faire : bouton
   « + Ajouter l'échauffement » qui insère ces séries dans l'exercice en cours comme séries d'échauffement (exclues des records, de la
   progression, du volume et de l'image partagée, comme les échauffements actuels), pour le premier exercice lourd de la séance.
