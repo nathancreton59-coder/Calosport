@@ -257,7 +257,7 @@
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal-sheet">
     <div class="modal-title">Ajouter un aliment</div>
-    <form onsubmit="submitMeal(event)">
+    <form onsubmit="submitMeal(event)" novalidate><!-- novalidate : #m-weight caché en Ajout rapide ; submitMeal vérifie elle-même -->
 
       <div id="favorites-row-wrap" style="display:none;">
         <label class="fav-row-label">⭐ Favoris</label>
@@ -274,6 +274,48 @@
           </button>
         </div>
         <div id="food-results" class="food-results"></div>
+        <button type="button" class="quick-add-btn" id="quick-add-btn" onclick="openQuickAdd()">⚡ Ajout rapide (juste les calories)</button>
+      </div>
+
+      <!-- Ajout rapide : kcal obligatoires, le reste facultatif ; ligne meals sans aliment ni poids -->
+      <div id="quick-section" class="quick-section" style="display:none;">
+        <div class="quick-head">
+          <div class="quick-title">⚡ Ajout rapide</div>
+          <button type="button" class="selected-food-change" onclick="closeQuickAdd()">Changer</button>
+        </div>
+        <div class="modal-field">
+          <label>Nom (facultatif)</label>
+          <input type="text" id="q-name" placeholder="Ex. Resto du midi" maxlength="80">
+        </div>
+        <div class="modal-row">
+          <div class="modal-field">
+            <label>Repas</label>
+            <select id="q-type">
+              <option value="petit-dejeuner">Petit-déjeuner</option>
+              <option value="dejeuner">Déjeuner</option>
+              <option value="diner">Dîner</option>
+              <option value="collation">Collation</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label id="q-cal-label">kcal</label>
+            <input type="number" id="q-cal" placeholder="600" min="1" step="any" inputmode="decimal" oninput="updateQuickBtn()">
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-field">
+            <label>Protéines (g)</label>
+            <input type="number" id="q-protein" placeholder="—" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="modal-field">
+            <label>Glucides (g)</label>
+            <input type="number" id="q-carbs" placeholder="—" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="modal-field">
+            <label>Lipides (g)</label>
+            <input type="number" id="q-fat" placeholder="—" min="0" step="any" inputmode="decimal">
+          </div>
+        </div>
       </div>
 
       <div id="selected-food-box" class="selected-food-box" style="display:none;">
@@ -516,7 +558,10 @@
     return f.name_en || (window.nameEn ? nameEn(f.name) : f.name);
   }
   // Nom d'un repas / favori enregistré (texte) : traduit seulement s'il est exactement celui d'un aliment commun
-  function mealDisplayName(name){ return window.nameEn ? nameEn(name) : name; }
+  function mealDisplayName(name){
+    if (name === "Ajout rapide") return t("Ajout rapide"); // nom par défaut d'un ⚡ Ajout rapide
+    return window.nameEn ? nameEn(name) : name;
+  }
 
   // Recherche tolérante : sans accents ni majuscules (« bechamel » trouve « Sauce béchamel »),
   // mots dans n'importe quel ordre (« poulet pane » trouve « Escalope de poulet panée »)
@@ -673,6 +718,57 @@
     document.getElementById("modal-overlay").classList.add("open");
     if (prefType) document.getElementById("m-type").value = prefType;
   }
+
+  // ---- ⚡ Ajout rapide : juste les calories (+ macros facultatives), sans aliment ni poids ----
+  let quickMode = false;
+  function openQuickAdd(){
+    quickMode = true;
+    ["q-name", "q-cal", "q-protein", "q-carbs", "q-fat"].forEach(id => { document.getElementById(id).value = ""; });
+    document.getElementById("q-type").value = document.getElementById("m-type").value;
+    document.getElementById("q-cal-label").textContent = energyUnitLabel();
+    document.getElementById("search-field").style.display = "none";
+    document.getElementById("food-results").innerHTML = "";
+    document.getElementById("custom-food-fields").style.display = "none";
+    document.getElementById("favorites-row-wrap").style.display = "none";
+    document.getElementById("quick-section").style.display = "block";
+    updateQuickBtn();
+    setTimeout(() => document.getElementById("q-cal").focus(), 50);
+  }
+  function closeQuickAdd(){
+    quickMode = false;
+    document.getElementById("quick-section").style.display = "none";
+    clearSelectedFood();
+  }
+  function updateQuickBtn(){
+    const v = parseFloat(document.getElementById("q-cal").value);
+    document.getElementById("submit-meal-btn").disabled = !(v > 0);
+  }
+  async function submitQuickAdd(){
+    const kcal = Math.round(displayEnergyToKcal(parseFloat(document.getElementById("q-cal").value)));
+    if (!(kcal > 0)) return;
+    if (kcal > 10000){ await appAlert("Ce nombre de calories semble trop élevé pour un seul ajout."); return; }
+    const macro = id => {
+      const v = parseFloat(document.getElementById(id).value);
+      return v > 0 ? Math.min(Math.round(v * 10) / 10, 2000) : 0;
+    };
+    const name = document.getElementById("q-name").value.trim().slice(0, 80) || "Ajout rapide";
+    const btn = document.getElementById("submit-meal-btn");
+    btn.disabled = true;
+    const { error } = await supabaseClient.from("meals").insert({
+      user_id: currentUser.id,
+      food_library_id: null,
+      weight_g: null,
+      name,
+      meal_type: document.getElementById("q-type").value,
+      calories: kcal,
+      protein_g: macro("q-protein"),
+      carbs_g: macro("q-carbs"),
+      fat_g: macro("q-fat"),
+    });
+    if (error){ btn.disabled = false; await appAlert("Erreur : " + error.message); return; }
+    closeModal();
+    loadCalories();
+  }
   function closeModal(){
     document.getElementById("modal-overlay").classList.remove("open");
     document.getElementById("food-search").value = "";
@@ -685,6 +781,8 @@
     document.getElementById("cf-fat").value = "";
     document.getElementById("cf-barcode-msg").textContent = "";
     document.getElementById("custom-food-fields").style.display = "none";
+    document.getElementById("quick-section").style.display = "none";
+    quickMode = false;
     pendingBarcode = null;
     clearSelectedFood();
   }
@@ -714,6 +812,8 @@
 
   function selectFood(food){
     selectedFood = food;
+    quickMode = false;
+    document.getElementById("quick-section").style.display = "none";
     document.getElementById("food-search").value = "";
     document.getElementById("food-results").innerHTML = "";
     document.getElementById("search-field").style.display = "none";
@@ -854,6 +954,7 @@
 
   async function submitMeal(e){
     e.preventDefault();
+    if (quickMode) return submitQuickAdd();
     if (!selectedFood) return;
     const weight = parseFloat(document.getElementById("m-weight").value) || 0;
     if (weight <= 0) return;
@@ -901,10 +1002,11 @@
 
       items.forEach(m => {
         const time = new Date(m.logged_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-        const weightLabel = m.weight_g ? `${m.weight_g} g · ${time}` : time;
+        const weightLabel = +m.weight_g > 0 ? `${m.weight_g} g · ${time}` : time;
         const foodEl = document.createElement("div");
         foodEl.className = "food-item";
-        const isFav = FAVORITE_MEALS.some(f => f.food_library_id === m.food_library_id && f.weight_g == m.weight_g);
+        const isQuick = !m.food_library_id && !(+m.weight_g > 0);
+        const isFav = !isQuick && FAVORITE_MEALS.some(f => f.food_library_id === m.food_library_id && f.weight_g == m.weight_g);
         foodEl.innerHTML = `
           <div class="food-icon a">🍽️</div>
           <div class="food-meta">
@@ -912,9 +1014,9 @@
             <div class="food-detail">${weightLabel}</div>
           </div>
           <div class="food-kcal">${formatEnergy(m.calories)}</div>
-          <button class="food-fav ${isFav ? "active" : ""}" onclick="toggleFavoriteFromMeal('${m.id}')" title="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}">
+          ${isQuick ? "" : `<button class="food-fav ${isFav ? "active" : ""}" onclick="toggleFavoriteFromMeal('${m.id}')" title="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          </button>
+          </button>`}
           <button class="food-delete" onclick="deleteMeal('${m.id}')" title="Supprimer">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
           </button>`;

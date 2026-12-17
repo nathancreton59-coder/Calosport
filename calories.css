@@ -309,6 +309,16 @@ body{ display:flex; min-height:100vh; }
   margin-top:14px; width:100%; border:1px solid var(--line); background: var(--surface);
   color: var(--text-muted); border-radius:14px; padding:12px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
 }
+/* ---------- ⚡ Ajout rapide ---------- */
+.quick-add-btn{
+  width:100%; min-height:44px; margin-top:10px; border:1px dashed var(--line); background: transparent;
+  color: var(--text-muted); border-radius:12px; padding:10px 12px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
+}
+.quick-add-btn:hover{ border-color: var(--volt); color: var(--volt); }
+.quick-section{ margin-bottom:6px; }
+.quick-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.quick-title{ font-family:'Fraunces'; font-weight:700; font-size:15px; }
+.quick-section .modal-row .modal-field{ min-width:0; }
 .cf-barcode-msg{ font-size:11.5px; color: var(--volt); margin: -6px 0 12px; }
 /* ---------- onglets Nutrition ---------- */
 .tab-row{ display:flex; gap:8px; margin-bottom:24px; }

@@ -129,7 +129,7 @@ nouveau `?v=` après le rebase, traductions dans `i18n-en.js`, ce fichier et CLA
 23 → `schema_v47`, 24 → `schema_v48`, 25 → `schema_v49`, 26 → `schema_v50`, 28 → `schema_v51`, 29 → `schema_v52` (21 et 27 : pas de
 migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = partage) : accord de Nathan obligatoire avant mise en ligne.**
 
-## 21. Ajout rapide (Nutrition) — pas de migration
+## 21. Ajout rapide (Nutrition) — EN LIGNE le 17 déc. (pas de migration)
 - Dans l'ajout d'aliment : « ⚡ Ajout rapide » = nom facultatif + kcal (obligatoire) + protéines / glucides / lipides facultatifs, rangé au repas
   choisi, ligne `meals` sans `food_library_id` ni poids (vérifier que les écrans qui affichent des grammes le gèrent). Marche hors ligne.
 
