@@ -136,6 +136,9 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   dispo…) comme aliments communs, unité « 1 portion / 1 menu » (`unit_label` / `unit_g`) et `name_en`, + `names-en.js`.
   **Uniquement des valeurs publiées par les enseignes (pages nutrition officielles) ou Open Food Facts : ne jamais inventer.** Si une source est
   inaccessible depuis la session, ne pas ajouter la chaîne et le dire dans le résumé. Noter la source de chaque chaîne dans la migration.
+- **Bloqué le 17 déc.** : le réseau de la session refuse mcdonalds.fr, burgerking.fr, kfc.fr, subway.com, quick.fr, dominos.fr,
+  o-tacos.com et openfoodfacts.org → aucune valeur ajoutée, `schema_v46` non utilisée (reste réservée). Pour le faire : autoriser ces sites
+  dans les réglages réseau de l'environnement (Paramètres de Claude Code → environnement → accès réseau) puis relancer le chantier.
 
 ## 23. Calories selon le jour (séance / repos) — `schema_v47`
 - Option dans Objectifs : objectif plus haut les jours de séance (`workouts` du jour) et plus bas les jours de repos, même moyenne sur la semaine
