@@ -80,7 +80,7 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   jours). Il apparaît alors pré-proposé dans Nutrition à ce moment-là : « ✓ Je l'ai mangé » en un appui, « Pas aujourd'hui » pour le masquer.
   Jamais ajouté automatiquement sans appui.
 
-## 14. Batch cooking / plats préparés — `schema_v44`
+## 14. Batch cooking / plats préparés — EN LIGNE le 17 déc. (schema_v44 exécutée : table `prepared_meals`)
 - « J'ai préparé N portions » à partir d'une recette (page Recettes, Mes recettes) ou d'aliments : le plat garde ses macros par portion et un
   stock de portions ; dans Nutrition, « 🍱 Mes plats préparés » pour en manger une (le stock baisse), date de préparation et rappel doux après
   3-4 jours (conservation au frigo). Supprimer quand vide.
