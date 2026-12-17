@@ -1137,3 +1137,26 @@ body{ display:flex; min-height:100vh; }
   background: transparent; color: var(--text); border:1px solid var(--line); }
 .rd-btn.ok{ background: var(--lime); border-color: var(--lime); color: var(--on-accent, #fff); }
 .rd-btn:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
+/* ---------- douleurs et blessures (pain.js, chantier 28) ---------- */
+.bm-pain{ fill: var(--flame); fill-opacity:.85; stroke: var(--surface); stroke-width:1.2; }
+.bm-dot.pain{ background: var(--flame); border-radius:50%; }
+.pain-block{ border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
+.pain-row{ display:flex; align-items:center; gap:10px; padding:6px 0; font-size:13px; }
+.pain-ico{ font-size:18px; }
+.pain-name{ flex:1; font-weight:600; }
+.pain-done{ min-height:44px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background: var(--surface-2);
+  color: var(--text); font-family:'Work Sans', sans-serif; font-size:12.5px; font-weight:600; cursor:pointer; }
+.pain-add-btn{ display:block; width:100%; min-height:44px; margin-top:6px; padding:10px 14px; border-radius:999px; cursor:pointer;
+  background: var(--flame-dim); color: var(--flame); border:1px solid var(--flame); font-family:'Work Sans', sans-serif; font-weight:700; font-size:13.5px; }
+.pain-pro{ font-size:12px; color: var(--flame); margin:6px 0 0; line-height:1.4; }
+.pain-warn{ background: var(--flame-dim); border:1px solid var(--flame); border-radius:12px; padding:10px 12px; margin:0 0 12px;
+  font-size:13px; line-height:1.45; }
+.pain-replace{ display:block; width:100%; min-height:44px; margin-top:8px; border-radius:999px; border:1px solid var(--flame);
+  background: var(--surface); color: var(--flame); font-family:'Work Sans', sans-serif; font-weight:700; font-size:13px; cursor:pointer; }
+.pain-label{ font-size:12.5px; font-weight:700; color: var(--text-muted); margin:12px 0 6px; }
+.pain-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.pain-chip{ min-height:44px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background: var(--surface-2);
+  color: var(--text); font-family:'Work Sans', sans-serif; font-size:13px; cursor:pointer; }
+.pain-chip[aria-pressed="true"]{ background: var(--flame-dim); border-color: var(--flame); color: var(--flame); font-weight:700; }
+.pain-note{ font-size:12px; color: var(--text-muted); line-height:1.45; margin:12px 0 0; }
+.modal-btn.save:disabled{ opacity:.5; cursor:not-allowed; }

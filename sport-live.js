@@ -955,6 +955,7 @@ function renderLiveBody(){
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       ${exo.loggedSets.some(s => s.completed) ? "" : `<button type="button" class="live-replace-btn" onclick="toggleReplacePanel()" aria-expanded="${live.replacing ? "true" : "false"}">🔄 Remplacer</button>`}
     </div>
+    ${typeof painWarnHtml === "function" && !live.replacing ? painWarnHtml((libEntryOf(exo) || {}).muscle_group || muscleOfExercise(exo.name), !exo.loggedSets.some(s => s.completed)) : ""}
     ${live.replacing ? replacePanelHtml(exo) : ""}
     <div class="live-exo-meta" style="margin-bottom:12px;">${exo.loggedSets.length} séries cibles · ${block ? `${block.rest}s de repos entre les tours` : `${exo.rest_seconds}s de repos`} · ⏱ <span class="live-exo-clock" id="live-exo-clock">${liveClockFmt(liveExoMs(live.currentExoIndex))}</span></div>
     ${liveLastHtml(exo)}

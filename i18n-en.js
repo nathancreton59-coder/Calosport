@@ -1622,4 +1622,17 @@ i18nAdd({
   "Ajustement en pause": "Adjustment paused",
   "Tu es en mode pause jusqu'au {x} : ton objectif reste à {y}.": "You're in pause mode until {x}: your goal stays at {y}.",
   "Les jours de pause ne seront pas pris en compte dans les prochaines analyses.": "Pause days won't be counted in the next analyses.",
+  /* ---------- Douleurs et blessures (pain.js, chantier 28) ---------- */
+  "Signaler une douleur": "Report a pain", "Où as-tu mal ?": "Where does it hurt?", "Intensité": "Intensity",
+  "Me prévenir pendant": "Warn me for", "C'est passé": "It's gone", "Douleur": "Pain", "Douleur signalée :": "Reported pain:",
+  "Légère": "Mild", "Moyenne": "Moderate", "Forte": "Severe",
+  "Nuque": "Neck", "Épaule": "Shoulder", "Coude": "Elbow", "Poignet": "Wrist", "Haut du dos": "Upper back", "Bas du dos": "Lower back",
+  "Hanche": "Hip", "Cuisse": "Thigh", "Genou": "Knee", "Mollet": "Calf", "Cheville": "Ankle",
+  "jusqu'à aujourd'hui": "until today", "encore {n} jours": "{n} more days", "encore {n} jour": "{n} more day",
+  "Tu as signalé une douleur : {x}.": "You reported pain: {x}.",
+  "Cet exercice sollicite cette zone : écoute ton corps, allège ou remplace-le. Arrête si ça fait mal.": "This exercise works this area: listen to your body, go lighter or replace it. Stop if it hurts.",
+  "Remplacer cet exercice": "Replace this exercise",
+  "Douleur forte ou qui dure : demande l'avis d'un professionnel de santé (médecin, kiné). Calosport ne donne pas de conseil médical.": "Severe or lasting pain: ask a health professional (doctor, physiotherapist). Calosport does not give medical advice.",
+  "Pendant ce temps, Calosport t'avertit sur les exercices qui sollicitent cette zone et te propose de les remplacer. Ce n'est pas un avis médical : si la douleur est forte, inhabituelle ou dure, consulte un professionnel de santé.": "During this time, Calosport warns you about exercises that work this area and suggests replacing them. This is not medical advice: if the pain is severe, unusual or lasting, see a health professional.",
+  "Impossible d'enregistrer la douleur : {x}": "Could not save the pain: {x}", "Impossible de retirer la douleur : {x}": "Could not remove the pain: {x}",
 });

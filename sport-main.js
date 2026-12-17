@@ -315,6 +315,7 @@ async function loadSport(){
   renderHistory(list);
 
   await renderTodayWorkout(user);
+  if (typeof painLoad === "function") await painLoad(user); // douleurs en cours (pain.js)
   renderRecovery(user);
   renderDeloadCard(user);
 }
@@ -394,6 +395,7 @@ async function renderRecovery(user){
     <div class="recovery-title">Carte du corps · 7 derniers jours</div>
     ${bodyMapHtml(mapStats)}
     ${rows.length ? "" : `<p class="bm-empty">Termine une séance pour voir tes muscles se colorer.</p>`}
+    ${typeof painCardHtml === "function" ? painCardHtml() : ""}
     ${rows.map(r => {
       const s = statusOf(r.hours);
       const ago = r.hours < 24

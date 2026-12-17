@@ -63,7 +63,9 @@ function bodyMapFigure(side, stats){
     const title = `${z.label} : ${sets} série${sets > 1 ? "s" : ""}${recovering ? ", en récupération" : ""}`;
     return bodyMapShape(z.d, z.center, cls, title);
   }).join("");
-  return `<svg viewBox="0 0 120 252" class="bm-svg" aria-hidden="true" focusable="false">${base}${zones}</svg>`;
+  // repères des douleurs signalées (pain.js)
+  const pains = typeof painMarkersSvg === "function" ? painMarkersSvg(side) : "";
+  return `<svg viewBox="0 0 120 252" class="bm-svg" aria-hidden="true" focusable="false">${base}${zones}${pains}</svg>`;
 }
 
 // Phrase lue par le lecteur d'écran à la place du dessin
@@ -79,6 +81,7 @@ function bodyMapSummary(stats){
     ? T("Sur 7 jours :") + " " + worked.map(([g, s]) => T(g) + " " + T(s.sets > 1 ? "{n} séries" : "{n} série", { n: s.sets })).join(", ") + ". "
     : T("Aucun muscle travaillé ces 7 derniers jours.") + " ";
   if (rec.length) txt += T("En récupération :") + " " + rec.map(g => T(g)).join(", ") + ".";
+  if (typeof PAIN_ACTIVE !== "undefined" && PAIN_ACTIVE.length) txt += " " + T("Douleur signalée :") + " " + PAIN_ACTIVE.map(p => T(p.zone)).join(", ") + ".";
   return txt;
 }
 
@@ -94,5 +97,6 @@ function bodyMapHtml(stats){
       <span><i class="bm-dot l2"></i>5-9</span>
       <span><i class="bm-dot l3"></i>10+ séries</span>
       <span><i class="bm-dot rec"></i>&lt; 48 h</span>
+      ${typeof PAIN_ACTIVE !== "undefined" && PAIN_ACTIVE.length ? '<span><i class="bm-dot pain"></i>Douleur</span>' : ""}
     </div>`;
 }
