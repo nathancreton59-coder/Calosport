@@ -138,9 +138,11 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   dispo…) comme aliments communs, unité « 1 portion / 1 menu » (`unit_label` / `unit_g`) et `name_en`, + `names-en.js`.
   **Uniquement des valeurs publiées par les enseignes (pages nutrition officielles) ou Open Food Facts : ne jamais inventer.** Si une source est
   inaccessible depuis la session, ne pas ajouter la chaîne et le dire dans le résumé. Noter la source de chaque chaîne dans la migration.
-- **Bloqué le 17 déc.** : le réseau de la session refuse mcdonalds.fr, burgerking.fr, kfc.fr, subway.com, quick.fr, dominos.fr,
-  o-tacos.com et openfoodfacts.org → aucune valeur ajoutée, `schema_v46` non utilisée (reste réservée). Pour le faire : autoriser ces sites
-  dans les réglages réseau de l'environnement (Paramètres de Claude Code → environnement → accès réseau) puis relancer le chantier.
+- **Fait le 17 déc.** (`schema_v46` exécutée) : 39 plats ajoutés, nom « Plat (Enseigne) », unité burger / boîte / portion / pot…
+  Burger King : 23 plats depuis la carte officielle burgerking.fr ; McDonald's (9) et KFC (7) : fiches Open Food Facts (mcdonalds.fr et
+  kfc.fr refusent les accès automatiques). **Pas ajoutés** : Quick (valeurs seulement dans un PDF sur assets.quick.fr, site non autorisé),
+  Subway (redirige vers subwayfrance.fr, non autorisé), Domino's (valeurs non affichées sans choisir un magasin), O'Tacos (site refusé,
+  rien sur Open Food Facts), Master Poulet (aucune source). Pour les ajouter : autoriser ces sites dans le réseau de l'environnement.
 
 ## 23. Calories selon le jour (séance / repos) — `schema_v47`
 - Option dans Objectifs : objectif plus haut les jours de séance (`workouts` du jour) et plus bas les jours de repos, même moyenne sur la semaine
