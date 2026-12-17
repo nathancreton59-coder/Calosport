@@ -59,6 +59,62 @@ change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAler
 - Fait aussi le 15 déc. : contenu des 52 recettes (`recettes-data-en.js`), ingrédients de la liste de courses, notifications (`send-reminders`, `profiles.lang`, schema_v40), version anglaise facultative des recettes perso (schema_v36), noms des aliments / exercices communs (`names-en.js`, schema_v41). Vérification finale de `main` le 15 déc. au soir : hors ligne OK, tuto 252 contrôles OK, simulation FR + EN.
 - Fait le 16 déc. : version anglaise de « Mes repas » (bouton ✏️ pour modifier le nom, nom anglais facultatif `recipes.name_en`) ; traduction des textes légaux relue (date anglaise corrigée, mention des rappels de compléments ajoutée dans les deux langues). Une relecture par un juriste reste conseillée avant les stores.
 
+## Chantiers du 17 déc. 2026 (12 à 20)
+
+Demandés par Nathan le 17 déc. (« fait chaque nouveau chantier dans une nouvelle session ») : mêmes règles qu'au-dessus, une session par chantier,
+autorisation de mise en ligne sans redemander. Plusieurs sessions tournent en même temps : **avant de fusionner, `git fetch origin main` et
+rebaser** (conflits fréquents sur `i18n-en.js`, `CLAUDE.md`, les `?v=`) ; reprendre un numéro `?v=` neuf après le rebase. Numéros de migration
+**réservés** (n'en prendre aucun autre) : 12 → `schema_v42`, 13 → `schema_v43`, 14 → `schema_v44`, 20 → `schema_v45`. Chaque nouveau texte
+affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre « — EN LIGNE le … ») et « Fait récemment » de CLAUDE.md.
+
+## 12. « Il te manque des protéines » (Nutrition + notification) — `schema_v42` si besoin
+- Le soir (vers 19 h-20 h, réglable comme les autres rappels), si les protéines du jour sont nettement sous l'objectif : carte dans Nutrition
+  et sur l'accueil « Il te manque X g de protéines » + 2-3 idées tirées des aliments que la personne mange souvent (`meals` des 30 derniers jours,
+  riches en protéines) ou des aliments communs, avec ajout en un appui (rangé au bon repas).
+- Notification `protein` dans `send-reminders` (texte générique SANS chiffre, voir registre RGPD), interrupteur dans Réglages → Notifications
+  (`notif_settings.hours.protein`), compte dans la limite de 3 par jour en mode intelligent. Redéployer la fonction.
+
+## 13. Repas récurrents — `schema_v43`
+- Marquer un repas enregistré (« Mes repas ») ou un aliment comme habituel pour certains jours / un moment de la journée (ex. petit-déj tous les
+  jours). Il apparaît alors pré-proposé dans Nutrition à ce moment-là : « ✓ Je l'ai mangé » en un appui, « Pas aujourd'hui » pour le masquer.
+  Jamais ajouté automatiquement sans appui.
+
+## 14. Batch cooking / plats préparés — `schema_v44`
+- « J'ai préparé N portions » à partir d'une recette (page Recettes, Mes recettes) ou d'aliments : le plat garde ses macros par portion et un
+  stock de portions ; dans Nutrition, « 🍱 Mes plats préparés » pour en manger une (le stock baisse), date de préparation et rappel doux après
+  3-4 jours (conservation au frigo). Supprimer quand vide.
+
+## 15. Semaine de décharge (Sport) — pas de migration prévue
+- Détecter 5-6 semaines de progression continue ou une stagnation sur plusieurs exercices (`computeProgression()` de `sport-history.js`) et
+  proposer une semaine plus légère (≈ -40 % de volume, mêmes charges ou -10 %) : bandeau Accepter / Refuser (refus gardé comme
+  `calosport-adaptive-refused-…`), propositions de séries ajustées pendant la semaine acceptée.
+
+## 16. Chrono d'intervalles HIIT / EMOM / Tabata (Sport) — pas de migration
+- Minuteur plein écran : effort / repos / tours (préréglages Tabata 20/10 × 8, EMOM, personnalisé), bips avec le son choisi dans Réglages → Séance
+  (`calosport-rest-sound`), vibration, écran gardé allumé (Wake Lock), notification de fin si écran éteint (comme `restNotifyNow` de
+  `sport-live.js`). Accessible depuis la séance en cours et depuis Sport. Peut enregistrer la durée en cardio.
+
+## 17. Échauffement en un appui (Sport) — pas de migration
+- Existe déjà : le calcul d'échauffement dans « 🏋️ Disques et échauffement » (`liveToolsHtml` de `sport-live.js`). À faire : bouton
+  « + Ajouter l'échauffement » qui insère ces séries dans l'exercice en cours comme séries d'échauffement (exclues des records, de la
+  progression, du volume et de l'image partagée, comme les échauffements actuels), pour le premier exercice lourd de la séance.
+
+## 18. Bilan PDF à partager — pas de migration
+- Depuis le Bilan mensuel (`monthly-report.html`) : « 📄 Télécharger en PDF » (impression du navigateur avec une feuille de style `@media print`
+  propre, ou génération sur l'appareil sans service extérieur) : poids, calories et protéines moyennes, séances, records, sur la période choisie.
+  Rien n'est envoyé à un serveur. Avertir que le document contient des données de santé.
+
+## 19. Prévision réaliste de l'objectif de poids — pas de migration
+- Sur Objectifs et Progression : « À ce rythme, tu atteins X kg vers le … » à partir de la tendance réelle des pesées (moyenne lissée sur 2-4
+  semaines) et, en complément, du bilan calories réelles vs dépense. Fourchette honnête, message adapté si la tendance va dans le mauvais sens ou
+  s'il manque des pesées. Pas de prévision sous 18 ans ni si IMC < 18,5 avec objectif de perte (même règles que le calcul des objectifs).
+
+## 20. Séance à deux en direct (Social + Sport) — `schema_v45`
+- Inviter un ami accepté à une séance commune : chacun voit en direct les séries validées de l'autre (Supabase Realtime ou relecture régulière),
+  accès limité aux deux participants et à la durée de la séance (RLS), fin automatique. Données personnelles : compléter la politique de
+  confidentialité, les CGU (en français ET `legal-texts-en.js`, dates `LEGAL_UPDATED` / `LEGAL_EN_FOR` / `LEGAL_EN_DATE`) et le registre RGPD :
+  **textes légaux = demander l'accord de Nathan avant de les mettre en ligne.**
+
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
 - **Parrainage** : dépend de Calosport+ (paiement pas encore en place).
