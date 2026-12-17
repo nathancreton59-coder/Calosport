@@ -149,7 +149,7 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   (ex. +10 % / -7 % selon le nombre de séances prévues) ; surtout glucides qui bougent, protéines fixes. Affichage partout où l'objectif du jour
   est utilisé (accueil, Nutrition, budget de la semaine, suggestions, bilans). Désactivée par défaut.
 
-## 24. Allergies et régimes (Recettes, plan de la semaine) — `schema_v48` — PRÊT le 17 déc. sur la branche `chantier-24-allergies`, EN ATTENTE de l'accord de Nathan (textes légaux) ; `schema_v48` exécutée (colonne vide)
+## 24. Allergies et régimes (Recettes, plan de la semaine) — `schema_v48` — EN LIGNE le 17 déc. (schema_v48 exécutée, textes légaux mis à jour avec l'accord de Nathan)
 - Préférences dans Réglages (sans gluten, sans lactose, sans porc, sans fruits à coque, sans œuf, sans poisson / fruits de mer, végétarien
   existant) ; recettes et plan de la semaine filtrés (tags par ingrédient de `recettes-data.js` / `NUTRI`), mention « contient » sur chaque recette.
   Avertir qu'il s'agit d'une aide et pas d'une garantie (allergies graves : vérifier les étiquettes). Allergies = donnée de santé : registre RGPD
