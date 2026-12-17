@@ -1291,6 +1291,17 @@ i18nAdd({
   "Aucun défi pour l'instant.": "No challenges yet.",
   "Lance-en un à tes amis : le plus de séances, d'eau bue… sur une semaine ou un mois.": "Start one with your friends: most workouts, most water drunk… over a week or a month.",
   "Invitations": "Invitations", "En cours et à venir": "Ongoing and upcoming", "Terminés": "Finished",
+  // Chrono d'intervalles HIIT / EMOM / Tabata (interval-timer.js)
+  "Chrono d'intervalles": "Interval timer", "Tabata, EMOM ou HIIT : effort, repos et tours avec bips": "Tabata, EMOM or HIIT: work, rest and rounds with beeps",
+  "Chrono d'intervalles (Tabata, EMOM, HIIT)": "Interval timer (Tabata, EMOM, HIIT)",
+  "Personnalisé": "Custom", "Effort (s)": "Work (s)", "Repos (s)": "Rest (s)", "Diminuer": "Decrease", "Augmenter": "Increase",
+  "Chaque minute : fais tes répétitions, puis récupère jusqu'à la minute suivante.": "Every minute: do your reps, then recover until the next minute.",
+  "Tabata : 20 s d'effort à fond, 10 s de repos, 8 tours.": "Tabata: 20 s all-out work, 10 s rest, 8 rounds.",
+  "Règle l'effort, le repos et le nombre de tours.": "Set the work time, rest time and number of rounds.",
+  "Durée totale : {x}": "Total time: {x}", "Démarrer": "Start", "Prépare-toi": "Get ready", "Effort": "Work", "Repos": "Rest",
+  "Minute {n}": "Minute {n}", "Tour {a}/{b}": "Round {a}/{b}", "Reste {x}": "{x} left", "Pause": "Pause", "Reprendre": "Resume",
+  "Arrêter": "Stop", "Arrêter le chrono ?": "Stop the timer?", "Terminé !": "Done!", "{x} d'effort": "{x} of work",
+  "Noter {x} min dans la séance": "Log {x} min in the workout", "Refaire": "Do it again", "Chrono terminé": "Timer finished",
   // Notifications faites sur l'appareil (minuteur de repos)
   "Repos terminé": "Rest over", "C'est reparti : {x}": "Back to it: {x}", "C'est reparti !": "Back to it!",
 });

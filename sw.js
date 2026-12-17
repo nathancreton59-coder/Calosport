@@ -5,7 +5,7 @@
 // Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
 // (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
 
-const CACHE = "calosport-v11-rest";
+const CACHE = "calosport-v12-interval";
 // Pages ouvrables sans réseau (mode hors ligne à la salle). À l'installation, chaque page est lue et
 // tous les fichiers du site qu'elle charge (scripts, styles, polices, images) sont aussi mis en cache :
 // un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
@@ -105,7 +105,7 @@ self.addEventListener("push", (event) => {
 
 // Minuteur de repos de la page Sport : quand la page passe en arrière-plan pendant un repos, elle demande
 // une notification à l'heure de fin. Le navigateur peut arrêter le service worker au bout de quelques minutes :
-// pour un repos normal (≤ 5 min) c'est suffisant. « rest-cancel » annule (repos passé, page revenue).
+// pour un repos normal (≤ 5 min) c'est suffisant. Sert aussi à la fin du chrono d'intervalles (tag calosport-interval). « rest-cancel » annule (repos passé, page revenue).
 let restTimer = null, restDone = null;
 self.addEventListener("message", (event) => {
   const msg = event.data || {};
@@ -124,7 +124,7 @@ self.addEventListener("message", (event) => {
         body: String(msg.body || ""),
         icon: "calosport-icon-192.png",
         badge: "calosport-badge-96.png",
-        tag: "calosport-rest",
+        tag: String(msg.tag || "calosport-rest"), // « calosport-interval » pour le chrono d'intervalles
         renotify: true,
         requireInteraction: true, // reste affichée (et ne se ferme pas seule) jusqu'à ce qu'on la touche
         vibrate: [250, 120, 250, 120, 400],
@@ -140,7 +140,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
       // Repos terminé : on revient simplement sur la page (la recharger couperait la séance en cours)
-      if (event.notification.tag === "calosport-rest") {
+      if (event.notification.tag === "calosport-rest" || event.notification.tag === "calosport-interval") {
         const w = wins.find((c) => c.url.includes("sport.html")) || wins[0];
         if (w && "focus" in w) return w.focus();
       }

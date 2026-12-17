@@ -89,7 +89,7 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   proposer une semaine plus légère (≈ -40 % de volume, mêmes charges ou -10 %) : bandeau Accepter / Refuser (refus gardé comme
   `calosport-adaptive-refused-…`), propositions de séries ajustées pendant la semaine acceptée.
 
-## 16. Chrono d'intervalles HIIT / EMOM / Tabata (Sport) — pas de migration
+## 16. Chrono d'intervalles HIIT / EMOM / Tabata (Sport) — EN LIGNE le 17 déc. (pas de migration)
 - Minuteur plein écran : effort / repos / tours (préréglages Tabata 20/10 × 8, EMOM, personnalisé), bips avec le son choisi dans Réglages → Séance
   (`calosport-rest-sound`), vibration, écran gardé allumé (Wake Lock), notification de fin si écran éteint (comme `restNotifyNow` de
   `sport-live.js`). Accessible depuis la séance en cours et depuis Sport. Peut enregistrer la durée en cardio.

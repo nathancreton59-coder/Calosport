@@ -935,6 +935,7 @@ function renderLiveBody(){
     ${liveSuggestHtml(exo)}
     ${liveToolsHtml(exo)}
     ${liveWarmupBtnHtml(exo)}
+    <button type="button" class="live-it-btn" onclick="openIntervalTimer(true)">⏱ Chrono d'intervalles (Tabata, EMOM, HIIT)</button>
     ${setsHtml}`;
 
   const isLast = live.currentExoIndex === live.exercises.length - 1;
