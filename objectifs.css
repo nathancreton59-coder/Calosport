@@ -258,3 +258,7 @@ body{ display:flex; min-height:100vh; }
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Prévision de poids (weight-forecast.js) */
+#wf-sub .forecast-line{ margin-top:4px; }
+.wf-link{ display:inline-flex; align-items:center; min-height:44px; margin-top:6px; font-size:12.5px; font-weight:600; color: var(--lime); text-decoration:underline; }

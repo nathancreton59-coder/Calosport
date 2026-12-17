@@ -110,7 +110,7 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   styles `.pdf-*` de `monthly-report.css`) puis `window.print()` → « Enregistrer au format PDF ». Records = meilleur 1RM estimé par exercice
   sur la période, « 🏆 Record » s'il bat tout ce qui précède. Textes traduits, registre RGPD (traitement n° 2) complété.
 
-## 19. Prévision réaliste de l'objectif de poids — pas de migration
+## 19. Prévision réaliste de l'objectif de poids — EN LIGNE le 17 déc. (pas de migration)
 - Sur Objectifs et Progression : « À ce rythme, tu atteins X kg vers le … » à partir de la tendance réelle des pesées (moyenne lissée sur 2-4
   semaines) et, en complément, du bilan calories réelles vs dépense. Fourchette honnête, message adapté si la tendance va dans le mauvais sens ou
   s'il manque des pesées. Pas de prévision sous 18 ans ni si IMC < 18,5 avec objectif de perte (même règles que le calcul des objectifs).

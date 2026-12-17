@@ -381,3 +381,6 @@ body{ display:flex; min-height:100vh; }
 .celebrate-banner .cb-text b{ display:block; font-size:14px; }
 .celebrate-banner .cb-text span{ display:block; color: var(--text-muted); }
 .celebrate-banner .cb-close{ flex-shrink:0; width:36px; height:36px; border:none; border-radius:10px; background: var(--surface-2); color: var(--text); cursor:pointer; }
+
+/* Prévision de poids : une ligne par information (weight-forecast.js) */
+.forecast-sub .forecast-line + .forecast-line{ margin-top:3px; }

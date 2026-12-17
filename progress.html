@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Progression — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r22b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r22b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r22b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217s19d">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217s19d">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217s19d">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217r22b"></script>
-<script src="i18n-en.js?v=20261217r22b"></script>
-<script src="names-en.js?v=20261217r22b"></script>
-<link rel="stylesheet" href="progress.css?v=20261217r22b">
+<script src="i18n.js?v=20261217s19d"></script>
+<script src="i18n-en.js?v=20261217s19d"></script>
+<script src="names-en.js?v=20261217s19d"></script>
+<link rel="stylesheet" href="progress.css?v=20261217s19d">
 </head>
 <body>
 
@@ -395,13 +395,14 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217r22b"></script>
-<script src="config.js?v=20261217r22b"></script>
-<script src="pwa.js?v=20261217r22b"></script>
-<script src="auth-guard.js?v=20261217r22b"></script>
-<script src="nutrition-calc.js?v=20261217r22b"></script>
-<script src="goal-auto.js?v=20261217r22b"></script>
-<script src="streaks.js?v=20261217r22b"></script>
+<script src="offline.js?v=20261217s19d"></script>
+<script src="config.js?v=20261217s19d"></script>
+<script src="pwa.js?v=20261217s19d"></script>
+<script src="auth-guard.js?v=20261217s19d"></script>
+<script src="nutrition-calc.js?v=20261217s19d"></script>
+<script src="goal-auto.js?v=20261217s19d"></script>
+<script src="weight-forecast.js?v=20261217s19d"></script>
+<script src="streaks.js?v=20261217s19d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -505,17 +506,20 @@
     renderForecast();
   }
 
-  // ---------- objectif de poids + prévision de date ----------
+  // ---------- objectif de poids + prévision de date (calcul dans weight-forecast.js) ----------
   let weightLogsCache = [];
   let targetWeightKg = null;
   let targetWeightAvailable = true;
-  const longDate = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  let forecastProfile = null;
+  let forecastMeals = null;
 
   async function loadTargetWeight(){
     const { data, error } = await supabaseClient
-      .from("profiles").select("target_weight_kg").eq("id", currentUser.id).single();
-    targetWeightAvailable = !error;
+      .from("profiles").select("*").eq("id", currentUser.id).single();
+    targetWeightAvailable = !error && data && "target_weight_kg" in data;
+    forecastProfile = data || null;
     targetWeightKg = (data && data.target_weight_kg != null) ? parseFloat(data.target_weight_kg) : null;
+    try { forecastMeals = await loadForecastMeals(currentUser.id); } catch (e) { forecastMeals = []; }
   }
 
   async function saveTargetWeight(){
@@ -523,29 +527,10 @@
     const val = parseFloat(raw);
     const kg = (raw === "" || !val || val <= 0) ? null : displayWeightToKg(val);
     const { error } = await supabaseClient.from("profiles").update({ target_weight_kg: kg }).eq("id", currentUser.id);
-    if (error){ alert("Impossible d'enregistrer l'objectif (schema_v22.sql a-t-il été exécuté dans Supabase ?) : " + error.message); return; }
+    if (error){ appAlert("Impossible d'enregistrer l'objectif : " + error.message); return; }
     targetWeightKg = kg;
     targetWeightAvailable = true;
     renderForecast();
-  }
-
-  // Tendance : droite de régression sur les pesées des 6 dernières semaines (kg par jour)
-  function weightTrend(logs){
-    const now = Date.now();
-    const pts = logs
-      .map(l => ({ t: (new Date(l.logged_at).getTime() - now) / 86400000, w: parseFloat(l.weight_kg) }))
-      .filter(p => p.t >= -42 && !isNaN(p.w));
-    if (pts.length < 3) return null;
-    const span = pts[pts.length - 1].t - pts[0].t;
-    if (span < 7) return null;
-    const n = pts.length;
-    const mt = pts.reduce((s, p) => s + p.t, 0) / n;
-    const mw = pts.reduce((s, p) => s + p.w, 0) / n;
-    let num = 0, den = 0;
-    pts.forEach(p => { num += (p.t - mt) * (p.w - mw); den += (p.t - mt) * (p.t - mt); });
-    if (!den) return null;
-    const slope = num / den;
-    return { slope, today: mw - slope * mt, count: n, spanDays: Math.round(span) };
   }
 
   function renderForecast(){
@@ -557,67 +542,13 @@
     if (document.activeElement !== input){
       input.value = targetWeightKg != null ? kgToDisplayWeight(targetWeightKg).toFixed(1) : "";
     }
-
     if (!targetWeightAvailable){
       main.textContent = "🎯 Prévision d'objectif";
       sub.textContent = "Exécute schema_v22.sql dans Supabase pour activer cette fonction.";
       return;
     }
-    if (targetWeightKg == null){
-      main.textContent = "🎯 Prévision d'objectif";
-      sub.textContent = "Indique ton poids objectif pour estimer la date à laquelle tu l'atteindras.";
-      return;
-    }
-    if (!weightLogsCache.length){
-      main.textContent = `🎯 Objectif : ${formatWeight(targetWeightKg)}`;
-      sub.textContent = "Enregistre tes pesées pour obtenir une prévision.";
-      return;
-    }
-
-    const last = parseFloat(weightLogsCache[weightLogsCache.length - 1].weight_kg);
-    const trend = weightTrend(weightLogsCache);
-    const current = trend ? trend.today : last;
-    const diff = targetWeightKg - current;
-    const fmtDiff = Math.abs(kgToDisplayWeight(targetWeightKg - last)).toFixed(1) + " " + unit;
-
-    if (Math.abs(targetWeightKg - last) < 0.25){
-      main.textContent = `🎉 Objectif atteint : ${formatWeight(targetWeightKg)}`;
-      sub.textContent = "Tu es à ton poids objectif. Tu peux en fixer un nouveau ci-dessous.";
-      return;
-    }
-    if (!trend){
-      main.textContent = `🎯 Objectif : ${formatWeight(targetWeightKg)} — encore ${fmtDiff}`;
-      sub.textContent = "Il faut au moins 3 pesées réparties sur une semaine (dans les 6 dernières semaines) pour calculer une prévision.";
-      return;
-    }
-
-    const perWeek = trend.slope * 7;
-    const sign = perWeek > 0 ? "+" : perWeek < 0 ? "−" : "";
-    const rateTxt = `${sign}${Math.abs(kgToDisplayWeight(perWeek)).toFixed(2)} ${unit}/semaine`;
-    const basis = `Tendance : ${rateTxt}, calculée sur ${trend.count} pesées en ${trend.spanDays} jours.`;
-
-    if (Math.abs(perWeek) < 0.05){
-      main.textContent = `🎯 Objectif : ${formatWeight(targetWeightKg)} — encore ${fmtDiff}`;
-      sub.textContent = `Ton poids est stable en ce moment, impossible d'estimer une date. ${basis}`;
-      return;
-    }
-    if (diff * trend.slope <= 0){
-      main.textContent = `🎯 Objectif : ${formatWeight(targetWeightKg)} — encore ${fmtDiff}`;
-      sub.textContent = `Au rythme actuel, tu t'éloignes de ton objectif. ${basis}`;
-      return;
-    }
-
-    const days = Math.ceil(diff / trend.slope);
-    if (days > 730){
-      main.textContent = `🎯 Objectif ${formatWeight(targetWeightKg)} : dans plus de 2 ans à ce rythme`;
-      sub.textContent = `Encore ${fmtDiff}. ${basis}`;
-      return;
-    }
-    const eta = new Date(); eta.setDate(eta.getDate() + days);
-    const weeks = Math.round(days / 7);
-    main.textContent = `🎯 Objectif ${formatWeight(targetWeightKg)} vers le ${longDate(eta)}`;
-    sub.textContent = `Encore ${fmtDiff}, soit environ ${weeks <= 1 ? days + " jours" : weeks + " semaines"} à ce rythme. ${basis}`
-      + (Math.abs(perWeek) > 1 ? " Ce rythme est rapide : il est difficile à tenir dans la durée." : "");
+    const profile = { ...(forecastProfile || {}), target_weight_kg: targetWeightKg };
+    renderWeightForecastInto(main, sub, computeWeightForecast(profile, weightLogsCache, forecastMeals || []));
   }
 
   // ---------- mesures corporelles ----------

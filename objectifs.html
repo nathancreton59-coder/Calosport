@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Objectifs — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217r22b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217r22b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217r22b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217s19d">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217s19d">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217s19d">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217r22b"></script>
-<script src="i18n-en.js?v=20261217r22b"></script>
-<script src="names-en.js?v=20261217r22b"></script>
-<link rel="stylesheet" href="objectifs.css?v=20261217r22b">
+<script src="i18n.js?v=20261217s19d"></script>
+<script src="i18n-en.js?v=20261217s19d"></script>
+<script src="names-en.js?v=20261217s19d"></script>
+<link rel="stylesheet" href="objectifs.css?v=20261217s19d">
 </head>
 <body>
 
@@ -201,6 +201,13 @@
         </div>
 
         <div class="card">
+          <div class="card-title">Prévision de poids</div>
+          <div class="adaptive-main" id="wf-main">Calcul de ta tendance…</div>
+          <div class="adaptive-body" id="wf-sub"></div>
+          <a class="wf-link" href="progress.html">Voir mes pesées et changer mon poids objectif</a>
+        </div>
+
+        <div class="card">
           <div class="card-title">Répartition des macros</div>
           <div class="range-field">
             <label>Protéines <b id="protein-val">2.0</b> g/kg de poids</label>
@@ -265,13 +272,14 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217r22b"></script>
-<script src="config.js?v=20261217r22b"></script>
-<script src="pwa.js?v=20261217r22b"></script>
-<script src="nutrition-calc.js?v=20261217r22b"></script>
-<script src="goal-auto.js?v=20261217r22b"></script>
-<script src="auth-guard.js?v=20261217r22b"></script>
-<script src="tuto.js?v=20261217r22b"></script>
+<script src="offline.js?v=20261217s19d"></script>
+<script src="config.js?v=20261217s19d"></script>
+<script src="pwa.js?v=20261217s19d"></script>
+<script src="nutrition-calc.js?v=20261217s19d"></script>
+<script src="goal-auto.js?v=20261217s19d"></script>
+<script src="weight-forecast.js?v=20261217s19d"></script>
+<script src="auth-guard.js?v=20261217s19d"></script>
+<script src="tuto.js?v=20261217s19d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -531,7 +539,24 @@
     document.getElementById("adaptive-refuse").onclick = () => { refuseAdaptiveResult(); loadAdaptiveGoal(); };
   }
 
-  loadExistingProfile().then(loadAdaptiveGoal).catch(() => {});
+  // ---------- prévision réaliste de l'objectif de poids (weight-forecast.js) ----------
+  async function loadWeightForecast(){
+    const main = document.getElementById("wf-main"), sub = document.getElementById("wf-sub");
+    if (!main || !currentUser) return;
+    try {
+      const [{ data: profile }, logs, meals] = await Promise.all([
+        supabaseClient.from("profiles").select("*").eq("id", currentUser.id).single(),
+        loadForecastWeights(currentUser.id), loadForecastMeals(currentUser.id),
+      ]);
+      const r = computeWeightForecast(profile || {}, logs, meals);
+      renderWeightForecastInto(main, sub, r);
+      if (r.status === "no-target") sub.firstChild.textContent = t("Indique ton poids objectif dans Progression pour estimer la date à laquelle tu l'atteindras.");
+    } catch (e){
+      main.textContent = t("Prévision indisponible pour le moment.");
+    }
+  }
+
+  loadExistingProfile().then(() => { loadWeightForecast(); return loadAdaptiveGoal(); }).catch(() => {});
 </script>
 </body>
 </html>
