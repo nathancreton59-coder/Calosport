@@ -16,14 +16,14 @@ const LEGAL_POLICY_HTML = `
     <li><b>Profil</b> : sexe, âge, taille, poids, niveau d'activité, objectif, préférences d'unités, de langue, de thème et de rappels.</li>
     <li><b>Notifications</b> : si tu les actives, l'adresse technique d'abonnement de chaque appareil (fournie par ton navigateur) et l'historique des rappels envoyés sur les 7 derniers jours.</li>
     <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments, et si tu les indiques, tes allergies, intolérances ou régime (sans gluten, sans lactose, sans porc, sans fruits à coque ni arachide, sans œuf, sans poisson ni fruits de mer, végétarien).</li>
-    <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris, et, si tu choisis de la noter au lancement d'une séance, ta <b>forme du jour</b> (sommeil, énergie et courbatures, chacun de 1 à 5) avec l'allègement éventuellement choisi.</li>
+    <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris, et, si tu choisis de la noter au lancement d'une séance, ta <b>forme du jour</b> (sommeil, énergie et courbatures, chacun de 1 à 5) avec l'allègement éventuellement choisi, et si tu les signales, tes <b>douleurs ou blessures</b> (zone du corps, intensité, période).</li>
     <li><b>Progression</b> : pesées, mensurations, photos de progression, sommeil, points d'expérience et succès.</li>
     <li><b>Social</b> : liste d'amis, réactions et commentaires, défis entre amis (nom du défi, type, dates, participants), séances à deux en direct (ami invité, séries validées pendant la séance commune, effacées à la fin), séances et programmes envoyés à un ami ou reçus d'un ami (nom, exercices, séries, répétitions, charges si tu choisis de les inclure).</li>
   </ul>
   <p>Calosport n'enregistre que ce que tu saisis toi-même. Il n'y a ni publicité, ni traceur publicitaire, ni mesure d'audience, et tes données ne sont ni vendues ni cédées.</p>
 
   <h4>3. Des données de santé</h4>
-  <p>Ton poids, tes mensurations, tes photos, ton sommeil, ta forme du jour avant les séances, tes allergies ou intolérances alimentaires, croisés avec ton alimentation et ton activité, renseignent sur ton état de santé : la loi les considère comme des données sensibles. Calosport ne les traite qu'avec ton accord explicite, demandé séparément à la première utilisation. Tu peux retirer cet accord à tout moment dans Réglages → Confidentialité.</p>
+  <p>Ton poids, tes mensurations, tes photos, ton sommeil, ta forme du jour avant les séances, tes allergies ou intolérances alimentaires, tes douleurs ou blessures, croisés avec ton alimentation et ton activité, renseignent sur ton état de santé : la loi les considère comme des données sensibles. Calosport ne les traite qu'avec ton accord explicite, demandé séparément à la première utilisation. Tu peux retirer cet accord à tout moment dans Réglages → Confidentialité.</p>
 
   <h4>4. Pourquoi ces données sont utilisées</h4>
   <ul>
@@ -35,7 +35,7 @@ const LEGAL_POLICY_HTML = `
 
   <h4>5. Qui peut voir tes données</h4>
   <ul>
-    <li><b>Toi seul</b>, pour tes repas, ton poids, tes mensurations, ton sommeil, ta forme du jour et tes photos.</li>
+    <li><b>Toi seul</b>, pour tes repas, ton poids, tes mensurations, ton sommeil, ta forme du jour, tes douleurs ou blessures et tes photos.</li>
     <li><b>Les autres utilisateurs</b> qui recherchent ton pseudo voient ton pseudo et ton prénom. <b>Tes amis</b> voient en plus tes séances terminées (exercices, volume, durée, calories brûlées, records), ton niveau et tes points.</li>
     <li><b>Les participants d'un défi</b> que tu as accepté voient ton prénom ou ton pseudo et ton <b>score</b> sur la durée du défi : nombre de séances terminées, nombre de jours où tu as noté au moins un repas, litres d'eau bus ou points gagnés, selon le type de défi. Seul ce nombre est partagé, jamais le détail de tes repas ou de tes séances. Tant que tu n'as pas accepté une invitation, personne ne voit ton score.</li>
     <li><b>L'ami avec qui tu fais une séance à deux en direct</b> voit, pendant cette séance seulement, les séries que tu valides (nom de l'exercice, charge et répétitions, ou durée et distance pour le cardio). Rien d'autre n'est partagé. Ces séries partagées sont effacées dès que la séance à deux se termine (l'un de vous la quitte ou la termine, ou au bout de 3 heures) ; tes séries restent dans ton historique, visible de toi seul.</li>
@@ -53,7 +53,7 @@ const LEGAL_POLICY_HTML = `
   <p><b>Mode hors ligne</b> : pour que tu puisses utiliser Calosport sans réseau (par exemple à la salle), ton navigateur garde aussi sur ton appareil une copie des dernières données que tu as consultées (repas, séances, pesées…) ainsi que les repas, séances, pesées et verres d'eau notés sans réseau, en attendant de les envoyer dès que la connexion revient. Cette copie reste sur ton appareil, n'est partagée avec personne et est effacée quand tu te déconnectes (Calosport te prévient si des éléments n'ont pas encore été envoyés) ou quand un autre compte se connecte sur le même appareil.</p>
 
   <h4>7. Combien de temps elles sont conservées</h4>
-  <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, elles sont effacées de façon définitive, photos comprises. Un compte resté inactif pendant deux ans pourra être supprimé par l'éditeur.</p>
+  <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, elles sont effacées de façon définitive, photos comprises. Une douleur ou blessure que tu signales est effacée automatiquement après la date de fin que tu as choisie (au plus tard le surlendemain), ou dès que tu appuies sur « C'est passé ». Un compte resté inactif pendant deux ans pourra être supprimé par l'éditeur.</p>
 
   <h4>8. Tes droits</h4>
   <p>Tu peux à tout moment :</p>
@@ -87,6 +87,7 @@ const LEGAL_TERMS_HTML = `
 
   <h4>3. Calosport n'est pas un avis médical</h4>
   <p>Les objectifs caloriques, les estimations de dépense, les suggestions de charge, les programmes et les prévisions de poids sont des calculs automatiques à titre indicatif. Ils ne remplacent pas l'avis d'un médecin, d'un diététicien ou d'un professionnel du sport. Demande un avis médical avant de commencer un régime ou un programme d'entraînement, en particulier si tu as un problème de santé, si tu es enceinte ou si tu es mineur. Tu pratiques ton activité physique sous ta seule responsabilité. La proposition d'alléger une séance quand ta forme du jour est basse n'est qu'une aide : en cas de douleur forte ou qui dure, consulte un professionnel de santé.</p>
+  <p>Les avertissements affichés quand tu signales une douleur ou une blessure (page Sport) sont un simple rappel fondé sur les muscles travaillés par chaque exercice : ce n'est ni un diagnostic ni un traitement. En cas de douleur forte, inhabituelle ou qui dure, arrête l'exercice et consulte un professionnel de santé.</p>
   <p>Les filtres « Allergies et régimes » et la mention « Contient » des recettes sont établis d'après les ingrédients des recettes : c'est une aide, pas une garantie. Les produits du commerce peuvent contenir d'autres allergènes ou des traces. En cas d'allergie, vérifie toujours les étiquettes et suis l'avis de ton médecin.</p>
 
   <h4>4. Ce que tu peux et ne peux pas faire</h4>

@@ -184,7 +184,7 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
 - Option (Réglages → Séance, coupée par défaut) : la voix du téléphone (`speechSynthesis`, rien d'envoyé) annonce l'exercice et la série
   (« Série 3, 80 kilos, 8 répétitions »), « 10 secondes » et « C'est reparti » en fin de repos ; français / anglais selon la langue de l'appli.
 
-## 28. Douleurs et blessures (Sport) — `schema_v51`
+## 28. Douleurs et blessures (Sport) — `schema_v51` — EN LIGNE le 18 déc. (`schema_v51` exécutée ; textes légaux validés par Nathan le 18 déc.) — FAIT le 17 déc. sur la branche `chantier-28-douleurs` (`schema_v51` exécutée), **en attente de l'accord de Nathan sur les textes légaux** avant fusion
 - Signaler une zone douloureuse (carte du corps existante `body-map.js`) avec une date de fin ; pendant ce temps, avertir sur les exercices qui
   sollicitent cette zone et proposer un remplacement (« 🔄 Remplacer » existant). Pas de conseil médical (renvoyer vers un professionnel si
   douleur forte ou qui dure). Donnée de santé : RLS, registre, export / suppression, textes légaux → accord de Nathan.
