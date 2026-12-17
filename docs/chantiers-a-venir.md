@@ -169,7 +169,7 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   charges vides (proposées par la progression automatique). Réponses gardées en `localStorage` `calosport-gen-program-<id>`.
   Test : `node tests/simulation/program-check.js` (87 contrôles).
 
-## 26. Forme du jour avant la séance (Sport) — `schema_v50` — EN LIGNE le 17 déc. (`schema_v50` exécutée ; textes légaux validés par Nathan le 17 déc.)
+## 26. Forme du jour avant la séance (Sport) — `schema_v50` — PRÊT le 17 déc. (branche `chantier-26-forme-du-jour`, `schema_v50` exécutée), attend l'accord de Nathan sur les textes légaux
 - Au lancement d'une séance : 3 curseurs rapides (sommeil, énergie, courbatures), facultatif (« Passer »). Si forme basse : proposer d'alléger
   (-1 série ou -10 % de charge). Historique visible dans Progression. Donnée de santé : RLS, registre RGPD, export / suppression du compte,
   textes légaux → accord de Nathan.
