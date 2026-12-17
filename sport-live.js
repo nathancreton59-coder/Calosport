@@ -77,6 +77,11 @@ async function launchLiveSession(){
 
   // Suggestion de charge + pré-remplissage à partir de la dernière séance de chaque exercice.
   // Une série déjà validée, ou une charge que tu as saisie toi-même, n'est jamais modifiée.
+  // Semaine de décharge acceptée (deload.js) : la séance du jour passe en décharge
+  if (!live.workout.is_deload && !live.workout.completed && typeof deloadActive === "function" && deloadActive()){
+    live.workout.is_deload = true;
+    supabaseClient.from("workouts").update({ is_deload: true }).eq("id", live.workout.id).then(() => {});
+  }
   const isDeload = !!live.workout.is_deload;
   live.exercises.forEach(exo => {
     const last = live.lastByName[exo.name];
@@ -85,9 +90,12 @@ async function launchLiveSession(){
     const plannedReps = exo.loggedSets.filter(s => !s.isWarmup && s.reps != null).map(s => s.reps);
     // Si tu as déjà prévu plus lourd que la dernière fois, la suggestion n'a plus lieu d'être
     const plannedTop = Math.max(0, ...exo.loggedSets.filter(s => !s.isWarmup && s.weight_kg != null).map(s => s.weight_kg));
-    // Progression automatique (reps puis poids), sauf en semaine de décharge
+    // Progression automatique (reps puis poids) ; semaine de décharge : moins de séries, charge -10 %
     let sug = null;
-    if (!isDeload){
+    if (isDeload){
+      sug = deloadProposal(pastByName[exo.name], exo.loggedSets.filter(s => !s.isWarmup).length);
+      if (sug) live.suggestions[exo.name] = sug;
+    } else {
       sug = computeProgression(pastByName[exo.name], muscleOfExercise(exo.name), exo.loggedSets.filter(s => !s.isWarmup).length);
       if (sug && plannedTop > sug.topKg + 0.01) sug = null; // tu as déjà prévu plus lourd : pas de conseil
       if (sug) live.suggestions[exo.name] = sug;
@@ -95,7 +103,7 @@ async function launchLiveSession(){
 
     // Séance refaite ou dupliquée : les séries sont la copie exacte de la dernière fois → on les fait progresser
     const work = exo.loggedSets.filter(s => !s.isWarmup);
-    const copied = sug && !isDeload && work.every(s => !s.completed && !s.noRestBefore)
+    const copied = sug && work.every(s => !s.completed && !s.noRestBefore)
       && setsCopyLastSession(work.map(s => ({ reps: s.reps, kg: s.weight_kg })), last);
     let rank = 0; // rang parmi les séries efficaces
     exo.loggedSets.forEach(s => {
@@ -112,8 +120,8 @@ async function launchLiveSession(){
         return;
       }
       if (s.weight_kg == null && ref.kg != null){
-        // Semaine de décharge : 60 % de la dernière charge, arrondi au demi-kilo ; sinon la charge proposée
-        s.weight_kg = isDeload ? Math.round(ref.kg * 0.6 * 2) / 2 : (target && target.kg > 0 ? target.kg : ref.kg);
+        // La charge proposée (décharge : -10 %), sinon celle de la dernière fois
+        s.weight_kg = target && target.kg > 0 ? target.kg : ref.kg;
         exo.prefilled = true;
         if (sug && target) sug.applied = true;
       }
@@ -217,6 +225,7 @@ function liveSuggestHtml(exo){
   const cls = sug.type === "up" ? " up" : "";
   const title = sug.type === "up" ? `💡 On monte : ${progressionSummary(sug)}`
     : sug.type === "down" ? `💡 On allège : ${progressionSummary(sug)}`
+    : sug.type === "deload" ? `🔵 Semaine de décharge : ${progressionSummary(sug)}`
     : `💡 Objectif : ${progressionSummary(sug)}`;
   const action = sug.applied
     ? '<span class="applied">✓ Appliqué aux séries restantes</span>'
@@ -927,7 +936,7 @@ function renderLiveBody(){
     </div>`).join("");
 
   body.innerHTML = `
-    ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — vise environ 40% de charge en moins que d\'habitude</div>' : ""}
+    ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — environ 40 % de séries en moins et des charges baissées de 10 %</div>' : ""}
     ${rpePromptHtml()}
     ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
     ${blockBanner}

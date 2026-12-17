@@ -1061,3 +1061,17 @@ body{ display:flex; min-height:100vh; }
 @media (pointer: coarse){
   .duo-start, .duo-link{ min-height:44px; }
 }
+/* ---------- semaine de décharge proposée (deload.js) ---------- */
+.deload-card{
+  background: var(--volt-dim); border:1px solid var(--volt); border-radius:16px;
+  padding:14px 16px; margin-bottom:16px; color: var(--text);
+}
+.deload-card .dl-title{ font-weight:700; font-size:14px; margin-bottom:4px; }
+.deload-card .dl-text{ font-size:12.5px; line-height:1.5; color: var(--text-muted); margin:0 0 10px; }
+.deload-card.on .dl-text{ margin-bottom:8px; }
+.deload-card .dl-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+.deload-card .dl-btn{
+  min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--volt);
+  background: var(--volt); color: var(--on-accent); font-family:'Work Sans'; font-weight:700; font-size:13px; cursor:pointer;
+}
+.deload-card .dl-btn.ghost{ background:transparent; color: var(--text); border-color: var(--line); }

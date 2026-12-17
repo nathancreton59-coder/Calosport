@@ -32,3 +32,8 @@ SCALE=1 WORKERS=4 node tests/simulation/run.js && node tests/simulation/resume.j
 - Durée mesurée : ≈ 4,7 s par profil avec 4 processeurs → 1 060 profils ≈ 1 h 25.
 
 Si `schema.json` ou `ref.json` deviennent anciens (nouvelle colonne, nouveaux aliments), les régénérer depuis Supabase.
+
+## Semaine de décharge
+
+`node tests/simulation/deload-check.js` (serveur local sur le port 8765) : faux historique de 6 semaines, vérifie la proposition,
+Refuser / Accepter / Arrêter, les séries allégées en séance, la progression sans les séances de décharge, la version anglaise.

@@ -85,7 +85,7 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   stock de portions ; dans Nutrition, « 🍱 Mes plats préparés » pour en manger une (le stock baisse), date de préparation et rappel doux après
   3-4 jours (conservation au frigo). Supprimer quand vide.
 
-## 15. Semaine de décharge (Sport) — pas de migration prévue
+## 15. Semaine de décharge (Sport) — EN LIGNE le 17 déc. (pas de migration)
 - Détecter 5-6 semaines de progression continue ou une stagnation sur plusieurs exercices (`computeProgression()` de `sport-history.js`) et
   proposer une semaine plus légère (≈ -40 % de volume, mêmes charges ou -10 %) : bandeau Accepter / Refuser (refus gardé comme
   `calosport-adaptive-refused-…`), propositions de séries ajustées pendant la semaine acceptée.

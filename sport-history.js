@@ -55,7 +55,7 @@ async function fetchExerciseHistory(name){
   const pattern = name.trim().replace(/[\\%_]/g, m => "\\" + m);
   const { data, error } = await supabaseClient
     .from("workout_sets")
-    .select("set_number, weight_kg, reps, rpe, exercises!inner(id, name, position, workouts!inner(id, name, user_id, scheduled_at, created_at))")
+    .select("set_number, weight_kg, reps, rpe, exercises!inner(id, name, position, workouts!inner(id, name, user_id, scheduled_at, created_at, is_deload))")
     .eq("exercises.workouts.user_id", currentUser.id)
     .ilike("exercises.name", pattern)
     .eq("completed", true).eq("is_warmup", false);
@@ -66,7 +66,7 @@ async function fetchExerciseHistory(name){
     const ex = s.exercises, w = ex && ex.workouts;
     if (!w || (s.weight_kg == null && s.reps == null)) return;
     if (!byWorkout[w.id]){
-      byWorkout[w.id] = { workoutId: w.id, workoutName: w.name || "", date: new Date(w.scheduled_at || w.created_at), sets: [] };
+      byWorkout[w.id] = { workoutId: w.id, workoutName: w.name || "", date: new Date(w.scheduled_at || w.created_at), sets: [], deload: !!w.is_deload };
     }
     byWorkout[w.id].sets.push({
       pos: ex.position || 0, n: s.set_number || 0,
@@ -146,7 +146,7 @@ function refreshExoLastLines(){
       }
       const filled = applyProgressionToRow(row, past, name);
       el.innerHTML = `Dernière fois (${histShortDate(past[0].date)}) : <b>${histSetsSummary(past[0])}</b>
-        ${filled ? `<span class="prog-hint">↗ Séries proposées pour progresser : ${escHtml(filled)}</span>` : ""}
+        ${filled ? `<span class="prog-hint">${(document.getElementById("w-deload") || {}).checked ? "🔵 Séries allégées (semaine de décharge) :" : "↗ Séries proposées pour progresser :"} ${escHtml(filled)}</span>` : ""}
         <span class="more">Historique (${past.length}) ›</span>`;
     });
   });
@@ -158,7 +158,7 @@ function liveLastHtml(exo){
   const attr = `type="button" class="live-last btn-reset" data-name="${histEsc(exo.name)}" onclick="openExerciseHistory(this.dataset.name)"`;
   if (!last) return `<button ${attr}>Première fois sur cet exercice : note tes séries, une progression te sera proposée la prochaine fois.</button>`;
   const prefill = !exo.prefilled ? ""
-    : `<span class="prefill">${live.workout.is_deload ? "Charges pré-remplies à 60 % de cette séance (semaine de décharge)." : "Charges pré-remplies à partir de cette séance."}</span>`;
+    : `<span class="prefill">${live.workout.is_deload ? "Séries allégées pour la semaine de décharge." : "Charges pré-remplies à partir de cette séance."}</span>`;
   return `<button ${attr}>Dernière fois (${histShortDate(last.date)}) : <b>${histSetsSummary(last)}</b>
     ${prefill}<span class="more">Voir tout l'historique ›</span></button>`;
 }
@@ -269,10 +269,17 @@ function applyProgressionToRow(row, past, name){
   const editing = !!((document.getElementById("w-id") || {}).value);
   const copied = !editing && !plan.working.some(st => st.noRestBefore)
     && setsCopyLastSession(plan.working.map(st => ({ reps: st.reps, kg: st.weight })), past[0]);
-  if (!empty && !copied) return "";
-  const p = computeProgression(past, muscleOfExercise(name), plan.working.length);
+  // Séries remplies par nous et pas retouchées (ex. on coche ensuite « semaine de décharge ») : on peut les refaire
+  const sig = JSON.stringify(plan.working.map(st => [st.reps, st.weight]));
+  const auto = row.dataset.autoSets === sig;
+  if (!empty && !copied && !auto) return "";
+  const deload = !!((document.getElementById("w-deload") || {}).checked);
+  const planned = auto && row.dataset.autoPlanned ? Number(row.dataset.autoPlanned) : plan.working.length;
+  const p = deload ? deloadProposal(past, planned) : computeProgression(past, muscleOfExercise(name), planned);
   if (!p || !p.sets.length) return "";
   plan.working = p.sets.map(x => ({ reps: x.reps, weight: x.kg > 0 ? x.kg : "", noRestBefore: false }));
+  row.dataset.autoSets = JSON.stringify(plan.working.map(st => [st.reps, st.weight]));
+  row.dataset.autoPlanned = String(planned);
   renderPlannedSetRows(row.id, false);
   updateExoSummary(row.id);
   return progressionSummary(p);
@@ -323,7 +330,8 @@ function computeProgression(sessions, muscle, planned){
   // Ne servent pas de modèle : les séances en circuit (plus de 8 séries du même exercice, ex. 20 × 5 tractions)
   // et celles de plus de 6 semaines (la forme a pu changer).
   const maxAge = 42 * 86400000;
-  sessions = (sessions || []).filter(se => effSets(se).length > 0 && effSets(se).length <= 8 && Date.now() - se.date <= maxAge);
+  // Les séances de semaine de décharge (plus légères exprès) ne servent pas de modèle non plus.
+  sessions = (sessions || []).filter(se => !se.deload && effSets(se).length > 0 && effSets(se).length <= 8 && Date.now() - se.date <= maxAge);
   if (!sessions.length) return null;
   const all = effSets(sessions[0]);
   const top = workSets(sessions[0]);
@@ -390,7 +398,7 @@ function progressionSummary(p){
   const unit = weightUnitLabel();
   const n = p.sets.length;
   return (p.kg > 0 ? `${n} × ${histWeight(p.kg)} ${unit}` : t("{n} séries", { n })) + " · " + t("{k} reps au total ({x})", { k: p.total, x: p.reps.join(" · ") })
-    + (p.type === "up" ? " — " + t("charge augmentée") : p.type === "down" ? " — " + t("charge allégée") : "");
+    + (p.type === "up" ? " — " + t("charge augmentée") : p.type === "down" ? " — " + t("charge allégée") : p.type === "deload" ? " — " + t("décharge") : "");
 }
 
 // Muscle d'un exercice d'après la bibliothèque (pour choisir la hausse de poids)

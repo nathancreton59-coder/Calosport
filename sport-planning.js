@@ -123,7 +123,8 @@ function openWorkoutModal(){
   document.getElementById("workout-modal-submit").textContent = "Créer la séance";
   document.getElementById("w-id").value = "";
   document.getElementById("w-completed").checked = false;
-  document.getElementById("w-deload").checked = false;
+  // Semaine de décharge acceptée (deload.js) : nouvelle séance cochée « décharge »
+  document.getElementById("w-deload").checked = typeof deloadActive === "function" && !!deloadActive();
   setWorkoutNotes("");
   document.getElementById("workout-modal-overlay").classList.add("open");
   const today = new Date();

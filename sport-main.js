@@ -309,6 +309,7 @@ async function loadSport(){
 
   await renderTodayWorkout(user);
   renderRecovery(user);
+  renderDeloadCard(user);
 }
 
 // ---------- carte du corps + récupération musculaire ----------

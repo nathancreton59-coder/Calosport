@@ -202,7 +202,7 @@ async function repeatWorkout(workoutId){
       .insert({
         user_id: currentUser.id, name: src.name, workout_type: src.workout_type,
         duration_min: src.duration_min, calories_burned: src.calories_burned,
-        scheduled_at: new Date().toISOString(), completed: false, is_deload: false
+        scheduled_at: new Date().toISOString(), completed: false, is_deload: typeof deloadActive === "function" && !!deloadActive()
       })
       .select().single();
     if (error){ alert("Erreur : " + error.message); return; }
