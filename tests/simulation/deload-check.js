@@ -126,7 +126,7 @@ for (let i = 0; i < 5; i++) db.workout_sets.push({ id: uuid(), exercise_id: "333
     await page.goto(BASE + "sport.html"); await page.waitForTimeout(3000);
     const card = await page.locator("#deload-card").innerText();
     ok(/décharge|deload/i.test(card) && /Squat/.test(card), `[${lang}] bandeau proposé (stagnation) : ${card.replace(/\s+/g, " ").slice(0, 150)}`);
-    if (lang === "en"){ ok(!/Accepter|semaine de décharge/i.test(card), "[en] bandeau traduit"); await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + "/deload-en.png" : "/dev/null" }); }
+    if (lang === "en"){ ok(!/Accepter|semaine de décharge/i.test(card), "[en] bandeau traduit"); if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + "/deload-en.png" }); }
     const btnH = await page.locator("#deload-card .dl-btn").first().evaluate(b => b.getBoundingClientRect().height);
     ok(btnH >= 44, `[${lang}] bouton ≥ 44 px (${btnH})`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
