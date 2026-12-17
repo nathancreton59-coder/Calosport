@@ -86,13 +86,14 @@ const parisDay = (iso: string) => parisParts(new Date(iso)).day;
 const parisHour = (iso: string) => parisParts(new Date(iso)).hour;
 
 // ---------- réglages des rappels ----------
-// profiles.notif_settings = { mode: "smart" | "custom", hours: { breakfast, lunch, dinner, water, workout, weighin, weekly } }
+// profiles.notif_settings = { mode: "smart" | "custom", hours: { breakfast, lunch, dinner, water, workout, weighin, weekly, protein } }
+// protein = « il te manque des protéines » le soir (chantier 12), compte dans la limite de 3 par jour.
 // weekly = bilan de la semaine, le dimanche seulement (hors limite de 3 rappels par jour).
 // Heure à null = rappel coupé. Colonne vide : mode intelligent, rappels déduits des anciens interrupteurs.
-type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin" | "weekly";
-const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20, weekly: 19 };
+type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin" | "weekly" | "protein";
+const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20, weekly: 19, protein: 19 };
 // Mode intelligent : heure fixe de chaque rappel
-const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21, weekly: 19 };
+const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21, weekly: 19, protein: 19 };
 const SMART_MAX_PER_DAY = 3;
 
 type Settings = { mode: "smart" | "custom"; hours: Record<Key, number | null> };
@@ -101,7 +102,7 @@ function settingsOf(p: any): Settings {
   const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
   const old: Record<Key, boolean | null> = {
     breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
-    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin, weekly: null,
+    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin, weekly: null, protein: null,
   };
   const hours = {} as Record<Key, number | null>;
   for (const k of Object.keys(DEFAULT_HOURS) as Key[]) {
@@ -120,6 +121,7 @@ const TEXTS: Record<Key, Msg> = {
   water:     { tag: "water", url: "index.html", title: "💧 Pense à boire", body: "Tu es en retard sur ton objectif d'eau du jour." },
   workout:   { tag: "workout", url: "sport.html", title: "🏋️ Séance prévue aujourd'hui", body: "Ta séance t'attend." },
   weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Ta semaine en 30 secondes", body: "Ton bilan de la semaine est prêt." },
+  protein:   { tag: "protein", url: "calories.html?protein=1", title: "🥩 Tes protéines du jour", body: "Il t'en manque encore un peu : quelques idées t'attendent." },
 };
 
 // Même textes en anglais, pour les profils dont la langue est 'en' (profiles.lang, schema_v40)
@@ -131,6 +133,7 @@ const TEXTS_EN: Record<Key, Msg> = {
   water:     { tag: "water", url: "index.html", title: "💧 Time to drink", body: "You're behind on today's water goal." },
   workout:   { tag: "workout", url: "sport.html", title: "🏋️ Workout planned today", body: "Your workout is waiting for you." },
   weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Your week in 30 seconds", body: "Your weekly summary is ready." },
+  protein:   { tag: "protein", url: "calories.html?protein=1", title: "🥩 Today's protein", body: "You're still a bit short: a few ideas are waiting for you." },
 };
 const TEST_TEXT = {
   fr: "Les notifications fonctionnent sur cet appareil ✅",
@@ -210,7 +213,7 @@ async function runCron() {
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
 
   const { data: profileRows } = await admin.from("profiles")
-    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, health_consent_at, lang")
+    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang")
     .in("id", [...byUser.keys()]);
 
   // Qui a un rappel possible à cette heure-ci ?
@@ -236,7 +239,7 @@ async function runCron() {
   // Données récentes : 14 jours (pour savoir si la personne utilise encore le suivi), tri par jour de Paris
   const since = new Date(now.getTime() - 14 * 24 * 3600 * 1000).toISOString();
   const [meals, water, weights, workouts, sent] = await Promise.all([
-    admin.from("meals").select("user_id, logged_at, meal_type").in("user_id", userIds).gte("logged_at", since),
+    admin.from("meals").select("user_id, logged_at, meal_type, protein_g").in("user_id", userIds).gte("logged_at", since),
     admin.from("water_logs").select("user_id, amount_ml, logged_at").in("user_id", userIds).gte("logged_at", since),
     admin.from("weight_logs").select("user_id, logged_at").in("user_id", userIds).gte("logged_at", since),
     admin.from("workouts").select("user_id, scheduled_at, completed").in("user_id", userIds)
@@ -285,6 +288,13 @@ async function runCron() {
         const drunk = waterToday.reduce((s, r) => s + ((r as { amount_ml?: number }).amount_ml || 0), 0);
         const part = smart ? 0.5 : Math.min(1, Math.max(0.25, (hour - 7) / 14)); // en retard sur la journée
         return drunk < goal * part;
+      },
+      // protéines : objectif connu, au moins un repas noté aujourd'hui, moins de 80 % de l'objectif et 20 g d'écart
+      protein: () => {
+        const goal = Number(p.protein_goal_g) || 0;
+        if (!goal || !mealsToday.length) return false;
+        const eaten = mealsToday.reduce((s, m) => s + (Number((m as { protein_g?: number }).protein_g) || 0), 0);
+        return eaten < goal * 0.8 && goal - eaten >= 20;
       },
       workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today),
       // bilan : seulement si la personne a utilisé l'appli ces 14 derniers jours

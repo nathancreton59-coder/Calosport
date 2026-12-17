@@ -67,7 +67,7 @@ rebaser** (conflits fréquents sur `i18n-en.js`, `CLAUDE.md`, les `?v=`) ; repre
 **réservés** (n'en prendre aucun autre) : 12 → `schema_v42`, 13 → `schema_v43`, 14 → `schema_v44`, 20 → `schema_v45`. Chaque nouveau texte
 affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre « — EN LIGNE le … ») et « Fait récemment » de CLAUDE.md.
 
-## 12. « Il te manque des protéines » (Nutrition + notification) — `schema_v42` si besoin
+## 12. « Il te manque des protéines » (Nutrition + notification) — EN LIGNE le 17 déc. (pas de migration, `schema_v42` non utilisée ; send-reminders redéployée)
 - Le soir (vers 19 h-20 h, réglable comme les autres rappels), si les protéines du jour sont nettement sous l'objectif : carte dans Nutrition
   et sur l'accueil « Il te manque X g de protéines » + 2-3 idées tirées des aliments que la personne mange souvent (`meals` des 30 derniers jours,
   riches en protéines) ou des aliments communs, avec ajout en un appui (rangé au bon repas).

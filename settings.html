@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217c16">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217c16">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217c16">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217p12b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217p12b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217p12b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217c16"></script>
-<script src="i18n-en.js?v=20261217c16"></script>
-<script src="names-en.js?v=20261217c16"></script>
-<link rel="stylesheet" href="settings.css?v=20261217c16">
+<script src="i18n.js?v=20261217p12b"></script>
+<script src="i18n-en.js?v=20261217p12b"></script>
+<script src="names-en.js?v=20261217p12b"></script>
+<link rel="stylesheet" href="settings.css?v=20261217p12b">
 </head>
 <body>
 
@@ -533,14 +533,14 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217c16"></script>
-<script src="config.js?v=20261217c16"></script>
-<script src="pwa.js?v=20261217c16"></script>
-<script src="legal-texts.js?v=20261217c16"></script>
-<script src="legal-texts-en.js?v=20261217c16"></script>
-<script src="auth-guard.js?v=20261217c16"></script>
-<script src="tuto.js?v=20261217c16"></script>
-<script src="import-data.js?v=20261217c16"></script>
+<script src="offline.js?v=20261217p12b"></script>
+<script src="config.js?v=20261217p12b"></script>
+<script src="pwa.js?v=20261217p12b"></script>
+<script src="legal-texts.js?v=20261217p12b"></script>
+<script src="legal-texts-en.js?v=20261217p12b"></script>
+<script src="auth-guard.js?v=20261217p12b"></script>
+<script src="tuto.js?v=20261217p12b"></script>
+<script src="import-data.js?v=20261217p12b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -756,6 +756,7 @@
     { key: "water",     label: "💧 Eau",            def: 16, smart: "à 16 h si tu as bu moins de la moitié de ton objectif" },
     { key: "workout",   label: "🏋️ Séance prévue",  def: 18, smart: "à 18 h si ta séance du jour n'est pas faite" },
     { key: "dinner",    label: "🌙 Dîner",          def: 20, smart: "à 21 h si ton dîner n'est pas noté" },
+    { key: "protein",   label: "🥩 Protéines",      def: 19, smart: "à 19 h s'il te manque nettement des protéines aujourd'hui" },
     { key: "weekly",    label: "📊 Bilan du dimanche", def: 19, smart: "le dimanche à 19 h : ta semaine en 30 secondes" },
     // Compléments : pas d'heure à choisir, le rappel suit les horaires de prise (Nutrition → Compléments)
     { key: "supplements", label: "💊 Compléments", def: 1, onOff: true, smart: "à chaque horaire de prise, si elle n'est pas cochée" },
@@ -794,7 +795,7 @@
     }).join("");
     document.getElementById("notif-note").textContent = smart
       ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments)."
-      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée). Le bilan part le dimanche seulement. Les compléments suivent leurs horaires de prise.";
+      : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement. Les compléments suivent leurs horaires de prise.";
   }
   async function saveNotifSettings(){
     await supabaseClient.from("profiles").update({ notif_settings: notifSettings }).eq("id", currentUser.id);

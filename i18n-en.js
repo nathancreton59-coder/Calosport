@@ -314,7 +314,7 @@ i18nAdd({
   "Coupé": "Off",
   "Rappel {x}": "Reminder {x}",
   "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap and supplements).",
-  "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée). Le bilan part le dimanche seulement. Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged). The recap is sent on Sundays only. Supplements follow their intake times.",
+  "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement. Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged, protein reached). The recap is sent on Sundays only. Supplements follow their intake times.",
   "à chaque horaire de prise, si elle n'est pas cochée": "at each intake time, if it isn't ticked",
   "Préparation de l'export…": "Preparing the export…",
   "Export incomplet : certaines données n'ont pas pu être lues (détail dans le fichier).": "Incomplete export: some data could not be read (details in the file).",
@@ -1304,4 +1304,11 @@ i18nAdd({
   "Noter {x} min dans la séance": "Log {x} min in the workout", "Refaire": "Do it again", "Chrono terminé": "Timer finished",
   // Notifications faites sur l'appareil (minuteur de repos)
   "Repos terminé": "Rest over", "C'est reparti : {x}": "Back to it: {x}", "C'est reparti !": "Back to it!",
+  // « Il te manque des protéines » (chantier 12, protein-gap.js)
+  "Il te manque {n} g de protéines": "You're {n} g short on protein",
+  "Quelques idées pour finir la journée": "A few ideas to finish the day",
+  "Masquer pour aujourd'hui": "Hide for today",
+  "prot.": "prot.",
+  "Ajouté ✓": "Added ✓",
+  "à 19 h s'il te manque nettement des protéines aujourd'hui": "at 7 pm if you're clearly short on protein today",
 });

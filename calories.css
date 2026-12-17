@@ -478,3 +478,16 @@ body{ display:flex; min-height:100vh; }
 .copy-yesterday-btn{ display:block; width:100%; margin-top:6px; padding:10px 12px; border-radius:12px; border:1px dashed var(--lime);
   background: transparent; color: var(--lime); font:600 13px 'Work Sans'; cursor:pointer; text-align:center; }
 .copy-yesterday-btn:disabled{ opacity:.5; }
+/* « Il te manque des protéines » (protein-gap.js) */
+.protein-gap{ background: var(--surface); border:1px solid var(--line); border-left:4px solid var(--flame); border-radius:18px; padding:14px 16px; margin-bottom:20px; }
+.pg-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.pg-title{ font-family:'Fraunces', serif; font-weight:600; font-size:17px; color: var(--text); }
+.pg-close{ width:44px; height:44px; margin:-10px -10px 0 0; border-radius:12px; color: var(--text-muted); font-size:16px; cursor:pointer; flex-shrink:0; }
+.pg-sub{ font-size:13px; color: var(--text-muted); margin:2px 0 10px; }
+.pg-list{ display:flex; flex-direction:column; gap:8px; }
+.pg-item{ display:flex; align-items:center; gap:10px; background: var(--surface-2); border-radius:12px; padding:8px 8px 8px 12px; }
+.pg-item-body{ flex:1; min-width:0; }
+.pg-item-name{ font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pg-item-meta{ font-size:12px; color: var(--text-muted); margin-top:2px; }
+.pg-add{ min-height:44px; border:none; background: var(--lime); color: var(--on-accent); font-family:'Work Sans'; font-weight:700; font-size:13px; padding:0 14px; border-radius:999px; cursor:pointer; flex-shrink:0; }
+.pg-add:disabled{ opacity:.75; cursor:default; }

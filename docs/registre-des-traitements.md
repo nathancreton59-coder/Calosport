@@ -99,6 +99,14 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > saisis par l'utilisateur** (ex. « Créatine (5 g) : c'est l'heure. »). Aucune nouvelle donnée collectée ; désactivable
 > dans Réglages → Notifications → « 💊 Compléments » (`notif_settings.hours.supplements` = null). Le contenu est chiffré de
 > bout en bout (Web Push) : le service du navigateur ne peut pas le lire, mais le texte peut s'afficher sur l'écran verrouillé.
+>
+> Rappel « protéines » (17 déc. 2026, chantier 12, sans migration) : le soir (19 h en mode intelligent, ou l'heure choisie),
+> si au moins un repas est noté et que les protéines du jour (`meals.protein_g`) restent sous 80 % de l'objectif
+> (`profiles.protein_goal_g`) avec au moins 20 g d'écart, une notification **générique sans chiffre** (« Il t'en manque encore
+> un peu ») ouvre Nutrition ; le nombre de grammes manquants et les idées d'aliments ne s'affichent que dans l'appli.
+> Aucune nouvelle donnée collectée ; désactivable dans Réglages → Notifications → « 🥩 Protéines »
+> (`notif_settings.hours.protein` = null). Sur l'appareil, un repère `calosport-protein-hide-<id>` (date du jour) garde la
+> carte masquée quand l'utilisateur la ferme.
 
 ## Traitement n° 5 — Scan de codes-barres
 
