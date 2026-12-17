@@ -262,3 +262,12 @@ body{ display:flex; min-height:100vh; }
 /* Prévision de poids (weight-forecast.js) */
 #wf-sub .forecast-line{ margin-top:4px; }
 .wf-link{ display:inline-flex; align-items:center; min-height:44px; margin-top:6px; font-size:12.5px; font-weight:600; color: var(--lime); text-decoration:underline; }
+/* Calories selon le jour (séance / repos, chantier 23) */
+.cycle-hint{ font-size:11.5px; color:var(--text-muted); margin-top:10px; line-height:1.45; }
+.cycle-preview{ margin-top:16px; padding-top:12px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
+.cycle-preview[hidden]{ display:none; }
+.cycle-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.cycle-row .name{ flex:1; min-width:120px; font-size:12.5px; color:var(--text-muted); }
+.cycle-row .amt{ font-weight:700; font-size:13px; }
+.cycle-pills{ flex-wrap:wrap; margin-bottom:0; }
+.cycle-pills .pill{ min-width:140px; }

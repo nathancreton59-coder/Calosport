@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Accueil — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217v27">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217v27">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217v27">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217w23c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217w23c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217w23c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217v27"></script>
-<script src="i18n-en.js?v=20261217v27"></script>
-<script src="names-en.js?v=20261217v27"></script>
-<link rel="stylesheet" href="index.css?v=20261217v27">
+<script src="i18n.js?v=20261217w23c"></script>
+<script src="i18n-en.js?v=20261217w23c"></script>
+<script src="names-en.js?v=20261217w23c"></script>
+<link rel="stylesheet" href="index.css?v=20261217w23c">
 </head>
 <body>
 
@@ -289,16 +289,17 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217v27"></script>
-<script src="config.js?v=20261217v27"></script>
-<script src="pwa.js?v=20261217v27"></script>
-<script src="auth-guard.js?v=20261217v27"></script>
-<script src="nutrition-calc.js?v=20261217v27"></script>
-<script src="goal-auto.js?v=20261217v27"></script>
-<script src="streaks.js?v=20261217v27"></script>
-<script src="weekly-bilan.js?v=20261217v27"></script>
-<script src="protein-gap.js?v=20261217v27"></script>
-<script src="tuto.js?v=20261217v27"></script>
+<script src="offline.js?v=20261217w23c"></script>
+<script src="config.js?v=20261217w23c"></script>
+<script src="pwa.js?v=20261217w23c"></script>
+<script src="auth-guard.js?v=20261217w23c"></script>
+<script src="day-goal.js?v=20261217w23c"></script>
+<script src="nutrition-calc.js?v=20261217w23c"></script>
+<script src="goal-auto.js?v=20261217w23c"></script>
+<script src="streaks.js?v=20261217w23c"></script>
+<script src="weekly-bilan.js?v=20261217w23c"></script>
+<script src="protein-gap.js?v=20261217w23c"></script>
+<script src="tuto.js?v=20261217w23c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -374,7 +375,8 @@
 
     const { data: profile } = await supabaseClient
       .from("profiles").select("*").eq("id", user.id).single();
-    const calorieGoal = profile?.calorie_goal ?? 2400;
+    const dayGoal = await loadDayGoal(profile); // objectif du jour (séance / repos si l'option est active)
+    const calorieGoal = dayGoal.kcal;
 
     const { data: meals } = await supabaseClient
       .from("meals").select("calories")
@@ -386,7 +388,8 @@
     const remaining = Math.max(0, calorieGoal - consumed);
     setRing(consumed / calorieGoal);
     document.getElementById("today-sub").innerHTML =
-      `<b>${Math.round(kcalToDisplayEnergy(consumed)).toLocaleString("fr-FR")}</b> / ${Math.round(kcalToDisplayEnergy(calorieGoal)).toLocaleString("fr-FR")} ${energyUnitLabel()} consommées.<br>Il te reste <b>${formatEnergy(remaining)}</b> avant ce soir.`;
+      `<b>${Math.round(kcalToDisplayEnergy(consumed)).toLocaleString("fr-FR")}</b> / ${Math.round(kcalToDisplayEnergy(calorieGoal)).toLocaleString("fr-FR")} ${energyUnitLabel()} consommées.<br>Il te reste <b>${formatEnergy(remaining)}</b> avant ce soir.`
+      + (dayGoal.type ? `<br><span class="day-goal-tag">${dayGoalTag(dayGoal)}</span>` : "");
     document.getElementById("cal-value").textContent = formatEnergy(consumed);
     document.getElementById("cal-bar").style.width = Math.min(100, (consumed / calorieGoal) * 100) + "%";
 
@@ -699,7 +702,7 @@
     if (!user) return;
 
     const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", user.id).single();
-    const calorieGoal = profile?.calorie_goal ?? 2400;
+    const calorieGoal = (await loadDayGoal(profile)).kcal;
     const waterGoal = profile?.water_goal_ml ?? 2000;
     const weeklyGoal = profile?.weekly_workout_goal ?? 4;
 

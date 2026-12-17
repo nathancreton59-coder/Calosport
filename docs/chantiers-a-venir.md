@@ -144,7 +144,10 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   Subway (redirige vers subwayfrance.fr, non autorisé), Domino's (valeurs non affichées sans choisir un magasin), O'Tacos (site refusé,
   rien sur Open Food Facts), Master Poulet (aucune source). Pour les ajouter : autoriser ces sites dans le réseau de l'environnement.
 
-## 23. Calories selon le jour (séance / repos) — `schema_v47`
+## 23. Calories selon le jour (séance / repos) — `schema_v47` — EN LIGNE le 17 déc. (schema_v47 exécutée)
+- Fait : `profiles.calorie_cycling` (coupé par défaut), carte « Calories selon le jour » dans Objectifs (+ aperçu séance / repos),
+  calcul dans `day-goal.js` (`dayGoalFor`, `loadDayGoal`, `trainingDaySet`, `calorieCyclingPct`). Plan de la semaine (Recettes) et
+  courbe de Progression gardent l'objectif moyen.
 - Option dans Objectifs : objectif plus haut les jours de séance (`workouts` du jour) et plus bas les jours de repos, même moyenne sur la semaine
   (ex. +10 % / -7 % selon le nombre de séances prévues) ; surtout glucides qui bougent, protéines fixes. Affichage partout où l'objectif du jour
   est utilisé (accueil, Nutrition, budget de la semaine, suggestions, bilans). Désactivée par défaut.

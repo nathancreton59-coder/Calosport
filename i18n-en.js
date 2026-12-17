@@ -1465,4 +1465,13 @@ i18nAdd({
   "✓ {n} portions rangées dans tes plats préparés.": "✓ {n} servings saved in your prepared meals.",
   "Voir dans Nutrition ›": "See in Nutrition ›",
   "J'ai préparé plusieurs portions": "I prepared several servings",
+  // Chantier 23 : calories selon le jour (séance / repos)
+  "Calories selon le jour": "Calories by day type",
+  "Même objectif chaque jour": "Same goal every day",
+  "Séance / repos": "Training / rest",
+  "Plus de calories les jours où une séance est prévue ou faite, un peu moins les jours de repos. Sur la semaine, la moyenne ne change pas si tu fais le nombre de séances visé. Seuls les glucides bougent : protéines et lipides restent les mêmes.": "More calories on days with a planned or completed workout, a little less on rest days. Over the week the average stays the same if you do your target number of workouts. Only carbs change: protein and fat stay the same.",
+  "Avec 7 séances ou plus par semaine, chaque jour est un jour de séance : l'objectif reste le même tous les jours.": "With 7 or more workouts a week, every day is a training day: the goal stays the same every day.",
+  "Jour de séance": "Training day",
+  "Jour de repos": "Rest day",
+  "{n} g glucides": "{n} g carbs",
 });

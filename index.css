@@ -542,3 +542,7 @@ body{ display:flex; min-height:100vh; }
 .pg-item-meta{ font-size:12px; color: var(--text-muted); margin-top:2px; }
 .pg-add{ min-height:44px; border:none; background: var(--lime); color: var(--on-accent); font-family:'Work Sans'; font-weight:700; font-size:13px; padding:0 14px; border-radius:999px; cursor:pointer; flex-shrink:0; }
 .pg-add:disabled{ opacity:.75; cursor:default; }
+
+/* Objectif selon le jour (séance / repos, chantier 23) */
+.day-goal-tag{ display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600;
+  background:var(--lime-dim); color:var(--text); }

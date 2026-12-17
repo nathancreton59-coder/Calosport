@@ -50,7 +50,7 @@ async function loadWeekBilanData(offset){
   const lastDay = new Date(end); lastDay.setDate(lastDay.getDate() - 1);
 
   const [profileR, mealsR, workoutsR, weightsR, sleepR, waterR, eventsR, streaks] = await Promise.all([
-    supabaseClient.from("profiles").select("calorie_goal, weekly_workout_goal, water_goal_ml, sleep_goal_hours").eq("id", uid).single(),
+    supabaseClient.from("profiles").select("calorie_goal, carbs_goal_g, calorie_cycling, sex, weekly_workout_goal, water_goal_ml, sleep_goal_hours").eq("id", uid).single(),
     supabaseClient.from("meals").select("calories, logged_at").eq("user_id", uid).gte("logged_at", s).lt("logged_at", e).limit(1000),
     supabaseClient.from("workouts").select("scheduled_at, duration_min").eq("user_id", uid).eq("completed", true)
       .gte("scheduled_at", prevStart.toISOString()).lt("scheduled_at", e),
@@ -71,10 +71,14 @@ async function loadWeekBilanData(offset){
   };
 
   // Calories : moyenne des jours notés, jours à ±10 % de l'objectif
+  // (option « calories selon le jour » : chaque jour comparé à son propre objectif, séance ou repos ; la moyenne reste la même)
   const calGoal = p.calorie_goal || 0;
-  const calDays = Object.values(byDay(mealsR.data, m => m.calories || 0)).filter(v => v > 0);
+  const calByDay = Object.entries(byDay(mealsR.data, m => m.calories || 0)).filter(([, v]) => v > 0);
+  const calDays = calByDay.map(([, v]) => v);
   const calAvg = calDays.length ? calDays.reduce((a, b) => a + b, 0) / calDays.length : 0;
-  const calOnTarget = calGoal ? calDays.filter(v => Math.abs(v - calGoal) <= calGoal * 0.1).length : 0;
+  const trainDays = typeof trainingDaySet === "function" ? trainingDaySet(workoutsR.data) : new Set();
+  const goalOf = k => (p.calorie_cycling && typeof dayGoalFor === "function") ? dayGoalFor(p, trainDays.has(k)).kcal : calGoal;
+  const calOnTarget = calGoal ? calByDay.filter(([k, v]) => Math.abs(v - goalOf(k)) <= goalOf(k) * 0.1).length : 0;
 
   // Séances
   const wk = workoutsR.data || [];

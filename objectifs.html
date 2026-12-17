@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Objectifs — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217v27">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217v27">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217v27">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217w23c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217w23c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217w23c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217v27"></script>
-<script src="i18n-en.js?v=20261217v27"></script>
-<script src="names-en.js?v=20261217v27"></script>
-<link rel="stylesheet" href="objectifs.css?v=20261217v27">
+<script src="i18n.js?v=20261217w23c"></script>
+<script src="i18n-en.js?v=20261217w23c"></script>
+<script src="names-en.js?v=20261217w23c"></script>
+<link rel="stylesheet" href="objectifs.css?v=20261217w23c">
 </head>
 <body>
 
@@ -239,6 +239,15 @@
         </div>
 
         <div class="card">
+          <div class="card-title">Calories selon le jour</div>
+          <div class="pill-group cycle-pills">
+            <button type="button" class="pill btn-reset" id="pill-cycle-off" onclick="setCycling(false)">Même objectif chaque jour</button>
+            <button type="button" class="pill btn-reset" id="pill-cycle-on" onclick="setCycling(true)">Séance / repos</button>
+          </div>
+          <div class="hint cycle-hint" id="cycle-hint">Plus de calories les jours où une séance est prévue ou faite, un peu moins les jours de repos. Sur la semaine, la moyenne ne change pas si tu fais le nombre de séances visé. Seuls les glucides bougent : protéines et lipides restent les mêmes.</div>
+        </div>
+
+        <div class="card">
           <div class="card-title">Objectif sommeil</div>
           <div class="field" style="margin-bottom:0;">
             <label>Heures de sommeil par nuit</label>
@@ -260,6 +269,11 @@
         <div class="macro-line"><div class="macro-dot g"></div><div class="name">Glucides</div><div class="amt" id="prev-carbs">— g</div></div>
         <div class="macro-line"><div class="macro-dot l"></div><div class="name">Lipides</div><div class="amt" id="prev-fat">— g</div></div>
 
+        <div class="cycle-preview" id="cycle-preview" hidden>
+          <div class="cycle-row"><div class="name">🏋️ Jour de séance</div><div class="amt" id="prev-cycle-train">—</div></div>
+          <div class="cycle-row"><div class="name">😴 Jour de repos</div><div class="amt" id="prev-cycle-rest">—</div></div>
+        </div>
+
         <div class="water-row">
           <div class="name">Hydratation</div>
           <div class="amt" id="prev-water">— L</div>
@@ -272,14 +286,15 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217v27"></script>
-<script src="config.js?v=20261217v27"></script>
-<script src="pwa.js?v=20261217v27"></script>
-<script src="nutrition-calc.js?v=20261217v27"></script>
-<script src="goal-auto.js?v=20261217v27"></script>
-<script src="weight-forecast.js?v=20261217v27"></script>
-<script src="auth-guard.js?v=20261217v27"></script>
-<script src="tuto.js?v=20261217v27"></script>
+<script src="offline.js?v=20261217w23c"></script>
+<script src="config.js?v=20261217w23c"></script>
+<script src="pwa.js?v=20261217w23c"></script>
+<script src="nutrition-calc.js?v=20261217w23c"></script>
+<script src="goal-auto.js?v=20261217w23c"></script>
+<script src="weight-forecast.js?v=20261217w23c"></script>
+<script src="auth-guard.js?v=20261217w23c"></script>
+<script src="day-goal.js?v=20261217w23c"></script>
+<script src="tuto.js?v=20261217w23c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -287,6 +302,14 @@
 <script>
   let sex = "homme";
   let goal = "maintien";
+  let calorieCycling = false; // calories selon le jour (séance / repos), coupé par défaut
+
+  function setCycling(on){
+    calorieCycling = !!on;
+    document.getElementById("pill-cycle-off").classList.toggle("active", !calorieCycling);
+    document.getElementById("pill-cycle-on").classList.toggle("active", calorieCycling);
+    recompute();
+  }
 
   function setSex(s){
     sex = s;
@@ -377,9 +400,29 @@
     document.getElementById("prev-protein").textContent = plan.proteinG + " g";
     document.getElementById("prev-carbs").textContent = plan.carbsG + " g";
     document.getElementById("prev-fat").textContent = plan.fatG + " g";
+    renderCyclePreview(plan);
 
     return plan;
   }
+
+  // Aperçu des objectifs séance / repos (même calcul que day-goal.js, partagé avec l'accueil et Nutrition)
+  function renderCyclePreview(plan){
+    const box = document.getElementById("cycle-preview");
+    const sessions = parseInt(document.getElementById("weekly-goal").value) || 4;
+    const pct = calorieCyclingPct(sessions);
+    const hint = document.getElementById("cycle-hint");
+    if (calorieCycling && !pct) hint.textContent = t("Avec 7 séances ou plus par semaine, chaque jour est un jour de séance : l'objectif reste le même tous les jours.");
+    else hint.textContent = t("Plus de calories les jours où une séance est prévue ou faite, un peu moins les jours de repos. Sur la semaine, la moyenne ne change pas si tu fais le nombre de séances visé. Seuls les glucides bougent : protéines et lipides restent les mêmes.");
+    if (!calorieCycling || !pct || !plan){ box.hidden = true; return; }
+    const prof = { calorie_goal: plan.calorieGoal, protein_goal_g: plan.proteinG, carbs_goal_g: plan.carbsG, fat_goal_g: plan.fatG,
+      calorie_cycling: true, weekly_workout_goal: sessions, sex };
+    const tr = dayGoalFor(prof, true), re = dayGoalFor(prof, false);
+    const line = g => `${formatEnergy(g.kcal)} · ${t("{n} g glucides", { n: g.carbs })}`;
+    document.getElementById("prev-cycle-train").textContent = line(tr);
+    document.getElementById("prev-cycle-rest").textContent = line(re);
+    box.hidden = false;
+  }
+  document.getElementById("weekly-goal").addEventListener("input", () => recompute());
 
   ["weight","height","age","activity-level"].forEach(id => {
     document.getElementById(id).addEventListener("input", recompute);
@@ -411,6 +454,7 @@
       fat_per_kg: parseFloat(document.getElementById("fat-range").value),
       water_goal_ml: Math.round(waterGoalL * 1000),
       weekly_workout_goal: weeklyGoal,
+      calorie_cycling: calorieCycling,
       sleep_goal_hours: parseFloat(document.getElementById("sleep-goal").value) || 8,
       calorie_goal: plan.calorieGoal,
       protein_goal_g: plan.proteinG,
@@ -451,6 +495,7 @@
 
     document.getElementById("water-goal").value = ((profile.water_goal_ml || 2000) / 1000).toFixed(1);
     document.getElementById("weekly-goal").value = profile.weekly_workout_goal || 4;
+    setCycling(!!profile.calorie_cycling);
     document.getElementById("sleep-goal").value = profile.sleep_goal_hours || 8;
     document.getElementById("protein-range").value = profile.protein_per_kg || 2.0;
     document.getElementById("fat-range").value = profile.fat_per_kg || 0.9;

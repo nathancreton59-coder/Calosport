@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217v27">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261217v27">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217v27">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261217w23c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261217w23c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261217w23c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261217v27"></script>
-<script src="i18n-en.js?v=20261217v27"></script>
-<script src="names-en.js?v=20261217v27"></script>
+<script src="i18n.js?v=20261217w23c"></script>
+<script src="i18n-en.js?v=20261217w23c"></script>
+<script src="names-en.js?v=20261217w23c"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261217v27">
+<link rel="stylesheet" href="calories.css?v=20261217w23c">
 </head>
 <body>
 
@@ -149,6 +149,7 @@
               <div class="lbl" id="remaining-lbl">kcal restantes</div>
             </div>
           </div>
+          <div class="day-goal-tag" id="day-goal-tag" hidden></div>
           <div class="ring-footer">
             <div class="item"><div class="k">Objectif</div><div class="v" id="goal-v">—</div></div>
             <div class="item"><div class="k">Consommées</div><div class="v" id="consumed-v">—</div></div>
@@ -549,14 +550,15 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261217v27"></script>
-<script src="config.js?v=20261217v27"></script>
-<script src="pwa.js?v=20261217v27"></script>
-<script src="auth-guard.js?v=20261217v27"></script>
-<script src="protein-gap.js?v=20261217v27"></script>
-<script src="tuto.js?v=20261217v27"></script>
-<script src="recurring-meals.js?v=20261217v27"></script>
-<script src="prepared.js?v=20261217v27"></script>
+<script src="offline.js?v=20261217w23c"></script>
+<script src="config.js?v=20261217w23c"></script>
+<script src="pwa.js?v=20261217w23c"></script>
+<script src="auth-guard.js?v=20261217w23c"></script>
+<script src="day-goal.js?v=20261217w23c"></script>
+<script src="protein-gap.js?v=20261217w23c"></script>
+<script src="tuto.js?v=20261217w23c"></script>
+<script src="recurring-meals.js?v=20261217w23c"></script>
+<script src="prepared.js?v=20261217w23c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1100,10 +1102,12 @@
 
     const { data: profile } = await supabaseClient
       .from("profiles").select("*").eq("id", user.id).single();
-    const calorieGoal = profile?.calorie_goal ?? 2400;
-    const proteinGoal = profile?.protein_goal_g ?? 120;
-    const carbsGoal = profile?.carbs_goal_g ?? 160;
-    const fatGoal = profile?.fat_goal_g ?? 70;
+    // Objectif du jour : plus haut un jour de séance, plus bas un jour de repos si l'option est active (day-goal.js)
+    const dayGoal = await loadDayGoal(profile);
+    const calorieGoal = dayGoal.kcal;
+    const proteinGoal = dayGoal.protein;
+    const carbsGoal = dayGoal.carbs;
+    const fatGoal = dayGoal.fat;
 
     const { data: meals } = await supabaseClient
       .from("meals").select("*")
@@ -1122,6 +1126,8 @@
     document.getElementById("big-ring-fg").style.strokeDashoffset = BIG_RING_CIRC * (1 - Math.min(1, consumed / calorieGoal));
     document.getElementById("remaining-num").textContent = Math.round(kcalToDisplayEnergy(remaining)).toLocaleString("fr-FR");
     document.getElementById("remaining-lbl").innerHTML = `${energyUnitLabel()} restantes<br>sur ${Math.round(kcalToDisplayEnergy(calorieGoal)).toLocaleString("fr-FR")}`;
+    const dgTag = document.getElementById("day-goal-tag");
+    if (dgTag){ dgTag.textContent = dayGoalTag(dayGoal); dgTag.hidden = !dayGoal.type; }
     document.getElementById("goal-v").textContent = formatEnergy(calorieGoal);
     document.getElementById("consumed-v").textContent = formatEnergy(consumed);
 
@@ -1341,7 +1347,8 @@
   // ---------- suggestion de repas intelligente ----------
   async function getRemainingTargets(){
     const { data: profile } = await supabaseClient
-      .from("profiles").select("calorie_goal, protein_goal_g, carbs_goal_g, fat_goal_g").eq("id", currentUser.id).single();
+      .from("profiles").select("*").eq("id", currentUser.id).single();
+    const g = await loadDayGoal(profile); // objectif du jour (séance / repos)
     const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
     const { data: meals } = await supabaseClient
       .from("meals").select("calories, protein_g, carbs_g, fat_g")
@@ -1353,11 +1360,11 @@
     }), { cal: 0, protein: 0, carbs: 0, fat: 0 });
 
     return {
-      goal: profile?.calorie_goal ?? 2400,
-      cal: Math.max(0, (profile?.calorie_goal ?? 2400) - consumed.cal),
-      protein: Math.max(0, (profile?.protein_goal_g ?? 120) - consumed.protein),
-      carbs: Math.max(0, (profile?.carbs_goal_g ?? 160) - consumed.carbs),
-      fat: Math.max(0, (profile?.fat_goal_g ?? 70) - consumed.fat),
+      goal: g.kcal,
+      cal: Math.max(0, g.kcal - consumed.cal),
+      protein: Math.max(0, g.protein - consumed.protein),
+      carbs: Math.max(0, g.carbs - consumed.carbs),
+      fat: Math.max(0, g.fat - consumed.fat),
     };
   }
 

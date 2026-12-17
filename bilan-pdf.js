@@ -63,7 +63,7 @@
   async function collect(start, end){
     const uid = currentUser.id, s = start.toISOString(), e = end.toISOString();
     const [profRes, weights, before, meals, workouts, sets] = await Promise.all([
-      supabaseClient.from("profiles").select("full_name, calorie_goal, protein_goal_g, target_weight_kg").eq("id", uid).maybeSingle(),
+      supabaseClient.from("profiles").select("full_name, calorie_goal, protein_goal_g, carbs_goal_g, calorie_cycling, weekly_workout_goal, sex, target_weight_kg").eq("id", uid).maybeSingle(),
       fetchAll(() => supabaseClient.from("weight_logs").select("weight_kg, logged_at").eq("user_id", uid)
         .gte("logged_at", s).lt("logged_at", e).order("logged_at", { ascending: true })),
       supabaseClient.from("weight_logs").select("weight_kg, logged_at").eq("user_id", uid)
@@ -113,7 +113,10 @@
       out.avgKcal = dayList.reduce((a, x) => a + x.kcal, 0) / dayList.length;
       out.avgProt = dayList.reduce((a, x) => a + x.prot, 0) / dayList.length;
       const g = d.profile.calorie_goal;
-      if (g) out.inGoal = dayList.filter(x => Math.abs(x.kcal - g) <= g * 0.1).length;
+      // option « calories selon le jour » : chaque jour comparé à son objectif (séance / repos)
+      const train = typeof trainingDaySet === "function" ? trainingDaySet(d.workouts) : new Set();
+      const goalOf = k => (d.profile.calorie_cycling && typeof dayGoalFor === "function") ? dayGoalFor(d.profile, train.has(k)).kcal : g;
+      if (g) out.inGoal = Object.entries(days).filter(([k, x]) => x.kcal > 0 && Math.abs(x.kcal - goalOf(k)) <= goalOf(k) * 0.1).length;
     }
     out.kcalGoal = d.profile.calorie_goal || null;
     out.protGoal = d.profile.protein_goal_g || null;
