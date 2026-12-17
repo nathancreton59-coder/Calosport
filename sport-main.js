@@ -402,6 +402,7 @@ async function renderRecovery(user){
 (async function init(){
   await loadExerciseLibrary();
   await loadSport();
+  if (typeof duoInit === "function") duoInit(); // séance à deux en direct (duo.js)
   document.getElementById("w-calories-label").textContent = `${energyUnitLabel()} brûlées estimées`;
   const params = new URLSearchParams(window.location.search);
   const editId = params.get("edit");

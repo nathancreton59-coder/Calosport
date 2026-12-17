@@ -5,8 +5,8 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "16 décembre 2026";
-const LEGAL_EN_DATE = "December 16, 2026"; // date de LEGAL_EN_FOR, en anglais
+const LEGAL_EN_FOR = "17 décembre 2026";
+const LEGAL_EN_DATE = "December 17, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
@@ -25,7 +25,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements.</li>
     <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises.</li>
     <li><b>Progress</b>: weigh-ins, body measurements, progress photos, sleep, experience points and achievements.</li>
-    <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants).</li>
+    <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants), live workouts together (invited friend, sets completed during the shared workout, erased at the end).</li>
   </ul>
   <p>Calosport only stores what you enter yourself. There is no advertising, no advertising tracker and no audience measurement, and your data is never sold or transferred.</p>
 
@@ -35,7 +35,7 @@ const LEGAL_POLICY_HTML_EN = `
   <h4>4. Why this data is used</h4>
   <ul>
     <li>To provide the service: calculating your goals, tracking, history, statistics, in-app reminders and, if you turn them on, notifications on your device (legal basis: performance of the service you requested; for health data: your explicit consent).</li>
-    <li>To run the social features, if you add friends (including challenges between friends and their leaderboard).</li>
+    <li>To run the social features, if you add friends (including challenges between friends and their leaderboard, and live workouts together).</li>
     <li>To ensure the security and proper functioning of the app.</li>
   </ul>
   <p>No automated decision with legal effect is made from your data. Suggestions (calorie goal, recommended load) are simple indicative calculations.</p>
@@ -45,6 +45,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Only you</b>, for your meals, weight, measurements, sleep and photos.</li>
     <li><b>Other users</b> who search for your username see your username and first name. <b>Your friends</b> also see your completed workouts (exercises, volume, duration, calories burned, records), your level and your points.</li>
     <li><b>Participants in a challenge</b> you have accepted see your first name or username and your <b>score</b> over the challenge period: number of completed workouts, number of days with at least one meal logged, litres of water drunk or points earned, depending on the challenge type. Only this number is shared, never the details of your meals or workouts. Until you accept an invitation, nobody sees your score.</li>
+    <li><b>The friend you do a live workout together with</b> sees, during that workout only, the sets you complete (exercise name, load and repetitions, or duration and distance for cardio). Nothing else is shared. These shared sets are erased as soon as the workout together ends (one of you leaves or finishes it, or after 3 hours); your sets stay in your history, visible to you alone.</li>
     <li><b>The publisher</b> has technical access to the database for maintenance and undertakes not to look at your data unless necessary.</li>
     <li><b>Supabase</b>, the provider hosting the database and photos, on servers located in the European Union (Ireland). Supabase is a US company acting as a processor.</li>
     <li><b>The website host</b> receives, as for any website, your IP address when you load the pages.</li>
@@ -105,6 +106,7 @@ const LEGAL_TERMS_HTML_EN = `
   <h4>5. Social features</h4>
   <p>If you choose a username, other users can find you by searching for it and then see your username and name. When you accept a friend request, that person sees your completed workouts (exercises, volume, duration, calories burned, records), your level and your points, and can react to or comment on them. Your meals, weight, measurements, sleep and photos are never visible to others. You can remove a friend at any time.</p>
   <p><b>Challenges between friends</b>: you can challenge your friends (for example, most workouts in a week) or accept a friend's challenge. Participants who have accepted see everyone's score (a simple number: workouts, days with meals logged, litres of water or points), never the details. You can decline an invitation or leave a challenge at any time; the person who created the challenge can delete it. If you delete your account, your participation and the challenges you created are erased.</p>
+  <p><b>Live workout together</b>: during a workout, you can invite a friend to train "with you" remotely. If they accept, each of you sees the sets the other completes, live, until the end of the workout. An invitation expires after 15 minutes and a workout together after 3 hours. You can decline an invitation or leave the workout together at any time; leaving or finishing your workout ends it for both of you, and the shared sets are then erased.</p>
 
   <h4>6. Your content</h4>
   <p>The data you enter and the photos you add remain yours. You only authorise the publisher to store and display them in the app to provide the service. The publisher may remove content that does not comply with these terms.</p>

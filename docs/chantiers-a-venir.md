@@ -115,7 +115,8 @@ affiché doit être traduit dans `i18n-en.js`. Mettre à jour ce fichier (titre 
   semaines) et, en complément, du bilan calories réelles vs dépense. Fourchette honnête, message adapté si la tendance va dans le mauvais sens ou
   s'il manque des pesées. Pas de prévision sous 18 ans ni si IMC < 18,5 avec objectif de perte (même règles que le calcul des objectifs).
 
-## 20. Séance à deux en direct (Social + Sport) — `schema_v45`
+## 20. Séance à deux en direct (Social + Sport) — `schema_v45` exécutée le 17 déc. ; écran prêt sur la branche `chantier-20-seance-a-deux`, EN ATTENTE de l'accord de Nathan sur les textes légaux
+- Fait (17 déc.) : `duo.js` (bouton « 👥 Séance à deux » dans la séance en cours, invitation d'un ami accepté, bandeau d'invitation reçue sur la page Sport, séries de l'ami relues toutes les 5 s, fin pour les deux en quittant / terminant sa séance), tables `duo_sessions` / `duo_sets` + fonctions `duo_*` (invitation 15 min, séance à deux 3 h, séries partagées effacées à la fin), textes légaux FR/EN et registre préparés (`LEGAL_UPDATED` = 17 déc.), test `node tests/simulation/duo-check.js` (52 contrôles).
 - Inviter un ami accepté à une séance commune : chacun voit en direct les séries validées de l'autre (Supabase Realtime ou relecture régulière),
   accès limité aux deux participants et à la durée de la séance (RLS), fin automatique. Données personnelles : compléter la politique de
   confidentialité, les CGU (en français ET `legal-texts-en.js`, dates `LEGAL_UPDATED` / `LEGAL_EN_FOR` / `LEGAL_EN_DATE`) et le registre RGPD :

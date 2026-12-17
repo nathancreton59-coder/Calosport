@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 15 décembre 2026 (défis entre amis)
+- **Dernière mise à jour** : 17 décembre 2026 (séance à deux en direct)
 
 ## Responsable du traitement
 
@@ -61,13 +61,13 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 
 | | |
 |---|---|
-| **Finalité** | Ajouter des amis, voir leurs séances terminées, réagir et commenter, classement hebdomadaire de points, défis entre amis (créer un défi, inviter des amis, classement, gagnant) |
+| **Finalité** | Ajouter des amis, voir leurs séances terminées, réagir et commenter, classement hebdomadaire de points, défis entre amis (créer un défi, inviter des amis, classement, gagnant), séance à deux en direct (inviter un ami pendant une séance, chacun voit les séries validées de l'autre) |
 | **Base légale** | Exécution du contrat (fonction facultative, activée par l'utilisateur en choisissant un pseudo et en ajoutant des amis) |
-| **Données** | Pseudo, prénom, liste d'amis, séances terminées (exercices, volume, durée, calories brûlées, records), niveau et points, réactions, commentaires ; défis (titre, type, dates, participants invités / acceptés) et, pour chaque participant ayant accepté, un **score calculé** sur la période du défi : nombre de séances terminées, nombre de jours avec au moins un repas noté, litres d'eau bus ou points gagnés |
-| **Destinataires** | Tout utilisateur recherchant le pseudo (pseudo et prénom seulement) ; les amis acceptés (séances terminées, niveau, points) ; les participants d'un défi (prénom/pseudo des autres participants et, seulement après avoir accepté le défi, le score de chacun) |
+| **Données** | Pseudo, prénom, liste d'amis, séances terminées (exercices, volume, durée, calories brûlées, records), niveau et points, réactions, commentaires ; défis (titre, type, dates, participants invités / acceptés) et, pour chaque participant ayant accepté, un **score calculé** sur la période du défi : nombre de séances terminées, nombre de jours avec au moins un repas noté, litres d'eau bus ou points gagnés ; séance à deux : ami invité, état de l'invitation, et pour chaque série validée pendant la séance commune : nom de l'exercice, numéro de série, charge et répétitions (ou durée et distance) |
+| **Destinataires** | Tout utilisateur recherchant le pseudo (pseudo et prénom seulement) ; les amis acceptés (séances terminées, niveau, points) ; les participants d'un défi (prénom/pseudo des autres participants et, seulement après avoir accepté le défi, le score de chacun) ; l'ami d'une séance à deux en direct (séries validées pendant cette séance seulement) |
 | **Données jamais partagées** | Détail des repas (aliments, calories), poids, mensurations, sommeil, photos. Dans un défi, seul le score (un nombre) est transmis, jamais le détail ; un défi n'est visible qu'après l'avoir accepté, et on peut le quitter à tout moment |
-| **Durée de conservation** | Jusqu'au retrait de l'ami ou à la suppression du compte ; défis : jusqu'à ce qu'on le quitte, que son créateur le supprime, ou à la suppression du compte (`delete_user` retire la participation et les défis créés) |
-| **Sécurité** | Fonctions serveur qui vérifient l'identité et le lien d'amitié avant toute lecture ou écriture (`can_view_workouts`) ; défis : tables `challenges` / `challenge_participants` avec RLS (lecture par les seuls membres, aucune écriture directe), score calculé côté serveur par `get_challenge_scores`, invitation limitée aux amis acceptés (`schema_v37`) |
+| **Durée de conservation** | Jusqu'au retrait de l'ami ou à la suppression du compte ; défis : jusqu'à ce qu'on le quitte, que son créateur le supprime, ou à la suppression du compte (`delete_user` retire la participation et les défis créés) ; séance à deux : invitation expirée après 15 min, séance à deux après 3 h ; séries partagées effacées dès la fin de la séance à deux, ligne de la séance effacée 1 h après (tables `duo_sessions` / `duo_sets`, effacées aussi avec le compte) |
+| **Sécurité** | Fonctions serveur qui vérifient l'identité et le lien d'amitié avant toute lecture ou écriture (`can_view_workouts`) ; défis : tables `challenges` / `challenge_participants` avec RLS (lecture par les seuls membres, aucune écriture directe), score calculé côté serveur par `get_challenge_scores`, invitation limitée aux amis acceptés (`schema_v37`) ; séance à deux : tables `duo_sessions` / `duo_sets` avec RLS (lecture par les deux participants seulement, aucune écriture directe), fonctions `duo_invite` (amis acceptés seulement, 20 invitations par jour), `duo_respond`, `duo_add_set`, `duo_end`, `duo_state` (`schema_v45`) |
 
 ## Traitement n° 4 — Notifications de rappel
 

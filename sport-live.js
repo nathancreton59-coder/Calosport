@@ -124,6 +124,7 @@ async function launchLiveSession(){
   document.getElementById("live-overlay").classList.add("open");
   renderLiveBody();
   startLiveClock();
+  if (typeof duoRefresh === "function"){ duoRefresh(); duoSchedule(); } // séance à deux (duo.js)
 }
 
 // Exercice de cardio (groupe « Cardio » de la bibliothèque) : on note durée + distance, l'allure est calculée
@@ -362,6 +363,7 @@ function validateSet(setIdx){
   exo.loggedSets[setIdx].rpe = rpe;
   exo.loggedSets[setIdx].completed = true;
   exo.loggedSets[setIdx].savePromise = saveSet(exo, setIdx);
+  if (typeof duoShareSet === "function") duoShareSet(exo, exo.loggedSets[setIdx]); // séance à deux
   queueRpePrompt(live.currentExoIndex);
 
   if (weight != null && weight > 0 && !exo.loggedSets[setIdx].isWarmup) checkLiveRecord(exo, weight, reps);
@@ -788,6 +790,7 @@ async function confirmExitLive(){
     if (live.timer) clearInterval(live.timer);
     restNotifyCancel();
     stopLiveClock();
+    if (typeof duoEnd === "function") duoEnd(); // fin automatique de la séance à deux
     document.getElementById("live-overlay").classList.remove("open");
     loadSport();
   }
@@ -802,6 +805,7 @@ async function finishWorkout(){
     .eq("id", live.workout.id);
   awardXp("workout_completed", live.workout.id, 50);
   stopLiveClock();
+  if (typeof duoEnd === "function") duoEnd(); // fin automatique de la séance à deux
   document.getElementById("live-overlay").classList.remove("open");
   loadSport();
 }
@@ -867,6 +871,7 @@ function renderLiveBody(){
   if (live.phase === "rest"){
     body.innerHTML = `
       ${rpePromptHtml()}
+      ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       <div class="live-exo-meta">${live.restLabel || "Repos avant la série suivante"}</div>
       <div class="rest-card">
@@ -924,6 +929,7 @@ function renderLiveBody(){
   body.innerHTML = `
     ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — vise environ 40% de charge en moins que d\'habitude</div>' : ""}
     ${rpePromptHtml()}
+    ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
     ${blockBanner}
     <div class="live-exo-head">
       <div class="live-exo-name">${escHtml(exo.name)}</div>
