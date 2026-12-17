@@ -975,7 +975,7 @@
       out.profil = (await own("profiles", "id"))[0] || null;
       for (const t of ["meals", "favorite_meals", "food_library", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
-                       "sleep_logs", "readiness_logs", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions"]){
+                       "sleep_logs", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions"]){
         out[t] = await own(t);
       }
       out.recipe_items = await byIds("recipe_items", "recipe_id", out.recipes.map(r => r.id));

@@ -282,7 +282,6 @@ function renderHistory(workouts){
 async function loadSport(){
   const user = await requireAuth();
   if (!user) return;
-  if (typeof readinessLoadLight === "function") readinessLoadLight(); // séances allégées (readiness.js)
 
   document.getElementById("sport-date").textContent =
     new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });

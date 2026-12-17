@@ -146,10 +146,7 @@ for (let i = 0; i < 5; i++) db.workout_sets.push({ id: uuid(), exercise_id: "333
       ok(/jusqu'au/.test(on), "accepté : bandeau « semaine de décharge jusqu'au … » : " + on.split("\n")[0]);
       ok(db.workouts.find(w => w.id === WID).is_deload === true, "séance du jour marquée décharge en base");
       // Séance en cours : 3 séries au lieu de 5, charge -10 %
-      // Forme du jour : « Passer » (semaine de décharge : pas de proposition d'allègement en plus)
-      const launching = page.evaluate(() => launchLiveSession());
-      await page.click("dialog.rd-dialog button[data-act=skip]", { timeout: 5000 }).catch(() => {});
-      await launching; await page.waitForTimeout(1500);
+      await page.evaluate(() => launchLiveSession()); await page.waitForTimeout(1500);
       const sug = await page.evaluate(() => live.suggestions["Développé couché"]);
       ok(sug && sug.type === "deload" && sug.sets.length === 3, "séance en cours : 3 séries proposées au lieu de 5 (" + (sug && sug.sets.length) + ")");
       ok(sug && Math.abs(sug.kg - Math.round(73.75 * 0.9 * 2) / 2) < 0.01, "charge -10 % : " + (sug && sug.kg) + " kg");

@@ -119,13 +119,7 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
   // 3. Séance hors ligne
   await page.goto(BASE + "sport.html"); await page.waitForTimeout(3000);
   ok(await page.evaluate(() => document.body.innerText.includes("Développé couché")), "séance du jour visible hors ligne");
-  // Forme du jour (chantier 26) : notée hors ligne aussi
-  const launching = page.evaluate(async () => { await launchLiveSession(); });
-  ok(!!(await page.waitForSelector("dialog.rd-dialog[open]", { timeout: 20000 }).catch(() => null)), "forme du jour demandée hors ligne");
-  await page.evaluate(() => document.querySelectorAll(".rd-dialog input[type=range]").forEach((r, i) => { r.value = i === 2 ? 5 : 1; r.dispatchEvent(new Event("input")); }));
-  await page.click(".rd-dialog button[data-act=next]"); await page.waitForTimeout(200);
-  await page.click(".rd-dialog button[data-act=keep]");
-  await launching;
+  await page.evaluate(async () => { await launchLiveSession(); });
   await page.waitForTimeout(800);
   await page.evaluate(() => { const r = document.getElementById("set-row-0"); const w = r.querySelector(".set-weight"); if (w) w.value = "60"; const re = r.querySelector(".set-reps"); if (re) re.value = "10"; validateSet(0); });
   await page.waitForTimeout(500);
@@ -146,7 +140,6 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
   ok(db.workouts[0].completed === true && db.workouts[0].duration_min === 45, "séance marquée terminée");
   await page.evaluate(() => offlineFlush()); await page.waitForTimeout(500);
   ok(db.meals.length === 1 && db.workout_sets.length === 1, "second envoi : pas de doublon");
-  ok((db.readiness_logs || []).length === 1 && db.readiness_logs[0].sleep === 1 && db.readiness_logs[0].soreness === 5, "forme du jour envoyée une seule fois (" + (db.readiness_logs || []).length + ")");
 
   // 5. Coupure au mauvais moment : la base enregistre, la réponse se perd -> renvoi sans doublon
   await page.goto(BASE + "calories.html"); await page.waitForTimeout(2000);
