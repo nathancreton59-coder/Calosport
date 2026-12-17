@@ -179,6 +179,39 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   (exercices, séries, reps, charges optionnelles). Rien d'autre n'est partagé. RLS + fonctions RPC comme les défis ; compléter politique de
   confidentialité / CGU (FR + EN) → accord de Nathan.
 
+## Chantiers en attente (30 à 44), demandés par Nathan le 17 déc. 2026
+
+À lancer **après la série 12-29** (une session par chantier, mêmes règles ; deux ou trois sessions à la fois pour ne pas atteindre la limite
+d'utilisation). **Priorité : 32 (à mettre en ligne avant le 31 déc.)**, puis 30 dès que Brevo est branché. Numéros de migration à réserver
+au lancement (prochain libre après `schema_v52`, vérifier `list_migrations`). Nouvelle donnée de santé ou partage entre utilisateurs →
+textes légaux → accord de Nathan.
+
+- **30. Mot de passe oublié** — page de connexion : « Mot de passe oublié ? » (`resetPasswordForEmail`, retour sur une page « nouveau mot de
+  passe » avec les règles de `passwordProblem`), modèle de mail « Reset password » aux couleurs de Calosport (comme
+  `docs/emails/confirmation-inscription.html`). **Attend que Nathan ait branché Brevo (SMTP) dans Supabase.**
+- **31. Protection contre les robots** — captcha invisible à l'inscription / connexion / mot de passe oublié (Cloudflare Turnstile, gratuit,
+  géré par Supabase Auth → Attack Protection). **Nathan doit créer le site Turnstile (clé de site publique + clé secrète à coller lui-même dans
+  Supabase, jamais dans le chat).** Mentionner Cloudflare dans la politique de confidentialité → accord de Nathan.
+- **32. « Ton année 2026 » (récap de fin d'année)** — écrans à faire défiler : séances, kilos soulevés au total, records, aliment le plus noté,
+  plus longue série de jours, mois le plus actif ; image à partager (comme `share-card.js`, sans poids corporel) ; visible du 20 déc. au 15 janv.
+  depuis l'accueil. Calculé sur l'appareil. **Avant le 31 décembre.**
+- **33. Ma salle (matériel disponible)** — Réglages → Séance : poids de barre, disques disponibles, pas des haltères, pas des machines ;
+  charges proposées (progression, échauffement, décharge, générateur) arrondies au plus proche possible.
+- **34. Défis du mois communs à tous** — un défi par mois pour tous les utilisateurs (ex. 20 séances, 1 000 pompes), progression personnelle,
+  badge à la fin ; aucune donnée d'un autre utilisateur visible (au plus un nombre de participants).
+- **35. Liste de courses partagée** — partager la liste de courses (`meal_plans.shopping`) avec un ami accepté ; chacun coche. RLS / RPC ;
+  textes légaux → accord de Nathan.
+- **36. Mode pause / vacances** — dates de pause : rappels coupés, séries de jours (`streaks.js`) protégées, ajustement d'objectif suspendu.
+- **37. Réglages des machines** — note de réglage par exercice (« siège cran 4 »), affichée dans la séance en cours à chaque fois.
+- **38. Objectifs de force** — objectif « X kg à tel exercice d'ici telle date », barre de progression sur le 1RM estimé, date prévue.
+- **39. Calendrier de régularité** — grille de l'année (type GitHub) colorée selon l'activité du jour (séance, repas notés, pesée), dans Progression.
+- **40. Score protéines des aliments** — protéines pour 100 kcal affichées sur chaque aliment (recherche, bibliothèque, scan), avec 1 à 3 étoiles.
+- **41. Stock de compléments** — taille du pot et dose dans Compléments ; stock qui baisse à chaque prise cochée ; alerte 7 jours avant la fin.
+- **42. Partager une recette perso avec un ami** — même principe que le chantier 29 (envoyer, l'ami copie dans ses recettes) ; textes légaux.
+- **43. Masse grasse estimée** — formule de la marine américaine (tour de taille, cou, hanches pour les femmes, taille) à partir de
+  `body_measurements`, courbe dans Progression ; présentée comme une estimation (pas de calcul sous 18 ans).
+- **44. Rappel photo du mois** — rappel mensuel (Réglages → Notifications, texte générique) pour la photo de progression.
+
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
 - **Parrainage** : dépend de Calosport+ (paiement pas encore en place).
