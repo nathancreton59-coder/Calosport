@@ -226,6 +226,12 @@ async function viewWorkoutDetail(workoutId){
     records: [...recordNames]
   };
   html += `<button type="button" class="share-workout-btn" onclick="shareDetailWorkout()">📸 Partager en image</button>`;
+  // Envoyer la séance à un ami (shared-workouts.js, chantier 29)
+  if (typeof swWorkoutPayload === "function"){
+    const sw = swWorkoutPayload(workout, exercises, sets);
+    swDetailData = { title: workout.name || "Séance", payload: sw.payload, hasWeights: sw.hasWeights };
+    html += `<button type="button" class="share-workout-btn sw-share-btn" onclick="swShareDetail()">👥 Envoyer à un ami</button>`;
+  }
 
   body.innerHTML = html;
   const volEl = document.getElementById("detail-volume");

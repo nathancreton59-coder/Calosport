@@ -159,6 +159,11 @@
     duo_invite: (a) => { const db = load(); const f = (db.__friends || []).find(x => x.friend_id === a.p_friend_id && x.status === "accepted"); if (!f) throw new Error("Cette personne n'est pas dans tes amis"); db.__duo = { id: uuid(), status: "invited", partner_name: f.full_name || f.username || "Ami", partner_sets: [], polls: 0, my_count: 0 }; save(db); return db.__duo.id; },
     duo_respond: (a) => { const db = load(); db.__duoInvites = (db.__duoInvites || []).filter(i => i.id !== a.p_session_id); save(db); return null; },
     duo_add_set: () => { const db = load(); if (db.__duo && db.__duo.status === "active") db.__duo.my_count++; save(db); return null; },
+    // chantier 29 : séances envoyées à un ami (envois gardés dans __sharedOut, reçus dans __shared)
+    share_workout: (a) => { const db = load(); const fr = (db.__friends || []).filter(f => f.status === "accepted").map(f => f.friend_id); const ids = (a.p_friend_ids || []).filter(i => fr.includes(i)); if (!ids.length) throw new Error("Aucun ami valide"); db.__sharedOut = (db.__sharedOut || []).concat(ids.map(i => ({ to: i, kind: a.p_kind, title: a.p_title, payload: a.p_payload, with_weights: !!a.p_with_weights }))); save(db); return ids.length; },
+    get_shared_workouts: () => (load().__shared || []),
+    mark_shared_workout_copied: (a) => { const db = load(); (db.__shared || []).forEach(x => { if (x.id === a.p_id) x.copied_at = new Date().toISOString(); }); save(db); return null; },
+    delete_shared_workout: (a) => { const db = load(); db.__shared = (db.__shared || []).filter(x => x.id !== a.p_id); save(db); return null; },
     duo_end: () => { const db = load(); if (db.__duo) db.__duo.status = "ended"; save(db); return null; },
     delete_user: () => { const db = load(); db.__deleted = true; save(db); return null; },
   };

@@ -184,10 +184,16 @@ migration). **Textes légaux (26 et 28 = nouvelles données de santé, 29 = part
   sollicitent cette zone et proposer un remplacement (« 🔄 Remplacer » existant). Pas de conseil médical (renvoyer vers un professionnel si
   douleur forte ou qui dure). Donnée de santé : RLS, registre, export / suppression, textes légaux → accord de Nathan.
 
-## 29. Partager une séance ou un programme avec un ami (Social) — `schema_v52`
+## 29. Partager une séance ou un programme avec un ami (Social) — EN LIGNE le 18 déc. (`schema_v52` exécutée, textes légaux validés par Nathan)
 - Depuis une séance ou un programme : « Envoyer à un ami » (amis acceptés) ; l'ami la voit dans Social et la copie dans son Sport en un appui
   (exercices, séries, reps, charges optionnelles). Rien d'autre n'est partagé. RLS + fonctions RPC comme les défis ; compléter politique de
   confidentialité / CGU (FR + EN) → accord de Nathan.
+- **Fait le 17-18 déc., mis en ligne le 18 déc. après l'accord de Nathan sur les textes légaux (politique de confidentialité + CGU FR/EN au 18 déc.)** : `schema_v52` exécutée (table
+  `shared_workouts`, RLS lecture expéditeur / destinataire, RPC `share_workout` (amis acceptés, contenu nettoyé par `shared_clean_payload`,
+  100 envois / jour), `get_shared_workouts` (efface au-delà de 60 jours), `mark_shared_workout_copied`, `delete_shared_workout`, envois
+  effacés au retrait de l'amitié). `shared-workouts.js` (sport + social) : « 👥 Envoyer à un ami » dans le détail d'une séance et dans un
+  programme préconstruit (case « Inclure mes charges », décochée par défaut) ; Social → Flux → « 📥 Reçu de tes amis » : voir, « Copier dans
+  mon Sport » (séance pour aujourd'hui ; programme : une séance un jour sur deux), Supprimer. Test `node tests/simulation/share-check.js`.
 
 ## Chantiers en attente (30 à 44), demandés par Nathan le 17 déc. 2026
 

@@ -115,6 +115,7 @@ function renderProgramDetail(pi){
   document.getElementById("programs-title").textContent = p.name;
   document.getElementById("programs-body").innerHTML = `
     <button type="button" class="prog-back" onclick="renderProgramList()">← Tous les programmes</button>
+    <button type="button" class="share-workout-btn sw-share-btn" onclick="swShareProgram(${pi})">👥 Envoyer ce programme à un ami</button>
     <div class="prog-meta" style="margin:0 0 12px;">${p.desc}<br>Choisis une séance : elle s'ouvre déjà remplie, tu n'as plus qu'à régler la date et tes charges.</div>
     ${p.days.map((d, di) => `
       <div class="prog-day">

@@ -289,3 +289,16 @@ body{ display:flex; min-height:100vh; }
   .social-tabs .tab-btn{ padding:10px 12px; font-size:12.5px; }
   .ch-row{ grid-template-columns:1fr; }
 }
+
+/* ---------- séances reçues d'un ami (shared-workouts.js) ---------- */
+#sw-received .section-title{ margin-top:4px; }
+.sw-card .ch-actions .pbtn{ min-height:40px; }
+.sw-copied{ color: var(--lime); font-weight:700; }
+.sw-details{ margin-top:10px; font-size:13px; }
+.sw-details summary{ cursor:pointer; color: var(--lime); font-weight:700; min-height:32px; display:flex; align-items:center; }
+.sw-day{ border-top:1px solid var(--line); padding:8px 0; }
+.sw-day-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:700; margin-bottom:4px; overflow-wrap:anywhere; }
+.sw-exo{ display:flex; justify-content:space-between; gap:12px; padding:4px 0; color: var(--text); overflow-wrap:anywhere; }
+.sw-exo span:last-child{ color: var(--text-muted); text-align:right; flex-shrink:0; max-width:50%; }
+.sw-note{ font-size:11.5px; color: var(--text-muted); margin-top:8px; line-height:1.4; }
+@media (pointer: coarse){ .sw-details summary{ min-height:44px; } }
