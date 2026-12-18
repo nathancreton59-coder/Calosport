@@ -957,6 +957,7 @@ function renderLiveBody(){
     </div>
     ${typeof painWarnHtml === "function" && !live.replacing ? painWarnHtml((libEntryOf(exo) || {}).muscle_group || muscleOfExercise(exo.name), !exo.loggedSets.some(s => s.completed)) : ""}
     ${live.replacing ? replacePanelHtml(exo) : ""}
+    ${typeof machineNoteHtml === "function" && !live.replacing ? machineNoteHtml(exo) : ""}
     <div class="live-exo-meta" style="margin-bottom:12px;">${exo.loggedSets.length} séries cibles · ${block ? `${block.rest}s de repos entre les tours` : `${exo.rest_seconds}s de repos`} · ⏱ <span class="live-exo-clock" id="live-exo-clock">${liveClockFmt(liveExoMs(live.currentExoIndex))}</span></div>
     ${liveLastHtml(exo)}
     ${liveSuggestHtml(exo)}

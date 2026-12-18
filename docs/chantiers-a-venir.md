@@ -231,6 +231,12 @@ textes légaux → accord de Nathan.
   accueil : bandeau « Mode pause jusqu'au … » + bouton Reprendre, rappels de l'accueil masqués ; `goal-auto.js` : statut `paused`
   (pas d'analyse ni de recalcul à la pesée pendant la pause, jours de pause ignorés ensuite). Test `node tests/simulation/pause-check.js`.
 - **37. Réglages des machines** — note de réglage par exercice (« siège cran 4 »), affichée dans la séance en cours à chaque fois.
+  **EN LIGNE le 18 déc. (`schema_v57` exécutée)** : `machine-notes.js` (chargé par `sport.html` après `pain.js`) ; séance en cours : sous le
+  nom de l'exercice, encadré « 🔧 Réglage … ✏️ » ou bouton « 🔧 Noter le réglage de la machine » (fenêtre `appPrompt`, 80 caractères max,
+  vide = effacé) ; une note par exercice (nom normalisé `normalizeExoName`), partagée par toutes les séances ; table `machine_notes`
+  (RLS propriétaire, cascade à la suppression du compte, pas d'unicité en base : la plus récente gagne, doublons effacés au chargement),
+  copie `localStorage` `calosport-machine-notes-<id>`, `QUEUE_TABLES` (hors ligne), export JSON. Donnée d'entraînement, pas de santé :
+  textes légaux inchangés (couverts par « exercices »), registre RGPD complété. Test `node tests/simulation/machine-check.js`.
 - **38. Objectifs de force** — objectif « X kg à tel exercice d'ici telle date », barre de progression sur le 1RM estimé, date prévue.
 - **39. Calendrier de régularité** — grille de l'année (type GitHub) colorée selon l'activité du jour (séance, repas notés, pesée), dans Progression.
 - **40. Score protéines des aliments** — protéines pour 100 kcal affichées sur chaque aliment (recherche, bibliothèque, scan), avec 1 à 3 étoiles.

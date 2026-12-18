@@ -1160,3 +1160,17 @@ body{ display:flex; min-height:100vh; }
 .pain-chip[aria-pressed="true"]{ background: var(--flame-dim); border-color: var(--flame); color: var(--flame); font-weight:700; }
 .pain-note{ font-size:12px; color: var(--text-muted); line-height:1.45; margin:12px 0 0; }
 .modal-btn.save:disabled{ opacity:.5; cursor:not-allowed; }
+
+/* ---------- réglages des machines en séance (chantier 37) ---------- */
+.machine-note{ display:flex; align-items:center; gap:8px; background: var(--volt-dim); border:1px solid var(--volt);
+  border-radius:12px; padding:8px 8px 8px 12px; margin:6px 0 10px; font-size:13.5px; line-height:1.4; }
+.mn-text{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.mn-label{ font-weight:700; color: var(--volt); }
+.mn-value{ color: var(--text); font-weight:600; }
+.mn-edit{ flex-shrink:0; border:none; background: transparent; font-size:15px; min-width:36px; min-height:36px; border-radius:999px; cursor:pointer; }
+.machine-note-add{ display:block; border:1px dashed var(--line); background: transparent; color: var(--text-muted);
+  border-radius:999px; padding:6px 12px; min-height:36px; margin:6px 0 10px; font-family:'Work Sans', sans-serif;
+  font-weight:600; font-size:12.5px; cursor:pointer; }
+@media (pointer: coarse){
+  .mn-edit, .machine-note-add{ min-height:44px; min-width:44px; }
+}

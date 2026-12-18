@@ -1635,4 +1635,8 @@ i18nAdd({
   "Douleur forte ou qui dure : demande l'avis d'un professionnel de santé (médecin, kiné). Calosport ne donne pas de conseil médical.": "Severe or lasting pain: ask a health professional (doctor, physiotherapist). Calosport does not give medical advice.",
   "Pendant ce temps, Calosport t'avertit sur les exercices qui sollicitent cette zone et te propose de les remplacer. Ce n'est pas un avis médical : si la douleur est forte, inhabituelle ou dure, consulte un professionnel de santé.": "During this time, Calosport warns you about exercises that work this area and suggests replacing them. This is not medical advice: if the pain is severe, unusual or lasting, see a health professional.",
   "Impossible d'enregistrer la douleur : {x}": "Could not save the pain: {x}", "Impossible de retirer la douleur : {x}": "Could not remove the pain: {x}",
+  // Réglages des machines (chantier 37)
+  "Réglage": "Setting", "Modifier le réglage": "Edit the setting", "Noter le réglage de la machine": "Note the machine setting",
+  "Réglage pour {x} (ex. : siège cran 4, dossier 2). Laisse vide pour l'effacer.": "Setting for {x} (e.g. seat notch 4, backrest 2). Leave empty to delete it.",
+  "Le réglage n'a pas pu être enregistré. Réessaie.": "The setting could not be saved. Try again.",
 });
