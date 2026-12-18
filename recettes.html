@@ -403,10 +403,10 @@
     OWN = recs.map(r => {
       const its = (items || []).filter(i => i.recipe_id === r.id);
       // version anglaise facultative (schema_v36) : affichée si l'appli est en anglais et qu'elle est remplie
-      const nameEn = String(r.name_en || "").trim(), stepsEn = splitSteps(r.steps_en);
-      const nom = en && nameEn ? nameEn : r.name;
-      return { id: "u-" + r.id, dbId: r.id, own: true, nom, nomAlt: nom === r.name ? nameEn : r.name,
-        nomFr: r.name, nomEn: nameEn, etapesFr: splitSteps(r.steps), etapesEn: stepsEn, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
+      const nameEnTxt = String(r.name_en || "").trim(), stepsEn = splitSteps(r.steps_en);
+      const nom = en && nameEnTxt ? nameEnTxt : r.name;
+      return { id: "u-" + r.id, dbId: r.id, own: true, nom, nomAlt: nom === r.name ? nameEnTxt : r.name,
+        nomFr: r.name, nomEn: nameEnTxt, etapesFr: splitSteps(r.steps), etapesEn: stepsEn, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
         temps: r.prep_min || 0, parts: r.parts || 1, tags: [], items: its,
         etapes: en && stepsEn.length ? stepsEn : splitSteps(r.steps),
         ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${nameEn(i.name)}`]) };
