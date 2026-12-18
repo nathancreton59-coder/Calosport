@@ -25,7 +25,7 @@ function deloadActive(){
 }
 
 // Séries de décharge pour un exercice, au même format que computeProgression() (type « deload »)
-function deloadProposal(sessions, planned){
+function deloadProposal(sessions, planned, name){
   const maxAge = 42 * 86400000;
   sessions = (sessions || []).filter(se => !se.deload && effSets(se).length > 0 && effSets(se).length <= 8 && Date.now() - se.date <= maxAge);
   if (!sessions.length) return null;
@@ -36,7 +36,9 @@ function deloadProposal(sessions, planned){
   const n2 = Math.max(1, Math.round(n * 0.6));
   const avgReps = Math.max(1, Math.round(sumReps(top) / top.length));
   const reps = n2 < n ? avgReps : Math.max(1, Math.round(avgReps * 0.6));
-  const w = kg > 0 ? Math.max(0.5, Math.round(kg * 0.9 * 2) / 2) : 0;
+  let w = kg > 0 ? Math.max(0.5, Math.round(kg * 0.9 * 2) / 2) : 0;
+  // Arrondi au matériel de la salle (Réglages → Ma salle), toujours plus léger que d'habitude
+  if (w > 0 && typeof gymRound === "function") w = gymRound(w, name, "down", kg);
   const list = Array(n2).fill(reps);
   const text = (n2 < n ? t("{a} séries au lieu de {b}", { a: n2, b: n }) : t("{r} reps au lieu de {b}", { r: reps, b: avgReps }))
     + (w > 0 ? ", " + t("charge -10 % ({w} {u})", { w: histWeight(w), u: weightUnitLabel() }) : "")

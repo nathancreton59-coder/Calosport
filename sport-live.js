@@ -99,10 +99,10 @@ async function launchLiveSession(){
     // Progression automatique (reps puis poids) ; semaine de décharge : moins de séries, charge -10 %
     let sug = null;
     if (isDeload){
-      sug = deloadProposal(pastByName[exo.name], exo.loggedSets.filter(s => !s.isWarmup).length);
+      sug = deloadProposal(pastByName[exo.name], exo.loggedSets.filter(s => !s.isWarmup).length, exo.name);
       if (sug) live.suggestions[exo.name] = sug;
     } else {
-      sug = computeProgression(pastByName[exo.name], muscleOfExercise(exo.name), exo.loggedSets.filter(s => !s.isWarmup).length);
+      sug = computeProgression(pastByName[exo.name], muscleOfExercise(exo.name), exo.loggedSets.filter(s => !s.isWarmup).length, exo.name);
       if (sug && plannedTop > sug.topKg + 0.01) sug = null; // tu as déjà prévu plus lourd : pas de conseil
       if (sug) live.suggestions[exo.name] = sug;
     }
@@ -155,13 +155,26 @@ function liveIsCardio(libId, name){
 const PLATES_KG = [25, 20, 15, 10, 5, 2.5, 1.25];
 const roundTo = (kg, step) => Math.round(kg / step) * step;
 
-// Disques de chaque côté pour une charge totale (barre de 20 kg par défaut)
-function platesPerSide(totalKg, barKg = 20){
+// Disques de chaque côté pour une charge totale (barre et disques de « Ma salle », sinon barre de 20 kg)
+function platesPerSide(totalKg, barKg, platesKg){
+  const g = typeof gymGear === "function" ? gymGear() : null;
+  if (barKg == null) barKg = g ? g.bar : 20;
+  const list = platesKg || (g ? g.plates : PLATES_KG);
   let side = (totalKg - barKg) / 2;
   if (side < 0) return null;
   const out = [];
-  for (const p of PLATES_KG){ while (side >= p - 0.001){ out.push(p); side -= p; } }
+  for (const p of list){ while (side >= p - 0.001){ out.push(p); side -= p; } }
   return { plates: out, rest: Math.round(side * 2 * 100) / 100 };
+}
+
+// Charge d'une série d'échauffement : arrondie au matériel de la salle si « Ma salle » est réglé
+// (jamais sous la barre), sinon à 2,5 kg avec 20 kg minimum
+function warmupLoad(kg, name){
+  if (typeof gymActive === "function" && gymActive() && gymKind(name)){
+    const min = gymKind(name) === "barre" ? gymGear().bar : 0;
+    return Math.max(min, gymRound(kg, name, "near"));
+  }
+  return Math.max(20, roundTo(kg, 2.5));
 }
 
 // Séries d'échauffement conseillées (charge en kg, reps) pour la charge de travail la plus lourde ;
@@ -172,7 +185,7 @@ function liveWarmupSteps(exo){
   const kg = work.length ? Math.max(...work) : 0;
   if (kg < 30) return null;
   const steps = [[0.4, 10], [0.6, 5], [0.75, 3], [0.85, 1]]
-    .map(([pct, reps]) => [Math.max(20, roundTo(kg * pct, 2.5)), reps])
+    .map(([pct, reps]) => [warmupLoad(kg * pct, exo.name), reps])
     .filter((st, i, arr) => st[0] < kg && (i === 0 || st[0] > arr[i - 1][0]));
   return steps.length ? steps : null;
 }
@@ -215,9 +228,12 @@ function liveToolsHtml(exo){
   const fmt = n => String(n).replace(".", ",");
   let plates = "";
   // Disques seulement pour les exercices à la barre (pas haltères, machines, poulie…)
-  if (kg >= 20 && !/halt|machine|poulie|kettle|c[aâ]ble|presse|smith/i.test(exo.name)){
+  const barKg = typeof gymGear === "function" ? gymGear().bar : 20;
+  const isBar = typeof gymKind === "function" && gymKind(exo.name) ? gymKind(exo.name) === "barre"
+    : !/halt|machine|poulie|kettle|c[aâ]ble|presse|smith/i.test(exo.name);
+  if (kg >= barKg && isBar){
     const r = platesPerSide(kg);
-    plates = `<div class="lt-line"><b>Disques pour ${fmt(kg)} kg</b> (barre de 20 kg) : ${r.plates.length ? r.plates.map(fmt).join(" + ") + " kg de chaque côté" : "barre seule"}${r.rest ? ` <span class="lt-muted">(il manque ${fmt(r.rest)} kg : arrondis à la charge possible la plus proche)</span>` : ""}</div>`;
+    plates = `<div class="lt-line"><b>Disques pour ${fmt(kg)} kg</b> (barre de ${fmt(barKg)} kg) : ${r.plates.length ? r.plates.map(fmt).join(" + ") + " kg de chaque côté" : "barre seule"}${r.rest ? ` <span class="lt-muted">(il manque ${fmt(r.rest)} kg : arrondis à la charge possible la plus proche)</span>` : ""}</div>`;
   }
   let warm = "";
   const steps = liveWarmupSteps(exo);

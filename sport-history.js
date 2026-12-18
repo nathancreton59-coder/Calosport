@@ -278,7 +278,7 @@ function applyProgressionToRow(row, past, name){
   if (!empty && !copied && !auto) return "";
   const deload = !!((document.getElementById("w-deload") || {}).checked);
   const planned = auto && row.dataset.autoPlanned ? Number(row.dataset.autoPlanned) : plan.working.length;
-  const p = deload ? deloadProposal(past, planned) : computeProgression(past, muscleOfExercise(name), planned);
+  const p = deload ? deloadProposal(past, planned, name) : computeProgression(past, muscleOfExercise(name), planned, name);
   if (!p || !p.sets.length) return "";
   plan.working = p.sets.map(x => ({ reps: x.reps, weight: x.kg > 0 ? x.kg : "", noRestBefore: false }));
   row.dataset.autoSets = JSON.stringify(plan.working.map(st => [st.reps, st.weight]));
@@ -329,7 +329,8 @@ function spreadReps(total, n, high){
 // sessions : historique de l'exercice, la plus récente en premier. Renvoie null si jamais fait.
 // Résultat : { type: up | down | keep | reps, kg, reps[], sets[{kg, reps}], total, lastTotal, step, topKg, text }
 // planned : nombre de séries prévues dans la séance (on le garde), sinon celui de la dernière séance.
-function computeProgression(sessions, muscle, planned){
+// name : nom de l'exercice, pour arrondir les charges au matériel de la salle (gym-gear.js, Réglages → Ma salle).
+function computeProgression(sessions, muscle, planned, name){
   // Ne servent pas de modèle : les séances en circuit (plus de 8 séries du même exercice, ex. 20 × 5 tractions)
   // et celles de plus de 6 semaines (la forme a pu changer).
   const maxAge = 42 * 86400000;
@@ -361,15 +362,18 @@ function computeProgression(sessions, muscle, planned){
     if (sumReps(x) / x.length < sumReps(y) / y.length) fails++; else break;
   }
   if (kg > 0 && fails >= 2){
-    const down = Math.max(0.5, Math.round(kg * 0.9 * 2) / 2);
+    let down = Math.max(0.5, Math.round(kg * 0.9 * 2) / 2);
+    if (typeof gymRound === "function") down = gymRound(down, name, "down", kg);
     return result("down", down, Array(n).fill(low), t("2 séances de suite en dessous {x} : on allège un peu pour repartir.", { x: load }));
   }
 
   // Toutes les séries de la dernière fois à cette charge et au haut de la fourchette : on monte
   if (top.length >= n && top.every(s => s.reps >= high)){
     if (kg > 0){
-      const step = progressionStepKg(kg, muscle);
-      return result("up", kg + step, Array(n).fill(low),
+      let next = kg + progressionStepKg(kg, muscle);
+      if (typeof gymRound === "function") next = gymRound(next, name, "up", kg);
+      const step = Math.round((next - kg) * 100) / 100;
+      return result("up", next, Array(n).fill(low),
         t("{n} × {h} reps atteintes {x} : charge augmentée, retour à {l} reps.", { n, h: high, x: load, l: low }), { step });
     }
     return result("reps", 0, Array(n).fill(high + 1), t("{n} × {h} reps atteintes : vise {k} reps (ou ajoute du lest).", { n, h: high, k: high + 1 }));

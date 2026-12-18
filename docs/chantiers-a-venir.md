@@ -218,6 +218,16 @@ textes légaux → accord de Nathan.
   depuis l'accueil. Calculé sur l'appareil. **Avant le 31 décembre.**
 - **33. Ma salle (matériel disponible)** — Réglages → Séance : poids de barre, disques disponibles, pas des haltères, pas des machines ;
   charges proposées (progression, échauffement, décharge, générateur) arrondies au plus proche possible.
+  **EN LIGNE le 18 déc. (pas de migration, `schema_v54` non utilisée)** : `gym-gear.js` (chargé par `sport.html` avant
+  `sport-planning.js` et par `settings.html`) ; Réglages → Séance → « 🏋️ Ma salle » (`settings.html#gym`, bloc repliable) : barre
+  (5 à 20 kg), disques disponibles (25 à 0,5 kg, en paires illimitées), écart entre deux haltères (1 / 2 / 2,5 / 5 kg) et entre deux
+  charges des machines (1 à 10 kg) ; gardé sur l'appareil (`localStorage` `calosport-gym`), « Ne plus arrondir » l'efface. Sans réglage
+  (ou poids en livres) : rien ne change. Type de matériel d'un exercice par `gymKind()` (colonne `exercise_library.equipment`, sinon le
+  nom, sinon mouvements classiques à la barre ; poids du corps, kettlebell, cardio : pas d'arrondi). `gymRound(kg, nom, mode, réf)` :
+  progression « up » = charge possible la plus proche au-dessus de l'ancienne (`computeProgression(…, name)`), « down » (-10 % après
+  2 échecs) et décharge (`deloadProposal(…, name)`) = la plus proche en dessous ; échauffement (`warmupLoad` dans `sport-live.js`) au
+  plus proche, jamais sous la barre ; « Disques et échauffement » utilise la barre et les disques réglés. Le générateur de programme ne
+  propose pas de charge (rien à arrondir). Test `node tests/simulation/gym-check.js` (serveur port 8765, 29 contrôles FR / EN).
 - **34. Défis du mois communs à tous** — un défi par mois pour tous les utilisateurs (ex. 20 séances, 1 000 pompes), progression personnelle,
   badge à la fin ; aucune donnée d'un autre utilisateur visible (au plus un nombre de participants).
   **EN LIGNE le 18 déc. (`schema_v56` exécutée, pas de nouvelle table, pas de texte légal touché)** : `monthly-challenge.js` (Social → Défis :

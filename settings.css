@@ -270,3 +270,19 @@ label.settings-row{ cursor:pointer; }
 @media (max-width: 420px){
   #pause-box .settings-row{ flex-wrap:wrap; }
 }
+
+/* ---------- Ma salle (matériel disponible, gym-gear.js) ---------- */
+.gym-details > summary{ list-style:none; cursor:pointer; }
+.gym-details > summary::-webkit-details-marker{ display:none; }
+.gym-chev{ font-size:22px; color: var(--text-muted); transition: transform .2s; flex-shrink:0; }
+.gym-details[open] .gym-chev{ transform: rotate(90deg); }
+.gym-settings{ padding: 4px 18px 14px; display:flex; flex-direction:column; gap:10px; }
+.gym-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.gym-lbl{ font-size:13px; color: var(--text); }
+.gym-lbl-block{ margin-top:2px; }
+.gym-plates{ display:flex; flex-wrap:wrap; gap:6px; }
+.gym-plate{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:999px; font-size:13px; cursor:pointer; }
+.gym-plate input{ accent-color: var(--lime); width:18px; height:18px; margin:0; }
+.gym-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+.gym-actions .theme-pill{ min-height:44px; padding:0 16px; }
+.gym-state{ margin-top:0; }
