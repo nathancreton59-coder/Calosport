@@ -289,6 +289,10 @@ textes légaux → accord de Nathan.
 - **47. Plus de sonneries de fin de repos** — aujourd'hui 3 choix (Bip, Cloche, Muet, `REST_SOUNDS` dans `sport-live.js`, Réglages → Séance) :
   en ajouter plusieurs (sons fabriqués sur l'appareil, pas de fichier à télécharger), bouton pour écouter avant de choisir ; aussi pour le
   chrono d'intervalles. Pas de migration (`localStorage` `calosport-rest-sound`).
+- **48. Boissons et alcool** (demandé le 18 déc., à lancer quand une place se libère) — boutons rapides dans Nutrition (bière, vin, cocktail,
+  soda, jus…, taille du verre) qui ajoutent les calories au repas de l'heure ; petit bilan de la semaine (calories bues, nombre de verres
+  d'alcool) ; ton neutre, sans jugement, pas de conseil médical. Vérifier si une nouvelle donnée de santé (alcool) touche les textes légaux
+  → si oui, texte exact à faire valider par Nathan avant la mise en ligne.
 
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
