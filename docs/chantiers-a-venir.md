@@ -286,6 +286,9 @@ textes légaux → accord de Nathan.
 - **46. Choix de l'usage : compteur de calories, carnet de sport ou les deux** — question à l'onboarding (défaut « Les deux ») et réglage
   modifiable dans Réglages ; selon le choix, les menus, l'accueil, le tuto et les rappels ne montrent que la partie utilisée (rien n'est
   supprimé, les pages restent accessibles) ; comptes existants = « Les deux ». `schema_v67` réservée (`profiles.app_mode`).
+- **47. Plus de sonneries de fin de repos** — aujourd'hui 3 choix (Bip, Cloche, Muet, `REST_SOUNDS` dans `sport-live.js`, Réglages → Séance) :
+  en ajouter plusieurs (sons fabriqués sur l'appareil, pas de fichier à télécharger), bouton pour écouter avant de choisir ; aussi pour le
+  chrono d'intervalles. Pas de migration (`localStorage` `calosport-rest-sound`).
 
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
