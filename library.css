@@ -174,3 +174,6 @@ body{ display:flex; min-height:100vh; }
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Score protéines des aliments (chantier 40) */
+.lib-pscore{ margin-top:5px; }

@@ -1682,4 +1682,7 @@ i18nAdd({
   "Chaque case est un jour : séance terminée, repas notés, pesée. Plus c'est foncé, plus tu as tenu d'habitudes.": "Each square is a day: workout done, meals logged, weigh-in. The darker it is, the more habits you kept.",
   "Touche un jour pour voir le détail.": "Tap a day to see the details.", "des jours": "of days", "jours parfaits": "perfect days",
   "meilleure série": "best streak", "série en cours": "current streak", "Repas notés": "Meals logged",
+  // Score protéines des aliments (chantier 40)
+  "{n} g prot. / 100 kcal": "{n} g protein / 100 kcal", "Très riche en protéines": "Very high in protein",
+  "Riche en protéines": "High in protein", "Un peu de protéines": "Some protein", "Peu de protéines": "Low in protein",
 });

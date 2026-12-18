@@ -560,3 +560,9 @@ body{ display:flex; min-height:100vh; }
 .day-goal-tag{ align-self:center; margin:10px auto 0; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600;
   background:var(--lime-dim); color:var(--text); text-align:center; width:max-content; max-width:100%; }
 .day-goal-tag[hidden]{ display:none; }
+
+/* Score protéines des aliments (chantier 40) */
+.food-result-main{ min-width:0; }
+.food-result-pscore{ margin-top:3px; }
+.selected-food-pscore:not(:empty){ margin-top:4px; }
+.cf-pscore:not(:empty){ margin:-4px 0 10px; }

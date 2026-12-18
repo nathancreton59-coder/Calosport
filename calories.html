@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218t3">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261218t3">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218t3">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218p40d">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261218p40d">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218p40d">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261218t3"></script>
-<script src="i18n-en.js?v=20261218t3"></script>
-<script src="names-en.js?v=20261218t3"></script>
+<script src="i18n.js?v=20261218p40d"></script>
+<script src="i18n-en.js?v=20261218p40d"></script>
+<script src="names-en.js?v=20261218p40d"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261218t3">
+<link rel="stylesheet" href="calories.css?v=20261218p40d">
 </head>
 <body>
 
@@ -334,6 +334,7 @@
         <div class="selected-food-info">
           <div class="selected-food-name" id="selected-food-name" translate="no">—</div>
           <div class="selected-food-macros" id="selected-food-macros">—</div>
+          <div class="selected-food-pscore" id="selected-food-pscore"></div>
         </div>
         <button type="button" class="selected-food-change" onclick="clearSelectedFood()">Changer</button>
       </div>
@@ -347,13 +348,14 @@
         <div class="modal-row">
           <div class="modal-field">
             <label id="cf-cal-label">Kcal / 100g</label>
-            <input type="number" id="cf-cal" placeholder="350" min="0" step="0.1">
+            <input type="number" id="cf-cal" placeholder="350" min="0" step="0.1" oninput="updateCfPscore()">
           </div>
           <div class="modal-field">
             <label>Protéines / 100g</label>
-            <input type="number" id="cf-protein" placeholder="0" min="0" step="0.1">
+            <input type="number" id="cf-protein" placeholder="0" min="0" step="0.1" oninput="updateCfPscore()">
           </div>
         </div>
+        <div class="cf-pscore" id="cf-pscore" aria-live="polite"></div>
         <div class="modal-row">
           <div class="modal-field">
             <label>Glucides / 100g</label>
@@ -550,15 +552,16 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261218t3"></script>
-<script src="config.js?v=20261218t3"></script>
-<script src="pwa.js?v=20261218t3"></script>
-<script src="auth-guard.js?v=20261218t3"></script>
-<script src="day-goal.js?v=20261218t3"></script>
-<script src="protein-gap.js?v=20261218t3"></script>
-<script src="tuto.js?v=20261218t3"></script>
-<script src="recurring-meals.js?v=20261218t3"></script>
-<script src="prepared.js?v=20261218t3"></script>
+<script src="offline.js?v=20261218p40d"></script>
+<script src="config.js?v=20261218p40d"></script>
+<script src="pwa.js?v=20261218p40d"></script>
+<script src="auth-guard.js?v=20261218p40d"></script>
+<script src="day-goal.js?v=20261218p40d"></script>
+<script src="protein-gap.js?v=20261218p40d"></script>
+<script src="tuto.js?v=20261218p40d"></script>
+<script src="recurring-meals.js?v=20261218p40d"></script>
+<script src="prepared.js?v=20261218p40d"></script>
+<script src="protein-score.js?v=20261218p40d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -748,6 +751,7 @@
         if (n["proteins_100g"] != null) document.getElementById("cf-protein").value = n["proteins_100g"];
         if (n["carbohydrates_100g"] != null) document.getElementById("cf-carbs").value = n["carbohydrates_100g"];
         if (n["fat_100g"] != null) document.getElementById("cf-fat").value = n["fat_100g"];
+        updateCfPscore();
         document.getElementById("cf-barcode-msg").textContent = "Produit trouvé — vérifie les valeurs avant d'enregistrer.";
       } else {
         document.getElementById("cf-barcode-msg").textContent = "Produit introuvable dans Open Food Facts, renseigne-le manuellement.";
@@ -755,6 +759,15 @@
     } catch (err){
       document.getElementById("cf-barcode-msg").textContent = "Erreur réseau — renseigne le produit manuellement.";
     }
+  }
+
+  // Score protéines (chantier 40) en direct pendant la saisie / après un scan
+  function updateCfPscore(){
+    const el = document.getElementById("cf-pscore");
+    if (!el) return;
+    const cal = parseFloat(document.getElementById("cf-cal").value);
+    const prot = parseFloat(document.getElementById("cf-protein").value);
+    el.innerHTML = cal > 0 && prot >= 0 ? proteinScoreHtml(displayEnergyToKcal(cal), prot) : "";
   }
 
   function openModal(prefType){
@@ -823,6 +836,7 @@
     document.getElementById("cf-carbs").value = "";
     document.getElementById("cf-fat").value = "";
     document.getElementById("cf-barcode-msg").textContent = "";
+    updateCfPscore();
     document.getElementById("custom-food-fields").style.display = "none";
     document.getElementById("quick-section").style.display = "none";
     quickMode = false;
@@ -841,7 +855,8 @@
     matches.forEach(f => {
       const row = document.createElement("div");
       row.className = "food-result-item";
-      row.innerHTML = `<div class="food-result-name" translate="no">${escapeFoodHtml(foodDisplayName(f))}</div><div class="food-result-kcal">${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()}/100g${foodUnit(f) ? ` · 1 ${escapeFoodHtml(foodUnit(f).label)} = ${fmtNum(+f.unit_g)} g` : ""}</div>`;
+      const ps = proteinScoreHtml(f.calories_per_100g, f.protein_per_100g);
+      row.innerHTML = `<div class="food-result-main"><div class="food-result-name" translate="no">${escapeFoodHtml(foodDisplayName(f))}</div>${ps ? `<div class="food-result-pscore">${ps}</div>` : ""}</div><div class="food-result-kcal">${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()}/100g${foodUnit(f) ? ` · 1 ${escapeFoodHtml(foodUnit(f).label)} = ${fmtNum(+f.unit_g)} g` : ""}</div>`;
       row.onclick = () => selectFood(f);
       resultsEl.appendChild(row);
     });
@@ -866,6 +881,7 @@
     document.getElementById("selected-food-name").textContent = foodDisplayName(food);
     document.getElementById("selected-food-macros").textContent =
       `${Math.round(kcalToDisplayEnergy(food.calories_per_100g))} ${energyUnitLabel()} · ${food.protein_per_100g}g P · ${food.carbs_per_100g}g G · ${food.fat_per_100g}g L (/100g)`;
+    document.getElementById("selected-food-pscore").innerHTML = proteinScoreHtml(food.calories_per_100g, food.protein_per_100g);
     document.getElementById("selected-food-box").style.display = "flex";
 
     document.getElementById("weight-section").style.display = "block";
@@ -941,6 +957,7 @@
     document.getElementById("cf-unit-g").value = "";
     pendingBarcode = null;
     document.getElementById("cf-barcode-msg").textContent = "";
+    updateCfPscore();
   }
 
   async function saveCustomFood(){

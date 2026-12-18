@@ -266,6 +266,12 @@ textes légaux → accord de Nathan.
   jours actifs, % des jours, jours parfaits (3/3), meilleure série et série en cours (pause = ne casse pas la série). Lecture seule de
   `workouts` / `meals` / `weight_logs` par pages de 1 000 lignes ; rien d'enregistré, textes légaux inchangés. Test `node tests/simulation/reg-check.js`.
 - **40. Score protéines des aliments** — protéines pour 100 kcal affichées sur chaque aliment (recherche, bibliothèque, scan), avec 1 à 3 étoiles.
+  **EN LIGNE le 18 déc. (pas de migration, rien d'enregistré, pas de texte légal touché)** : `protein-score.js` (chargé par
+  `calories.html` et `library.html`) : `proteinScore(kcal, prot)` = g de protéines pour 100 kcal + étoiles (★★★ ≥ 10, ★★ ≥ 6, ★ ≥ 3,
+  aucune en dessous ; pas de score sous 10 kcal / 100 g) ; `proteinScoreHtml()` = pastille « ★★★ 21 g prot. / 100 kcal » (titre « Très
+  riche en protéines »…). Affichée dans la recherche de Nutrition (sous le nom), sur l'aliment choisi, en direct dans « nouvel aliment »
+  (saisie et après un scan Open Food Facts, `updateCfPscore`) et dans Bibliothèque → Aliments. Toujours pour 100 kcal (même en kJ).
+  Anglais : « g protein / 100 kcal », point décimal. Test `node tests/simulation/protein-check.js` (serveur port 8765, 44 contrôles FR / EN, 390 et 320 px).
 - **41. Stock de compléments** — taille du pot et dose dans Compléments ; stock qui baisse à chaque prise cochée ; alerte 7 jours avant la fin.
 - **42. Partager une recette perso avec un ami** — même principe que le chantier 29 (envoyer, l'ami copie dans ses recettes) ; textes légaux.
 - **43. Masse grasse estimée** — formule de la marine américaine (tour de taille, cou, hanches pour les femmes, taille) à partir de
