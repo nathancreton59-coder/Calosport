@@ -202,7 +202,7 @@ textes légaux → accord de Nathan.
 - **31. Protection contre les robots** — captcha invisible à l'inscription / connexion / mot de passe oublié (Cloudflare Turnstile, gratuit,
   géré par Supabase Auth → Attack Protection). **Nathan doit créer le site Turnstile (clé de site publique + clé secrète à coller lui-même dans
   Supabase, jamais dans le chat).** Mentionner Cloudflare dans la politique de confidentialité → accord de Nathan.
-- **32. « Ton année 2026 » (récap de fin d'année)** — écrans à faire défiler : séances, kilos soulevés au total, records, aliment le plus noté,
+- **32. « Ton année 2026 » (récap de fin d'année)** — **EN LIGNE le 18 déc. (pas de migration)** : `year-recap.js` (accueil, bouton sous « Bonjour » du 20 déc. au 15 janv., sauf comptes de moins de 14 jours ; `index.html?annee=1` l'ouvre à tout moment) ; écrans séances / heures / semaines d'affilée, kilos soulevés (hors échauffement) + charge la plus lourde, records battus + plus gros progrès, aliment le plus noté (« Ajout rapide » ignoré), plus longue série de jours avec repas, mois le plus actif ; image 1080 × 1350 sans poids corporel ; FR / EN ; test `node tests/simulation/year-check.js`. Demande d'origine : écrans à faire défiler : séances, kilos soulevés au total, records, aliment le plus noté,
   plus longue série de jours, mois le plus actif ; image à partager (comme `share-card.js`, sans poids corporel) ; visible du 20 déc. au 15 janv.
   depuis l'accueil. Calculé sur l'appareil. **Avant le 31 décembre.**
 - **33. Ma salle (matériel disponible)** — Réglages → Séance : poids de barre, disques disponibles, pas des haltères, pas des machines ;

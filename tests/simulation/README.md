@@ -39,3 +39,5 @@ Si `schema.json` ou `ref.json` deviennent anciens (nouvelle colonne, nouveaux al
 Refuser / Accepter / Arrêter, les séries allégées en séance, la progression sans les séances de décharge, la version anglaise.
 
 `node tests/simulation/voice-check.js` (serveur local sur le port 8765) : coach vocal (chantier 27), voix remplacée par un enregistreur : réglage coupé par défaut, exemple, annonce des séries, « 10 secondes », « C'est reparti », français et anglais.
+
+`node tests/simulation/year-check.js` (serveur local sur le port 8765) : récap « Ton année » (chantier 32) : période 20 déc. → 15 janv., chiffres calculés (séances, kilos hors échauffement, records, aliment, série, mois), défilement des écrans, français / anglais, 3 largeurs d'écran, image sans poids corporel, compte vide.
