@@ -44,6 +44,12 @@ async function launchLiveSession(){
     });
   }
 
+  // Forme du jour (readiness.js) : demandée seulement au tout début d'une séance (aucune série validée)
+  let readiness = null;
+  if (typeof readinessAsk === "function" && !exercisesData.some(e => e.loggedSets.some(x => x.completed))){
+    readiness = await readinessAsk(currentWorkout);
+  }
+
   // Dernière séance de chaque exercice (hors séance en cours), affichée sous le nom de l'exercice
   const lastByName = {}, pastByName = {};
   await Promise.all(exercisesData.map(async e => {
@@ -128,6 +134,9 @@ async function launchLiveSession(){
       if (s.reps == null) s.reps = target ? target.reps : ref.reps;
     });
   });
+
+  // Forme basse : séance allégée (-1 série ou -10 % de charge) si tu l'as choisi
+  if (readiness && readiness.lighten) readinessApply(live, readiness.lighten);
 
   document.getElementById("live-overlay").classList.add("open");
   renderLiveBody();
