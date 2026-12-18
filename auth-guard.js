@@ -28,7 +28,7 @@ async function requireAuth(opts = {}) {
 
   const { data: profile } = await supabaseClient
     .from("profiles")
-    .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference")
+    .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode")
     .eq("id", session.user.id).single();
 
   if (profile){
@@ -38,6 +38,8 @@ async function requireAuth(opts = {}) {
       distance: profile.distance_unit || "km",
     };
     applyTheme(profile.theme_preference || "dark");
+    // Choix de l'usage (app-mode.js, schema_v67) : la valeur du compte remplace la copie locale
+    if (typeof appModeFromProfile === "function") appModeFromProfile(session.user.id, profile.app_mode);
   }
 
   // Accord explicite sur les données de santé (RGPD) : sans lui, on renvoie vers l'écran d'accord.

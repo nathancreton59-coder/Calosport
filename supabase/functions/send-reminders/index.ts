@@ -15,7 +15,8 @@
 // n'est pas cochée (supplement_logs), hors limite de 3 par jour. Pendant une pause (profiles.pause_periods) : rien,
 // sauf les compléments si la période a supp: true. Stock de compléments (schema_v62, chantier 41) : à 10 h, si un pot suivi
 // finit dans 7 jours ou moins, une notification (une fois par pot et par semaine), même interrupteur et même règle de pause
-// que les rappels de compléments. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
+// que les rappels de compléments. Choix de l'usage (profiles.app_mode) :
+// « sport » = pas de rappels de repas / eau / protéines, « nutrition » = pas de rappel de séance. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -113,6 +114,15 @@ function settingsOf(p: any): Settings {
     else hours[k] = old[k] === false ? null : DEFAULT_HOURS[k];
   }
   return { mode: s.mode === "custom" ? "custom" : "smart", hours };
+}
+
+// Choix de l'usage (profiles.app_mode, schema_v67, chantier 46) : « sport » = pas de rappels de repas / eau / protéines,
+// « nutrition » = pas de rappel de séance. Pesée, bilan et compléments : pour tous.
+const NUTRITION_KEYS: Key[] = ["breakfast", "lunch", "dinner", "water", "protein"];
+function modeAllows(mode: string | null | undefined, k: Key): boolean {
+  if (mode === "sport") return !NUTRITION_KEYS.includes(k);
+  if (mode === "nutrition") return k !== "workout";
+  return true;
 }
 
 // Textes génériques : jamais de chiffre de santé dans une notification (voir registre RGPD)
@@ -263,7 +273,7 @@ async function runCron() {
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
 
   const { data: profileRowsAll } = await admin.from("profiles")
-    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods")
+    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods, app_mode")
     .in("id", [...byUser.keys()]);
   // Mode pause / vacances (schema_v55) : aucun rappel les jours de pause (dates de Paris, incluses),
   // sauf les rappels de compléments si la période a « supp: true » (option choisie par l'utilisateur)
@@ -281,6 +291,7 @@ async function runCron() {
     const st = settingsOf(p);
     const keys = (Object.keys(DEFAULT_HOURS) as Key[]).filter((k) => {
       if (st.hours[k] == null) return false;
+      if (!modeAllows(p.app_mode, k)) return false;     // choix de l'usage (schema_v67)
       if (k === "weekly" && weekday !== 0) return false; // bilan : le dimanche seulement
       if (st.mode === "custom") return st.hours[k] === hour;
       if (k === "weighin" && weekday !== 1) return false;

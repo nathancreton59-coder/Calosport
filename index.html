@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Accueil — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218s47b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261218s47b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218s47b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218t46b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261218t46b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218t46b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261218s47b"></script>
-<script src="i18n-en.js?v=20261218s47b"></script>
-<script src="names-en.js?v=20261218s47b"></script>
-<link rel="stylesheet" href="index.css?v=20261218s47b">
+<script src="i18n.js?v=20261218t46b"></script>
+<script src="i18n-en.js?v=20261218t46b"></script>
+<script src="app-mode.js?v=20261218t46b"></script>
+<script src="names-en.js?v=20261218t46b"></script>
+<link rel="stylesheet" href="index.css?v=20261218t46b">
 </head>
 <body>
 
@@ -113,11 +114,11 @@
   <div class="quick-sheet" role="dialog" aria-label="Ajouter rapidement">
     <div class="quick-title">Ajouter rapidement</div>
     <div class="quick-grid">
-      <a class="quick-item" href="calories.html"><span class="qi">🍽️</span>Un repas</a>
-      <button type="button" class="quick-item" onclick="quickWater(250)"><span class="qi">💧</span>+250 ml d'eau</button>
-      <button type="button" class="quick-item" onclick="quickWaterCustom()"><span class="qi">🥤</span>Eau : autre quantité</button>
+      <a class="quick-item only-nut" href="calories.html"><span class="qi">🍽️</span>Un repas</a>
+      <button type="button" class="quick-item only-nut" onclick="quickWater(250)"><span class="qi">💧</span>+250 ml d'eau</button>
+      <button type="button" class="quick-item only-nut" onclick="quickWaterCustom()"><span class="qi">🥤</span>Eau : autre quantité</button>
       <a class="quick-item" href="progress.html"><span class="qi">⚖️</span>Ma pesée</a>
-      <a class="quick-item" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
+      <a class="quick-item only-sport" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
       <button type="button" class="quick-item" onclick="quickSleep()"><span class="qi">😴</span>Ma nuit</button>
     </div>
     <button type="button" class="more-close" onclick="closeQuickAdd()">Fermer</button>
@@ -151,12 +152,12 @@
       </div>
     </div>
 
-    <div id="protein-gap"></div>
+    <div id="protein-gap" class="only-nut"></div>
 
     <div class="home-blocks" id="home-blocks">
       <section class="home-block wide" data-block="reminders"><div id="reminders"></div></section>
       <section class="home-block wide" data-block="week"><div id="week-recap"></div></section>
-      <section class="home-block wide" data-block="today">
+      <section class="home-block wide only-nut" data-block="today">
         <div class="today-card">
           <div class="today-main">
             <div class="ring-wrap">
@@ -180,7 +181,7 @@
               <div class="v" id="cal-value">—</div>
               <div class="stat-bar"><i id="cal-bar" style="width:0%"></i></div>
             </div>
-            <div class="mini sport">
+            <div class="mini sport only-sport">
               <div class="l">Activité</div>
               <div class="v" id="active-value">— min</div>
               <div class="stat-bar"><i id="active-bar" style="width:0%"></i></div>
@@ -202,7 +203,7 @@
           </div>
         </div>
       </section>
-      <section class="home-block" data-block="workout" id="block-workout">
+      <section class="home-block only-sport" data-block="workout" id="block-workout">
         <div class="section-title">Prochaine séance</div>
         <div class="workout-card" id="next-workout-card">
           <div class="workout-thumb">
@@ -223,7 +224,7 @@
           </div>
         </div>
       </section>
-      <section class="home-block" data-block="water" id="block-water">
+      <section class="home-block only-nut" data-block="water" id="block-water">
         <div class="section-title">Hydratation</div>
         <div class="water-card">
           <div class="water-top">
@@ -292,20 +293,20 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261218s47b"></script>
-<script src="config.js?v=20261218s47b"></script>
-<script src="pwa.js?v=20261218s47b"></script>
-<script src="auth-guard.js?v=20261218s47b"></script>
-<script src="day-goal.js?v=20261218s47b"></script>
-<script src="nutrition-calc.js?v=20261218s47b"></script>
-<script src="pause.js?v=20261218s47b"></script>
-<script src="goal-auto.js?v=20261218s47b"></script>
-<script src="streaks.js?v=20261218s47b"></script>
-<script src="weekly-bilan.js?v=20261218s47b"></script>
-<script src="year-recap.js?v=20261218s47b"></script>
-<script src="monthly-challenge.js?v=20261218s47b"></script>
-<script src="protein-gap.js?v=20261218s47b"></script>
-<script src="tuto.js?v=20261218s47b"></script>
+<script src="offline.js?v=20261218t46b"></script>
+<script src="config.js?v=20261218t46b"></script>
+<script src="pwa.js?v=20261218t46b"></script>
+<script src="auth-guard.js?v=20261218t46b"></script>
+<script src="day-goal.js?v=20261218t46b"></script>
+<script src="nutrition-calc.js?v=20261218t46b"></script>
+<script src="pause.js?v=20261218t46b"></script>
+<script src="goal-auto.js?v=20261218t46b"></script>
+<script src="streaks.js?v=20261218t46b"></script>
+<script src="weekly-bilan.js?v=20261218t46b"></script>
+<script src="year-recap.js?v=20261218t46b"></script>
+<script src="monthly-challenge.js?v=20261218t46b"></script>
+<script src="protein-gap.js?v=20261218t46b"></script>
+<script src="tuto.js?v=20261218t46b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -547,7 +548,10 @@
       const range = `${start.getDate()}${start.getMonth() !== lastDay.getMonth() ? " " + start.toLocaleDateString("fr-FR", { month: "short" }) : ""} – ${lastDay.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
 
       let verdict;
-      if (!goal) verdict = `${sessions} séance${plural(sessions)} terminée${plural(sessions)}.`;
+      if (!appModeHas("sport")) verdict = loggedDays.length
+        ? `Jours dans ta cible de calories : ${calDays} sur ${loggedDays.length}.`
+        : "Aucun repas enregistré pour l'instant.";
+      else if (!goal) verdict = `${sessions} séance${plural(sessions)} terminée${plural(sessions)}.`;
       else if (sessions >= goal) verdict = `Objectif de ${goal} séance${plural(goal)} atteint 🎉`;
       else if (weekRecapOffset === 0) verdict = `Encore ${goal - sessions} séance${plural(goal - sessions)} pour atteindre ton objectif de ${goal} cette semaine.`;
       else verdict = `Objectif manqué de ${goal - sessions} séance${plural(goal - sessions)} (${sessions} sur ${goal}).`;
@@ -565,8 +569,8 @@
       const weightTxt = weightDelta == null ? "—"
         : `${weightDelta > 0 ? "+" : weightDelta < 0 ? "−" : ""}${Math.abs(kgToDisplayWeight(weightDelta)).toFixed(1)} ${weightUnitLabel()}`;
 
-      const tile = (label, value, detail, cls) =>
-        `<div class="wr-tile"><div class="l">${label}</div><div class="v">${value}</div><div class="d ${cls || ""}">${detail}</div></div>`;
+      const tile = (label, value, detail, cls, only) =>
+        `<div class="wr-tile${only ? " " + only : ""}"><div class="l">${label}</div><div class="v">${value}</div><div class="d ${cls || ""}">${detail}</div></div>`;
 
       box.innerHTML = `<div class="week-recap">
         <div class="wr-head">
@@ -579,15 +583,15 @@
         </div>
         <div class="wr-verdict">${verdict}</div>
         <div class="wr-grid">
-          ${tile("Séances", goal ? `${sessions} / ${goal}` : sessions, dSessions.txt, dSessions.cls)}
-          ${tile("Temps d'entraînement", duration, sessions ? `${num(minutes / sessions)} min par séance` : "—")}
-          ${tile("Volume soulevé", `${num(kgToDisplayWeight(volume))} ${weightUnitLabel()}`, dVolume.txt, dVolume.cls)}
+          ${tile("Séances", goal ? `${sessions} / ${goal}` : sessions, dSessions.txt, dSessions.cls, "only-sport")}
+          ${tile("Temps d'entraînement", duration, sessions ? `${num(minutes / sessions)} min par séance` : "—", "", "only-sport")}
+          ${tile("Volume soulevé", `${num(kgToDisplayWeight(volume))} ${weightUnitLabel()}`, dVolume.txt, dVolume.cls, "only-sport")}
           ${tile("Calories par jour", loggedDays.length ? `${num(kcalToDisplayEnergy(avgCal))} ${energyUnitLabel()}` : "—",
-              loggedDays.length ? `moyenne sur ${loggedDays.length} jour${plural(loggedDays.length)}${calorieGoal ? ` · objectif ${num(kcalToDisplayEnergy(calorieGoal))}` : ""}` : "aucun repas enregistré")}
-          ${tile("Objectif calories", `${calDays} jour${plural(calDays)}`, "dans la cible")}
-          ${tile("Objectif d'eau", `${waterDays} jour${plural(waterDays)}`, "atteint")}
+              loggedDays.length ? `moyenne sur ${loggedDays.length} jour${plural(loggedDays.length)}${calorieGoal ? ` · objectif ${num(kcalToDisplayEnergy(calorieGoal))}` : ""}` : "aucun repas enregistré", "", "only-nut")}
+          ${tile("Objectif calories", `${calDays} jour${plural(calDays)}`, "dans la cible", "", "only-nut")}
+          ${tile("Objectif d'eau", `${waterDays} jour${plural(waterDays)}`, "atteint", "", "only-nut")}
           ${tile("Poids", weightTxt, wl.length >= 2 ? `sur ${wl.length} pesées` : wl.length === 1 ? "une seule pesée" : "aucune pesée")}
-          ${tile("Records battus", records, records ? "bravo 💪" : "—")}
+          ${tile("Records battus", records, records ? "bravo 💪" : "—", "", "only-sport")}
           ${tile("XP gagnés", `+${num(xp)}`, dXp.txt, dXp.cls)}
         </div>
       </div>`;
@@ -627,7 +631,7 @@
 
     try {
       // Séances
-      if (on("notif_workouts")){
+      if (on("notif_workouts") && appModeHas("sport")){
         const plannedToday = ctx.next && ctx.next.scheduled_at && new Date(ctx.next.scheduled_at) <= endOfToday();
         if (plannedToday){
           items.push({ code: "workout_today", icon: "🏋️", text: `Séance prévue aujourd'hui : ${escapeReminderText(ctx.next.name)}`, href: "sport.html", cta: "Y aller" });
@@ -656,7 +660,7 @@
       }
 
       // Repas
-      if (on("notif_meals")){
+      if (on("notif_meals") && appModeHas("nutrition")){
         if (ctx.consumed === 0 && hour >= 11){
           items.push({ code: "meals_none", icon: "🍽️", text: "Aucun repas enregistré aujourd'hui.", href: "calories.html", cta: "Ajouter" });
         } else if (hour >= 20 && ctx.calorieGoal && ctx.consumed < ctx.calorieGoal * 0.6){
@@ -665,7 +669,7 @@
       }
 
       // Hydratation : on compare à ce qui est attendu à cette heure de la journée
-      if (on("notif_water")){
+      if (on("notif_water") && appModeHas("nutrition")){
         const expected = hour >= 20 ? 0.8 : hour >= 15 ? 0.5 : hour >= 11 ? 0.25 : 0;
         if (expected){
           const { data: water } = await supabaseClient
@@ -772,7 +776,10 @@
     const sleepHours = sleepLog ? sleepLog.duration_min / 60 : 0;
     const sleepScore = sleepLog ? Math.max(0, Math.round(100 - Math.abs(1 - sleepHours / sleepGoalH) * 100)) : 0;
 
-    const global = Math.round((nutritionScore + sportScore + waterScore + regularityScore + sleepScore) / 5);
+    // Choix de l'usage (app-mode.js) : on ne compte que la partie utilisée
+    const useNut = appModeHas("nutrition"), useSport = appModeHas("sport");
+    const parts = [useNut && nutritionScore, useSport && sportScore, useNut && waterScore, regularityScore, sleepScore].filter(v => v !== false);
+    const global = Math.round(parts.reduce((a, b) => a + b, 0) / parts.length);
 
     // Rendu
     const color = global >= 80 ? themeColor("lime") : global >= 50 ? themeColor("flame") : themeColor("flame");
@@ -781,17 +788,17 @@
     document.getElementById("score-num").textContent = global;
 
     document.getElementById("score-breakdown").innerHTML = `
-      <div class="score-item">🍎 Nutrition <b>${nutritionScore}</b></div>
-      <div class="score-item">🏋️ Sport <b>${sportScore}</b></div>
-      <div class="score-item">💧 Hydratation <b>${waterScore}</b></div>
+      ${useNut ? `<div class="score-item">🍎 Nutrition <b>${nutritionScore}</b></div>` : ""}
+      ${useSport ? `<div class="score-item">🏋️ Sport <b>${sportScore}</b></div>` : ""}
+      ${useNut ? `<div class="score-item">💧 Hydratation <b>${waterScore}</b></div>` : ""}
       <div class="score-item">😴 Sommeil <b>${sleepScore}</b></div>
       <div class="score-item">🔥 Régularité <b>${regularityScore}</b></div>`;
 
     // Suggestion basée sur le point le plus faible
     const scores = [
-      { key: "nutrition", val: nutritionScore },
-      { key: "sport", val: sportScore },
-      { key: "water", val: waterScore },
+      { key: "nutrition", val: useNut ? nutritionScore : 999 },
+      { key: "sport", val: useSport ? sportScore : 999 },
+      { key: "water", val: useNut ? waterScore : 999 },
       { key: "sleep", val: sleepScore },
       { key: "regularity", val: regularityScore },
     ].sort((a, b) => a.val - b.val);

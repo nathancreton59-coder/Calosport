@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Tes besoins — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218s47b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261218s47b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218s47b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218t46b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261218t46b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218t46b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,21 +16,35 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261218s47b"></script>
-<script src="i18n-en.js?v=20261218s47b"></script>
-<link rel="stylesheet" href="onboarding.css?v=20261218s47b">
+<script src="i18n.js?v=20261218t46b"></script>
+<script src="i18n-en.js?v=20261218t46b"></script>
+<script src="app-mode.js?v=20261218t46b"></script>
+<link rel="stylesheet" href="onboarding.css?v=20261218t46b">
 </head>
 <body>
 
 <div class="wrap">
   <div class="head">
     <div class="eyebrow">Avant de commencer</div>
-    <h1>Calculons tes besoins réels</h1>
-    <p>Ces infos permettent de calculer précisément ton objectif calorique et tes macros, à la place d'une valeur générique.</p>
+    <h1 class="only-nut">Calculons tes besoins réels</h1>
+    <p class="only-nut">Ces infos permettent de calculer précisément ton objectif calorique et tes macros, à la place d'une valeur générique.</p>
+    <h1 class="only-sport-alone">Faisons connaissance</h1>
+    <p class="only-sport-alone">Ces infos servent à suivre tes progrès et à adapter tes séances.</p>
   </div>
 
   <div class="grid">
     <div>
+      <!-- Choix de l'usage (chantier 46, app-mode.js) -->
+      <div class="card">
+        <div class="card-title">Comment veux-tu utiliser Calosport ?</div>
+        <div class="usage-group" role="group" aria-label="Comment veux-tu utiliser Calosport ?">
+          <button type="button" class="pill usage-pill btn-reset" id="usage-nutrition" onclick="setUsage('nutrition')">🍽️ Compteur de calories</button>
+          <button type="button" class="pill usage-pill btn-reset" id="usage-sport" onclick="setUsage('sport')">🏋️ Carnet de sport</button>
+          <button type="button" class="pill usage-pill active btn-reset" id="usage-both" onclick="setUsage('both')">🌿 Les deux</button>
+        </div>
+        <div class="usage-hint">Tu pourras changer d'avis quand tu veux dans Réglages.</div>
+      </div>
+
       <div class="card">
         <div class="card-title">Profil</div>
         <div class="pill-group">
@@ -74,7 +88,7 @@
           <button type="button" class="pill btn-reset" id="pill-masse" onclick="setGoal('prise_masse')">Prise de masse</button>
         </div>
 
-        <div id="seche-field" style="display:none;">
+        <div id="seche-field" class="only-nut" style="display:none;">
           <div class="range-field">
             <label>Déficit calorique <b id="seche-val">550</b> kcal/jour</label>
             <input type="range" id="seche-range" min="550" max="700" step="10" value="550" oninput="this.dataset.touched = 1; onAdjustmentChange()">
@@ -82,7 +96,7 @@
           </div>
         </div>
 
-        <div id="masse-field" style="display:none;">
+        <div id="masse-field" class="only-nut" style="display:none;">
           <div class="field">
             <label>Intensité</label>
             <select id="masse-intensity" onchange="onIntensityChange()">
@@ -98,7 +112,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card only-nut">
         <div class="card-title">Répartition des macros</div>
         <div class="range-field">
           <label>Protéines <b id="protein-val">2.0</b> g/kg de poids</label>
@@ -112,7 +126,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card only-nut">
         <div class="card-title">Hydratation</div>
         <div class="field" style="margin-bottom:0;">
           <label>Objectif quotidien (L)</label>
@@ -123,6 +137,11 @@
     </div>
 
     <div class="preview-card">
+      <div class="only-sport-alone">
+        <div class="preview-title">Ton carnet de sport</div>
+        <p class="preview-sport-text">Tu verras tes séances, tes programmes et tes records. Le compteur de calories reste caché : tu pourras l'activer plus tard dans Réglages.</p>
+      </div>
+      <div class="only-nut">
       <div class="preview-title">Ton objectif calculé</div>
       <div class="preview-main">
         <div class="num" id="prev-calories">—</div>
@@ -144,22 +163,35 @@
         <div class="name">Hydratation</div>
         <div class="amt" id="prev-water">— L</div>
       </div>
+      </div>
 
-      <button class="submit-btn" id="submit-btn" onclick="saveOnboarding()">Enregistrer mes objectifs</button>
+      <button class="submit-btn" id="submit-btn" onclick="saveOnboarding()"><span class="only-nut">Enregistrer mes objectifs</span><span class="only-sport-alone">C'est parti</span></button>
       <div class="msg" id="msg"></div>
     </div>
   </div>
 </div>
 
-<script src="offline.js?v=20261218s47b"></script>
-<script src="config.js?v=20261218s47b"></script>
-<script src="pwa.js?v=20261218s47b"></script>
-<script src="nutrition-calc.js?v=20261218s47b"></script>
-<script src="auth-guard.js?v=20261218s47b"></script>
-<script src="merci.js?v=20261218s47b"></script>
+<script src="offline.js?v=20261218t46b"></script>
+<script src="config.js?v=20261218t46b"></script>
+<script src="pwa.js?v=20261218t46b"></script>
+<script src="nutrition-calc.js?v=20261218t46b"></script>
+<script src="auth-guard.js?v=20261218t46b"></script>
+<script src="merci.js?v=20261218t46b"></script>
 <script>
   let sex = "homme";
   let goal = "maintien";
+  let usage = appMode();   // « Les deux » par défaut (app-mode.js)
+
+  // Choix de l'usage : l'écran s'adapte tout de suite (classes html.mode-…)
+  function setUsage(m){
+    usage = appModeStore(m);
+    ["nutrition", "sport", "both"].forEach(k => {
+      const b = document.getElementById("usage-" + k);
+      b.classList.toggle("active", k === usage);
+      b.setAttribute("aria-pressed", String(k === usage));
+    });
+  }
+  setUsage(usage);
 
   function setSex(s){
     sex = s;
@@ -277,6 +309,7 @@
       protein_goal_g: plan.proteinG,
       carbs_goal_g: plan.carbsG,
       fat_goal_g: plan.fatG,
+      app_mode: usage,                       // choix de l'usage (schema_v67)
       onboarding_completed: true
     }).eq("id", currentUser.id);
 
@@ -290,6 +323,7 @@
 
   (async () => {
     await requireAuth({ skipOnboardingCheck: true });
+    setUsage(usage);   // requireAuth recopie la valeur du compte : on garde le choix fait sur cet écran
   })();
 </script>
 </body>

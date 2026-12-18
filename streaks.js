@@ -139,8 +139,9 @@ function streakStepMessage(won){
 
 // Pastilles de séries (accueil)
 function streakChipsHtml(s){
+  // only-nut / only-sport : pastille masquée selon le choix de l'usage (app-mode.js)
   const chip = (icon, n, unit, alive, hint) =>
-    `<span class="streak-chip ${n ? "" : "off"}" title="${hint}">${icon} <b>${n}</b> ${unit}${alive ? "" : " · à prolonger aujourd'hui"}</span>`;
+    `<span class="streak-chip ${n ? "" : "off"} ${icon === "🔥" ? "only-nut" : "only-sport"}" title="${hint}">${icon} <b>${n}</b> ${unit}${alive ? "" : " · à prolonger aujourd'hui"}</span>`;
   const d = s.mealCur, w = s.weekCur;
   if (s.paused) return chip("🔥", d, d > 1 ? "jours de repas notés" : "jour de repas noté", true, "Série protégée pendant la pause")
     + chip("🏋️", w, w > 1 ? "semaines avec séance" : "semaine avec séance", true, "Série protégée pendant la pause");

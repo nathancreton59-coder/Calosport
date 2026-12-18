@@ -5,21 +5,43 @@
 
 (function(){
   const KEY = "calosport-tuto";        // étape en cours (sessionStorage)
-  const INTRO = [
-    { icon: "🌿", title: "Bienvenue sur Calosport", text: "Ton carnet pour suivre ce que tu manges, tes séances de sport et tes progrès, au même endroit." },
-    { icon: "🍽️", title: "Nutrition", text: "Note tes repas en quelques secondes : recherche d'aliments, code-barres, repas favoris. Tes calories et macros se calculent toutes seules." },
-    { icon: "🏋️", title: "Sport", text: "Prépare tes séances ou pars d'un programme tout prêt, puis suis-les en direct : séries, repos, records." },
+  // Choix de l'usage (app-mode.js, chantier 46) : « only » = bulle ou écran seulement si cette partie est utilisée
+  const has = (part) => typeof appModeHas !== "function" || appModeHas(part);
+  const keep = (x) => !x.only || has(x.only);
+  // Écrans et bulles recalculés au démarrage (build) : le choix peut arriver du compte juste avant
+  let MODE = "both", INTRO = [], STEPS = [];
+  function build(){
+  MODE = typeof appMode === "function" ? appMode() : "both";
+  INTRO = [
+    { icon: "🌿", title: "Bienvenue sur Calosport", text: MODE === "sport"
+        ? "Ton carnet pour suivre tes séances de sport et tes progrès."
+        : MODE === "nutrition"
+        ? "Ton carnet pour suivre ce que tu manges et tes progrès."
+        : "Ton carnet pour suivre ce que tu manges, tes séances de sport et tes progrès, au même endroit." },
+    { only: "nutrition", icon: "🍽️", title: "Nutrition", text: "Note tes repas en quelques secondes : recherche d'aliments, code-barres, repas favoris. Tes calories et macros se calculent toutes seules." },
+    { only: "sport", icon: "🏋️", title: "Sport", text: "Prépare tes séances ou pars d'un programme tout prêt, puis suis-les en direct : séries, repos, records." },
     { icon: "📈", title: "Progrès et amis", text: "Poids, mensurations, photos, niveau… et tes amis pour se motiver ensemble. On fait le tour ?" },
-  ];
-  const STEPS = [
-    { page: "index.html",     sel: ".quick-fab",        title: "Le bouton « + »", text: "Ajoute un repas, de l'eau, ton poids ou une séance depuis n'importe où." },
-    { page: "index.html",     sel: ".today-card",       title: "Aujourd'hui", text: "Ton résumé du jour : calories restantes, séance prévue et petites habitudes." },
-    { page: "calories.html",  sel: ".suggest-btn",      title: "Que manger ?", text: "Pas d'idée ? L'appli te propose des repas qui rentrent dans ce qu'il te reste pour la journée." },
-    { page: "sport.html",     sel: ".goal-btn",         title: "Nouvelle séance", text: "Crée ta séance, puis lance-la en direct : l'appli compte tes séries et ton temps de repos." },
-    { page: "sport.html",     sel: ".programs-btn",     title: "Programmes", text: "Pas envie de tout préparer ? Prends une séance toute prête en un clic." },
-    { page: "objectifs.html", sel: ".page-head",        title: "Objectifs", text: "Ton poids, ton activité et ton objectif (sèche, maintien, prise de masse) : tes calories et macros sont recalculées ici." },
+  ].filter(keep);
+  STEPS = [
+    { page: "index.html",     sel: ".quick-fab",        title: "Le bouton « + »", text: MODE === "sport"
+        ? "Ajoute ton poids, ta nuit ou une séance depuis n'importe où."
+        : MODE === "nutrition"
+        ? "Ajoute un repas, de l'eau, ton poids ou ta nuit depuis n'importe où."
+        : "Ajoute un repas, de l'eau, ton poids ou une séance depuis n'importe où." },
+    { only: "nutrition", page: "index.html", sel: ".today-card", title: "Aujourd'hui", text: MODE === "nutrition"
+        ? "Ton résumé du jour : calories restantes et petites habitudes."
+        : "Ton résumé du jour : calories restantes, séance prévue et petites habitudes." },
+    { only: "sport", page: "index.html", sel: "#next-workout-card", title: "Prochaine séance", text: "Ta prochaine séance prévue, à lancer en un appui.", alone: true },
+    { only: "nutrition", page: "calories.html",  sel: ".suggest-btn",      title: "Que manger ?", text: "Pas d'idée ? L'appli te propose des repas qui rentrent dans ce qu'il te reste pour la journée." },
+    { only: "sport", page: "sport.html",     sel: ".goal-btn",         title: "Nouvelle séance", text: "Crée ta séance, puis lance-la en direct : l'appli compte tes séries et ton temps de repos." },
+    { only: "sport", page: "sport.html",     sel: ".programs-btn",     title: "Programmes", text: "Pas envie de tout préparer ? Prends une séance toute prête en un clic." },
+    { page: "objectifs.html", sel: ".page-head",        title: "Objectifs", text: MODE === "sport"
+        ? "Ton poids, ton objectif de séances par semaine et ton sommeil : tout se règle ici."
+        : "Ton poids, ton activité et ton objectif (sèche, maintien, prise de masse) : tes calories et macros sont recalculées ici." },
     { page: "social.html",    sel: "#social-tab-amis",  title: "Amis", text: "Ajoute tes amis pour voir leurs séances, réagir et vous comparer au classement de la semaine." },
-  ];
+  ].filter(keep).filter(x => !x.alone || MODE === "sport");   // « Prochaine séance » : seulement pour le carnet de sport seul (en « Les deux », la carte Aujourd'hui suffit)
+  }
+  build();
 
   const here = () => (location.pathname.split("/").pop() || "index.html");
   const getStep = () => { try { const v = sessionStorage.getItem(KEY); return v === null ? null : v; } catch(e){ return null; } };
@@ -179,6 +201,7 @@
   window.restartTuto = function(){ setStep("intro"); location.href = "index.html"; };
 
   async function start(){  // renvoie true si le tuto s'affiche sur cette page
+    build();
     const step = getStep();
     if (step === "intro"){ if (here() === "index.html"){ showIntro(0); return true; } return false; }
     if (step === "end"){ showEnd(); return true; }
@@ -194,8 +217,9 @@
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) return false;
       try { if (localStorage.getItem("calosport-tuto-done-" + session.user.id)) return false; } catch(e){}
-      const { data, error } = await supabaseClient.from("profiles").select("onboarding_completed, tutorial_done_at").eq("id", session.user.id).single();
+      const { data, error } = await supabaseClient.from("profiles").select("onboarding_completed, tutorial_done_at, app_mode").eq("id", session.user.id).single();
       if (error || !data || !data.onboarding_completed || data.tutorial_done_at) return false;
+      if (typeof appModeFromProfile === "function"){ appModeFromProfile(session.user.id, data.app_mode); build(); }
       showIntro(0);
       return true;
     } catch(e){ return false; }

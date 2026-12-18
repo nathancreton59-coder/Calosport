@@ -94,6 +94,13 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > Donnée de **préférence** (pas une donnée de santé), base légale : exécution du service ; conservée avec le profil et
 > effacée avec le compte ; sur l'appareil, un repère `calosport-lang-synced` évite de la renvoyer à chaque page.
 >
+> Choix de l'usage (chantier 46, 18 déc. 2026, `schema_v67`) : « Compteur de calories », « Carnet de sport » ou « Les deux »
+> (`profiles.app_mode` : `nutrition` / `sport` / `both`, `both` par défaut et pour les comptes existants), demandé à l'onboarding
+> et modifiable dans Réglages → « 🧭 Mon usage » ; copie sur l'appareil `calosport-app-mode`. Donnée de **préférence** (pas une
+> donnée de santé), base légale : exécution du service ; sert à n'afficher que la partie utilisée et à ne pas envoyer de
+> rappels de repas / eau / protéines (carnet de sport seul) ou de séance (compteur de calories seul). Aucune donnée supprimée
+> quand on change d'usage ; conservée avec le profil et effacée avec le compte.
+>
 > Rappels de compléments (15 déc. 2026, sans migration) : à chaque horaire de prise d'un complément actif
 > (`user_supplements.times`), si la prise n'est pas cochée (`supplement_logs`), une notification reprend le **nom et la dose
 > saisis par l'utilisateur** (ex. « Créatine (5 g) : c'est l'heure. »). Aucune nouvelle donnée collectée ; désactivable

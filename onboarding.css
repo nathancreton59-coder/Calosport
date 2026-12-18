@@ -128,3 +128,12 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- choix de l'usage (chantier 46) ---------- */
+.usage-group{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.usage-group .usage-pill{ flex:1 1 150px; }
+.only-sport-alone{ display:none; }
+html.mode-sport .only-sport-alone{ display:block; }
+html.mode-sport .submit-btn .only-sport-alone{ display:inline; }
+.preview-sport-text{ font-size:14px; line-height:1.5; color:var(--text-muted); margin:6px 0 18px; }
+.usage-hint{ font-size:12px; color:var(--text-muted); }
