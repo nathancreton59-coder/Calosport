@@ -278,6 +278,15 @@ textes légaux → accord de Nathan.
   `body_measurements`, courbe dans Progression ; présentée comme une estimation (pas de calcul sous 18 ans).
 - **44. Rappel photo du mois** — rappel mensuel (Réglages → Notifications, texte générique) pour la photo de progression.
 
+## Chantiers demandés par Nathan le 18 déc. 2026 au soir (45 et 46)
+
+- **45. Merci à l'inscription** — remercier la personne quand elle crée son compte : écran « Merci d'avoir rejoint Calosport » (fin de
+  l'onboarding, avant le tuto, une seule fois par compte, FR / EN), et une phrase de remerciement dans le modèle de mail
+  `docs/emails/confirmation-inscription.html` (Nathan le colle lui-même dans Supabase / Brevo). `schema_v66` réservée (normalement inutile).
+- **46. Choix de l'usage : compteur de calories, carnet de sport ou les deux** — question à l'onboarding (défaut « Les deux ») et réglage
+  modifiable dans Réglages ; selon le choix, les menus, l'accueil, le tuto et les rappels ne montrent que la partie utilisée (rien n'est
+  supprimé, les pages restent accessibles) ; comptes existants = « Les deux ». `schema_v67` réservée (`profiles.app_mode`).
+
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
 - **Parrainage** : dépend de Calosport+ (paiement pas encore en place).
