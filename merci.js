@@ -63,8 +63,8 @@
         <p>Ça nous fait vraiment plaisir de t'avoir avec nous.</p>
         <p>Tes objectifs sont prêts. On t'accompagne repas après repas, séance après séance, à ton rythme.</p>
         <ul class="merci-list">
-          <li>🍽️ Note tes repas en quelques secondes</li>
-          <li>🏋️ Suis tes séances et tes progrès</li>
+          <li class="only-nut">🍽️ Note tes repas en quelques secondes</li>
+          <li class="only-sport">🏋️ Suis tes séances et tes progrès</li>
           <li>🎯 Avance vers ton objectif, sans pression</li>
         </ul>
         <button type="button" class="merci-go" id="merci-go">C'est parti !</button>

@@ -189,6 +189,8 @@ const shown = (page, sel) => page.evaluate(s => { const e = document.querySelect
     ok(!await shown(page, "#protein-range"), `${tag} sport seul : macros masquées`);
     await page.fill("#weight", "75"); await page.fill("#height", "178"); await page.fill("#age", "30");
     await page.click("#submit-btn");
+    // Écran « Merci d'avoir rejoint Calosport » (chantier 45, merci.js) avant l'accueil
+    if (await page.waitForSelector("#merci-go", { timeout: 4000 }).catch(() => null)) await page.click("#merci-go");
     await page.waitForURL(/index\.html/, { timeout: 10000 }).catch(() => {});
     ok(prof.app_mode === "sport" && prof.onboarding_completed === true && prof.calorie_goal > 0, `${tag} onboarding : usage enregistré (${prof.app_mode}), objectifs calculés quand même`);
     ok(/index\.html/.test(page.url()), `${tag} onboarding : retour à l'accueil`);
