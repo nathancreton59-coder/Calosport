@@ -1676,4 +1676,10 @@ i18nAdd({
   "Je participe": "I'm in", "Défi du mois · pour tout le monde": "Challenge of the month · for everyone", "Défi du mois": "Challenge of the month",
   "Ta progression reste privée : personne ne la voit. Seul le nombre de participants est affiché.": "Your progress stays private: nobody sees it. Only the number of participants is shown.",
   "Participer": "Join",
+  // Calendrier de régularité (chantier 39)
+  "Calendrier de régularité": "Consistency calendar", "{n} jours actifs": "{n} active days", "— jours actifs": "— active days",
+  "sur les 12 derniers mois": "over the last 12 months", "Pause": "Pause", "3 habitudes": "3 habits",
+  "Chaque case est un jour : séance terminée, repas notés, pesée. Plus c'est foncé, plus tu as tenu d'habitudes.": "Each square is a day: workout done, meals logged, weigh-in. The darker it is, the more habits you kept.",
+  "Touche un jour pour voir le détail.": "Tap a day to see the details.", "des jours": "of days", "jours parfaits": "perfect days",
+  "meilleure série": "best streak", "série en cours": "current streak", "Repas notés": "Meals logged",
 });

@@ -260,6 +260,11 @@ textes légaux → accord de Nathan.
   textes légaux inchangés (couverts par « exercices »), registre RGPD complété. Test `node tests/simulation/machine-check.js`.
 - **38. Objectifs de force** — objectif « X kg à tel exercice d'ici telle date », barre de progression sur le 1RM estimé, date prévue.
 - **39. Calendrier de régularité** — grille de l'année (type GitHub) colorée selon l'activité du jour (séance, repas notés, pesée), dans Progression.
+  **EN LIGNE le 18 déc. (pas de migration)** : `consistency-calendar.js` (chargé par `progress.html`, carte `#reg-card` sous la grille
+  des séances) ; 53 semaines glissantes (lundi en haut), case = nombre d'habitudes du jour (séance terminée, au moins un repas noté,
+  pesée : 0 à 3, 4 teintes), jours de pause (`pause.js`) hachurés, aujourd'hui encadré ; toucher un jour → détail ✓ / — ; chiffres :
+  jours actifs, % des jours, jours parfaits (3/3), meilleure série et série en cours (pause = ne casse pas la série). Lecture seule de
+  `workouts` / `meals` / `weight_logs` par pages de 1 000 lignes ; rien d'enregistré, textes légaux inchangés. Test `node tests/simulation/reg-check.js`.
 - **40. Score protéines des aliments** — protéines pour 100 kcal affichées sur chaque aliment (recherche, bibliothèque, scan), avec 1 à 3 étoiles.
 - **41. Stock de compléments** — taille du pot et dose dans Compléments ; stock qui baisse à chaque prise cochée ; alerte 7 jours avant la fin.
 - **42. Partager une recette perso avec un ami** — même principe que le chantier 29 (envoyer, l'ami copie dans ses recettes) ; textes légaux.

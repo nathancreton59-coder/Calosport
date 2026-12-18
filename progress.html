@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Progression — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218g33c">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261218g33c">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218g33c">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218t39">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261218t39">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218t39">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261218g33c"></script>
-<script src="i18n-en.js?v=20261218g33c"></script>
-<script src="names-en.js?v=20261218g33c"></script>
-<link rel="stylesheet" href="progress.css?v=20261218g33c">
+<script src="i18n.js?v=20261218t39"></script>
+<script src="i18n-en.js?v=20261218t39"></script>
+<script src="names-en.js?v=20261218t39"></script>
+<link rel="stylesheet" href="progress.css?v=20261218t39">
 </head>
 <body>
 
@@ -208,6 +208,41 @@
         </div>
         <span>Plus</span>
       </div>
+    </div>
+
+    <div class="card" id="reg-card">
+      <div class="card-top">
+        <div>
+          <div class="card-title">Calendrier de régularité</div>
+          <div class="heatmap-count" id="reg-count">— jours actifs</div>
+          <div class="card-delta" id="reg-sub">sur les 12 derniers mois</div>
+        </div>
+      </div>
+      <div class="card-sub">Chaque case est un jour : séance terminée, repas notés, pesée. Plus c'est foncé, plus tu as tenu d'habitudes.</div>
+      <div class="heatmap-scroll" id="reg-scroll" aria-hidden="true">
+        <div class="heatmap-inner">
+          <div class="heatmap-months" id="reg-months"></div>
+          <div class="heatmap-body">
+            <div class="heatmap-daylabels notranslate" id="reg-daylabels">
+              <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+            </div>
+            <div id="reg-weeks" style="display:flex; gap:3px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="heatmap-legend">
+        <span class="reg-leg"><span class="heatmap-cell reg-pause"></span>Pause</span>
+        <span style="margin-left:auto;">0</span>
+        <div class="cells">
+          <div class="heatmap-cell reg-l0"></div>
+          <div class="heatmap-cell reg-l1"></div>
+          <div class="heatmap-cell reg-l2"></div>
+          <div class="heatmap-cell reg-l3"></div>
+        </div>
+        <span>3 habitudes</span>
+      </div>
+      <div class="reg-detail" id="reg-detail">Touche un jour pour voir le détail.</div>
+      <div class="reg-stats" id="reg-stats"></div>
     </div>
 
     <div class="card">
@@ -405,16 +440,17 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261218g33c"></script>
-<script src="config.js?v=20261218g33c"></script>
-<script src="pwa.js?v=20261218g33c"></script>
-<script src="auth-guard.js?v=20261218g33c"></script>
-<script src="nutrition-calc.js?v=20261218g33c"></script>
-<script src="pause.js?v=20261218g33c"></script>
-<script src="goal-auto.js?v=20261218g33c"></script>
-<script src="weight-forecast.js?v=20261218g33c"></script>
-<script src="streaks.js?v=20261218g33c"></script>
-<script src="readiness.js?v=20261218g33c"></script>
+<script src="offline.js?v=20261218t39"></script>
+<script src="config.js?v=20261218t39"></script>
+<script src="pwa.js?v=20261218t39"></script>
+<script src="auth-guard.js?v=20261218t39"></script>
+<script src="nutrition-calc.js?v=20261218t39"></script>
+<script src="pause.js?v=20261218t39"></script>
+<script src="goal-auto.js?v=20261218t39"></script>
+<script src="weight-forecast.js?v=20261218t39"></script>
+<script src="streaks.js?v=20261218t39"></script>
+<script src="readiness.js?v=20261218t39"></script>
+<script src="consistency-calendar.js?v=20261218t39"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1582,6 +1618,7 @@
     await loadWorkoutStatsData();
     renderBestWeek();
     renderHeatmap();
+    loadRegularityCalendar();
     renderTrends();
     await renderLevel();
     await renderQuests();

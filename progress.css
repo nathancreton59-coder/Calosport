@@ -400,3 +400,27 @@ body{ display:flex; min-height:100vh; }
 .rd-bar{ flex:1; height:6px; border-radius:3px; background: var(--surface-2); overflow:hidden; }
 .rd-bar i{ display:block; height:100%; background: var(--lime); }
 .rd-bar.inv i{ background: var(--flame); }
+
+/* ---------- calendrier de régularité (chantier 39) ---------- */
+.reg-cell{ cursor:pointer; }
+.heatmap-cell.reg-l0{ background: var(--line); }
+.heatmap-cell.reg-l1{ background: color-mix(in srgb, var(--volt) 35%, var(--surface-2)); }
+.heatmap-cell.reg-l2{ background: color-mix(in srgb, var(--volt) 68%, var(--surface-2)); }
+.heatmap-cell.reg-l3{ background: var(--volt); }
+.heatmap-cell.reg-pause{ background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 4px); outline:1px solid var(--line); outline-offset:-1px; }
+.heatmap-cell.reg-future{ background: transparent; cursor:default; }
+.heatmap-cell.reg-today{ box-shadow: 0 0 0 1.5px var(--text-muted); }
+.heatmap-cell.reg-sel{ box-shadow: 0 0 0 2px var(--text); }
+.reg-leg{ display:inline-flex; align-items:center; gap:5px; }
+.reg-detail{ margin-top:12px; font-size:12.5px; color: var(--text-muted); min-height:20px; }
+.reg-detail.on{ color: var(--text); }
+.reg-items{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:4px; }
+.reg-item{ color: var(--text-muted); }
+.reg-item.ok{ color: var(--volt); font-weight:600; }
+.reg-stats{ display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-top:14px; }
+.reg-stat{ background: var(--surface-2); border-radius:12px; padding:8px 6px; text-align:center; }
+.reg-stat b{ display:block; font-family:'Fraunces'; font-size:17px; }
+.reg-stat span{ font-size:11px; color: var(--text-muted); }
+@media (max-width: 420px){
+  .reg-stats{ grid-template-columns: repeat(2, 1fr); }
+}
