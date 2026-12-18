@@ -41,3 +41,15 @@ Refuser / Accepter / Arrêter, les séries allégées en séance, la progression
 `node tests/simulation/voice-check.js` (serveur local sur le port 8765) : coach vocal (chantier 27), voix remplacée par un enregistreur : réglage coupé par défaut, exemple, annonce des séries, « 10 secondes », « C'est reparti », français et anglais.
 
 `node tests/simulation/year-check.js` (serveur local sur le port 8765) : récap « Ton année » (chantier 32) : période 20 déc. → 15 janv., chiffres calculés (séances, kilos hors échauffement, records, aliment, série, mois), défilement des écrans, français / anglais, 3 largeurs d'écran, image sans poids corporel, compte vide.
+
+## Nouveautés ensemble (chantiers 12 à 27)
+
+`node tests/simulation/nouveautes-check.js` (serveur local sur le port 8765) : un même compte enchaîne protéines manquantes,
+repas habituels, plats préparés, ajout rapide, fast-food, calories selon le jour, prévision de poids, allergies (Réglages + Recettes),
+chrono d'intervalles, échauffement, coach vocal, séance à deux, bilan PDF ; français / anglais × téléphone / ordinateur ;
+à chaque page : erreurs JS, colonnes inexistantes, « NaN / undefined », débordement, phrases françaises restées en anglais.
+`LANG_ONLY=fr` ou `en` pour une seule langue.
+
+`node tests/simulation/nouveautes-offline-check.js` : les mêmes nouveautés hors ligne (téléphone, FR puis EN, vrai `offline.js`) :
+plat préparé, repas habituel, ajout rapide, idée de protéines, échauffement + série, coach vocal, chrono ; au retour du réseau,
+tout est envoyé une seule fois.

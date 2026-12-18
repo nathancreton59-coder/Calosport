@@ -106,7 +106,8 @@ async function proteinGapRenderInner(el, opts){
 }
 
 async function proteinGapIdeas(userId, gap){
-  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  // à partir de minuit (pas de l'heure exacte) : même requête toute la journée, donc gardée en copie pour le hors ligne
+  const since = new Date(startOfToday().getTime() - 30 * 24 * 3600 * 1000).toISOString();
   const { data: history } = await supabaseClient.from("meals").select("food_library_id")
     .eq("user_id", userId).not("food_library_id", "is", null).gte("logged_at", since).limit(1000);
   const freq = {};

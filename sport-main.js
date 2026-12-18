@@ -63,6 +63,9 @@ async function renderTodayWorkout(user){
 
   currentWorkout = todays;
   currentWorkoutExercises = exercises || [];
+  // Historique des exercices du jour lu dès maintenant (en arrière-plan) : il est ainsi gardé en copie
+  // pour la séance à la salle sans réseau (poids proposés, bouton d'échauffement, records).
+  if (navigator.onLine !== false) currentWorkoutExercises.forEach(e => { if (e && e.name) loadExerciseHistory(e.name); });
   currentWorkoutBlocks = {};
   if (currentWorkoutExercises.some(e => e.block_id)){
     const { data: blocks } = await supabaseClient
