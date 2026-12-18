@@ -116,6 +116,9 @@ for (let i = 10; i >= 4; i--) db.meals.push({ id: require("crypto").randomUUID()
     ok(await btn.count() === 1, `[${lang}] bouton « Mettre en pause »`);
     const h = await btn.evaluate(b => b.getBoundingClientRect().height);
     ok(h >= 32, `[${lang}] taille du bouton (${h})`);
+    ok(await page.locator("#pause-supp").count() === 1 && !(await page.locator("#pause-supp").isChecked()), `[${lang}] case « garder les compléments » décochée par défaut`);
+    const suppLbl = await page.locator("label[for=pause-supp]").innerText();
+    ok(lang === "fr" ? /Garder les rappels de compléments/.test(suppLbl) : /Keep supplement reminders/.test(suppLbl), `[${lang}] libellé de la case : ${suppLbl}`);
     await btn.click(); await page.waitForTimeout(800);
     const pp = db.profiles[0].pause_periods;
     ok(pp.length === 1 && pp[0].start === key(new Date()) && pp[0].end === key(iso(-6)), `[${lang}] pause enregistrée en base ${JSON.stringify(pp)}`);
@@ -124,6 +127,26 @@ for (let i = 10; i >= 4; i--) db.meals.push({ id: require("crypto").randomUUID()
     const ov = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     ok(!ov, `[${lang}] pas de débordement horizontal (Réglages)`);
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/pause-settings-${lang}.png`, fullPage: false });
+    ok(!("supp" in db.profiles[0].pause_periods[0]), `[${lang}] sans la case : pas d'option compléments enregistrée`);
+    // Option cochée pendant la pause : enregistrée tout de suite dans la période
+    await page.locator("#pause-supp + .slider").click(); await page.waitForTimeout(800);
+    ok(db.profiles[0].pause_periods.length === 1 && db.profiles[0].pause_periods[0].supp === true, `[${lang}] option cochée enregistrée ${JSON.stringify(db.profiles[0].pause_periods)}`);
+    // Changer la date de fin garde l'option
+    await page.locator("#pause-end").fill(key(iso(-4))); await page.locator("#pause-box button", { hasText: "OK" }).click(); await page.waitForTimeout(800);
+    ok(db.profiles[0].pause_periods.at(-1).supp === true && db.profiles[0].pause_periods.at(-1).end === key(iso(-4)), `[${lang}] nouvelle date de fin, option gardée ${JSON.stringify(db.profiles[0].pause_periods)}`);
+    await page.locator("#pause-supp + .slider").click(); await page.waitForTimeout(800);
+    ok(!db.profiles[0].pause_periods.some(p => p.supp), `[${lang}] option décochée enregistrée`);
+    // Pause prévue (pas encore commencée) : case modifiable aussi
+    db.profiles[0].pause_periods = [{ start: key(iso(-10)), end: key(iso(-15)) }];
+    await page.reload(); await page.waitForTimeout(2500);
+    await page.locator("#pause-supp + .slider").click(); await page.waitForTimeout(800);
+    ok(db.profiles[0].pause_periods[0].supp === true, `[${lang}] pause prévue : option enregistrée`);
+    // Nouvelle pause avec la case cochée dès le départ
+    db.profiles[0].pause_periods = [];
+    await page.reload(); await page.waitForTimeout(2500);
+    await page.locator("#pause-supp + .slider").click();
+    await page.locator("#pause-box button").click(); await page.waitForTimeout(800);
+    ok(db.profiles[0].pause_periods.length === 1 && db.profiles[0].pause_periods[0].supp === true, `[${lang}] nouvelle pause avec compléments gardés`);
 
     // Pause démarrée aujourd'hui : on simule une pause commencée il y a 3 jours pour vérifier la protection de la série
     db.profiles[0].pause_periods = [{ start: key(iso(3)), end: key(iso(-6)) }];
@@ -134,6 +157,16 @@ for (let i = 10; i >= 4; i--) db.meals.push({ id: require("crypto").randomUUID()
     ok(lang === "fr" ? /Mode pause jusqu'au/.test(banner) : /Paused until/.test(banner), `[${lang}] bandeau de l'accueil : ${banner.split("\n")[0]}`);
     ok(await page.locator("#reminders").evaluate(e => e.innerText.trim() === ""), `[${lang}] pas de rappels sur l'accueil`);
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/pause-home-${lang}.png` });
+
+    // Bandeau quand les rappels de compléments sont gardés
+    db.profiles[0].pause_periods = [{ start: key(iso(3)), end: key(iso(-6)), supp: true }];
+    await page.reload(); await page.waitForTimeout(3000);
+    const banner2 = await page.locator(".pause-banner").innerText().catch(() => "");
+    ok(lang === "fr" ? /sauf compléments/.test(banner2) : /except supplements/.test(banner2), `[${lang}] bandeau « sauf compléments » : ${banner2.split("\n")[0]}`);
+    // Page Compléments utilisable pendant la pause
+    await page.goto(BASE + "calories.html?tab=supplements"); await page.waitForTimeout(3000);
+    ok(await page.locator("#tab-panel-supplements").isVisible(), `[${lang}] page Compléments affichée pendant la pause`);
+    db.profiles[0].pause_periods = [{ start: key(iso(3)), end: key(iso(-6)) }];
 
     // Objectifs : ajustement suspendu
     await page.goto(BASE + "objectifs.html"); await page.waitForTimeout(3000);

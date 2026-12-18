@@ -12,7 +12,8 @@
 // les données de santé. Chaque rappel part au plus une fois par jour ; 3 par jour au maximum
 // en mode intelligent. Compléments (notif_settings.hours.supplements, null = coupé) : un rappel par
 // horaire de prise (user_supplements.times), au passage horaire le plus proche, seulement si la prise
-// n'est pas cochée (supplement_logs), hors limite de 3 par jour. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
+// n'est pas cochée (supplement_logs), hors limite de 3 par jour. Pendant une pause (profiles.pause_periods) : rien,
+// sauf les compléments si la période a supp: true. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -215,10 +216,14 @@ async function runCron() {
   const { data: profileRowsAll } = await admin.from("profiles")
     .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods")
     .in("id", [...byUser.keys()]);
-  // Mode pause / vacances (schema_v55) : aucun rappel (compléments compris) les jours de pause (dates de Paris, incluses)
-  const inPause = (p: any) => Array.isArray(p.pause_periods) &&
-    p.pause_periods.some((x: any) => x && typeof x.start === "string" && typeof x.end === "string" && x.start <= today && today <= x.end);
-  const profileRows = (profileRowsAll || []).filter((p) => !inPause(p));
+  // Mode pause / vacances (schema_v55) : aucun rappel les jours de pause (dates de Paris, incluses),
+  // sauf les rappels de compléments si la période a « supp: true » (option choisie par l'utilisateur)
+  // deno-lint-ignore no-explicit-any
+  const pauseOf = (p: any) => Array.isArray(p.pause_periods)
+    ? p.pause_periods.find((x: any) => x && typeof x.start === "string" && typeof x.end === "string" && x.start <= today && today <= x.end)
+    : undefined;
+  const profileRows = (profileRowsAll || []).filter((p) => !pauseOf(p));
+  const suppRows = (profileRowsAll || []).filter((p) => { const x = pauseOf(p); return !x || x.supp === true; });
 
   // Qui a un rappel possible à cette heure-ci ?
   const due = new Map<string, Key[]>();
@@ -234,7 +239,7 @@ async function runCron() {
     });
     if (keys.length) due.set(p.id, keys);
   }
-  const suppSent = await runSupplements(profileRows || [], byUser, today, hour);
+  const suppSent = await runSupplements(suppRows, byUser, today, hour);
   if (!due.size) return { hour, sent: suppSent };
   const userIds = [...due.keys()];
   // deno-lint-ignore no-explicit-any

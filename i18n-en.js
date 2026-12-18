@@ -1596,7 +1596,10 @@ i18nAdd({
   "Forme basse : charges allégées de 10 % aujourd'hui.": "Low readiness: loads lightened by 10% today.",
   // Mode pause / vacances (chantier 36, pause.js)
   "Mode pause / vacances": "Pause / holiday mode",
-  "Pendant la pause : aucun rappel (compléments compris), tes séries de jours et de semaines ne sont pas cassées, et ton objectif calorique n'est pas ajusté automatiquement. Tu peux continuer à noter ce que tu veux. 60 jours au maximum.": "During the pause: no reminders (supplements included), your day and week streaks are not broken, and your calorie goal is not adjusted automatically. You can still log whatever you want. 60 days maximum.",
+  "Pendant la pause : aucun rappel (sauf les compléments si tu le choisis), tes séries de jours et de semaines ne sont pas cassées, et ton objectif calorique n'est pas ajusté automatiquement. Tu peux continuer à noter ce que tu veux. 60 jours au maximum.": "During the pause: no reminders (except supplements if you choose), your day and week streaks are not broken, and your calorie goal is not adjusted automatically. You can still log whatever you want. 60 days maximum.",
+  "Garder les rappels de compléments pendant la pause": "Keep supplement reminders during the pause",
+  "Pratique si tu continues ta créatine ou tes vitamines en vacances.": "Handy if you keep taking your creatine or vitamins on holiday.",
+  "Mode pause jusqu'au {x} : rappels coupés (sauf compléments), séries protégées.": "Paused until {x}: reminders off (except supplements), streaks protected.",
   "En pause jusqu'au {x}": "Paused until {x}",
   "Depuis le {x}.": "Since {x}.",
   "Reprendre maintenant": "Resume now",

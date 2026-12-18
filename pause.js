@@ -1,5 +1,6 @@
 // Mode pause / vacances (chantier 36). Chargé par l'accueil, Progression, Objectifs et Réglages.
-// Périodes dans profiles.pause_periods = [{ start, end }] (AAAA-MM-JJ, incluses, heure locale ≈ Paris),
+// Périodes dans profiles.pause_periods = [{ start, end, supp? }] (AAAA-MM-JJ, incluses, heure locale ≈ Paris),
+// supp: true = « Garder les rappels de compléments pendant la pause » (décoché par défaut),
 // copie localStorage « calosport-pause-<id> » (lecture rapide / hors ligne).
 // Pendant une pause : rappels coupés (send-reminders), séries protégées (streaks.js),
 // ajustement automatique de l'objectif suspendu (goal-auto.js).
@@ -61,7 +62,7 @@ async function pauseSave(list){
 
 // Nouvelle pause. Renvoie un message d'erreur, ou "" si enregistrée.
 // Remplace une pause en cours ou prévue (une seule à la fois) ; jamais dans le passé.
-async function pauseStart(start, end){
+async function pauseStart(start, end, keepSupp){
   const today = localISODate();
   if (!start || !end) return "Choisis la date de début et la date de fin.";
   if (start < today) return "La pause ne peut pas commencer avant aujourd'hui.";
@@ -71,8 +72,8 @@ async function pauseStart(start, end){
   const kept = pausePeriods.filter(p => p.end < today).map(p => ({ ...p }));
   const cur = pauseCurrent();
   // une pause en cours garde ses jours déjà passés
-  if (cur && cur.start < today){ const y = new Date(); y.setDate(y.getDate() - 1); kept.push({ start: cur.start, end: localISODate(y) }); }
-  kept.push({ start, end });
+  if (cur && cur.start < today){ const y = new Date(); y.setDate(y.getDate() - 1); kept.push({ ...cur, end: localISODate(y) }); }
+  kept.push(keepSupp ? { start, end, supp: true } : { start, end });
   return await pauseSave(kept) ? "" : "La pause n'a pas pu être enregistrée. Réessaie plus tard.";
 }
 
@@ -81,7 +82,20 @@ async function pauseStop(){
   const today = localISODate();
   const list = pausePeriods.filter(p => p.end < today).map(p => ({ ...p }));
   const cur = pauseCurrent();
-  if (cur && cur.start < today){ const y = new Date(); y.setDate(y.getDate() - 1); list.push({ start: cur.start, end: localISODate(y) }); }
+  if (cur && cur.start < today){ const y = new Date(); y.setDate(y.getDate() - 1); list.push({ ...cur, end: localISODate(y) }); }
+  return pauseSave(list);
+}
+
+// Change l'option « garder les rappels de compléments » de la pause en cours ou prévue
+async function pauseSetSupp(keep){
+  const target = pauseCurrent() || pauseUpcoming();
+  if (!target) return false;
+  const list = pausePeriods.map(p => {
+    if (p !== target) return { ...p };
+    const q = { start: p.start, end: p.end };
+    if (keep) q.supp = true;
+    return q;
+  });
   return pauseSave(list);
 }
 
@@ -89,8 +103,11 @@ async function pauseStop(){
 function pauseBannerHtml(){
   const cur = pauseCurrent();
   if (!cur) return "";
+  const txt = cur.supp
+    ? `⏸️ Mode pause jusqu'au ${escHtml(pauseDateText(cur.end))} : rappels coupés (sauf compléments), séries protégées.`
+    : `⏸️ Mode pause jusqu'au ${escHtml(pauseDateText(cur.end))} : rappels coupés, séries protégées.`;
   return `<div class="pause-banner" role="status">
-    <span>⏸️ Mode pause jusqu'au ${escHtml(pauseDateText(cur.end))} : rappels coupés, séries protégées.</span>
+    <span>${txt}</span>
     <button type="button" class="pause-resume" onclick="pauseResumeFromHome()">Reprendre</button>
   </div>`;
 }

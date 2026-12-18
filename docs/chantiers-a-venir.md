@@ -237,6 +237,10 @@ textes légaux → accord de Nathan.
   (compléments compris) ; séries : jour / semaine (≥ 4 jours en pause) sans activité sautés sans casser la série (`streakRun(…, isPaused)`) ;
   accueil : bandeau « Mode pause jusqu'au … » + bouton Reprendre, rappels de l'accueil masqués ; `goal-auto.js` : statut `paused`
   (pas d'analyse ni de recalcul à la pesée pendant la pause, jours de pause ignorés ensuite). Test `node tests/simulation/pause-check.js`.
+  **Option ajoutée le 18 déc. (demande de Nathan)** : case « 💊 Garder les rappels de compléments pendant la pause » (décochée par défaut :
+  une pause reste « aucun rappel » sauf choix contraire), enregistrée dans la période elle-même (`supp: true`, pas de migration) ;
+  modifiable pendant une pause en cours ou prévue (`pauseSetSupp`), gardée en changeant la date de fin ; `send-reminders` (version 8)
+  continue `runSupplements` pour ces profils, les autres rappels restent coupés ; bandeau « rappels coupés (sauf compléments) ».
 - **37. Réglages des machines** — note de réglage par exercice (« siège cran 4 »), affichée dans la séance en cours à chaque fois.
   **EN LIGNE le 18 déc. (`schema_v57` exécutée)** : `machine-notes.js` (chargé par `sport.html` après `pain.js`) ; séance en cours : sous le
   nom de l'exercice, encadré « 🔧 Réglage … ✏️ » ou bouton « 🔧 Noter le réglage de la machine » (fenêtre `appPrompt`, 80 caractères max,
