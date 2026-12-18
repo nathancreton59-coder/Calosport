@@ -220,6 +220,13 @@ textes légaux → accord de Nathan.
   charges proposées (progression, échauffement, décharge, générateur) arrondies au plus proche possible.
 - **34. Défis du mois communs à tous** — un défi par mois pour tous les utilisateurs (ex. 20 séances, 1 000 pompes), progression personnelle,
   badge à la fin ; aucune donnée d'un autre utilisateur visible (au plus un nombre de participants).
+  **EN LIGNE le 18 déc. (`schema_v56` exécutée, pas de nouvelle table, pas de texte légal touché)** : `monthly-challenge.js` (Social → Défis :
+  carte en haut de l'onglet ; accueil : ligne courte `#mc-home` sous « Bonjour », proposée les 10 premiers jours du mois si pas inscrit).
+  12 défis fixes (`MONTHLY_CHALLENGES`, un par mois : séances, pompes, squats, jours avec repas, litres d'eau, minutes de cardio).
+  Progression calculée sur l'appareil à partir des propres données (séances terminées, séries validées hors échauffement, repas, eau).
+  « Je participe » = `award_xp('monthly_join', 'AAAA-MM', 0)` ; badge = `award_xp('monthly_done', 'AAAA-MM', 150)` dès l'objectif atteint
+  (mois précédent vérifié au chargement) ; « Tes badges du mois ». Serveur : seulement `get_monthly_challenge_count(p_month)` (nombre de
+  participants, affiché à partir de 5, sinon « Sois parmi les premiers »). Test `node tests/simulation/monthly-check.js`.
 - **35. Liste de courses partagée** — partager la liste de courses (`meal_plans.shopping`) avec un ami accepté ; chacun coche. RLS / RPC ;
   textes légaux → accord de Nathan.
 - **36. Mode pause / vacances** — dates de pause : rappels coupés, séries de jours (`streaks.js`) protégées, ajustement d'objectif suspendu.
