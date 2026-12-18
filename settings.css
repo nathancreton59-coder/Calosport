@@ -286,3 +286,10 @@ label.settings-row{ cursor:pointer; }
 .gym-actions{ display:flex; gap:8px; flex-wrap:wrap; }
 .gym-actions .theme-pill{ min-height:44px; padding:0 16px; }
 .gym-state{ margin-top:0; }
+
+/* sonnerie de fin de repos : menu + bouton « ▶ Écouter » (chantier 47) */
+.rest-sound-ctrl{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.rest-sound-ctrl .theme-pill:disabled{ opacity:0.4; cursor:default; }
+@media (max-width: 420px){
+  .rest-sound-ctrl{ flex-direction:column; align-items:stretch; }
+}

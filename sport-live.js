@@ -562,48 +562,7 @@ function setRpe(setIdx, value){
 // téléphone ralentit la page en arrière-plan. À la fin : son (choisi dans Réglages → Séance, clé
 // calosport-rest-sound) + vibration ; écran éteint ou appli en arrière-plan : notification envoyée par le
 // service worker (sw.js). L'autorisation est demandée toute seule au premier repos (une fois par appareil).
-const REST_SOUNDS = [["bip", "🔔 Bip"], ["cloche", "🛎️ Cloche"], ["muet", "🔕 Muet"]];
-let restAudioCtx = null;
-
-function restSoundPref(){
-  const v = localStorage.getItem("calosport-rest-sound");
-  return REST_SOUNDS.some(x => x[0] === v) ? v : "bip";
-}
-
-// Les navigateurs (iPhone surtout) n'autorisent le son qu'après un geste : on prépare le son au clic « valider »
-function unlockRestAudio(){
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!restAudioCtx) restAudioCtx = new AC();
-    if (restAudioCtx.state === "suspended") restAudioCtx.resume();
-  } catch (e) {}
-}
-
-function restTone(freq, start, dur, vol){
-  const ctx = restAudioCtx;
-  const osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.type = "sine"; osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
-  gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(ctx.currentTime + start); osc.stop(ctx.currentTime + start + dur + 0.05);
-}
-
-// final = fin du repos ; sinon petit « tic » des 3 dernières secondes
-function restBeep(kind, final){
-  if (kind === "muet" || !restAudioCtx) return;
-  try {
-    if (kind === "cloche"){
-      if (final){ restTone(660, 0, 1.2, 0.35); restTone(990, 0, 1.2, 0.15); }
-      else restTone(660, 0, 0.15, 0.12);
-    } else {
-      if (final){ restTone(880, 0, 0.18, 0.3); restTone(880, 0.25, 0.18, 0.3); restTone(1175, 0.5, 0.35, 0.3); }
-      else restTone(880, 0, 0.08, 0.15);
-    }
-  } catch (e) {}
-}
+// Liste des sons, restSoundPref, unlockRestAudio, restBeep : rest-sounds.js (chantier 47).
 
 function restVibrate(pattern){
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}

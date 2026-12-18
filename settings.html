@@ -6,9 +6,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218q38b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261218q38b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218q38b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218s47b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261218s47b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218s47b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261218q38b"></script>
-<script src="i18n-en.js?v=20261218q38b"></script>
-<script src="names-en.js?v=20261218q38b"></script>
-<link rel="stylesheet" href="settings.css?v=20261218q38b">
+<script src="i18n.js?v=20261218s47b"></script>
+<script src="i18n-en.js?v=20261218s47b"></script>
+<script src="names-en.js?v=20261218s47b"></script>
+<link rel="stylesheet" href="settings.css?v=20261218s47b">
 </head>
 <body>
 
@@ -236,11 +236,10 @@
             <div class="settings-row-label">Son de fin de repos</div>
             <div class="settings-row-sub">Joué à la fin du minuteur de repos, avec une vibration.</div>
           </div>
-          <select id="rest-sound-select" onchange="setRestSound(this.value)" aria-label="Son de fin de repos">
-            <option value="bip">🔔 Bip</option>
-            <option value="cloche">🛎️ Cloche</option>
-            <option value="muet">🔕 Muet</option>
-          </select>
+          <div class="rest-sound-ctrl">
+            <select id="rest-sound-select" onchange="setRestSound(this.value)" aria-label="Son de fin de repos"></select>
+            <button type="button" class="theme-pill" id="rest-sound-play" onclick="restSoundPreview(document.getElementById('rest-sound-select').value)" aria-label="Écouter la sonnerie">▶ Écouter</button>
+          </div>
         </div>
         <div class="settings-row">
           <div class="settings-row-body">
@@ -577,17 +576,18 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261218q38b"></script>
-<script src="config.js?v=20261218q38b"></script>
-<script src="pwa.js?v=20261218q38b"></script>
-<script src="legal-texts.js?v=20261218q38b"></script>
-<script src="legal-texts-en.js?v=20261218q38b"></script>
-<script src="auth-guard.js?v=20261218q38b"></script>
-<script src="tuto.js?v=20261218q38b"></script>
-<script src="import-data.js?v=20261218q38b"></script>
-<script src="voice-coach.js?v=20261218q38b"></script>
-<script src="gym-gear.js?v=20261218q38b"></script>
-<script src="pause.js?v=20261218q38b"></script>
+<script src="offline.js?v=20261218s47b"></script>
+<script src="config.js?v=20261218s47b"></script>
+<script src="pwa.js?v=20261218s47b"></script>
+<script src="legal-texts.js?v=20261218s47b"></script>
+<script src="legal-texts-en.js?v=20261218s47b"></script>
+<script src="auth-guard.js?v=20261218s47b"></script>
+<script src="tuto.js?v=20261218s47b"></script>
+<script src="import-data.js?v=20261218s47b"></script>
+<script src="rest-sounds.js?v=20261218s47b"></script>
+<script src="voice-coach.js?v=20261218s47b"></script>
+<script src="gym-gear.js?v=20261218s47b"></script>
+<script src="pause.js?v=20261218s47b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -862,8 +862,11 @@
 
   // ---------- son de fin de repos (lu par sport-live.js, clé calosport-rest-sound) ----------
   (function(){
-    const v = localStorage.getItem("calosport-rest-sound");
-    document.getElementById("rest-sound-select").value = ["bip", "cloche", "muet"].includes(v) ? v : "bip";
+    // Menu rempli depuis la liste unique REST_SOUNDS (rest-sounds.js)
+    const sel = document.getElementById("rest-sound-select");
+    sel.innerHTML = REST_SOUNDS.map(([k, label]) => `<option value="${k}">${label}</option>`).join("");
+    sel.value = restSoundPref();
+    document.getElementById("rest-sound-play").disabled = sel.value === "muet";
   })();
   // Ma salle (gym-gear.js)
   if (typeof renderGymSettings === "function") renderGymSettings();
@@ -899,29 +902,10 @@
     document.getElementById("voice-demo-row").style.display = on ? "" : "none";
     if (on) voiceDemo();
   }
-  let restPreviewCtx = null;
   function setRestSound(v){
     localStorage.setItem("calosport-rest-sound", v);
-    if (v === "muet") return;
-    // Aperçu : mêmes notes que le minuteur (sport-live.js, restBeep)
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!restPreviewCtx) restPreviewCtx = new AC();
-      const ctx = restPreviewCtx;
-      if (ctx.state === "suspended") ctx.resume();
-      const tone = (freq, start, dur, vol) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "sine"; osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
-        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(ctx.currentTime + start); osc.stop(ctx.currentTime + start + dur + 0.05);
-      };
-      if (v === "cloche"){ tone(660, 0, 1.2, 0.35); tone(990, 0, 1.2, 0.15); }
-      else { tone(880, 0, 0.18, 0.3); tone(880, 0.25, 0.18, 0.3); tone(1175, 0.5, 0.35, 0.3); }
-    } catch (e) {}
+    document.getElementById("rest-sound-play").disabled = v === "muet";
+    restSoundPreview(v); // aperçu : mêmes sons que le minuteur (rest-sounds.js)
   }
 
   // ---------- unites ----------

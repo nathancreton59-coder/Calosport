@@ -1,6 +1,6 @@
 // Calosport — chrono d'intervalles HIIT / EMOM / Tabata (page Sport, chantier 16).
 // Plein écran : préparation 10 s, puis effort / repos sur plusieurs tours. Bips avec le son choisi dans
-// Réglages → Séance (calosport-rest-sound, fonctions restBeep / unlockRestAudio de sport-live.js),
+// Réglages → Séance (calosport-rest-sound, fonctions restBeep / unlockRestAudio de rest-sounds.js),
 // vibration, écran gardé allumé (Wake Lock) et notification de fin si l'écran est éteint (comme le repos).
 // Le décompte s'appuie sur des heures de fin (pas sur un compteur), pour rester juste en arrière-plan.
 // Ouvert depuis Sport (bouton « ⏱ Chrono d'intervalles ») ou depuis la séance en cours : pour un exercice de
