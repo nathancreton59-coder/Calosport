@@ -98,7 +98,7 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR", timezoneId: "Europe/Paris" });
     await ctx.route(SB + "/**", api);
     await ctx.route(/^https?:\/\/(?!localhost)/, r => r.request().url().startsWith(SB) ? r.fallback() : r.abort());
-    await ctx.addInitScript(([k, s, lang]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-voice-coach", "1");
+    await ctx.addInitScript(([k, s, lang]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-voice-coach", "1"); localStorage.setItem("calosport-readiness-skip-22222222-2222-4222-8222-222222222222", "1");
       window.__spoken = []; try { speechSynthesis.speak = u => window.__spoken.push(u.text); } catch(e){} }, ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), lang]);
     const page = await ctx.newPage();
     page.on("pageerror", e => errors.push(page.url().split("/").pop() + " : " + e.message));

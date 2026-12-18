@@ -44,7 +44,7 @@ function buildDb(p){
 }
 
 // phrases françaises qui ne doivent plus apparaître en anglais (une par nouveauté)
-const FR_LEFT = ["Il te manque", "Repas habituels", "Mes plats préparés", "Manger une portion", "Ajout rapide (juste", "Calories selon le jour",
+const FR_LEFT = ["Ton année", "Forme du jour", "Reçu de tes amis", "Mode pause", "Réglage machine", "Il te manque", "Repas habituels", "Mes plats préparés", "Manger une portion", "Ajout rapide (juste", "Calories selon le jour",
   "Jour de séance", "Jour de repos", "Allergies et régimes", "Prévision de poids", "Télécharger en PDF", "Ajouter l'échauffement",
   "Chrono d'intervalles", "Créer mon programme", "Séance à deux", "Je l'ai mangé", "Pas aujourd'hui", "Contient :", "semaine de décharge"];
 
@@ -79,7 +79,7 @@ const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb
       const db = buildDb(p);
       await ctx.addInitScript(({ s, lang }) => {
         if (!localStorage.getItem("simdb")) localStorage.setItem("simdb", s);
-        localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-voice-coach", "1");
+        localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-voice-coach", "1"); localStorage.setItem("calosport-readiness-skip-w-new", "1");
         window.__spoken = []; window.__printed = 0;
         try { window.speechSynthesis.speak = u => window.__spoken.push(u.text); window.speechSynthesis.cancel = () => {}; } catch(e){}
         window.print = () => { window.__printed++; };
@@ -216,6 +216,14 @@ const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb
       await page.evaluate(() => document.body.classList.remove("pdf-printing"));
       await scan(page, `${T} bilan mensuel`, lang);
 
+      // ---- Chantiers du 18 déc. (26, 28, 29, 32, 36, 37) : pages qui les affichent ----
+      await go(page, "index.html?annee=1"); await page.waitForTimeout(800);
+      await scan(page, `${T} ton année`, lang);
+      await go(page, "social.html"); await scan(page, `${T} social (envois)`, lang);
+      await go(page, "settings.html"); await scan(page, `${T} réglages (pause)`, lang);
+      await page.evaluate(() => { localStorage.removeItem("calosport-readiness-skip-w-new"); });
+      await go(page, "sport.html?start=1"); await page.waitForTimeout(800);
+      await scan(page, `${T} forme du jour`, lang);
       check(!errs.length, `${T} erreurs JS : ${[...new Set(errs)].join(" | ")}`);
       await ctx.close();
     }
