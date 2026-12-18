@@ -212,9 +212,13 @@ async function runCron() {
   const byUser = new Map<string, Sub[]>();
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
 
-  const { data: profileRows } = await admin.from("profiles")
-    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang")
+  const { data: profileRowsAll } = await admin.from("profiles")
+    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods")
     .in("id", [...byUser.keys()]);
+  // Mode pause / vacances (schema_v55) : aucun rappel (compléments compris) les jours de pause (dates de Paris, incluses)
+  const inPause = (p: any) => Array.isArray(p.pause_periods) &&
+    p.pause_periods.some((x: any) => x && typeof x.start === "string" && typeof x.end === "string" && x.start <= today && today <= x.end);
+  const profileRows = (profileRowsAll || []).filter((p) => !inPause(p));
 
   // Qui a un rappel possible à cette heure-ci ?
   const due = new Map<string, Key[]>();

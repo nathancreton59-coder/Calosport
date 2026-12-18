@@ -35,13 +35,20 @@ async function streakFetchDates(table, col, userId, extra){
 
 // Série en cours et meilleure série pour un ensemble de clés (jours ou semaines).
 // La période en cours compte si elle est faite ; sinon la série court encore depuis la précédente.
-function streakRun(keys, currentKey, prevKey){
+// Mode pause (pause.js) : une période en pause sans activité ne casse pas la série et ne compte pas
+// (isPaused(clé) → true) ; une période en pause avec activité compte normalement.
+function streakRun(keys, currentKey, prevKey, isPaused){
+  const prevActive = k => {
+    let p = prevKey(k), guard = 0;
+    while (isPaused && !keys.has(p) && isPaused(p) && guard++ < 400) p = prevKey(p);
+    return p;
+  };
   let cur = 0, start = null;
-  let k = keys.has(currentKey) ? currentKey : prevKey(currentKey);
-  while (keys.has(k)){ cur++; start = k; k = prevKey(k); }
+  let k = keys.has(currentKey) ? currentKey : prevActive(currentKey);
+  while (keys.has(k)){ cur++; start = k; k = prevActive(k); }
   let best = 0, run = 0, last = null;
   [...keys].sort().forEach(x => {
-    run = (last && prevKey(x) === last) ? run + 1 : 1;
+    run = (last && prevActive(x) === last) ? run + 1 : 1;
     if (run > best) best = run;
     last = x;
   });
@@ -55,11 +62,14 @@ async function computeStreaks(userId){
     streakFetchDates("meals", "logged_at", userId),
     streakFetchDates("workouts", "scheduled_at", userId, q => q.eq("completed", true)),
   ]);
+  const hasPause = typeof loadPausePeriods === "function";
+  if (hasPause) await loadPausePeriods(userId);
   const days = new Set(mealDates.map(d => localISODate(new Date(d))));
   const weeks = new Set(workoutDates.map(d => streakWeekKey(d)));
-  const meal = streakRun(days, localISODate(), streakPrevDay);
-  const week = streakRun(weeks, streakWeekKey(new Date()), streakPrevWeek);
+  const meal = streakRun(days, localISODate(), streakPrevDay, hasPause ? pauseIsDay : null);
+  const week = streakRun(weeks, streakWeekKey(new Date()), streakPrevWeek, hasPause ? pauseIsWeek : null);
   return {
+    paused: hasPause && !!pauseCurrent(),
     mealCur: meal.cur, mealBest: meal.best, mealStart: meal.start, mealToday: days.has(localISODate()),
     weekCur: week.cur, weekBest: week.best, weekStart: week.start, weekThis: weeks.has(streakWeekKey(new Date())),
   };
@@ -132,6 +142,8 @@ function streakChipsHtml(s){
   const chip = (icon, n, unit, alive, hint) =>
     `<span class="streak-chip ${n ? "" : "off"}" title="${hint}">${icon} <b>${n}</b> ${unit}${alive ? "" : " · à prolonger aujourd'hui"}</span>`;
   const d = s.mealCur, w = s.weekCur;
+  if (s.paused) return chip("🔥", d, d > 1 ? "jours de repas notés" : "jour de repas noté", true, "Série protégée pendant la pause")
+    + chip("🏋️", w, w > 1 ? "semaines avec séance" : "semaine avec séance", true, "Série protégée pendant la pause");
   return chip("🔥", d, d > 1 ? "jours de repas notés" : "jour de repas noté", s.mealToday || !d,
               `Meilleure série : ${s.mealBest} jour${s.mealBest > 1 ? "s" : ""}`)
        + chip("🏋️", w, w > 1 ? "semaines avec séance" : "semaine avec séance", s.weekThis || !w,

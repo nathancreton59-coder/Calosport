@@ -29,6 +29,14 @@ async function recalcGoalsAfterWeighIn(weightKg){
   if (!profile) return null;
   const update = { weight_kg: weightKg };
   let result = null;
+  // Mode pause (pause.js) : la pesée est notée, l'objectif ne bouge pas
+  if (typeof loadPausePeriods === "function"){
+    await loadPausePeriods(currentUser.id, profile);
+    if (pauseCurrent()){
+      await supabaseClient.from("profiles").update(update).eq("id", currentUser.id);
+      return null;
+    }
+  }
   const oldPlan = profilePlanForWeight(profile, profile.weight_kg);
   const newPlan = profilePlanForWeight(profile, weightKg);
   if (profile.calorie_goal && oldPlan && newPlan){
@@ -65,6 +73,15 @@ async function analyzeAdaptiveGoal(profile){
   if (!profile || !profile.calorie_goal) return { status: "no-goal" };
   const currentGoal = profile.calorie_goal;
 
+  // Mode pause (pause.js) : pas d'ajustement pendant une pause ; les jours de pause sont ignorés ensuite
+  const hasPause = typeof loadPausePeriods === "function";
+  if (hasPause){
+    await loadPausePeriods(currentUser.id, profile);
+    const cur = pauseCurrent();
+    if (cur) return { status: "paused", currentGoal, pauseEnd: cur.end };
+  }
+  const notPaused = r => !hasPause || !pauseIsDay(goalDayKey(new Date(r.logged_at)));
+
   const last = lastAdaptiveDate(profile);
   if (last){
     const since = (Date.now() - last.getTime()) / 86400000;
@@ -84,14 +101,14 @@ async function analyzeAdaptiveGoal(profile){
   // Journées de repas complètes (hors aujourd'hui, pas encore terminée)
   const todayKey = goalDayKey(new Date());
   const byDay = {};
-  (meals || []).forEach(m => {
+  (meals || []).filter(notPaused).forEach(m => {
     const key = goalDayKey(new Date(m.logged_at));
     if (key !== todayKey) byDay[key] = (byDay[key] || 0) + (m.calories || 0);
   });
   const fullDays = Object.values(byDay).filter(v => v >= currentGoal * 0.5);
 
   const now = Date.now();
-  const pts = (weights || [])
+  const pts = (weights || []).filter(notPaused)
     .map(w => ({ t: (new Date(w.logged_at).getTime() - now) / 86400000, w: parseFloat(w.weight_kg) }))
     .filter(x => !isNaN(x.w));
   const span = pts.length ? pts[pts.length - 1].t - pts[0].t : 0;

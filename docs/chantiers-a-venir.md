@@ -223,6 +223,13 @@ textes légaux → accord de Nathan.
 - **35. Liste de courses partagée** — partager la liste de courses (`meal_plans.shopping`) avec un ami accepté ; chacun coche. RLS / RPC ;
   textes légaux → accord de Nathan.
 - **36. Mode pause / vacances** — dates de pause : rappels coupés, séries de jours (`streaks.js`) protégées, ajustement d'objectif suspendu.
+  **EN LIGNE le 18 déc. (`schema_v55` exécutée, `send-reminders` redéployée)** : `pause.js` (chargé par accueil, Progression, Objectifs,
+  Réglages) ; Réglages → « ⏸️ Mode pause / vacances » (`settings.html#pause`, du / au, 60 jours max, pas dans le passé, une pause en cours
+  ou prévue à la fois : Reprendre maintenant / Changer la date de fin / Annuler) ; périodes dans `profiles.pause_periods` (jsonb, ≤ 20,
+  pauses passées gardées pour protéger les séries) + copie `calosport-pause-<id>` ; `send-reminders` n'envoie rien les jours de pause
+  (compléments compris) ; séries : jour / semaine (≥ 4 jours en pause) sans activité sautés sans casser la série (`streakRun(…, isPaused)`) ;
+  accueil : bandeau « Mode pause jusqu'au … » + bouton Reprendre, rappels de l'accueil masqués ; `goal-auto.js` : statut `paused`
+  (pas d'analyse ni de recalcul à la pesée pendant la pause, jours de pause ignorés ensuite). Test `node tests/simulation/pause-check.js`.
 - **37. Réglages des machines** — note de réglage par exercice (« siège cran 4 »), affichée dans la séance en cours à chaque fois.
 - **38. Objectifs de force** — objectif « X kg à tel exercice d'ici telle date », barre de progression sur le 1RM estimé, date prévue.
 - **39. Calendrier de régularité** — grille de l'année (type GitHub) colorée selon l'activité du jour (séance, repas notés, pesée), dans Progression.

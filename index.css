@@ -391,6 +391,17 @@ body{ display:flex; min-height:100vh; }
 .streak-chip b{ font-weight:700; color: var(--gold); }
 .streak-chip.off{ opacity:.75; }
 
+/* ---------- Mode pause (pause.js) ---------- */
+.pause-banner{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; padding:8px 12px; border-radius:14px;
+  background: rgba(255,255,255,0.12); color: var(--on-hero); font-size:13px;
+}
+.pause-banner span{ flex:1 1 200px; }
+.pause-resume{
+  min-height:44px; padding:0 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.4);
+  background:transparent; color: var(--on-hero); font: inherit; font-weight:600; cursor:pointer;
+}
+
 /* ---------- « Ta semaine en 30 secondes » (weekly-bilan.js) ---------- */
 .bilan-overlay{
   position:fixed; inset:0; background: var(--overlay); z-index:70;
