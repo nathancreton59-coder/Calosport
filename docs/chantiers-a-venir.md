@@ -259,6 +259,16 @@ textes légaux → accord de Nathan.
   copie `localStorage` `calosport-machine-notes-<id>`, `QUEUE_TABLES` (hors ligne), export JSON. Donnée d'entraînement, pas de santé :
   textes légaux inchangés (couverts par « exercices »), registre RGPD complété. Test `node tests/simulation/machine-check.js`.
 - **38. Objectifs de force** — objectif « X kg à tel exercice d'ici telle date », barre de progression sur le 1RM estimé, date prévue.
+  **EN LIGNE le 18 déc. (`schema_v59` exécutée)** : `strength-goals.js` (chargé par `sport.html` après `machine-notes.js`, appelé par
+  `loadSport`) ; page Sport : carte « 🎯 Objectifs de force » sous « Mes records » (`#strength-goals-card`), 5 objectifs en cours max,
+  « + Ajouter un objectif » (fenêtre `#strength-goal-overlay` : exercice parmi ceux déjà faits avec charges et sans objectif en cours,
+  1RM visé proposé à +10 %, date par défaut dans 8 semaines, entre demain et 2 ans ; aide « Il faudrait +X % par semaine » réaliste /
+  ambitieux au-delà de 1,5 %) ; barre de progression du 1RM estimé de départ (`start_e1rm`) au 1RM visé, 1RM estimé actuel = meilleur
+  de toutes les séances (Brzycki, hors échauffement) ; date prévue = droite de régression sur le meilleur 1RM estimé de chaque séance des
+  10 dernières semaines (≥ 3 séances sur ≥ 14 jours), messages dans les temps / en retard de N semaines / ne monte plus / plus de 2 ans ;
+  objectif atteint → `achieved_at` + message de félicitations une fois ; ✏️ (charge et date) et 🗑. Table `strength_goals` (RLS
+  propriétaire, cascade), copie `localStorage` `calosport-strength-goals-<id>`, `QUEUE_TABLES` (hors ligne), export JSON. Donnée
+  d'entraînement : textes légaux inchangés, registre RGPD complété. Test `node tests/simulation/strength-check.js`.
 - **39. Calendrier de régularité** — grille de l'année (type GitHub) colorée selon l'activité du jour (séance, repas notés, pesée), dans Progression.
   **EN LIGNE le 18 déc. (pas de migration)** : `consistency-calendar.js` (chargé par `progress.html`, carte `#reg-card` sous la grille
   des séances) ; 53 semaines glissantes (lundi en haut), case = nombre d'habitudes du jour (séance terminée, au moins un repas noté,

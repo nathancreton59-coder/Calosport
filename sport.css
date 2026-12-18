@@ -1174,3 +1174,34 @@ body{ display:flex; min-height:100vh; }
 @media (pointer: coarse){
   .mn-edit, .machine-note-add{ min-height:44px; min-width:44px; }
 }
+
+/* ---------- objectifs de force (strength-goals.js) ---------- */
+.sg-card{
+  background: var(--surface); border:1px solid var(--line); border-radius:16px;
+  padding:14px 16px; margin-bottom:16px; color: var(--text);
+}
+.sg-title{ font-weight:700; font-size:14px; margin-bottom:8px; }
+.sg-empty{ font-size:12.5px; line-height:1.5; color: var(--text-muted); margin:0 0 10px; }
+.sg-item{ padding:10px 0; border-top:1px solid var(--line); }
+.sg-item:first-of-type{ border-top:none; padding-top:2px; }
+.sg-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sg-name{ font-weight:700; font-size:13.5px; min-width:0; overflow-wrap:anywhere; }
+.sg-acts{ display:flex; gap:2px; flex-shrink:0; }
+.sg-icon{ background:none; border:none; cursor:pointer; font-size:15px; min-width:36px; min-height:36px; padding:4px 6px; border-radius:8px; color: var(--text); }
+.sg-line{ font-size:12.5px; color: var(--text-muted); margin:2px 0 8px; }
+.sg-bar{ height:10px; border-radius:999px; background: var(--line); overflow:hidden; }
+.sg-bar span{ display:block; height:100%; border-radius:999px; background: var(--volt); transition: width .4s; }
+.sg-item.done .sg-bar span{ background: var(--lime); }
+.sg-nums{ display:flex; justify-content:space-between; gap:8px; font-size:12px; color: var(--text-muted); margin-top:5px; }
+.sg-msg{ font-size:12.5px; line-height:1.45; margin-top:6px; color: var(--text-muted); }
+.sg-msg.ok{ color: var(--lime); }
+.sg-msg.late{ color: var(--flame); }
+.sg-add{
+  margin-top:10px; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--volt);
+  background: transparent; color: var(--text); font-family:'Work Sans'; font-weight:700; font-size:13px; cursor:pointer;
+}
+.sg-hint{ font-size:12.5px; line-height:1.5; color: var(--text-muted); margin:4px 0 0; }
+.sg-form-msg{ font-size:12.5px; color: var(--flame); margin:6px 0 0; min-height:1em; }
+@media (pointer: coarse){
+  .sg-icon{ min-width:44px; min-height:44px; }
+}

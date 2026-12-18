@@ -320,6 +320,7 @@ async function loadSport(){
   await renderTodayWorkout(user);
   if (typeof painLoad === "function") await painLoad(user); // douleurs en cours (pain.js)
   if (typeof machineNotesLoad === "function") await machineNotesLoad(user); // réglages des machines (machine-notes.js)
+  if (typeof strengthGoalsLoad === "function") strengthGoalsLoad(user); // objectifs de force (strength-goals.js)
   renderRecovery(user);
   renderDeloadCard(user);
 }
