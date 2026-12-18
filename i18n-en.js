@@ -1800,4 +1800,13 @@ i18nAdd({
   "Regarde le chemin parcouru, bravo !": "Look how far you've come, well done!",
   "Pas encore de souvenir": "No memory yet",
   "Continue à noter tes séances et tes repas : dans quelques mois, on te montrera le chemin parcouru.": "Keep logging your workouts and meals: in a few months, we'll show you how far you've come.",
+  // Partager une recette perso avec un ami (chantier 42)
+  "Ton ami reçoit une copie de la recette : nom, parts, temps, ingrédients avec leurs quantités et leurs valeurs nutritionnelles, et étapes. Rien d'autre : ni tes repas, ni ton poids, ni tes objectifs.": "Your friend receives a copy of the recipe: name, servings, time, ingredients with their quantities and nutritional values, and steps. Nothing else: not your meals, your weight or your goals.",
+  "{n} ingrédients": "{n} ingredients", "{n} parts": "{n} servings", "{n} g de protéines par part": "{n} g of protein per serving",
+  "Ajoute d'abord des amis dans Social pour leur envoyer tes recettes.": "Add friends in Social first to send them your recipes.",
+  "Recettes reçues de tes amis": "Recipes from your friends", "Voir la recette": "See the recipe",
+  "Copier dans mes recettes": "Copy to my recipes", "Recette ajoutée à tes recettes ✓": "Recipe added to your recipes ✓",
+  "Voir mes recettes": "See my recipes",
+  "Supprimer cette recette reçue ? (si tu l'as copiée, ta copie reste dans tes recettes)": "Delete this received recipe? (if you copied it, your copy stays in your recipes)",
+  "Aucun ingrédient à envoyer": "No ingredient to send", "Recette trop grande": "Recipe too large", "Aucun ami valide": "No valid friend",
 });

@@ -165,6 +165,11 @@
     get_shared_workouts: () => (load().__shared || []),
     mark_shared_workout_copied: (a) => { const db = load(); (db.__shared || []).forEach(x => { if (x.id === a.p_id) x.copied_at = new Date().toISOString(); }); save(db); return null; },
     delete_shared_workout: (a) => { const db = load(); db.__shared = (db.__shared || []).filter(x => x.id !== a.p_id); save(db); return null; },
+    // chantier 42 : recettes envoyées à un ami (envois gardés dans __sharedRecOut, reçus dans __sharedRec)
+    share_recipe: (a) => { const db = load(); const fr = (db.__friends || []).filter(f => f.status === "accepted").map(f => f.friend_id); const ids = (a.p_friend_ids || []).filter(i => fr.includes(i)); if (!ids.length) throw new Error("Aucun ami valide"); if (!(a.p_payload && a.p_payload.items && a.p_payload.items.length)) throw new Error("Aucun ingrédient à envoyer"); db.__sharedRecOut = (db.__sharedRecOut || []).concat(ids.map(i => ({ to: i, title: a.p_title, payload: a.p_payload }))); save(db); return ids.length; },
+    get_shared_recipes: () => (load().__sharedRec || []),
+    mark_shared_recipe_copied: (a) => { const db = load(); (db.__sharedRec || []).forEach(x => { if (x.id === a.p_id) x.copied_at = new Date().toISOString(); }); save(db); return null; },
+    delete_shared_recipe: (a) => { const db = load(); db.__sharedRec = (db.__sharedRec || []).filter(x => x.id !== a.p_id); save(db); return null; },
     duo_end: () => { const db = load(); if (db.__duo) db.__duo.status = "ended"; save(db); return null; },
     delete_user: () => { const db = load(); db.__deleted = true; save(db); return null; },
   };

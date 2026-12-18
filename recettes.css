@@ -349,3 +349,37 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
   .rec-tabs{ display:grid; grid-template-columns: 1fr 1fr; border-radius:18px; }
   .rec-tab{ border-radius:14px; }
 }
+/* ---------- partager une recette avec un ami (shared-recipes.js, chantier 42) ---------- */
+.rec-own-actions{ flex-wrap:wrap; }
+.rec-own-actions button{ min-width:130px; min-height:44px; }
+#sr-send-overlay{ z-index:70; }
+.sr-what{ font-size:13.5px; margin:2px 0 12px; padding-right:44px; overflow-wrap:anywhere; line-height:1.45; }
+.sr-friends{ display:flex; flex-direction:column; gap:2px; max-height:240px; overflow-y:auto; margin-bottom:6px; }
+.sr-friend{ display:flex; align-items:center; gap:10px; padding:8px 4px; font-size:14px; cursor:pointer; min-height:44px; overflow-wrap:anywhere; }
+.sr-friend input{ width:20px; height:20px; accent-color: var(--lime); flex-shrink:0; }
+.sr-note{ font-size:12px; color: var(--text-muted); margin-top:8px; line-height:1.45; overflow-wrap:anywhere; }
+.sr-note a{ color: var(--lime); font-weight:700; }
+.sr-actions{ display:flex; gap:8px; margin-top:16px; }
+.sr-btn{ flex:1; min-height:44px; border:1px solid var(--line); background: var(--surface); color: var(--text); border-radius:999px;
+  font:700 14px 'Work Sans'; cursor:pointer; }
+.sr-btn.primary{ background: var(--lime); color: var(--on-accent); border-color: transparent; }
+.sr-btn:disabled{ opacity:.5; cursor:default; }
+#sr-received{ margin:0 0 18px; }
+#sr-received .section-title{ font-size:12px; font-weight:700; color: var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin:4px 0 10px; }
+#sr-received .ch-card{ background: var(--surface); border:1px solid var(--line); border-radius:20px; padding:16px 18px; margin-bottom:12px; }
+#sr-received .ch-head{ display:flex; gap:14px; align-items:flex-start; }
+#sr-received .ch-icon{ width:42px; height:42px; border-radius:50%; background: var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+#sr-received .ch-body{ flex:1; min-width:0; }
+#sr-received .ch-title{ font-weight:700; font-size:14.5px; overflow-wrap:anywhere; }
+#sr-received .ch-sub{ font-size:12px; color: var(--text-muted); margin-top:3px; overflow-wrap:anywhere; }
+#sr-received .ch-actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+#sr-received .pbtn{ border:none; border-radius:11px; font:700 13px 'Work Sans'; padding:8px 13px; cursor:pointer; min-height:44px; }
+#sr-received .pbtn.accept{ background: var(--lime); color: var(--on-accent); }
+#sr-received .pbtn.remove{ background: var(--surface-2); color: var(--flame); border:1px solid var(--line); }
+#sr-received .pbtn:disabled{ opacity:.5; }
+#sr-received .sw-copied{ color: var(--lime); font-weight:700; }
+#sr-received .sw-details{ margin-top:10px; font-size:13px; }
+#sr-received .sw-details summary{ cursor:pointer; color: var(--lime); font-weight:700; min-height:44px; display:flex; align-items:center; }
+.sr-macros{ margin:4px 0; color: var(--text-muted); overflow-wrap:anywhere; }
+.sr-ing, .sr-steps{ margin:6px 0 0; padding-left:20px; line-height:1.5; overflow-wrap:anywhere; }
+.sr-steps{ margin-top:10px; }

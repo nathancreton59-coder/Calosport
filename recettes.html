@@ -175,6 +175,7 @@
     <div class="rec-filters" id="rec-tags" role="group" aria-label="Filtres"></div>
     <div class="rec-diet" id="rec-diet"></div>
     <div class="rec-count" id="rec-count"></div>
+    <div id="sr-received" style="display:none;"></div>
     <div class="rec-grid" id="rec-list"></div>
     </div>
   </div>
@@ -232,6 +233,7 @@
 <script src="courses.js?v=20261219s2"></script>
 <script src="prepared.js?v=20261219s2"></script>
 <script src="frigo.js?v=20261219s2"></script>
+<script src="shared-recipes.js?v=20261218p40d"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -340,7 +342,7 @@
       ${dietDetailHtml(r)}
       ${r.etapes.length ? `<div class="rec-section">Préparation</div>
       <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>` : ""}
-      ${r.own ? `<div class="rec-own-actions"><button type="button" onclick="openRecipeForm('${r.dbId}')">✏️ Modifier</button><button type="button" class="danger" onclick="deleteOwnRecipe('${r.dbId}')">🗑️ Supprimer</button></div>` : ""}
+      ${r.own ? `<div class="rec-own-actions"><button type="button" onclick="openRecipeForm('${r.dbId}')">✏️ Modifier</button><button type="button" onclick="srOpenSend(OWN.find(x => x.dbId === '${r.dbId}'))">👥 Envoyer à un ami</button><button type="button" class="danger" onclick="deleteOwnRecipe('${r.dbId}')">🗑️ Supprimer</button></div>` : ""}
       <div class="rec-eat">
         <div class="rec-portions" role="group" aria-label="Nombre de parts mangées">
           <button type="button" onclick="setPortions(-0.5)" aria-label="Une demi-part de moins">−</button>
@@ -540,6 +542,13 @@
     openRecipe("u-" + recipeId);
   }
 
+  // Recette reçue d'un ami copiée (shared-recipes.js) : on l'affiche dans « Mes recettes »
+  async function srAfterCopy(recipeId){
+    await loadOwnRecipes();
+    curCat = "mine"; renderFilters(); renderRecipes();
+    openRecipe("u-" + recipeId);
+  }
+
   async function deleteOwnRecipe(dbId){
     if (!await appConfirm("Supprimer cette recette ?", { ok: "Supprimer", danger: true })) return;
     await supabaseClient.from("recipe_items").delete().eq("recipe_id", dbId);
@@ -568,8 +577,10 @@
     if (tab === "plan" || tab === "courses" || tab === "frigo") showTab(tab);
     renderPlan(); renderShopping();
     await loadOwnRecipes();
+    if (new URLSearchParams(location.search).get("cat") === "mine" && !tab){ curCat = "mine"; renderFilters(); }
     renderRecipes();
     await loadMealPlan();
+    if (typeof srInit === "function") await srInit(currentUser.id, true);
   })();
 </script>
 </body>
