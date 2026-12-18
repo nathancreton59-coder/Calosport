@@ -304,6 +304,14 @@ textes légaux → accord de Nathan.
   soda, jus…, taille du verre) qui ajoutent les calories au repas de l'heure ; petit bilan de la semaine (calories bues, nombre de verres
   d'alcool) ; ton neutre, sans jugement, pas de conseil médical. Vérifier si une nouvelle donnée de santé (alcool) touche les textes légaux
   → si oui, texte exact à faire valider par Nathan avant la mise en ligne.
+- **49. « Qu'est-ce que je cuisine avec ce que j'ai ? »** (demandé le 18 déc.) — page Recettes : on coche les ingrédients qu'on a (liste tirée
+  des clés NUTRI de `recettes-data.js`, recherche, ingrédients de base sel / poivre / huile / épices considérés comme présents) → recettes
+  classées par nombre d'ingrédients manquants (« Il te manque : … », bouton « 🛒 Ajouter à ma liste ») ; filtres allergies / régimes respectés ;
+  choix gardé sur l'appareil (`localStorage`) ; FR / EN. Pas de migration.
+- **50. Souvenirs « Il y a un an »** (demandé le 18 déc.) — carte sur l'accueil quand il y a des données d'il y a environ un an (± 3 jours,
+  sinon 6 mois) : charge d'alors vs aujourd'hui sur un exercice phare, nombre de séances depuis, poids d'alors seulement si la personne a
+  un objectif de poids (ton positif, jamais culpabilisant) ; ✕ pour masquer, au plus une fois par semaine ; calculé sur l'appareil, rien
+  d'enregistré, pas de migration ; respecter le mode d'usage du chantier 46 (calories / sport / les deux).
 
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
