@@ -5,8 +5,8 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "17 décembre 2026";
-const LEGAL_EN_DATE = "December 17, 2026"; // date de LEGAL_EN_FOR, en anglais
+const LEGAL_EN_FOR = "18 décembre 2026";
+const LEGAL_EN_DATE = "December 18, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
