@@ -95,7 +95,7 @@ const freshSets = () => [1, 2, 3].map(i => ({ id: "7777777" + i + "-0000-4000-80
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: lang === "fr" ? "fr-FR" : "en-US" });
     await ctx.route(SB + "/**", api);
     await ctx.route(/^https?:\/\/(?!localhost)/, r => r.request().url().startsWith(SB) ? r.fallback() : r.abort());
-    await ctx.addInitScript(([k, s, l]) => {
+    await ctx.addInitScript(([k, s, l]) => {const _rg = Storage.prototype.getItem; Storage.prototype.getItem = function(k){ return String(k).startsWith("calosport-readiness-skip-") ? "1" : _rg.call(this, k); }; /* pas de fenêtre « Forme du jour » (chantier 26) */ 
       if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l);
     }, ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), lang]);
     const page = await ctx.newPage();
