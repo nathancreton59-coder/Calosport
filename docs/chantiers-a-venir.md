@@ -273,6 +273,17 @@ textes légaux → accord de Nathan.
   (saisie et après un scan Open Food Facts, `updateCfPscore`) et dans Bibliothèque → Aliments. Toujours pour 100 kcal (même en kJ).
   Anglais : « g protein / 100 kcal », point décimal. Test `node tests/simulation/protein-check.js` (serveur port 8765, 44 contrôles FR / EN, 390 et 320 px).
 - **41. Stock de compléments** — taille du pot et dose dans Compléments ; stock qui baisse à chaque prise cochée ; alerte 7 jours avant la fin.
+  **EN LIGNE le 18 déc. (`schema_v62` exécutée, `send-reminders` redéployée, textes légaux inchangés)** : `supp-stock.js` (chargé par
+  `calories.html`) ; fenêtre Ajouter / Modifier un complément : case « 📦 Suivre mon stock (facultatif) » → taille du pot, unité
+  (g / gélules / ml / doses), par prise, « Il me reste » (vide = pot plein). Colonnes `user_supplements.stock_pot`, `stock_qty`, `stock_dose`,
+  `stock_unit`, `stock_since` (null = non suivi). Le reste n'est jamais enregistré : `stock_qty − stock_dose × prises cochées depuis
+  stock_since` (décocher remet la dose) ; jours = reste ÷ (dose × nombre d'horaires). Chaque enregistrement du formulaire repart de
+  « Il me reste » maintenant (changer la dose ne réécrit pas le passé). « Mes compléments » : ligne « 📦 Reste 30 g · ≈ 6 jours » ;
+  ≤ 7 jours : bandeau « 📦 Bientôt plus de stock » en haut de l'onglet + point sur l'onglet + bouton « 🔄 J'ai racheté un pot »
+  (`stock_qty = reste + taille du pot`, `stock_since = maintenant`). `send-reminders` (version 9) : `runSuppStock` à 10 h (Paris), même
+  interrupteur « 💊 Compléments » et même règle de pause (option `supp`), une notification par pot (code `stock:<id>` dans
+  `reminder_sends`, gardé 7 jours → au plus une par semaine), hors limite de 3 par jour. Pas hors ligne (comme les compléments).
+  Test `node tests/simulation/stock-check.js` (serveur port 8765, 33 contrôles FR / EN).
 - **42. Partager une recette perso avec un ami** — même principe que le chantier 29 (envoyer, l'ami copie dans ses recettes) ; textes légaux.
 - **43. Masse grasse estimée** — formule de la marine américaine (tour de taille, cou, hanches pour les femmes, taille) à partir de
   `body_measurements`, courbe dans Progression ; présentée comme une estimation (pas de calcul sous 18 ans).

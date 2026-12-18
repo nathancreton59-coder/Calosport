@@ -100,6 +100,15 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > dans Réglages → Notifications → « 💊 Compléments » (`notif_settings.hours.supplements` = null). Le contenu est chiffré de
 > bout en bout (Web Push) : le service du navigateur ne peut pas le lire, mais le texte peut s'afficher sur l'écran verrouillé.
 >
+> Stock de compléments (18 déc. 2026, chantier 41, `schema_v62`) : facultatif, par complément (case « 📦 Suivre mon stock ») :
+> taille du pot, unité (g / gélules / ml / doses), quantité par prise, quantité au départ et date de départ
+> (`user_supplements.stock_pot`, `stock_qty`, `stock_dose`, `stock_unit`, `stock_since`). Le reste est calculé à partir des
+> prises déjà cochées (`supplement_logs`), rien d'autre n'est collecté. Même table, mêmes règles RLS (propriétaire seul),
+> incluse dans l'export, effacée avec le compte ou le complément. Alerte dans l'appli et, si les rappels de compléments sont
+> activés, une notification à 10 h quand il reste 7 jours ou moins (nom du complément + nombre de jours, une fois par pot et
+> par semaine, coupée pendant une pause sauf option « garder les rappels de compléments »). Couvert par « compléments » dans
+> la politique de confidentialité et par l'exception déjà décrite (nom saisi visible dans la notification) : textes légaux inchangés.
+>
 > Rappel « protéines » (17 déc. 2026, chantier 12, sans migration) : le soir (19 h en mode intelligent, ou l'heure choisie),
 > si au moins un repas est noté et que les protéines du jour (`meals.protein_g`) restent sous 80 % de l'objectif
 > (`profiles.protein_goal_g`) avec au moins 20 g d'écart, une notification **générique sans chiffre** (« Il t'en manque encore

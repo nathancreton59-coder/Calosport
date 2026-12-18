@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218m45a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261218m45a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218m45a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261218s41b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261218s41b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261218s41b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261218m45a"></script>
-<script src="i18n-en.js?v=20261218m45a"></script>
-<script src="names-en.js?v=20261218m45a"></script>
+<script src="i18n.js?v=20261218s41b"></script>
+<script src="i18n-en.js?v=20261218s41b"></script>
+<script src="names-en.js?v=20261218s41b"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261218m45a">
+<link rel="stylesheet" href="calories.css?v=20261218s41b">
 </head>
 <body>
 
@@ -254,6 +254,7 @@
           Ajouter un complément
         </button>
       </div>
+      <div class="supp-stock-alert" id="supp-stock-alert" style="display:none;"></div>
       <div class="card-list" id="supp-today-list">
         <div class="empty-state">Chargement…</div>
       </div>
@@ -452,6 +453,37 @@
       <label>Notes (optionnel)</label>
       <input type="text" id="supp-notes" placeholder="Ex. à prendre avec un repas">
     </div>
+    <div class="modal-field supp-stock-box">
+      <label class="supp-stock-check"><input type="checkbox" id="supp-stock-on" onchange="suppStockToggle()"> 📦 Suivre mon stock (facultatif)</label>
+      <div id="supp-stock-fields" style="display:none;">
+        <div class="modal-row">
+          <div class="modal-field">
+            <label for="supp-stock-pot">Taille du pot</label>
+            <input type="number" id="supp-stock-pot" min="0" step="any" inputmode="decimal" placeholder="Ex. 300">
+          </div>
+          <div class="modal-field">
+            <label for="supp-stock-unit">Unité</label>
+            <select id="supp-stock-unit">
+              <option value="g">g</option>
+              <option value="gelules">gélules</option>
+              <option value="ml">ml</option>
+              <option value="doses">doses</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-field">
+            <label for="supp-stock-dose">Par prise</label>
+            <input type="number" id="supp-stock-dose" min="0" step="any" inputmode="decimal" placeholder="Ex. 5">
+          </div>
+          <div class="modal-field">
+            <label for="supp-stock-left">Il me reste</label>
+            <input type="number" id="supp-stock-left" min="0" step="any" inputmode="decimal" placeholder="Pot plein">
+          </div>
+        </div>
+        <div class="supp-stock-hint">Le stock baisse à chaque prise cochée. Tu seras prévenu 7 jours avant la fin.</div>
+      </div>
+    </div>
     <div class="modal-actions">
       <button type="button" class="modal-btn cancel" onclick="closeSuppOverlay()">Annuler</button>
       <button type="button" class="modal-btn save" onclick="saveSupplement()">Enregistrer</button>
@@ -552,16 +584,17 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261218m45a"></script>
-<script src="config.js?v=20261218m45a"></script>
-<script src="pwa.js?v=20261218m45a"></script>
-<script src="auth-guard.js?v=20261218m45a"></script>
-<script src="day-goal.js?v=20261218m45a"></script>
-<script src="protein-gap.js?v=20261218m45a"></script>
-<script src="tuto.js?v=20261218m45a"></script>
-<script src="recurring-meals.js?v=20261218m45a"></script>
-<script src="prepared.js?v=20261218m45a"></script>
-<script src="protein-score.js?v=20261218m45a"></script>
+<script src="offline.js?v=20261218s41b"></script>
+<script src="config.js?v=20261218s41b"></script>
+<script src="pwa.js?v=20261218s41b"></script>
+<script src="auth-guard.js?v=20261218s41b"></script>
+<script src="day-goal.js?v=20261218s41b"></script>
+<script src="protein-gap.js?v=20261218s41b"></script>
+<script src="tuto.js?v=20261218s41b"></script>
+<script src="recurring-meals.js?v=20261218s41b"></script>
+<script src="prepared.js?v=20261218s41b"></script>
+<script src="protein-score.js?v=20261218s41b"></script>
+<script src="supp-stock.js?v=X"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1222,6 +1255,7 @@
     document.getElementById("times-list").innerHTML = "";
     document.getElementById("supp-msg").textContent = "";
     addTimeRow("08:00");
+    suppStockFormFill(null);
     openSuppOverlay();
   }
 
@@ -1235,6 +1269,7 @@
     document.getElementById("supp-notes").value = s.notes || "";
     document.getElementById("times-list").innerHTML = "";
     (s.times && s.times.length ? s.times : ["08:00"]).forEach(t => addTimeRow(t));
+    suppStockFormFill(s);
     document.getElementById("supp-msg").textContent = "";
     openSuppOverlay();
   }
@@ -1250,7 +1285,9 @@
     if (!name){ msg.textContent = "Donne un nom à ton complément."; return; }
     if (!times.length){ msg.textContent = "Ajoute au moins un horaire."; return; }
 
-    const payload = { user_id: currentUser.id, name, dosage: dosage || null, notes: notes || null, times, active: true };
+    const stock = suppStockFormRead();
+    if (stock.error){ msg.textContent = stock.error; return; }
+    const payload = { user_id: currentUser.id, name, dosage: dosage || null, notes: notes || null, times, active: true, ...stock.fields };
     const { error } = id
       ? await supabaseClient.from("user_supplements").update(payload).eq("id", id)
       : await supabaseClient.from("user_supplements").insert(payload);
@@ -1280,6 +1317,12 @@
       TODAY_SUPP_LOGS.add(key);
     }
     renderSuppToday();
+    // Stock : la prise cochée / décochée fait baisser / remonter le pot
+    if (SUPPLEMENTS.some(suppStockTracked)){
+      await loadSuppStockCounts(SUPPLEMENTS);
+      renderSuppMyList();
+      renderSuppStockAlert(SUPPLEMENTS);
+    }
   }
 
   function renderSuppToday(){
@@ -1329,6 +1372,7 @@
         <div class="supp-body">
           <div class="supp-name">${escapeMealHtml(s.name)}${s.dosage ? " · " + escapeMealHtml(s.dosage) : ""}</div>
           <div class="supp-meta">${(s.times || []).join(" · ")}${s.notes ? " — " + escapeMealHtml(s.notes) : ""}</div>
+          ${suppStockLineHtml(s)}
         </div>
         <div class="supp-actions">
           <button class="icon-btn" onclick="openEditSupplementModal('${s.id}')" title="Modifier">
@@ -1356,9 +1400,11 @@
       .from("supplement_logs").select("supplement_id, scheduled_time")
       .eq("user_id", currentUser.id).eq("log_date", suppTodayStr);
     TODAY_SUPP_LOGS = new Set((logs || []).map(l => `${l.supplement_id}|${l.scheduled_time}`));
+    await loadSuppStockCounts(SUPPLEMENTS);
 
     renderSuppToday();
     renderSuppMyList();
+    renderSuppStockAlert(SUPPLEMENTS);
   }
 
   // ---------- suggestion de repas intelligente ----------

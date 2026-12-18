@@ -13,7 +13,9 @@
 // en mode intelligent. Compléments (notif_settings.hours.supplements, null = coupé) : un rappel par
 // horaire de prise (user_supplements.times), au passage horaire le plus proche, seulement si la prise
 // n'est pas cochée (supplement_logs), hors limite de 3 par jour. Pendant une pause (profiles.pause_periods) : rien,
-// sauf les compléments si la période a supp: true. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
+// sauf les compléments si la période a supp: true. Stock de compléments (schema_v62, chantier 41) : à 10 h, si un pot suivi
+// finit dans 7 jours ou moins, une notification (une fois par pot et par semaine), même interrupteur et même règle de pause
+// que les rappels de compléments. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -200,6 +202,53 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
   return total;
 }
 
+// ---------- stock de compléments (chantier 41) ----------
+// reste = stock_qty − stock_dose × prises cochées depuis stock_since ; jours = reste ÷ (dose × horaires par jour)
+const STOCK_HOUR = 10;
+const STOCK_ALERT_DAYS = 7;
+const STOCK_TEXT = {
+  fr: { title: (n: string) => `📦 Bientôt plus de ${n}`, body: (d: number) => d <= 0 ? "Ton pot est vide : pense à en racheter un." : d === 1 ? "Il en reste pour environ 1 jour. Pense à racheter un pot." : `Il en reste pour environ ${d} jours. Pense à racheter un pot.` },
+  en: { title: (n: string) => `📦 Running low on ${n}`, body: (d: number) => d <= 0 ? "Your tub is empty: time to buy a new one." : d === 1 ? "About 1 day left. Time to buy a new tub." : `About ${d} days left. Time to buy a new tub.` },
+};
+
+// deno-lint-ignore no-explicit-any
+async function runSuppStock(profileRows: any[], byUser: Map<string, Sub[]>, today: string): Promise<number> {
+  const users = profileRows.filter((p) => {
+    if (p.notifications_enabled === false || !p.health_consent_at) return false;
+    const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
+    return !(s.hours && "supplements" in s.hours && s.hours.supplements == null);
+  });
+  if (!users.length) return 0;
+  const ids = users.map((p) => p.id);
+  const { data: supps } = await admin.from("user_supplements")
+    .select("id, user_id, name, times, active, stock_pot, stock_qty, stock_dose, stock_since")
+    .in("user_id", ids).neq("active", false).not("stock_qty", "is", null).not("stock_since", "is", null).gt("stock_dose", 0);
+  if (!supps?.length) return 0;
+  const minSince = supps.map((s) => s.stock_since as string).sort()[0];
+  const [logs, sent] = await Promise.all([
+    admin.from("supplement_logs").select("supplement_id, taken_at").in("supplement_id", supps.map((s) => s.id)).gte("taken_at", minSince).limit(20000),
+    admin.from("reminder_sends").select("user_id, code").in("user_id", ids).like("code", "stock:%"), // gardé 7 jours (pg_cron)
+  ]);
+  const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
+  const lang = new Map(profileRows.map((p) => [p.id, langOf(p)]));
+  let total = 0;
+  for (const s of supps) {
+    const dose = Number(s.stock_dose), since = new Date(s.stock_since).getTime();
+    const taken = (logs.data || []).filter((l) => l.supplement_id === s.id && new Date(l.taken_at).getTime() >= since).length;
+    const left = Math.max(0, Number(s.stock_qty) - dose * taken);
+    const days = Math.floor(left / (dose * Math.max(1, (s.times || []).length)) + 1e-9);
+    const code = `stock:${s.id}`;
+    if (days > STOCK_ALERT_DAYS || already.has(`${s.user_id}:${code}`)) continue;
+    const { error } = await admin.from("reminder_sends").insert({ user_id: s.user_id, code, day: today });
+    if (error) continue;
+    const tx = STOCK_TEXT[lang.get(s.user_id) || "fr"];
+    total += await sendTo(byUser.get(s.user_id) || [], {
+      title: tx.title(s.name), body: tx.body(days), url: "calories.html?tab=supplements", tag: `stock-${s.id}`,
+    });
+  }
+  return total;
+}
+
 // ---------- rappels planifiés ----------
 async function runCron() {
   const now = new Date();
@@ -239,7 +288,8 @@ async function runCron() {
     });
     if (keys.length) due.set(p.id, keys);
   }
-  const suppSent = await runSupplements(suppRows, byUser, today, hour);
+  const suppSent = await runSupplements(suppRows, byUser, today, hour)
+    + (hour === STOCK_HOUR ? await runSuppStock(suppRows, byUser, today) : 0);
   if (!due.size) return { hour, sent: suppSent };
   const userIds = [...due.keys()];
   // deno-lint-ignore no-explicit-any
@@ -258,7 +308,7 @@ async function runCron() {
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();
-  for (const r of sent.data || []) if (r.code !== "weekly" && !r.code.startsWith("supp:")) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
+  for (const r of sent.data || []) if (r.code !== "weekly" && !r.code.startsWith("supp:") && !r.code.startsWith("stock:")) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
 
   type Row = { user_id: string; logged_at: string };
   const mine = <T extends Row>(rows: T[] | null, uid: string) => (rows || []).filter((r) => r.user_id === uid);

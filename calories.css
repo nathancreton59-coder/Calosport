@@ -566,3 +566,19 @@ body{ display:flex; min-height:100vh; }
 .food-result-pscore{ margin-top:3px; }
 .selected-food-pscore:not(:empty){ margin-top:4px; }
 .cf-pscore:not(:empty){ margin:-4px 0 10px; }
+
+/* ---------- Stock de compléments (chantier 41, supp-stock.js) ---------- */
+.supp-stock{ font-size:11.5px; color: var(--text-muted); margin-top:4px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.supp-stock.low{ color: var(--flame); font-weight:700; }
+.supp-refill{ font-size:12px; font-weight:700; color: var(--volt); min-height:44px; padding:0 6px; display:inline-flex; align-items:center; cursor:pointer; }
+.supp-stock-alert{ background: var(--flame-dim); border:1px solid var(--flame); border-radius:16px; padding:12px 16px; margin-bottom:12px; }
+.supp-alert-title{ font-weight:700; font-size:13.5px; color: var(--flame); margin-bottom:4px; }
+.supp-alert-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 10px; font-size:13px; }
+.supp-alert-text{ min-width:0; overflow-wrap:anywhere; }
+.supp-stock-box{ border-top:1px solid var(--line); padding-top:12px; }
+.supp-stock-box .modal-row{ display:flex; gap:10px; }
+.supp-stock-box .modal-row .modal-field{ min-width:0; }
+.modal-field label.supp-stock-check{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:13px; color: var(--text); cursor:pointer; margin:0; }
+.supp-stock-check input{ width:20px; height:20px; flex:0 0 auto; padding:0; }
+.supp-stock-hint{ font-size:11.5px; color: var(--text-muted); }
+.tab-btn.has-alert::after{ content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background: var(--flame); margin-left:6px; vertical-align:middle; }
