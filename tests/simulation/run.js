@@ -113,6 +113,11 @@ async function targeted(page, p, url, rec){
       const prev = await page.evaluate(() => ({ cal: document.getElementById("prev-calories").innerText, carbs: document.getElementById("prev-carbs").innerText, prot: document.getElementById("prev-protein").innerText }));
       rec("calcul", url, `objectif ${prev.cal} | prot ${prev.prot} | gluc ${prev.carbs}`, true, { persona: p });
       await page.click("#submit-btn"); await page.waitForTimeout(600);
+      // Écran « Merci d'avoir rejoint Calosport » (merci.js, chantier 45) : vérifié puis « C'est parti ! »
+      if (await page.waitForSelector("#merci-go", { timeout: 1500 }).catch(() => null)){
+        await page.click("#merci-go").catch(e => rec("parcours", url, "Bouton « C'est parti ! » de l'écran Merci : " + String(e.message).slice(0, 80)));
+        await page.waitForTimeout(600);
+      }
       if (page.url().includes("onboarding")) rec("parcours", url, "Bloqué sur la page de profil après « Enregistrer mes objectifs » : " + ((await page.textContent("#msg").catch(() => "")) || "").slice(0, 80));
     }
     if (url === "index.html"){

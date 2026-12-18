@@ -280,7 +280,7 @@ textes légaux → accord de Nathan.
 
 ## Chantiers demandés par Nathan le 18 déc. 2026 au soir (45 et 46)
 
-- **45. Merci à l'inscription** — remercier la personne quand elle crée son compte : écran « Merci d'avoir rejoint Calosport » (fin de
+- **45. Merci à l'inscription** — EN LIGNE le 18 déc. (`merci.js`, pas de migration, `schema_v66` non utilisée ; test `node tests/simulation/merci-check.js`). Remercier la personne quand elle crée son compte : écran « Merci d'avoir rejoint Calosport » (fin de
   l'onboarding, avant le tuto, une seule fois par compte, FR / EN), et une phrase de remerciement dans le modèle de mail
   `docs/emails/confirmation-inscription.html` (Nathan le colle lui-même dans Supabase / Brevo). `schema_v66` réservée (normalement inutile).
 - **46. Choix de l'usage : compteur de calories, carnet de sport ou les deux** — question à l'onboarding (défaut « Les deux ») et réglage

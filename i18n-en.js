@@ -1685,4 +1685,11 @@ i18nAdd({
   // Score protéines des aliments (chantier 40)
   "{n} g prot. / 100 kcal": "{n} g protein / 100 kcal", "Très riche en protéines": "Very high in protein",
   "Riche en protéines": "High in protein", "Un peu de protéines": "Some protein", "Peu de protéines": "Low in protein",
+  // Chantier 45 : écran « Merci d'avoir rejoint Calosport » (merci.js)
+  "Merci d'avoir rejoint Calosport": "Thank you for joining Calosport",
+  "Ça nous fait vraiment plaisir de t'avoir avec nous.": "We're really happy to have you with us.",
+  "Tes objectifs sont prêts. On t'accompagne repas après repas, séance après séance, à ton rythme.": "Your goals are ready. We'll be with you meal after meal, workout after workout, at your own pace.",
+  "Note tes repas en quelques secondes": "Log your meals in seconds",
+  "Suis tes séances et tes progrès": "Track your workouts and your progress",
+  "Avance vers ton objectif, sans pression": "Move towards your goal, no pressure",
 });
