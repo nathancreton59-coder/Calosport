@@ -16,7 +16,10 @@
 // sauf les compléments si la période a supp: true. Stock de compléments (schema_v62, chantier 41) : à 10 h, si un pot suivi
 // finit dans 7 jours ou moins, une notification (une fois par pot et par semaine), même interrupteur et même règle de pause
 // que les rappels de compléments. Choix de l'usage (profiles.app_mode) :
-// « sport » = pas de rappels de repas / eau / protéines, « nutrition » = pas de rappel de séance. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
+// « sport » = pas de rappels de repas / eau / protéines, « nutrition » = pas de rappel de séance. Photo du mois (chantier 44,
+// notif_settings.hours.photo) : le premier dimanche du mois, seulement si aucune photo de progression depuis 25 jours (en mode
+// intelligent : seulement si la personne a déjà pris au moins une photo), pour tous les usages ; texte générique, compte dans
+// la limite de 3 par jour. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -94,10 +97,11 @@ const parisHour = (iso: string) => parisParts(new Date(iso)).hour;
 // protein = « il te manque des protéines » le soir (chantier 12), compte dans la limite de 3 par jour.
 // weekly = bilan de la semaine, le dimanche seulement (hors limite de 3 rappels par jour).
 // Heure à null = rappel coupé. Colonne vide : mode intelligent, rappels déduits des anciens interrupteurs.
-type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin" | "weekly" | "protein";
-const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20, weekly: 19, protein: 19 };
+// photo = photo de progression du mois (chantier 44), le premier dimanche du mois seulement.
+type Key = "breakfast" | "lunch" | "dinner" | "water" | "workout" | "weighin" | "weekly" | "protein" | "photo";
+const DEFAULT_HOURS: Record<Key, number> = { weighin: 8, breakfast: 9, lunch: 13, water: 16, workout: 18, dinner: 20, weekly: 19, protein: 19, photo: 11 };
 // Mode intelligent : heure fixe de chaque rappel
-const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21, weekly: 19, protein: 19 };
+const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14, water: 16, workout: 18, dinner: 21, weekly: 19, protein: 19, photo: 11 };
 const SMART_MAX_PER_DAY = 3;
 
 type Settings = { mode: "smart" | "custom"; hours: Record<Key, number | null> };
@@ -106,7 +110,7 @@ function settingsOf(p: any): Settings {
   const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
   const old: Record<Key, boolean | null> = {
     breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
-    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin, weekly: null, protein: null,
+    water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin, weekly: null, protein: null, photo: null,
   };
   const hours = {} as Record<Key, number | null>;
   for (const k of Object.keys(DEFAULT_HOURS) as Key[]) {
@@ -135,6 +139,7 @@ const TEXTS: Record<Key, Msg> = {
   workout:   { tag: "workout", url: "sport.html", title: "🏋️ Séance prévue aujourd'hui", body: "Ta séance t'attend." },
   weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Ta semaine en 30 secondes", body: "Ton bilan de la semaine est prêt." },
   protein:   { tag: "protein", url: "calories.html?protein=1", title: "🥩 Tes protéines du jour", body: "Il t'en manque encore un peu : quelques idées t'attendent." },
+  photo:     { tag: "photo", url: "progress.html?photo=1#photos", title: "📸 Ta photo du mois", body: "C'est le moment de prendre ta photo de progression." },
 };
 
 // Même textes en anglais, pour les profils dont la langue est 'en' (profiles.lang, schema_v40)
@@ -147,6 +152,7 @@ const TEXTS_EN: Record<Key, Msg> = {
   workout:   { tag: "workout", url: "sport.html", title: "🏋️ Workout planned today", body: "Your workout is waiting for you." },
   weekly:    { tag: "weekly", url: "index.html?bilan=1", title: "📊 Your week in 30 seconds", body: "Your weekly summary is ready." },
   protein:   { tag: "protein", url: "calories.html?protein=1", title: "🥩 Today's protein", body: "You're still a bit short: a few ideas are waiting for you." },
+  photo:     { tag: "photo", url: "progress.html?photo=1#photos", title: "📸 Your monthly photo", body: "Time to take your progress photo." },
 };
 const TEST_TEXT = {
   fr: "Les notifications fonctionnent sur cet appareil ✅",
@@ -293,6 +299,7 @@ async function runCron() {
       if (st.hours[k] == null) return false;
       if (!modeAllows(p.app_mode, k)) return false;     // choix de l'usage (schema_v67)
       if (k === "weekly" && weekday !== 0) return false; // bilan : le dimanche seulement
+      if (k === "photo" && (weekday !== 0 || Number(today.slice(8, 10)) > 7)) return false; // photo : 1er dimanche du mois
       if (st.mode === "custom") return st.hours[k] === hour;
       if (k === "weighin" && weekday !== 1) return false;
       return SMART_HOURS[k] === hour;
@@ -308,7 +315,8 @@ async function runCron() {
 
   // Données récentes : 14 jours (pour savoir si la personne utilise encore le suivi), tri par jour de Paris
   const since = new Date(now.getTime() - 14 * 24 * 3600 * 1000).toISOString();
-  const [meals, water, weights, workouts, sent] = await Promise.all([
+  const photoIds = userIds.filter((id) => due.get(id)!.includes("photo"));
+  const [meals, water, weights, workouts, sent, photos] = await Promise.all([
     admin.from("meals").select("user_id, logged_at, meal_type, protein_g").in("user_id", userIds).gte("logged_at", since),
     admin.from("water_logs").select("user_id, amount_ml, logged_at").in("user_id", userIds).gte("logged_at", since),
     admin.from("weight_logs").select("user_id, logged_at").in("user_id", userIds).gte("logged_at", since),
@@ -316,6 +324,10 @@ async function runCron() {
       .gte("scheduled_at", new Date(now.getTime() - 36 * 3600 * 1000).toISOString())
       .lte("scheduled_at", new Date(now.getTime() + 36 * 3600 * 1000).toISOString()),
     admin.from("reminder_sends").select("user_id, code").eq("day", today).in("user_id", userIds),
+    // Photos de progression : seulement les dates, jamais l'image ni le poids (chantier 44)
+    photoIds.length
+      ? admin.from("progress_photos").select("user_id, taken_at, created_at").in("user_id", photoIds)
+      : Promise.resolve({ data: [] as { user_id: string; taken_at: string | null; created_at: string | null }[] }),
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();
@@ -368,6 +380,17 @@ async function runCron() {
       },
       workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today),
       // bilan : seulement si la personne a utilisé l'appli ces 14 derniers jours
+      // photo : aucune photo depuis 25 jours (intelligent : seulement si la personne en a déjà pris une)
+      photo: () => {
+        const mineP = (photos.data || []).filter((r) => r.user_id === uid);
+        if (smart && !mineP.length) return false;
+        const limit = now.getTime() - 25 * 24 * 3600 * 1000;
+        return !mineP.some((r) => {
+          const t = new Date(r.taken_at ? `${r.taken_at}`.slice(0, 10) + "T12:00:00Z" : (r.created_at || 0)).getTime();
+          const c = r.created_at ? new Date(r.created_at).getTime() : 0;
+          return Math.max(t, c) >= limit;
+        });
+      },
       weekly: () => userMeals.length > 0 || userWeights.length > 0 || userWater.length > 0
         || (workouts.data || []).some((w) => w.user_id === uid && w.completed),
     };

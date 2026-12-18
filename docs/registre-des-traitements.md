@@ -123,6 +123,13 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > Aucune nouvelle donnée collectée ; désactivable dans Réglages → Notifications → « 🥩 Protéines »
 > (`notif_settings.hours.protein` = null). Sur l'appareil, un repère `calosport-protein-hide-<id>` (date du jour) garde la
 > carte masquée quand l'utilisateur la ferme.
+>
+> Rappel « photo du mois » (18 déc. 2026, chantier 44, sans migration) : le premier dimanche du mois (11 h en mode
+> intelligent, ou l'heure choisie), si aucune photo de progression n'a été ajoutée depuis 25 jours (en mode intelligent :
+> seulement si l'utilisateur a déjà pris au moins une photo), une notification **générique** (« C'est le moment de prendre
+> ta photo de progression ») ouvre Progression → photos. Le serveur ne lit que les **dates** des photos (`progress_photos.taken_at`,
+> `created_at`), jamais l'image ni le poids ; rien n'est envoyé pendant une pause ; compte dans la limite de 3 rappels par jour.
+> Aucune nouvelle donnée collectée ; désactivable dans Réglages → Notifications → « 📸 Photo du mois » (`notif_settings.hours.photo` = null).
 
 ## Traitement n° 5 — Scan de codes-barres
 

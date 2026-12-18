@@ -297,7 +297,14 @@ textes légaux → accord de Nathan.
 - **42. Partager une recette perso avec un ami** — même principe que le chantier 29 (envoyer, l'ami copie dans ses recettes) ; textes légaux.
 - **43. Masse grasse estimée** — formule de la marine américaine (tour de taille, cou, hanches pour les femmes, taille) à partir de
   `body_measurements`, courbe dans Progression ; présentée comme une estimation (pas de calcul sous 18 ans).
-- **44. Rappel photo du mois** — rappel mensuel (Réglages → Notifications, texte générique) pour la photo de progression.
+- **44. Rappel photo du mois** — EN LIGNE le 18 déc. (pas de migration, `schema_v65` non utilisée, textes légaux inchangés). Rappel `photo`
+  de `send-reminders` : le premier dimanche du mois (jours 1-7), 11 h en mode intelligent ou l'heure choisie, seulement si aucune
+  photo de progression depuis 25 jours (`progress_photos.taken_at` / `created_at`, dates seulement ; en intelligent : seulement si
+  la personne a déjà pris une photo) ; texte générique FR / EN (« 📸 Ta photo du mois »), ouvre `progress.html?photo=1#photos`
+  (la page descend à la carte `#photos`) ; compte dans la limite de 3 par jour ; rien pendant une pause ; pour tous les modes
+  d'usage (chantier 46). Réglages → Notifications : ligne « 📸 Photo du mois » (`notif_settings.hours.photo`, défaut 11).
+  Tests `node tests/simulation/photo-reminder-check.js` (vrai code du serveur avec un faux Supabase, 18 contrôles) et
+  `photo-ui-check.js` (serveur port 8765, Réglages + Progression, FR / EN).
 
 ## Chantiers demandés par Nathan le 18 déc. 2026 au soir (45 et 46)
 
