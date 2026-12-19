@@ -318,7 +318,14 @@ textes légaux → accord de Nathan.
 - **47. Plus de sonneries de fin de repos** — EN LIGNE le 18 déc. : `rest-sounds.js` (liste unique `REST_SOUNDS` de 11 sons : Bip, Double bip, Ding doux, Cloche, Carillon, Xylophone, Gong, Sifflet, Arcade, Alarme, Muet ; fabriqués avec Web Audio ; menu rempli depuis cette liste + « ▶ Écouter » dans Réglages → Séance ; même son pour le chrono d'intervalles ; test `node tests/simulation/sons-check.js`). Demande d'origine : aujourd'hui 3 choix (Bip, Cloche, Muet, `REST_SOUNDS` dans `sport-live.js`, Réglages → Séance) :
   en ajouter plusieurs (sons fabriqués sur l'appareil, pas de fichier à télécharger), bouton pour écouter avant de choisir ; aussi pour le
   chrono d'intervalles. Pas de migration (`localStorage` `calosport-rest-sound`).
-- **48. Boissons et alcool** (demandé le 18 déc., à lancer quand une place se libère) — boutons rapides dans Nutrition (bière, vin, cocktail,
+- **48. Boissons et alcool** — EN LIGNE le 19 déc. : `drinks.js` (chargé par `calories.html`), carte « 🥤 Boissons » dans Nutrition → Suivi
+  (classe `only-nut`) : 13 boissons (`DRINKS` : bière, bière sans alcool, vins rouge / blanc / rosé, champagne, cidre, cocktail, spiritueux,
+  soda, soda zéro, jus de fruits, boisson énergisante ; valeurs moyennes pour 100 ml) et 2-3 tailles chacune (`DRINK_SIZES`) ; un appui
+  ajoute une ligne `meals` au repas de l'heure (calories + glucides, `weight_g` = ml, sans `food_library_id`), hors ligne comme l'Ajout rapide ;
+  nom enregistré en français « Bière (pinte 50 cl) », reconnu par `DRINK_BY_NAME` (bilan) et traduit à l'affichage (`drinkDisplayName`,
+  appelé par `mealDisplayName`) ; bilan de la semaine (lundi → aujourd'hui) : nombre de boissons, calories bues, verres d'alcool, calculé
+  sur l'appareil. Pas de migration ni de nouvelle table. Textes légaux inchangés : les boissons alcoolisées étaient déjà des aliments
+  communs notés dans `meals`, aucune nouvelle donnée. Test `node tests/simulation/drinks-check.js`. Demande d'origine : boutons rapides dans Nutrition (bière, vin, cocktail,
   soda, jus…, taille du verre) qui ajoutent les calories au repas de l'heure ; petit bilan de la semaine (calories bues, nombre de verres
   d'alcool) ; ton neutre, sans jugement, pas de conseil médical. Vérifier si une nouvelle donnée de santé (alcool) touche les textes légaux
   → si oui, texte exact à faire valider par Nathan avant la mise en ligne.

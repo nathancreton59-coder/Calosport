@@ -1,0 +1,157 @@
+// Boissons et alcool (chantier 48, 19 déc. 2026)
+// Chargé par calories.html (après prepared.js) : carte « 🥤 Boissons » dans Nutrition → Suivi.
+// Un appui sur une boisson puis sur une taille ajoute UNE ligne dans « meals » au repas de l'heure
+// (calories + glucides, sans aliment de la bibliothèque, weight_g = volume en ml ≈ g) : marche hors ligne
+// comme l'⚡ Ajout rapide (file d'envoi d'offline.js). Pas de nouvelle table ni de migration.
+// Le nom enregistré est en français, ex. « Bière (pinte 50 cl) » : il sert à reconnaître la boisson
+// pour le bilan de la semaine (calories bues, nombre de verres d'alcool) et à la traduire à l'affichage.
+// Valeurs moyennes pour 100 ml (tables Ciqual, arrondies) ; ton neutre, aucun conseil médical.
+
+const DRINKS = [
+  // kcal et glucides (g) pour 100 ml ; alc = boisson alcoolisée (comptée dans « verres d'alcool »)
+  { id: "biere",   emoji: "🍺", fr: "Bière",              en: "Beer",              kcal: 43,  carbs: 3.6, alc: true,  sizes: ["demi", "canette", "pinte"] },
+  { id: "biere0",  emoji: "🍺", fr: "Bière sans alcool",  en: "Alcohol-free beer", kcal: 22,  carbs: 4.8, alc: false, sizes: ["demi", "canette", "pinte"] },
+  { id: "vinr",    emoji: "🍷", fr: "Vin rouge",          en: "Red wine",          kcal: 70,  carbs: 0.6, alc: true,  sizes: ["verre", "grandverre"] },
+  { id: "vinb",    emoji: "🥂", fr: "Vin blanc",          en: "White wine",        kcal: 70,  carbs: 1,   alc: true,  sizes: ["verre", "grandverre"] },
+  { id: "rose",    emoji: "🍷", fr: "Vin rosé",           en: "Rosé wine",         kcal: 70,  carbs: 1.5, alc: true,  sizes: ["verre", "grandverre"] },
+  { id: "champ",   emoji: "🍾", fr: "Champagne",          en: "Champagne",         kcal: 75,  carbs: 1.5, alc: true,  sizes: ["flute", "coupe"] },
+  { id: "cidre",   emoji: "🍏", fr: "Cidre",              en: "Cider",             kcal: 38,  carbs: 3.8, alc: true,  sizes: ["bolee", "canette"] },
+  { id: "cocktail", emoji: "🍹", fr: "Cocktail",          en: "Cocktail",          kcal: 85,  carbs: 9,   alc: true,  sizes: ["cocktail", "grandcocktail"] },
+  { id: "spirit",  emoji: "🥃", fr: "Spiritueux",         en: "Spirits",           kcal: 230, carbs: 0,   alc: true,  sizes: ["shot", "double"] },
+  { id: "soda",    emoji: "🥤", fr: "Soda",               en: "Soda",              kcal: 42,  carbs: 10.6, alc: false, sizes: ["verre25", "canette", "bouteille"] },
+  { id: "soda0",   emoji: "🥤", fr: "Soda zéro",          en: "Zero soda",         kcal: 1,   carbs: 0,   alc: false, sizes: ["verre25", "canette", "bouteille"] },
+  { id: "jus",     emoji: "🧃", fr: "Jus de fruits",      en: "Fruit juice",       kcal: 45,  carbs: 10,  alc: false, sizes: ["verre20", "verre25"] },
+  { id: "energy",  emoji: "⚡", fr: "Boisson énergisante", en: "Energy drink",     kcal: 45,  carbs: 11,  alc: false, sizes: ["canette25", "canette50"] },
+];
+const DRINK_SIZES = {
+  demi:          { fr: "demi 25 cl",          en: "half 25 cl",           ml: 250 },
+  canette:       { fr: "canette 33 cl",       en: "can 33 cl",            ml: 330 },
+  pinte:         { fr: "pinte 50 cl",         en: "pint 50 cl",           ml: 500 },
+  verre:         { fr: "verre 12,5 cl",       en: "glass 12.5 cl",        ml: 125 },
+  grandverre:    { fr: "grand verre 20 cl",   en: "large glass 20 cl",    ml: 200 },
+  flute:         { fr: "flûte 10 cl",         en: "flute 10 cl",          ml: 100 },
+  coupe:         { fr: "coupe 12,5 cl",       en: "coupe 12.5 cl",        ml: 125 },
+  bolee:         { fr: "bolée 25 cl",         en: "bowl 25 cl",           ml: 250 },
+  cocktail:      { fr: "verre 20 cl",         en: "glass 20 cl",          ml: 200 },
+  grandcocktail: { fr: "grand verre 30 cl",   en: "large glass 30 cl",    ml: 300 },
+  shot:          { fr: "4 cl",                en: "4 cl",                 ml: 40 },
+  double:        { fr: "double 8 cl",         en: "double 8 cl",          ml: 80 },
+  verre25:       { fr: "verre 25 cl",         en: "glass 25 cl",          ml: 250 },
+  bouteille:     { fr: "bouteille 50 cl",     en: "bottle 50 cl",         ml: 500 },
+  verre20:       { fr: "verre 20 cl",         en: "glass 20 cl",          ml: 200 },
+  canette25:     { fr: "canette 25 cl",       en: "can 25 cl",            ml: 250 },
+  canette50:     { fr: "canette 50 cl",       en: "can 50 cl",            ml: 500 },
+};
+
+// Nom enregistré (français) → { drink, size }
+const DRINK_BY_NAME = {};
+DRINKS.forEach(d => d.sizes.forEach(k => { DRINK_BY_NAME[`${d.fr} (${DRINK_SIZES[k].fr})`] = { drink: d, size: DRINK_SIZES[k] }; }));
+
+const drinkEn = () => window.i18nLang === "en";
+function drinkName(d){ return drinkEn() ? d.en : d.fr; }
+function drinkSizeLabel(s){ return drinkEn() ? s.en : s.fr; }
+function drinkValues(d, s){
+  return { kcal: Math.round(d.kcal * s.ml / 100), carbs: Math.round(d.carbs * s.ml / 10) / 10 };
+}
+
+// Nom affiché d'une ligne de repas si c'est une boisson de cette liste (sinon null) ; utilisé par mealDisplayName
+function drinkDisplayName(name){
+  const m = DRINK_BY_NAME[name];
+  if (!m || !drinkEn()) return m ? name : null;
+  return `${m.drink.en} (${m.size.en})`;
+}
+
+function drinkMealTypeNow(){
+  const h = new Date().getHours();
+  return h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
+}
+const DRINK_MEAL_LABEL = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" };
+
+let DRINK_OPEN = null; // id de la boisson dont les tailles sont affichées
+
+function drinksCardHtml(){
+  const chips = DRINKS.map(d =>
+    `<button type="button" class="drink-chip${DRINK_OPEN === d.id ? " on" : ""}" data-drink="${d.id}" aria-expanded="${DRINK_OPEN === d.id}" onclick="drinkToggle('${d.id}')"><span aria-hidden="true">${d.emoji}</span> <span translate="no">${escHtml(drinkName(d))}</span></button>`).join("");
+  let sizes = "";
+  const d = DRINKS.find(x => x.id === DRINK_OPEN);
+  if (d){
+    sizes = `<div class="drink-sizes" role="group" aria-label="${escHtml(drinkName(d))}">` + d.sizes.map(k => {
+      const s = DRINK_SIZES[k], v = drinkValues(d, s);
+      return `<button type="button" class="drink-size" data-size="${k}" onclick="drinkAdd('${d.id}','${k}',this)"><span class="ds-lbl" translate="no">${escHtml(drinkSizeLabel(s))}</span><span class="ds-kcal">${formatEnergy(v.kcal)}</span></button>`;
+    }).join("") + `</div>`;
+  }
+  return `<div class="drinks-chips">${chips}</div>${sizes}`;
+}
+
+function drinksRenderChips(){
+  const el = document.getElementById("drinks-body");
+  if (el) el.innerHTML = drinksCardHtml();
+}
+
+function drinkToggle(id){
+  DRINK_OPEN = DRINK_OPEN === id ? null : id;
+  drinksRenderChips();
+  const sz = document.querySelector(".drink-sizes");
+  if (sz && sz.scrollIntoView) sz.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+async function drinkAdd(drinkId, sizeKey, btn){
+  const d = DRINKS.find(x => x.id === drinkId), s = DRINK_SIZES[sizeKey];
+  if (!d || !s || typeof currentUser === "undefined" || !currentUser) return;
+  if (btn) btn.disabled = true;
+  const v = drinkValues(d, s);
+  const type = drinkMealTypeNow();
+  const { error } = await supabaseClient.from("meals").insert({
+    user_id: currentUser.id,
+    food_library_id: null,
+    weight_g: s.ml,
+    name: `${d.fr} (${s.fr})`,
+    meal_type: type,
+    calories: v.kcal,
+    protein_g: 0,
+    carbs_g: v.carbs,
+    fat_g: 0,
+  });
+  if (btn) btn.disabled = false;
+  const msg = document.getElementById("drinks-msg");
+  if (error){ if (msg) msg.textContent = t("Erreur : {e}", { e: error.message }); return; }
+  DRINK_OPEN = null;
+  drinksRenderChips();
+  if (msg) msg.textContent = t("Ajouté ✓ ({x})", { x: t(DRINK_MEAL_LABEL[type]) });
+  if (typeof loadCalories === "function") await loadCalories();
+}
+
+// Lundi 0 h (heure locale) de la semaine en cours
+function drinksWeekStart(){
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+// Bilan de la semaine (lundi → aujourd'hui) à partir des repas notés : uniquement les boissons de cette liste
+function drinksWeekStats(meals){
+  let kcal = 0, count = 0, alc = 0;
+  (meals || []).forEach(m => {
+    const hit = DRINK_BY_NAME[m.name];
+    if (!hit) return;
+    count++;
+    kcal += Number(m.calories) || 0;
+    if (hit.drink.alc) alc++;
+  });
+  return { kcal, count, alc };
+}
+
+async function drinksRender(){
+  const box = document.getElementById("drinks-card");
+  if (!box || typeof currentUser === "undefined" || !currentUser) return;
+  if (window.appModeHas && !appModeHas("nutrition")) return;
+  drinksRenderChips();
+  const week = document.getElementById("drinks-week");
+  if (!week) return;
+  const { data } = await supabaseClient.from("meals").select("name, calories, logged_at")
+    .eq("user_id", currentUser.id).gte("logged_at", drinksWeekStart().toISOString());
+  const st = drinksWeekStats(data);
+  week.textContent = st.count
+    ? t("Cette semaine : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool.", { n: st.count, x: formatEnergy(st.kcal), a: st.alc })
+    : t("Aucune boisson notée cette semaine.");
+}

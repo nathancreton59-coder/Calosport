@@ -1768,4 +1768,9 @@ i18nAdd({
   "Ton résumé du jour : calories restantes et petites habitudes.": "Your day at a glance: calories left and small habits.",
   "Ta prochaine séance prévue, à lancer en un appui.": "Your next planned workout, ready to start in one tap.",
   "Ton poids, ton objectif de séances par semaine et ton sommeil : tout se règle ici.": "Your weight, weekly workout goal and sleep: it's all set here.",
+  // Boissons et alcool (chantier 48, drinks.js)
+  "Un appui sur une boisson puis sur la taille : elle est ajoutée au repas de l'heure (valeurs moyennes).": "Tap a drink, then its size: it's added to the current meal (average values).",
+  "Ajouté ✓ ({x})": "Added ✓ ({x})",
+  "Cette semaine : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool.": "This week: {n} drink(s) logged, {x} from drinks, including {a} alcoholic drink(s).",
+  "Aucune boisson notée cette semaine.": "No drinks logged this week.",
 });

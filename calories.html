@@ -216,6 +216,14 @@
         <div id="meals-container">Chargement des repas…</div>
       </div>
 
+      <div class="drinks-card only-nut" id="drinks-card">
+        <div class="section-title" style="margin:0 0 4px;">🥤 Boissons</div>
+        <div class="drinks-intro">Un appui sur une boisson puis sur la taille : elle est ajoutée au repas de l'heure (valeurs moyennes).</div>
+        <div id="drinks-body"></div>
+        <div class="prep-msg" id="drinks-msg" role="status"></div>
+        <div class="drinks-week" id="drinks-week"></div>
+      </div>
+
       <div id="prepared-section">
         <div class="recipe-header-row">
           <div class="section-title" style="margin:0;">🍱 Mes plats préparés</div>
@@ -594,6 +602,7 @@
 <script src="tuto.js?v=20261218u44a"></script>
 <script src="recurring-meals.js?v=20261218u44a"></script>
 <script src="prepared.js?v=20261218u44a"></script>
+<script src="drinks.js?v=20261218u44a"></script>
 <script src="protein-score.js?v=20261218u44a"></script>
 <script src="supp-stock.js?v=20261218u44a"></script>
 <script>
@@ -640,6 +649,7 @@
   // Nom d'un repas / favori enregistré (texte) : traduit seulement s'il est exactement celui d'un aliment commun
   function mealDisplayName(name){
     if (name === "Ajout rapide") return t("Ajout rapide"); // nom par défaut d'un ⚡ Ajout rapide
+    if (window.drinkDisplayName){ const dn = drinkDisplayName(name); if (dn) return dn; } // boisson (drinks.js)
     return window.nameEn ? nameEn(name) : name;
   }
 
@@ -1189,6 +1199,7 @@
     TODAYS_MEALS = list;
     await loadPastMeals(user.id, calorieGoal, consumed);
     renderMeals(list);
+    if (window.drinksRender) drinksRender(); // 🥤 Boissons : boutons + bilan de la semaine (drinks.js)
     // « Il te manque des protéines » : le soir, ou tout de suite si on arrive par la notification (?protein=1)
     const pgForce = new URLSearchParams(location.search).get("protein") === "1";
     await proteinGapRender(document.getElementById("protein-gap"), { user, force: pgForce, onAdded: loadCalories });
