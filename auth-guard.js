@@ -127,6 +127,8 @@ async function logout() {
   await supabaseClient.auth.signOut();
   // File d'attente et copies locales des données effacées de l'appareil
   try { if (window.offlineClearAll) await window.offlineClearAll(); } catch (e) {}
+  // Copie de la liste de courses partagée (shopping-share.js) : ne pas la laisser à un autre compte
+  try { Object.keys(localStorage).filter(k => k.startsWith("calosport-shopshare-")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
   window.location.href = "login.html";
 }
 

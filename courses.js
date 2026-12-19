@@ -76,12 +76,17 @@ async function loadMealPlan(){
   mpLoaded = true;
   renderPlan(); renderShopping();
 }
+// Liste partagée (shopping-share.js, chantier 35) : chaque modification est aussi envoyée à la liste commune
+function shopOp(op){ if (typeof shsOp === "function") shsOp(op); }
+// Liste personnelle à enregistrer : un membre d'une liste partagée garde la sienne de côté, intacte
+function ownShopping(){ return typeof shsOwnShopping === "function" ? shsOwnShopping() : MP.shopping; }
 function saveMealPlan(){
-  try { localStorage.setItem(mpLocalKey(), JSON.stringify(MP)); } catch (e) {}
+  const shopping = ownShopping();
+  try { localStorage.setItem(mpLocalKey(), JSON.stringify({ plan: MP.plan, shopping })); } catch (e) {}
   clearTimeout(mpSaveTimer);
   mpSaveTimer = setTimeout(async () => {
     const { error } = await supabaseClient.from("meal_plans").upsert(
-      { user_id: currentUser.id, plan: MP.plan || {}, shopping: MP.shopping, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      { user_id: currentUser.id, plan: MP.plan || {}, shopping, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     const el = document.getElementById("mp-save-msg");
     if (el) el.textContent = error ? "⚠️ Pas enregistré en ligne (gardé sur cet appareil)." : "";
   }, 700);
@@ -206,12 +211,14 @@ function mergeItem(it){
   const cur = MP.shopping.find(x => x.k === it.k && !x.m);
   if (cur){ cur.g = (cur.g || 0) + it.g; cur.c = false; }
   else MP.shopping.push({ ...it, c: false });
+  shopOp({ op: "merge", item: { ...it, c: false } });
 }
 async function planToShopping(){
   if (!MP.plan) return;
   const auto = MP.shopping.filter(x => !x.m);
   if (auto.length && !await appConfirm("Remplacer les ingrédients de ta liste par ceux du plan de la semaine ? Les articles ajoutés à la main sont gardés.", { ok: "Remplacer" })) return;
   MP.shopping = MP.shopping.filter(x => x.m);
+  shopOp({ op: "replace_auto", items: [] });
   const recipes = ALL();
   MP.plan.days.forEach(day => Object.values(day).forEach(m => { const r = recipes.find(x => x.id === m.id); if (r) addRecipeToList(r, m.portions); }));
   saveMealPlan(); renderShopping();
@@ -229,16 +236,18 @@ function addManualItem(){
   const inp = document.getElementById("sh-new");
   const name = inp.value.trim().slice(0, 80);
   if (!name) return;
-  MP.shopping.push({ k: "m:" + Date.now(), n: name, g: null, r: "📝 Autres", m: true, c: false });
+  const it = { k: "m:" + Date.now() + Math.random().toString(36).slice(2, 6), n: name, g: null, r: "📝 Autres", m: true, c: false };
+  MP.shopping.push(it);
+  shopOp({ op: "set", item: it });
   inp.value = "";
   saveMealPlan(); renderShopping();
 }
-function toggleItem(i){ const it = MP.shopping[i]; if (!it) return; it.c = !it.c; saveMealPlan(); renderShopping(); }
-function removeItem(i){ MP.shopping.splice(i, 1); saveMealPlan(); renderShopping(); }
-function removeChecked(){ MP.shopping = MP.shopping.filter(x => !x.c); saveMealPlan(); renderShopping(); }
+function toggleItem(i){ const it = MP.shopping[i]; if (!it) return; it.c = !it.c; shopOp({ op: "check", k: it.k, c: it.c }); saveMealPlan(); renderShopping(); }
+function removeItem(i){ const it = MP.shopping[i]; if (!it) return; MP.shopping.splice(i, 1); shopOp({ op: "remove", k: it.k }); saveMealPlan(); renderShopping(); }
+function removeChecked(){ MP.shopping = MP.shopping.filter(x => !x.c); shopOp({ op: "remove_checked" }); saveMealPlan(); renderShopping(); }
 async function clearShopping(){
   if (!await appConfirm("Vider toute la liste de courses ?", { ok: "Vider", danger: true })) return;
-  MP.shopping = []; saveMealPlan(); renderShopping();
+  MP.shopping = []; shopOp({ op: "clear" }); saveMealPlan(); renderShopping();
 }
 
 function shoppingText(){
@@ -264,6 +273,7 @@ function renderShopping(){
   const tabCount = document.getElementById("tab-courses-count");
   const left = MP.shopping.filter(x => !x.c).length;
   if (tabCount) tabCount.textContent = left ? ` (${left})` : "";
+  if (typeof shsRender === "function") shsRender();
   document.getElementById("sh-tools").hidden = !MP.shopping.length;
   if (!mpLoaded){ el.innerHTML = `<div class="empty-state">Chargement…</div>`; return; }
   if (!MP.shopping.length){
@@ -288,4 +298,5 @@ function showTab(t){
     document.getElementById("tabbtn-" + k).setAttribute("aria-selected", String(k === t));
   });
   try { history.replaceState(null, "", t === "recettes" ? "recettes.html" : "recettes.html?tab=" + t); } catch (e) {}
+  if (t === "courses" && typeof shsRefresh === "function") shsRefresh();
 }
