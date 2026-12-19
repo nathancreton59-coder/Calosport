@@ -55,3 +55,5 @@ chrono d'intervalles, échauffement, coach vocal, séance à deux, bilan PDF ; f
 `node tests/simulation/nouveautes-offline-check.js` : les mêmes nouveautés hors ligne (téléphone, FR puis EN, vrai `offline.js`) :
 plat préparé, repas habituel, ajout rapide, idée de protéines, échauffement + série, coach vocal, chrono ; au retour du réseau,
 tout est envoyé une seule fois.
+
+`node tests/simulation/frigo-check.js` (serveur local sur le port 8765) : « Qu'est-ce que je cuisine avec ce que j'ai ? » (chantier 49) : onglet ouvert par `?tab=frigo`, recherche, classement par ingrédients manquants, « Tu as tout », liste de courses = seulement les manquants, fiche recette, cases gardées après rechargement, filtre végétarien, rien d'envoyé au serveur, français / anglais, 3 largeurs d'écran.

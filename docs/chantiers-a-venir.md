@@ -329,7 +329,7 @@ textes légaux → accord de Nathan.
   soda, jus…, taille du verre) qui ajoutent les calories au repas de l'heure ; petit bilan de la semaine (calories bues, nombre de verres
   d'alcool) ; ton neutre, sans jugement, pas de conseil médical. Vérifier si une nouvelle donnée de santé (alcool) touche les textes légaux
   → si oui, texte exact à faire valider par Nathan avant la mise en ligne.
-- **49. « Qu'est-ce que je cuisine avec ce que j'ai ? »** (demandé le 18 déc.) — page Recettes : on coche les ingrédients qu'on a (liste tirée
+- **49. « Qu'est-ce que je cuisine avec ce que j'ai ? »** — EN LIGNE le 19 déc. (`frigo.js`, onglet « 🧊 Mon frigo » de la page Recettes, `recettes.html?tab=frigo` ; 72 ingrédients des recettes Calosport rangés par rayon, recherche FR/EN, huile et eau comptées comme présentes ; recettes Calosport ayant au moins un ingrédient coché, classées par nombre de manquants (24 au plus), « ✓ Tu as tout » / « Il te manque : … », « 🛒 Ajouter à ma liste » n'ajoute que les manquants ; filtre allergies / régimes et « Tout afficher » respectés ; cases gardées en `localStorage` `calosport-frigo-<id>`, rien d'envoyé ; pas de migration, `schema_v69` non utilisée ; test `node tests/simulation/frigo-check.js`). Demande d'origine (18 déc.) : page Recettes : on coche les ingrédients qu'on a (liste tirée
   des clés NUTRI de `recettes-data.js`, recherche, ingrédients de base sel / poivre / huile / épices considérés comme présents) → recettes
   classées par nombre d'ingrédients manquants (« Il te manque : … », bouton « 🛒 Ajouter à ma liste ») ; filtres allergies / régimes respectés ;
   choix gardé sur l'appareil (`localStorage`) ; FR / EN. Pas de migration.

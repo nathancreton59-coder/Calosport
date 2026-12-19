@@ -283,7 +283,7 @@ function renderShopping(){
 
 // ---------- onglets de la page ----------
 function showTab(t){
-  ["recettes", "plan", "courses"].forEach(k => {
+  ["recettes", "frigo", "plan", "courses"].forEach(k => {
     document.getElementById("tab-" + k).hidden = k !== t;
     document.getElementById("tabbtn-" + k).setAttribute("aria-selected", String(k === t));
   });

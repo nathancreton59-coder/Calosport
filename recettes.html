@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261219u48a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261219u48a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261219u48a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261219u49a">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261219u49a">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261219u49a">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261219u48a"></script>
-<script src="i18n-en.js?v=20261219u48a"></script>
-<script src="app-mode.js?v=20261219u48a"></script>
-<script src="names-en.js?v=20261219u48a"></script>
-<link rel="stylesheet" href="recettes.css?v=20261219u48a">
+<script src="i18n.js?v=20261219u49a"></script>
+<script src="i18n-en.js?v=20261219u49a"></script>
+<script src="app-mode.js?v=20261219u49a"></script>
+<script src="names-en.js?v=20261219u49a"></script>
+<link rel="stylesheet" href="recettes.css?v=20261219u49a">
 </head>
 <body>
 
@@ -124,8 +124,21 @@
 
     <div class="rec-tabs" role="tablist" aria-label="Recettes, plan et courses">
       <button type="button" class="rec-tab" id="tabbtn-recettes" role="tab" aria-selected="true" onclick="showTab('recettes')">🍳 Recettes</button>
+      <button type="button" class="rec-tab" id="tabbtn-frigo" role="tab" aria-selected="false" onclick="showTab('frigo')">🧊 Mon frigo</button>
       <button type="button" class="rec-tab" id="tabbtn-plan" role="tab" aria-selected="false" onclick="showTab('plan')">📅 Ma semaine</button>
       <button type="button" class="rec-tab" id="tabbtn-courses" role="tab" aria-selected="false" onclick="showTab('courses')">🛒 Courses<span id="tab-courses-count"></span></button>
+    </div>
+
+    <!-- Qu'est-ce que je cuisine avec ce que j'ai ? (frigo.js, chantier 49) -->
+    <div id="tab-frigo" hidden>
+      <div class="mp-intro">Qu'est-ce que je cuisine avec ce que j'ai ? Coche tes ingrédients : les recettes qui demandent le moins de courses s'affichent en premier.</div>
+      <input type="search" class="search-input" id="fr-search" placeholder="Chercher un ingrédient…" aria-label="Chercher un ingrédient" oninput="renderFrigo()">
+      <div class="fr-head" id="fr-head" role="status"></div>
+      <div class="fr-ings" id="fr-ings"></div>
+      <div class="rec-section fr-title">Recettes possibles</div>
+      <div class="fr-diet" id="fr-diet"></div>
+      <div class="rec-msg" id="fr-msg" role="status"></div>
+      <div class="fr-results" id="fr-results"></div>
     </div>
 
     <!-- Plan de repas de la semaine (courses.js) -->
@@ -210,14 +223,15 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261219u48a"></script>
-<script src="config.js?v=20261219u48a"></script>
-<script src="pwa.js?v=20261219u48a"></script>
-<script src="auth-guard.js?v=20261219u48a"></script>
-<script src="recettes-data.js?v=20261219u48a"></script>
-<script src="recettes-data-en.js?v=20261219u48a"></script>
-<script src="courses.js?v=20261219u48a"></script>
-<script src="prepared.js?v=20261219u48a"></script>
+<script src="offline.js?v=20261219u49a"></script>
+<script src="config.js?v=20261219u49a"></script>
+<script src="pwa.js?v=20261219u49a"></script>
+<script src="auth-guard.js?v=20261219u49a"></script>
+<script src="recettes-data.js?v=20261219u49a"></script>
+<script src="recettes-data-en.js?v=20261219u49a"></script>
+<script src="courses.js?v=20261219u49a"></script>
+<script src="prepared.js?v=20261219u49a"></script>
+<script src="frigo.js?v=20261219u49a"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -236,6 +250,7 @@
     DIET_PREFS = (Array.isArray(list) ? list : []).filter(k => DIET_KEYS.includes(k));
     try { localStorage.setItem(dietLocalKey(), JSON.stringify(DIET_PREFS)); } catch (e) {}
     renderDietBar(); renderRecipes();
+    if (typeof renderFrigoResults === "function") renderFrigoResults();
     if (typeof renderPlan === "function" && mpLoaded) renderPlan();
   }
   function renderDietBar(){
@@ -243,7 +258,7 @@
     if (!el) return;
     el.innerHTML = DIET_PREFS.length
       ? `<span>🛡️ ${dietShowAll ? t("Toutes les recettes (tes préférences : {x})", { x: dietPrefsText(DIET_PREFS) }) : t("Recettes adaptées à tes préférences : {x}", { x: dietPrefsText(DIET_PREFS) })}</span>
-         <button type="button" class="rec-chip small" aria-pressed="${dietShowAll}" onclick="dietShowAll = !dietShowAll; renderDietBar(); renderRecipes()">${dietShowAll ? "Filtrer" : "Tout afficher"}</button>
+         <button type="button" class="rec-chip small" aria-pressed="${dietShowAll}" onclick="dietShowAll = !dietShowAll; renderDietBar(); renderRecipes(); renderFrigoResults()">${dietShowAll ? "Filtrer" : "Tout afficher"}</button>
          <a href="settings.html#diet">Modifier</a>`
       : `<a href="settings.html#diet">🛡️ Allergies et régimes</a>`;
   }
@@ -548,8 +563,9 @@
     renderDietBar();
     renderFilters();
     renderRecipes();
+    frigoLoad(); renderFrigo();
     const tab = new URLSearchParams(location.search).get("tab");
-    if (tab === "plan" || tab === "courses") showTab(tab);
+    if (tab === "plan" || tab === "courses" || tab === "frigo") showTab(tab);
     renderPlan(); renderShopping();
     await loadOwnRecipes();
     renderRecipes();
