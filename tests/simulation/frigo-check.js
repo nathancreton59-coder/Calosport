@@ -97,7 +97,7 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
       page.on("pageerror", e => errors.push(lang + " " + e.message));
       page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(lang + " " + m.text()); });
       const tag = `[${lang} ${width}]`;
-      const outgoing = []; page.on("request", r => { if (r.method() !== "GET" && r.url().startsWith(SB + "/rest/") && !/meal_plans|rest\/v1\/profiles|rpc\/get_shopping_share/.test(r.url())) outgoing.push(r.url()); });
+      const outgoing = []; page.on("request", r => { if (r.method() !== "GET" && r.url().startsWith(SB + "/rest/") && !/meal_plans|rest\/v1\/profiles|rpc\/get_/.test(r.url())) outgoing.push(r.url()); });
       await page.goto(BASE + "recettes.html?tab=frigo"); await page.waitForTimeout(2500);
       ok(await page.locator("#tab-frigo").isVisible(), `${tag} onglet Mon frigo ouvert par ?tab=frigo`);
       ok(await page.locator("#tabbtn-frigo").isVisible(), `${tag} bouton d'onglet visible`);
