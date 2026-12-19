@@ -379,7 +379,6 @@ async function runCron() {
         return eaten < goal * 0.8 && goal - eaten >= 20;
       },
       workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today),
-      // bilan : seulement si la personne a utilisé l'appli ces 14 derniers jours
       // photo : aucune photo depuis 25 jours (intelligent : seulement si la personne en a déjà pris une)
       photo: () => {
         const mineP = (photos.data || []).filter((r) => r.user_id === uid);
@@ -391,6 +390,7 @@ async function runCron() {
           return Math.max(t, c) >= limit;
         });
       },
+      // bilan : seulement si la personne a utilisé l'appli ces 14 derniers jours
       weekly: () => userMeals.length > 0 || userWeights.length > 0 || userWater.length > 0
         || (workouts.data || []).some((w) => w.user_id === uid && w.completed),
     };
