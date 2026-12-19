@@ -1809,4 +1809,15 @@ i18nAdd({
   "Voir mes recettes": "See my recipes",
   "Supprimer cette recette reçue ? (si tu l'as copiée, ta copie reste dans tes recettes)": "Delete this received recipe? (if you copied it, your copy stays in your recipes)",
   "Aucun ingrédient à envoyer": "No ingredient to send", "Recette trop grande": "Recipe too large", "Aucun ami valide": "No valid friend",
+  // Masse grasse estimée (chantier 43, body-fat.js)
+  "Cou": "Neck", "Masse grasse estimée": "Estimated body fat",
+  "Calcul à partir du tour de taille, du cou (et des hanches pour les femmes) et de ta taille.": "Calculated from your waist, neck (and hips for women) and your height.",
+  "⚠️ Estimation par la formule de la marine américaine, à partir de mensurations : ce n'est pas une mesure exacte ni un diagnostic. Mesure-toi toujours de la même façon (cou sous la pomme d'Adam, taille au nombril, hanches au plus large, mètre ruban à plat) pour suivre la tendance.": "⚠️ Estimate using the US Navy formula, based on body measurements: it is not an exact measurement or a diagnosis. Always measure yourself the same way (neck below the Adam's apple, waist at the navel, hips at the widest point, tape measure flat) to follow the trend.",
+  "Pas d'estimation de la masse grasse avant 18 ans.": "No body fat estimate before age 18.",
+  "Renseigne ton sexe et ta taille dans ton profil pour obtenir une estimation.": "Enter your sex and height in your profile to get an estimate.",
+  "Pour l'estimer, note dans « Mesures corporelles » : {x}.": "To estimate it, log in \"Body measurements\": {x}.",
+  "tour de taille": "waist", "cou": "neck", "hanches": "hips",
+  "Estimation impossible avec ces mesures : vérifie ton tour de taille et ton cou (en cm), mesurés à moins de 2 mois d'écart.": "No estimate possible with these measurements: check your waist and neck (in cm), measured less than 2 months apart.",
+  "Entre {a} et {b} % (marge d'erreur d'environ ±{n} points), le {x}.": "Between {a} and {b}% (margin of error about ±{n} points), on {x}.",
+  "{x} depuis le {d}.": "{x} since {d}.",
 });

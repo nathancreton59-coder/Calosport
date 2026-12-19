@@ -305,8 +305,13 @@ textes légaux → accord de Nathan.
   `mark_shared_recipe_copied`, `delete_shared_recipe` ; envois effacés au retrait de l'amitié et à la suppression du compte. Registre
   RGPD à jour. Correctif au passage (poussé sur main) : « Mes recettes » ne s'affichaient plus (variable `nameEn` qui masquait la
   fonction). Test `node tests/simulation/share-recipe-check.js` (102 contrôles).
-- **43. Masse grasse estimée** — formule de la marine américaine (tour de taille, cou, hanches pour les femmes, taille) à partir de
-  `body_measurements`, courbe dans Progression ; présentée comme une estimation (pas de calcul sous 18 ans).
+- **43. Masse grasse estimée** — EN LIGNE le 19 déc. (pas de migration : `measure_type` est un texte libre, `schema_v64` non utilisée ;
+  textes légaux inchangés : le tour de cou est une mensuration, déjà couverte ; registre RGPD complété). Progression : mesure « Cou »
+  (`neck`) ajoutée aux mesures corporelles ; carte « Masse grasse estimée » (`body-fat.js`, `#bf-card`) : formule de la marine
+  américaine en cm (homme : taille − cou ; femme : taille + hanches − cou ; taille du profil), une estimation par jour de mesure du
+  tour de taille, cou / hanches pris à 60 jours près ; « ≈ X % », fourchette ±4 points, écart depuis la première, courbe ;
+  avertissement « pas une mesure exacte ni un diagnostic » + conseils de mesure ; rien avant 18 ans ; sans sexe / taille, mesure
+  manquante ou incohérente (résultat hors 3-60 %) : message. Rien d'enregistré. FR/EN. Test `node tests/simulation/bf-check.js`.
 - **44. Rappel photo du mois** — EN LIGNE le 18 déc. (pas de migration, `schema_v65` non utilisée, textes légaux inchangés). Rappel `photo`
   de `send-reminders` : le premier dimanche du mois (jours 1-7), 11 h en mode intelligent ou l'heure choisie, seulement si aucune
   photo de progression depuis 25 jours (`progress_photos.taken_at` / `created_at`, dates seulement ; en intelligent : seulement si

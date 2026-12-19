@@ -424,3 +424,6 @@ body{ display:flex; min-height:100vh; }
 @media (max-width: 420px){
   .reg-stats{ grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Masse grasse estimée (chantier 43, body-fat.js) */
+.bf-note{ font-size:11.5px; line-height:1.45; color: var(--text-muted); margin:10px 0 0; }
