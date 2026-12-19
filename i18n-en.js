@@ -1793,4 +1793,11 @@ i18nAdd({
   "Sel, poivre, huile et épices sont considérés comme présents.": "Salt, pepper, oil and spices are assumed to be in your cupboard.",
   "✓ {n} ingrédients ajoutés à ta liste de courses.": "✓ {n} ingredients added to your shopping list.",
   "✓ 1 ingrédient ajouté à ta liste de courses.": "✓ 1 ingredient added to your shopping list.",
+  // Souvenirs « Il y a un an » (souvenir.js, chantier 50)
+  "Il y a un an": "A year ago", "Il y a 6 mois": "6 months ago",
+  "{n} séances terminées depuis": "{n} workouts completed since", "{n} séance terminée depuis": "{n} workout completed since",
+  "{n} jours avec des repas notés depuis": "{n} days with meals logged since", "{n} jour avec des repas notés depuis": "{n} day with meals logged since",
+  "Regarde le chemin parcouru, bravo !": "Look how far you've come, well done!",
+  "Pas encore de souvenir": "No memory yet",
+  "Continue à noter tes séances et tes repas : dans quelques mois, on te montrera le chemin parcouru.": "Keep logging your workouts and meals: in a few months, we'll show you how far you've come.",
 });

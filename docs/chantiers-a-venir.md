@@ -333,7 +333,7 @@ textes légaux → accord de Nathan.
   des clés NUTRI de `recettes-data.js`, recherche, ingrédients de base sel / poivre / huile / épices considérés comme présents) → recettes
   classées par nombre d'ingrédients manquants (« Il te manque : … », bouton « 🛒 Ajouter à ma liste ») ; filtres allergies / régimes respectés ;
   choix gardé sur l'appareil (`localStorage`) ; FR / EN. Pas de migration.
-- **50. Souvenirs « Il y a un an »** (demandé le 18 déc.) — carte sur l'accueil quand il y a des données d'il y a environ un an (± 3 jours,
+- **50. Souvenirs « Il y a un an »** (demandé le 18 déc. ; **EN LIGNE le 19 déc.** : `souvenir.js`, carte `#souvenir-home` sous « Bonjour », rien pour un compte de moins d'un an, en pause ou vide ; 6 mois seulement si rien d'il y a un an ; charge et poids montrés seulement en progrès ; `index.html?souvenir=1` pour tester ; test `node tests/simulation/souvenir-check.js`) — carte sur l'accueil quand il y a des données d'il y a environ un an (± 3 jours,
   sinon 6 mois) : charge d'alors vs aujourd'hui sur un exercice phare, nombre de séances depuis, poids d'alors seulement si la personne a
   un objectif de poids (ton positif, jamais culpabilisant) ; ✕ pour masquer, au plus une fois par semaine ; calculé sur l'appareil, rien
   d'enregistré, pas de migration ; respecter le mode d'usage du chantier 46 (calories / sport / les deux).

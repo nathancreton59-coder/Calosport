@@ -632,3 +632,22 @@ body{ display:flex; min-height:100vh; }
 .mc-home-bar{ display:block; height:5px; border-radius:99px; background: rgba(255,255,255,0.18); overflow:hidden; }
 .mc-home-bar span{ display:block; height:100%; background: var(--gold); border-radius:99px; }
 .mc-home-right{ flex-shrink:0; font-weight:700; color: var(--hero-muted); white-space:nowrap; }
+
+/* Souvenirs « Il y a un an » (souvenir.js, chantier 50) */
+#souvenir-home:empty{ display:none; }
+.sv-home{
+  display:flex; align-items:flex-start; gap:10px; margin-top:10px; padding:10px 6px 10px 12px;
+  border-radius:14px; background: rgba(255,255,255,0.10); color: var(--on-hero); font-size:13px; line-height:1.45;
+}
+.sv-icon{ font-size:18px; flex-shrink:0; padding-top:2px; }
+.sv-body{ flex:1; min-width:0; }
+.sv-title{ font-weight:700; color: var(--gold); }
+.sv-list{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.sv-list li{ overflow-wrap:anywhere; }
+.sv-gain{ color: var(--gold); font-weight:700; white-space:nowrap; }
+.sv-end{ margin-top:4px; color: var(--hero-muted); }
+.sv-close{
+  flex-shrink:0; width:44px; height:44px; margin-top:-6px; border:none; border-radius:10px;
+  background:transparent; color: var(--on-hero); font-size:16px; cursor:pointer;
+}
+.sv-close:hover{ background: rgba(255,255,255,0.12); }
