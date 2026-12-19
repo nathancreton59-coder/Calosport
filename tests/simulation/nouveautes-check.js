@@ -17,6 +17,7 @@ const ONLY_LANG = process.env.LANG_ONLY;
 let ok = 0; const problems = [];
 const check = (cond, msg) => { if (cond) ok++; else problems.push(msg); };
 
+const localKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 function buildDb(p){
   const db = P.buildDb(p);
   const uid = p.id; const now = new Date(); const iso = now.toISOString();
@@ -34,7 +35,10 @@ function buildDb(p){
   db.weight_logs = Array.from({ length: 12 }, (_, i) => ({ id: "wl-" + i, user_id: uid, weight_kg: +(84 - i * 0.25).toFixed(2), logged_at: new Date(Date.now() - (33 - i * 3) * 864e5).toISOString() }));
   (db.profiles || []).forEach(x => { x.target_weight_kg = 78; x.weight_kg = 81.25; x.goal = x.goal === "prise" ? "seche" : (x.goal || "seche"); });
   // séance du jour pas commencée, exercice lourd (échauffement) + cardio (chrono)
-  db.workouts = (db.workouts || []).concat([{ id: "w-new", user_id: uid, name: "Test nouveautés", workout_type: "musculation", scheduled_at: iso, completed: false, created_at: iso, is_deload: false }]);
+  // (les autres séances non terminées prévues aujourd'hui sont retirées : sport.html?start=1 pourrait ouvrir l'une
+  // d'elles au lieu de celle-ci, sans exercice lourd en premier → bouton d'échauffement absent à tort)
+  const todayKey = localKey(now);
+  db.workouts = (db.workouts || []).filter(w => w.completed || !w.scheduled_at || localKey(new Date(w.scheduled_at)) !== todayKey).concat([{ id: "w-new", user_id: uid, name: "Test nouveautés", workout_type: "musculation", scheduled_at: iso, completed: false, created_at: iso, is_deload: false }]);
   db.exercises = (db.exercises || []).concat([
     { id: "e-new1", workout_id: "w-new", name: "Squat", sets: 3, reps: 8, weight_kg: 100, position: 0, rest_seconds: 15 },
     { id: "e-new2", workout_id: "w-new", name: "Course à pied", sets: 1, reps: 1, position: 1, rest_seconds: 0, muscle_group: "Cardio" },
