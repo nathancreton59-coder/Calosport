@@ -295,6 +295,16 @@ textes légaux → accord de Nathan.
   `reminder_sends`, gardé 7 jours → au plus une par semaine), hors limite de 3 par jour. Pas hors ligne (comme les compléments).
   Test `node tests/simulation/stock-check.js` (serveur port 8765, 33 contrôles FR / EN).
 - **42. Partager une recette perso avec un ami** — même principe que le chantier 29 (envoyer, l'ami copie dans ses recettes) ; textes légaux.
+  **EN LIGNE le 19 déc. (`schema_v63` exécutée, textes légaux validés par Nathan, politique de confidentialité + CGU FR/EN au 19 déc.)** :
+  `shared-recipes.js` (chargé par `recettes.html` et `social.html`) ; fiche d'une de « Mes recettes » → « 👥 Envoyer à un ami » (amis
+  acceptés) ; envoyés : nom (+ anglais), type, parts, temps, étapes (+ anglais), ingrédients (nom, poids, kcal, macros ; lien vers
+  l'aliment gardé seulement s'il est commun). Reçu : « 📥 Recettes reçues de tes amis » dans Social → Flux et en haut de la page Recettes
+  (seulement les non copiées), « 📥 Copier dans mes recettes » (nouvelle ligne `recipes` kind 'recette' + `recipe_items`, puis ouverte),
+  Supprimer ; `recettes.html?cat=mine`. Table `shared_recipes` (RLS lecture expéditeur / destinataire, aucune écriture directe), RPC
+  `share_recipe` (nettoyage `shared_clean_recipe`, 100 envois / jour), `get_shared_recipes` (efface au-delà de 60 jours),
+  `mark_shared_recipe_copied`, `delete_shared_recipe` ; envois effacés au retrait de l'amitié et à la suppression du compte. Registre
+  RGPD à jour. Correctif au passage (poussé sur main) : « Mes recettes » ne s'affichaient plus (variable `nameEn` qui masquait la
+  fonction). Test `node tests/simulation/share-recipe-check.js` (102 contrôles).
 - **43. Masse grasse estimée** — formule de la marine américaine (tour de taille, cou, hanches pour les femmes, taille) à partir de
   `body_measurements`, courbe dans Progression ; présentée comme une estimation (pas de calcul sous 18 ans).
 - **44. Rappel photo du mois** — EN LIGNE le 18 déc. (pas de migration, `schema_v65` non utilisée, textes légaux inchangés). Rappel `photo`
