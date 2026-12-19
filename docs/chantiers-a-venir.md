@@ -312,7 +312,7 @@ textes légaux → accord de Nathan.
   l'onboarding, avant le tuto, une seule fois par compte, FR / EN), et une phrase de remerciement dans le modèle de mail
   `docs/emails/confirmation-inscription.html` (Nathan le colle lui-même dans Supabase / Brevo). `schema_v66` réservée (normalement inutile).
 - **46. Choix de l'usage : compteur de calories, carnet de sport ou les deux** — **EN LIGNE le 18 déc.** (`schema_v67` exécutée,
-  `app-mode.js`, `send-reminders` version 10, test `node tests/simulation/usage-check.js`). Question à l'onboarding (défaut « Les deux ») et réglage
+  `app-mode.js`, `send-reminders` déployée par le chantier 44 (version complète 41 + 46 + 44), test `node tests/simulation/usage-check.js`). Question à l'onboarding (défaut « Les deux ») et réglage
   modifiable dans Réglages ; selon le choix, les menus, l'accueil, le tuto et les rappels ne montrent que la partie utilisée (rien n'est
   supprimé, les pages restent accessibles) ; comptes existants = « Les deux ». `schema_v67` réservée (`profiles.app_mode`).
 - **47. Plus de sonneries de fin de repos** — EN LIGNE le 18 déc. : `rest-sounds.js` (liste unique `REST_SOUNDS` de 11 sons : Bip, Double bip, Ding doux, Cloche, Carillon, Xylophone, Gong, Sifflet, Arcade, Alarme, Muet ; fabriqués avec Web Audio ; menu rempli depuis cette liste + « ▶ Écouter » dans Réglages → Séance ; même son pour le chrono d'intervalles ; test `node tests/simulation/sons-check.js`). Demande d'origine : aujourd'hui 3 choix (Bip, Cloche, Muet, `REST_SOUNDS` dans `sport-live.js`, Réglages → Séance) :
