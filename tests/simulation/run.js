@@ -132,7 +132,7 @@ async function targeted(page, p, url, rec){
         await page.waitForTimeout(150);
       }
       if (await page.$(".quick-fab")){ await page.click(".quick-fab"); await page.waitForTimeout(150); await page.click(".quick-item:has-text('+250')").catch(() => {}); await page.waitForTimeout(300); }
-      if (await page.$("#water-custom-input")){ await page.fill("#water-custom-input", String(p.idx % 2 ? 330 : 4000)); await page.click(".water-custom-btn").catch(() => {}); await page.waitForTimeout(200); }
+      if (await page.locator("#water-custom-input").isVisible().catch(() => false)){ await page.fill("#water-custom-input", String(p.idx % 2 ? 330 : 4000)); await page.click(".water-custom-btn").catch(() => {}); await page.waitForTimeout(200); }   // bloc d'eau caché en « carnet de sport » seul (chantier 46)
     }
     if (url === "calories.html" && p.food !== false){
       await page.click("#add-meal-header-btn"); await page.waitForTimeout(200);

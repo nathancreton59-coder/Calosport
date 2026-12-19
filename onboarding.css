@@ -38,13 +38,14 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 .head p{ font-size:14px; color:var(--text-muted); margin:0; max-width:480px; margin:0 auto; }
 
 .grid{ display:grid; grid-template-columns: 1.3fr 1fr; gap:24px; align-items:start; }
+.grid > *{ min-width:0; }   /* les colonnes peuvent rétrécir : pas de débordement sur un écran très étroit (Galaxy Fold plié) */
 
 .card{ background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:26px; }
 .card + .card{ margin-top:20px; }
 .card-title{ font-weight:700; font-size:14.5px; margin-bottom:16px; }
 
 .row{ display:flex; gap:12px; }
-.field{ flex:1; margin-bottom:14px; }
+.field{ flex:1; min-width:0; margin-bottom:14px; }
 .field label{ display:block; font-size:11.5px; color:var(--text-muted); margin-bottom:7px; font-weight:600; }
 .field input, .field select{
   width:100%; background:var(--bg); border:1px solid var(--line); border-radius:12px;
@@ -53,7 +54,7 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 .field input:focus, .field select:focus{ outline:none; border-color:var(--lime); }
 .field .hint{ font-size:10.5px; color:var(--text-muted); margin-top:5px; }
 
-.pill-group{ display:flex; gap:8px; margin-bottom:14px; }
+.pill-group{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
 .pill{
   flex:1; text-align:center; padding:12px; border-radius:12px; border:1px solid var(--line);
   background:var(--bg); color:var(--text-muted); font-weight:600; font-size:13.5px; cursor:pointer;

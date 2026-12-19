@@ -27,8 +27,8 @@
     const s = document.createElement("style");
     s.id = "merci-css";
     s.textContent = `
-      .merci-overlay{ position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px 16px; overflow-y:auto; animation:merciIn .35s ease; }
-      .merci-card{ width:100%; max-width:440px; background:var(--surface); border:1px solid var(--line); border-radius:26px; padding:34px 26px 28px; text-align:center; box-sizing:border-box; }
+      .merci-overlay{ position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:flex-start; justify-content:center; padding:24px 16px; overflow-y:auto; animation:merciIn .35s ease; }
+      .merci-card{ width:100%; max-width:440px; margin:auto 0;   /* centré, mais jamais coupé en haut sur un petit écran */ background:var(--surface); border:1px solid var(--line); border-radius:26px; padding:34px 26px 28px; text-align:center; box-sizing:border-box; }
       .merci-logo{ width:76px; height:76px; border-radius:20px; display:block; margin:0 auto 18px; }
       .merci-eyebrow{ font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--lime); font-weight:700; margin-bottom:10px; }
       .merci-card h1{ font-family:'Fraunces',serif; font-size:26px; line-height:1.25; margin:0 0 14px; color:var(--text); }
