@@ -42,6 +42,8 @@ Refuser / Accepter / Arrêter, les séries allégées en séance, la progression
 
 `node tests/simulation/year-check.js` (serveur local sur le port 8765) : récap « Ton année » (chantier 32) : période 20 déc. → 15 janv., chiffres calculés (séances, kilos hors échauffement, records, aliment, série, mois), défilement des écrans, français / anglais, 3 largeurs d'écran, image sans poids corporel, compte vide.
 
+`node tests/simulation/drinks-check.js` (serveur local sur le port 8765) : boissons et alcool (chantier 48) : carte visible, tailles, ligne `meals` (calories, glucides, ml), affichage français / anglais, bilan de la semaine (la semaine dernière ignorée), hors ligne envoyé une seule fois, carte cachée en « carnet de sport » seul, 2 largeurs d'écran.
+
 ## Nouveautés ensemble (chantiers 12 à 27)
 
 `node tests/simulation/nouveautes-check.js` (serveur local sur le port 8765) : un même compte enchaîne protéines manquantes,
