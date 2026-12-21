@@ -92,6 +92,8 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - (en ligne) Chantier 2 Sport mis en ligne le 14 déc. (minuteur de repos avec son réglable `calosport-rest-sound` (choisi dans Réglages → Séance depuis le 15 déc.), vibration et notification écran éteint via `sw.js` ; « 🔄 Remplacer » en séance ; fenêtre « 🏆 Mes records » + confettis quand un record tombe ; cardio : durée + distance + allure pour le groupe « Cardio »). `schema_v34` exécutée (colonnes `workout_sets.distance_km`, `duration_sec`).
 - 11 chantiers demandés le 14 déc. (notifications à l'heure choisie / intelligentes, minuteur de repos, records, cardio, carte du corps, bilan du dimanche, badges, avant/après, défis, liste de courses, plan de repas, portions en unités, hors ligne, import MyFitnessPal, anglais) : détail et règles dans `docs/chantiers-a-venir.md`, un chantier par session.
 
+**Conseils à garder** : `docs/conseils-a-garder.md` (sécurité, page de tarifs, ergonomie). À relire avant tout chantier qui ajoute un paiement, une page admin, des rôles, une IA, des codes promo, un envoi de fichier, une connexion par code ou un nouvel écran.
+
 **Décidé, pas encore fait**
 - Gagner de l'argent (rien de mis en place ; **en pause à la demande de Nathan le 16 déc. 2026 : pas de bouton de dons ni de Calosport+ pour l'instant, ne pas le relancer**) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
 
