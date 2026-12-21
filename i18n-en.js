@@ -1771,6 +1771,7 @@ i18nAdd({
   // Boissons et alcool (chantier 48, drinks.js)
   "Un appui sur une boisson puis sur la taille : elle est ajoutée au repas de l'heure (valeurs moyennes).": "Tap a drink, then its size: it's added to the current meal (average values).",
   "Ajouté ✓ ({x})": "Added ✓ ({x})",
+  "Cette semaine : {n} boisson(s) notée(s), {x} bues.": "This week: {n} drink(s) logged, {x} from drinks.",
   "Cette semaine : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool.": "This week: {n} drink(s) logged, {x} from drinks, including {a} alcoholic drink(s).",
   "Aucune boisson notée cette semaine.": "No drinks logged this week.",
   // « Qu'est-ce que je cuisine avec ce que j'ai ? » (chantier 49, frigo.js)

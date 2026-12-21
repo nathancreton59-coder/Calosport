@@ -258,7 +258,7 @@ body{ display:flex; min-height:100vh; }
 .water-btn:hover{ border-color: var(--volt); }
 .water-undo{
   width:100%; margin-top:10px; background:none; border:none; color:var(--text-muted);
-  font-family:'Work Sans'; font-size:11.5px; font-weight:600; padding:8px; cursor:pointer;
+  font-family:'Work Sans'; font-size:11.5px; font-weight:600; padding:8px; min-height:40px; cursor:pointer;
   display:flex; align-items:center; justify-content:center; gap:6px;
 }
 .water-undo:hover{ color: var(--flame); }
@@ -358,10 +358,10 @@ body{ display:flex; min-height:100vh; }
 .reminder-row .rt{ flex:1; min-width:0; line-height:1.4; }
 .reminder-row .rc{
   flex-shrink:0; background: var(--lime); color: var(--on-accent); text-decoration:none; font-weight:700; font-size:11.5px;
-  border-radius:999px; padding:6px 10px;
+  border-radius:999px; padding:6px 14px; min-height:36px; display:inline-flex; align-items:center; box-sizing:border-box;
 }
 .reminder-row .rx{
-  flex-shrink:0; background:none; border:none; color: var(--text-muted); font-size:18px; cursor:pointer; padding:0 2px; line-height:1;
+  flex-shrink:0; background:none; border:none; color: var(--text-muted); font-size:18px; cursor:pointer; padding:0; width:36px; height:36px; margin-right:-8px; line-height:1;
 }
 
 /* ---------- récap de la semaine ---------- */
@@ -371,12 +371,12 @@ body{ display:flex; min-height:100vh; }
 .wr-title span{ font-weight:500; font-size:12px; color: var(--text-muted); margin-left:6px; }
 .wr-toggle{ display:flex; gap:6px; }
 .wr-toggle button{
-  padding:6px 10px; border-radius:10px; border:1px solid var(--line); background: var(--bg);
+  min-height:36px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background: var(--bg);
   color: var(--text-muted); font-family:'Work Sans'; font-weight:700; font-size:11px; cursor:pointer;
 }
 .wr-toggle button.active{ background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
 .wr-bilan{
-  margin-left:auto; padding:6px 12px; border-radius:10px; border:1px solid var(--gold); background: transparent;
+  margin-left:auto; min-height:36px; padding:6px 12px; border-radius:10px; border:1px solid var(--gold); background: transparent;
   color: var(--text); font-family:'Work Sans'; font-weight:700; font-size:11.5px; cursor:pointer;
 }
 .wr-bilan:hover{ background: var(--surface-2); }

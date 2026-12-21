@@ -482,7 +482,7 @@ body{ display:flex; min-height:100vh; }
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Lien vers la page Recettes */
-.recipe-ideas-link{ display:block; margin:0 0 10px; font-size:13px; font-weight:700; color: var(--lime); text-decoration:none; }
+.recipe-ideas-link{ display:block; margin:0; padding:10px 0; font-size:13px; font-weight:700; color: var(--lime); text-decoration:none; }
 
 /* « Comme hier » */
 .copy-yesterday-btn{ display:block; width:100%; margin-top:6px; padding:10px 12px; border-radius:12px; border:1px dashed var(--lime);

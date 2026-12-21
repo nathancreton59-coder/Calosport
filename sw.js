@@ -5,7 +5,7 @@
 // Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
 // (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
 
-const CACHE = "calosport-v12-interval";
+const CACHE = "calosport-v13-copies";
 // Pages ouvrables sans réseau (mode hors ligne à la salle). À l'installation, chaque page est lue et
 // tous les fichiers du site qu'elle charge (scripts, styles, polices, images) sont aussi mis en cache :
 // un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
@@ -53,10 +53,21 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function fromCache(req){
+// Une page est rangée sans ses paramètres (?tab=…) : une seule copie, toujours la dernière.
+const pageKey = (url) => { const u = new URL(url); u.search = ""; u.hash = ""; return u.href; };
+// Copie d'un fichier : d'abord la version exacte demandée par la page (?v=…), sinon la plus récente.
+// (match + ignoreSearch rend la plus ANCIENNE : page récente avec un vieux style, vu hors ligne le 21 déc. 2026)
+async function findCopy(req){
   const c = await caches.open(CACHE);
-  return (await c.match(req, { ignoreSearch: true }))
-    || (req.mode === "navigate" ? (await c.match("index.html")) : undefined)
+  if (req.mode === "navigate") return c.match(pageKey(req.url));
+  const exact = await c.match(req);
+  if (exact) return exact;
+  const all = await c.matchAll(req, { ignoreSearch: true });
+  return all[all.length - 1];
+}
+async function fromCache(req){
+  return (await findCopy(req))
+    || (req.mode === "navigate" ? (await (await caches.open(CACHE)).match("index.html")) : undefined)
     || Response.error();
 }
 
@@ -69,7 +80,7 @@ self.addEventListener("fetch", (event) => {
     ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
     : fetch(req, { cache: "no-cache" })
   ).then((res) => {
-    if (res.ok){ const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    if (res.ok){ const copy = res.clone(); event.waitUntil(caches.open(CACHE).then((c) => c.put(req.mode === "navigate" ? pageKey(req.url) : req, copy)).catch(() => {})); }
     return res;
   });
   if (req.mode !== "navigate"){
@@ -80,7 +91,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(new Promise((resolve) => {
     let done = false;
     const timer = setTimeout(async () => {
-      const c = await caches.match(req, { ignoreSearch: true });
+      const c = await findCopy(req);
       if (c && !done){ done = true; resolve(c); }
     }, NAV_TIMEOUT_MS);
     fresh.then((res) => { if (!done){ done = true; clearTimeout(timer); resolve(res); } })

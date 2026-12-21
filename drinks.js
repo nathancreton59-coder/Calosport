@@ -17,6 +17,7 @@ const DRINKS = [
   { id: "champ",   emoji: "🍾", fr: "Champagne",          en: "Champagne",         kcal: 75,  carbs: 1.5, alc: true,  sizes: ["flute", "coupe"] },
   { id: "cidre",   emoji: "🍏", fr: "Cidre",              en: "Cider",             kcal: 38,  carbs: 3.8, alc: true,  sizes: ["bolee", "canette"] },
   { id: "cocktail", emoji: "🍹", fr: "Cocktail",          en: "Cocktail",          kcal: 85,  carbs: 9,   alc: true,  sizes: ["cocktail", "grandcocktail"] },
+  { id: "cocktail0", emoji: "🍹", fr: "Cocktail sans alcool", en: "Alcohol-free cocktail", kcal: 50, carbs: 12, alc: false, sizes: ["cocktail", "grandcocktail"] },
   { id: "spirit",  emoji: "🥃", fr: "Spiritueux",         en: "Spirits",           kcal: 230, carbs: 0,   alc: true,  sizes: ["shot", "double"] },
   { id: "soda",    emoji: "🥤", fr: "Soda",               en: "Soda",              kcal: 42,  carbs: 10.6, alc: false, sizes: ["verre25", "canette", "bouteille"] },
   { id: "soda0",   emoji: "🥤", fr: "Soda zéro",          en: "Zero soda",         kcal: 1,   carbs: 0,   alc: false, sizes: ["verre25", "canette", "bouteille"] },
@@ -152,6 +153,6 @@ async function drinksRender(){
     .eq("user_id", currentUser.id).gte("logged_at", drinksWeekStart().toISOString());
   const st = drinksWeekStats(data);
   week.textContent = st.count
-    ? t("Cette semaine : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool.", { n: st.count, x: formatEnergy(st.kcal), a: st.alc })
+    ? t(st.alc ? "Cette semaine : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool." : "Cette semaine : {n} boisson(s) notée(s), {x} bues.", { n: st.count, x: formatEnergy(st.kcal), a: st.alc })
     : t("Aucune boisson notée cette semaine.");
 }

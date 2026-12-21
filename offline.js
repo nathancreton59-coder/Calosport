@@ -192,9 +192,15 @@
     let rec = null;
     try { rec = await tx("reads", "readonly", s => req2p(s.get(key))); } catch (e){}
     if (!rec){ try { rec = await tx("reads", "readonly", s => req2p(s.get(fuzzyKey(key)))); } catch (e){} }
-    if (!rec || (rec.uid && rec.uid !== currentUserId())) return null;
-    let text = rec.text;
+    if (rec && rec.uid && rec.uid !== currentUserId()) rec = null;
     const queue = await queueAll();
+    if (!rec){
+      // Jamais lu avec du réseau (nouveau jour, nouvelle semaine) : on montre au moins ce qui vient d'être noté
+      if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
+        || !queue.some(q => !q.rpc && q.table === info.name)) return null;
+      return jsonResponse(overlay(info.name, info.u.searchParams, [], queue), 200, accept);
+    }
+    let text = rec.text;
     if (queue.length && !info.rpc && text){
       try {
         const data = JSON.parse(text);

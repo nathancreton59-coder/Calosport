@@ -105,7 +105,7 @@ body{ display:flex; min-height:100vh; }
 
 .toggle-group{ display:flex; gap:6px; }
 .toggle-btn{
-  padding:7px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
+  min-height:36px; padding:7px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
   color:var(--text-muted); font-weight:700; font-size:11.5px; cursor:pointer;
 }
 .toggle-btn.active{ background: var(--flame); border-color: var(--flame); color: var(--on-accent); }

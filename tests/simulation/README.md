@@ -46,6 +46,10 @@ Refuser / Accepter / Arrêter, les séries allégées en séance, la progression
 
 `node tests/simulation/drinks-check.js` (serveur local sur le port 8765) : boissons et alcool (chantier 48) : carte visible, tailles, ligne `meals` (calories, glucides, ml), affichage français / anglais, bilan de la semaine (la semaine dernière ignorée), hors ligne envoyé une seule fois, carte cachée en « carnet de sport » seul, 2 largeurs d'écran.
 
+`node tests/simulation/offline-style-check.js` : hors ligne avec une ancienne feuille de style en cache et sans copie des repas : boutons des boissons stylés, boisson comptée et affichée, envoyée une seule fois, page relue au retour du réseau.
+
+`node tests/simulation/xss-check.js` : pseudo, titre, commentaire et recette piégés envoyés par un autre utilisateur : aucun code injecté dans Social, Défis, Recettes, Sport et Nutrition.
+
 ## Nouveautés ensemble (chantiers 12 à 27)
 
 `node tests/simulation/nouveautes-check.js` (serveur local sur le port 8765) : un même compte enchaîne protéines manquantes,

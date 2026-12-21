@@ -190,6 +190,7 @@ body{ display:flex; min-height:100vh; }
   color: var(--text-muted);
 }
 .exo-delete, .history-delete, .exo-edit, .history-edit, .history-duplicate{ width:26px; height:26px; border-radius:8px; }
+.exo-delete{ width:36px; height:36px; }
 .exo-delete:hover, .history-delete:hover{ color: var(--flame); background: var(--flame-dim); }
 .exo-edit:hover, .history-edit:hover, .history-duplicate:hover{ color: var(--volt); background: var(--volt-dim); }
 /* Boutons Dupliquer / Modifier / Supprimer : une rangée en haut à droite, au-dessus du titre (jamais superposés) */
