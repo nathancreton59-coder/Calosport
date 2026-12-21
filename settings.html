@@ -463,7 +463,7 @@
     </div>
     <div class="field">
       <label>Pseudo (pour que tes amis te trouvent)</label>
-      <input type="text" id="edit-username-input" autocomplete="off" placeholder="ex. julien92">
+      <input type="text" id="edit-username-input" autocomplete="off" maxlength="30" placeholder="ex. julien92">
     </div>
     <div class="modal-actions">
       <button type="button" class="modal-btn cancel" onclick="closeModal('edit-profile-overlay')">Annuler</button>
@@ -623,7 +623,7 @@
     const name = document.getElementById("edit-name-input").value.trim();
     if (!name) return;
     const usernameRaw = document.getElementById("edit-username-input").value.trim();
-    const username = usernameRaw ? usernameRaw.toLowerCase().replace(/[^a-z0-9_.]/g, "") : null;
+    const username = usernameRaw.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 30) || null;
     const msg = document.getElementById("edit-profile-msg");
 
     const { error: e1 } = await supabaseClient.from("profiles").update({ full_name: name, username }).eq("id", currentUser.id);
