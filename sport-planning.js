@@ -86,7 +86,7 @@ function setCustomExo(row, show, name, muscle){
 }
 
 function exerciseSelectOptionsHtml(){
-  const groups = {};
+  const groups = Object.create(null);
   EXERCISE_LIBRARY.forEach(ex => {
     const g = ex.muscle_group || "Autre";
     if (!groups[g]) groups[g] = [];
@@ -102,7 +102,7 @@ function exerciseSelectOptionsHtml(){
     html += `</optgroup>`;
   }
   Object.keys(groups).forEach(g => {
-    html += `<optgroup label="${g}">`;
+    html += `<optgroup label="${escHtml(g)}">`;
     groups[g].forEach(ex => { html += `<option value="${escHtml(ex.id)}">${escHtml(libName(ex))}</option>`; });
     html += `</optgroup>`;
   });
@@ -893,7 +893,7 @@ async function loadExoLastDone(){
 
 // Un exercice par nom (les doublons d'un même nom ne s'affichent qu'une fois, le tien en priorité)
 function pickerLibrary(){
-  const byName = {};
+  const byName = Object.create(null);
   EXERCISE_LIBRARY.forEach(ex => {
     const k = pickerNorm(ex.name);
     if (!byName[k] || (!byName[k].user_id && ex.user_id) || FAVORITE_EXERCISE_IDS.has(ex.id)) byName[k] = ex;

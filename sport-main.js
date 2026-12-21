@@ -90,7 +90,7 @@ async function renderTodayWorkout(user){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
       </button>
       </div>
-      <div class="eyebrow">${todays.workout_type || "Séance"}</div>
+      <div class="eyebrow">${escHtml(todays.workout_type || "Séance")}</div>
       <div class="title">${escHtml(todays.name)}</div>
       <div class="meta">${time} · ${todays.duration_min || "?"} min · ${currentWorkoutExercises.length} exercices</div>
       ${todays.notes ? `<div class="hero-notes">📝 ${escHtml(todays.notes)}</div>` : ""}
@@ -175,7 +175,7 @@ async function viewWorkoutDetail(workoutId){
     .select("weight_kg, exercises!inner(name, workouts!inner(user_id))")
     .eq("exercises.workouts.user_id", currentUser.id);
 
-  const recordsByName = {};
+  const recordsByName = Object.create(null);
   (allSets || []).forEach(s => {
     const name = s.exercises?.name;
     if (!name || s.weight_kg == null) return;
@@ -371,8 +371,8 @@ async function renderRecovery(user){
   const dateByWorkout = {};
   list.forEach(w => { dateByWorkout[w.id] = new Date(w.scheduled_at); });
   const now = new Date();
-  const stats = {}; // { muscle: { sets, hours } } (liste)
-  const mapStats = {}; // pareil, muscles composés séparés (carte)
+  const stats = Object.create(null); // { muscle: { sets, hours } } (liste)
+  const mapStats = Object.create(null); // pareil, muscles composés séparés (carte)
   exo.forEach(e => {
     const muscle = muscleOf(e);
     const d = dateByWorkout[e.workout_id];

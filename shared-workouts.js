@@ -224,16 +224,19 @@ async function swLibraryId(name, muscle){
   if (found) return { id: found.id, name: found.name };
   // Exercice absent de sa bibliothèque : on l'y ajoute (comme à la création d'une séance)
   const { data: created, error } = await supabaseClient.from("exercise_library")
-    .insert({ user_id: SW_ME, name: name.trim(), muscle_group: muscle || "Autre" }).select().single();
+    .insert({ user_id: SW_ME, name: name.trim(), muscle_group: swPlain(muscle, "Autre") }).select().single();
   if (error || !created) return { id: null, name: name.trim() };
   swLibrary.push(created);
   return { id: created.id, name: created.name };
 }
 
+// Type de séance et muscle : texte simple seulement (lettres, chiffres, espace, ' / & -)
+function swPlain(v, fallback){ return /^[\p{L}\p{N} '\/&-]{1,30}$/u.test(v || "") ? v : fallback; }
+
 // Crée une séance à soi (planifiée à la date donnée) depuis une séance reçue
 async function swCreateWorkout(day, when){
   const { data: w, error } = await supabaseClient.from("workouts").insert({
-    user_id: SW_ME, name: (day.name || "Séance").slice(0, 120), workout_type: day.type || "Force",
+    user_id: SW_ME, name: (day.name || "Séance").slice(0, 120), workout_type: swPlain(day.type, "Force"),
     duration_min: day.duration || null, scheduled_at: when.toISOString(), completed: false
   }).select().single();
   if (error || !w) throw new Error(error ? error.message : "séance");

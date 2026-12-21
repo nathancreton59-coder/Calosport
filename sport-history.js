@@ -4,7 +4,7 @@
 // Pour un exercice donné (reconnu par son nom), regroupe toutes les séries validées par séance :
 // 1RM estimé, volume, intensité, détail des séries. Affiché dans le formulaire de séance,
 // pendant la séance et dans le détail d'une séance.
-const exoHistoryCache = {};   // nom normalisé -> Promise<séances[]> (la plus récente en premier)
+const exoHistoryCache = Object.create(null);   // nom normalisé -> Promise<séances[]> (la plus récente en premier)
 const EXO_HISTORY_PAGE = 8;
 let exoHistoryShown = EXO_HISTORY_PAGE;
 let exoHistoryCurrent = null; // { name, sessions }
@@ -434,7 +434,7 @@ async function fetchAllWorkSets(){
 }
 
 function computeRecords(rows){
-  const byName = {};
+  const byName = Object.create(null);
   rows.forEach(r => {
     const ex = r.exercises, w = ex && ex.workouts;
     if (!w) return;

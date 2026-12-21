@@ -51,7 +51,7 @@ async function launchLiveSession(){
   }
 
   // Dernière séance de chaque exercice (hors séance en cours), affichée sous le nom de l'exercice
-  const lastByName = {}, pastByName = {};
+  const lastByName = Object.create(null), pastByName = Object.create(null);
   await Promise.all(exercisesData.map(async e => {
     const sessions = await loadExerciseHistory(e.name);
     // Les séances en circuit (plus de 8 séries du même exercice) ne servent pas de « dernière fois »
@@ -60,7 +60,7 @@ async function launchLiveSession(){
   }));
 
   // Records d'avant la séance, par exercice : charge max, 1RM estimé, volume d'une séance
-  const priorRecords = {}, priorE1rm = {}, priorVolume = {};
+  const priorRecords = Object.create(null), priorE1rm = Object.create(null), priorVolume = Object.create(null);
   exercisesData.forEach(e => {
     const past = pastByName[e.name] || [];
     priorRecords[e.name] = Math.max(0, ...past.map(se => se.topKg || 0));
@@ -76,8 +76,8 @@ async function launchLiveSession(){
     startTime: new Date(), endTime: null,
     exoMs: {}, exoCur: null, exoSince: Date.now(),
     timer: null, restRemaining: 0, restTotal: 0,
-    priorRecords, priorE1rm, priorVolume, newRecordAwarded: {}, recordsBroken: {},
-    suggestions: {}, rpeQueue: [], rpeAsked: {},
+    priorRecords, priorE1rm, priorVolume, newRecordAwarded: Object.create(null), recordsBroken: Object.create(null),
+    suggestions: Object.create(null), rpeQueue: [], rpeAsked: Object.create(null),
     blocks: currentWorkoutBlocks, nextExoIdx: 0, restLabel: ""
   };
 

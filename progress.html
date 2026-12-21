@@ -5,9 +5,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Progression — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221h1">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261221h1">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221h1">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s5">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s5">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s5">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261221h1"></script>
-<script src="i18n-en.js?v=20261221h1"></script>
-<script src="app-mode.js?v=20261221h1"></script>
-<script src="names-en.js?v=20261221h1"></script>
-<link rel="stylesheet" href="progress.css?v=20261221h1">
+<script src="i18n.js?v=20261221s5"></script>
+<script src="i18n-en.js?v=20261221s5"></script>
+<script src="app-mode.js?v=20261221s5"></script>
+<script src="names-en.js?v=20261221s5"></script>
+<link rel="stylesheet" href="progress.css?v=20261221s5">
 </head>
 <body>
 
@@ -453,18 +453,18 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261221h1"></script>
-<script src="config.js?v=20261221h1"></script>
-<script src="pwa.js?v=20261221h1"></script>
-<script src="auth-guard.js?v=20261221h1"></script>
-<script src="nutrition-calc.js?v=20261221h1"></script>
-<script src="pause.js?v=20261221h1"></script>
-<script src="goal-auto.js?v=20261221h1"></script>
-<script src="weight-forecast.js?v=20261221h1"></script>
-<script src="streaks.js?v=20261221h1"></script>
-<script src="readiness.js?v=20261221h1"></script>
-<script src="consistency-calendar.js?v=20261221h1"></script>
-<script src="body-fat.js?v=20261221h1"></script>
+<script src="offline.js?v=20261221s5"></script>
+<script src="config.js?v=20261221s5"></script>
+<script src="pwa.js?v=20261221s5"></script>
+<script src="auth-guard.js?v=20261221s5"></script>
+<script src="nutrition-calc.js?v=20261221s5"></script>
+<script src="pause.js?v=20261221s5"></script>
+<script src="goal-auto.js?v=20261221s5"></script>
+<script src="weight-forecast.js?v=20261221s5"></script>
+<script src="streaks.js?v=20261221s5"></script>
+<script src="readiness.js?v=20261221s5"></script>
+<script src="consistency-calendar.js?v=20261221s5"></script>
+<script src="body-fat.js?v=20261221s5"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -910,7 +910,8 @@
     const p = progressPhotos.find(x => x.id === id);
     if (!p) return;
     if (!await appConfirm(`Supprimer définitivement la photo du ${photoLabel(p)} ?`, { ok: "Supprimer", danger: true })) return;
-    await supabaseClient.storage.from(PHOTO_BUCKET).remove([p.storage_path]);
+    const { error: rmErr } = await supabaseClient.storage.from(PHOTO_BUCKET).remove([p.storage_path]);
+    if (rmErr){ alert("Erreur : " + rmErr.message); return; }
     const { error } = await supabaseClient.from("progress_photos").delete().eq("id", p.id);
     if (error){ alert("Erreur : " + error.message); return; }
     delete photoUrlCache[p.id];
@@ -975,7 +976,7 @@
   }
 
   // ---------- charge par exercice ----------
-  let exerciseHistoryData = {}; // { name: [{date, maxWeight}] }
+  let exerciseHistoryData = Object.create(null); // { name: [{date, maxWeight}] }
 
   async function loadExerciseProgress(){
     const { data: workouts } = await supabaseClient
@@ -997,7 +998,7 @@
       .from("workout_sets").select("exercise_id, weight_kg, is_warmup")
       .in("exercise_id", exoIds).eq("is_warmup", false).not("weight_kg", "is", null);
 
-    const byNameByDate = {}; // name -> date -> maxWeight
+    const byNameByDate = Object.create(null); // name -> date -> maxWeight
     (sets || []).forEach(s => {
       const meta = exoNameById[s.exercise_id];
       if (!meta || !meta.date) return;
@@ -1006,7 +1007,7 @@
       byNameByDate[meta.name][dateKey] = Math.max(byNameByDate[meta.name][dateKey] || 0, s.weight_kg);
     });
 
-    exerciseHistoryData = {};
+    exerciseHistoryData = Object.create(null);
     Object.keys(byNameByDate).forEach(name => {
       exerciseHistoryData[name] = Object.keys(byNameByDate[name]).sort()
         .map(d => ({ label: shortDate(d), value: byNameByDate[name][d] }));
@@ -1024,7 +1025,7 @@
       document.getElementById("exo-max").textContent = "—";
       return;
     }
-    select.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join("");
+    select.innerHTML = names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join("");
     renderExerciseChart();
   }
 
@@ -1041,7 +1042,7 @@
   }
 
   // ---------- volume par muscle dans le temps ----------
-  let muscleHistoryData = {}; // muscle -> [{label, value}] (volume mensuel, en kg)
+  let muscleHistoryData = Object.create(null); // muscle -> [{label, value}] (volume mensuel, en kg)
   const MONTH_SHORT = window.i18nLang === "en" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
     : ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 
@@ -1079,7 +1080,7 @@
       .in("exercise_id", exoIds).eq("is_warmup", false).eq("completed", true)
       .not("weight_kg", "is", null).not("reps", "is", null);
 
-    const byMuscleByMonth = {}; // muscle -> "YYYY-MM" -> volume (kg)
+    const byMuscleByMonth = Object.create(null); // muscle -> "YYYY-MM" -> volume (kg)
     (sets || []).forEach(s => {
       const meta = exoMeta[s.exercise_id];
       if (!meta || !meta.date) return;
@@ -1088,7 +1089,7 @@
       byMuscleByMonth[meta.muscle][monthKey] = (byMuscleByMonth[meta.muscle][monthKey] || 0) + s.weight_kg * s.reps;
     });
 
-    muscleHistoryData = {};
+    muscleHistoryData = Object.create(null);
     Object.keys(byMuscleByMonth).forEach(muscle => {
       muscleHistoryData[muscle] = Object.keys(byMuscleByMonth[muscle]).sort().map(monthKey => {
         const [y, m] = monthKey.split("-").map(Number);
@@ -1108,7 +1109,7 @@
       document.getElementById("muscle-max").textContent = "—";
       return;
     }
-    select.innerHTML = muscles.map(m => `<option value="${m}">${m}</option>`).join("");
+    select.innerHTML = muscles.map(m => `<option value="${escHtml(m)}">${escHtml(m)}</option>`).join("");
     renderMuscleChart();
   }
 

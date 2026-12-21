@@ -90,7 +90,7 @@ async function detectDeloadNeed(user){
   // Meilleur 1RM estimé par exercice et par séance
   const dateOf = {}; normal.forEach(w => { dateOf[w.id] = new Date(w.scheduled_at); });
   const exoById = {}; exo.forEach(e => { exoById[e.id] = e; });
-  const byName = {}; // nom → { workoutId: e1rm }
+  const byName = Object.create(null); // nom → { workoutId: e1rm }
   const strengthWorkouts = new Set();
   sets.forEach(s => {
     const e = exoById[s.exercise_id];
