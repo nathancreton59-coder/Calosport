@@ -239,7 +239,7 @@ textes légaux → accord de Nathan.
   participants, affiché à partir de 5, sinon « Sois parmi les premiers »). Test `node tests/simulation/monthly-check.js`.
 - **35. Liste de courses partagée** — partager la liste de courses (`meal_plans.shopping`) avec un ami accepté ; chacun coche. RLS / RPC ;
   textes légaux → accord de Nathan.
-  **Fait le 19 déc. sur la branche `chantier-35-courses-partagees` (en attente de l'accord de Nathan sur les textes légaux avant fusion et exécution de `schema_v71`)** :
+  **EN LIGNE le 21 déc. (`schema_v71` exécutée, textes légaux FR/EN + registre validés par Nathan)** :
   `shopping-share.js` (onglet Courses, invitation → Rejoindre / Refuser, même liste pour tous, relecture 20 s, Quitter / Arrêter le partage,
   liste perso du membre intacte, hors ligne), `schema_v71` (tables `shopping_shares` / `shopping_share_members`, RPC, déclencheur sur `friendships`),
   textes légaux FR/EN + registre complétés ; test `node tests/simulation/shopshare-check.js`.
