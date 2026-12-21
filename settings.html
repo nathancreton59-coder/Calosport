@@ -623,7 +623,7 @@
     const name = document.getElementById("edit-name-input").value.trim();
     if (!name) return;
     const usernameRaw = document.getElementById("edit-username-input").value.trim();
-    const username = usernameRaw.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 30) || null;
+    const username = usernameRaw.replace(/[^A-Za-z0-9_.]/g, "").slice(0, 30) || null;
     const msg = document.getElementById("edit-profile-msg");
 
     const { error: e1 } = await supabaseClient.from("profiles").update({ full_name: name, username }).eq("id", currentUser.id);
