@@ -160,7 +160,7 @@ async function chToggleScores(id, metric, state){
       </div>`;
   }).join("");
   if (waiting.length){
-    html += `<div class="ch-waiting">En attente de réponse : ${waiting.map(w => escHtml(w.full_name || w.username || "?")).join(", ")}</div>`;
+    html += `<div class="ch-waiting">En attente de réponse : ${waiting.some(w => w.full_name || w.username) ? waiting.map(w => escHtml(w.full_name || w.username || "?")).join(", ") : waiting.length}</div>`;
   }
   box.innerHTML = html || `<div class="empty-state">Personne pour l'instant.</div>`;
 }

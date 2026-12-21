@@ -20,7 +20,8 @@ function syncProfileLang(userId) {
 async function requireAuth(opts = {}) {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) {
-    window.location.href = "login.html";
+    // Lien de l'e-mail ouvert sur un autre appareil : l'adresse est confirmée, il reste à se connecter
+    window.location.href = "login.html" + (new URLSearchParams(location.search).has("code") ? "?confirme=1" : "");
     return null;
   }
   currentUser = session.user;
@@ -43,12 +44,24 @@ async function requireAuth(opts = {}) {
   }
 
   // Accord explicite sur les données de santé (RGPD) : sans lui, on renvoie vers l'écran d'accord.
-  // Lecture séparée et tolérante : si la colonne n'existe pas encore en base, on ne bloque personne.
+  // Lecture impossible (réseau) : on continue seulement si l'accord a déjà été vu sur cet appareil.
   if (!opts.skipConsentCheck){
+    const KEY = "calosport-consent-ok-" + session.user.id;
     const { data: consent, error: consentError } = await supabaseClient
       .from("profiles").select("health_consent_at").eq("id", session.user.id).single();
+    let known = false;
+    try {
+      if (!consentError && consent){
+        if (consent.health_consent_at) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY);
+      }
+      known = localStorage.getItem(KEY) === "1";
+    } catch (e) {}
     if (!consentError && consent && !consent.health_consent_at){
       window.location.href = "consent.html";
+      return null;
+    }
+    if (consentError && !known){
+      alert("Impossible de vérifier ton accord pour le moment. Vérifie ta connexion puis recharge la page.");
       return null;
     }
   }
@@ -122,13 +135,8 @@ async function logout() {
       if (left && !(await appConfirm(`${left} enregistrement(s) fait(s) hors ligne ne sont pas encore envoyés. Si tu te déconnectes maintenant, ils seront perdus.`, { ok: "Me déconnecter quand même", danger: true }))) return;
     }
   } catch (e) {}
-  // Cet appareil ne doit plus recevoir les rappels du compte qui se déconnecte
-  try { if (typeof pushDisable === "function") await pushDisable(); } catch (e) {}
-  await supabaseClient.auth.signOut();
-  // File d'attente et copies locales des données effacées de l'appareil
-  try { if (window.offlineClearAll) await window.offlineClearAll(); } catch (e) {}
-  // Copie de la liste de courses partagée (shopping-share.js) : ne pas la laisser à un autre compte
-  try { Object.keys(localStorage).filter(k => k.startsWith("calosport-shopshare-")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  // Rappels coupés, copies locales effacées, session fermée (offline.js)
+  await signOutDevice();
   window.location.href = "login.html";
 }
 

@@ -2,12 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co https://world.openfoodfacts.org; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Connexion — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s5">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s5">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s5">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s6">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s6">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +18,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261221s5"></script>
-<script src="i18n-en.js?v=20261221s5"></script>
-<script src="app-mode.js?v=20261221s5"></script>
-<link rel="stylesheet" href="login.css?v=20261221s5">
+<script src="i18n.js?v=20261221s6"></script>
+<script src="i18n-en.js?v=20261221s6"></script>
+<script src="app-mode.js?v=20261221s6"></script>
+<link rel="stylesheet" href="login.css?v=20261221s6">
 </head>
 <body>
 
@@ -47,7 +50,7 @@
   <form id="auth-form" onsubmit="handleSubmit(event)">
     <div class="field" id="name-field" style="display:none;">
       <label>Prénom</label>
-      <input type="text" id="full_name" placeholder="Léa">
+      <input type="text" id="full_name" maxlength="60" placeholder="Léa">
     </div>
     <div class="field">
       <label>Email</label>
@@ -72,9 +75,9 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261221s5"></script>
-<script src="config.js?v=20261221s5"></script>
-<script src="pwa.js?v=20261221s5"></script>
+<script src="offline.js?v=20261221s6"></script>
+<script src="config.js?v=20261221s6"></script>
+<script src="pwa.js?v=20261221s6"></script>
 <script>
   { const b = document.getElementById("lang-" + (window.i18nLang || "fr")); if (b) b.classList.add("active"); }
   let mode = "login";
@@ -147,7 +150,7 @@
       btn.disabled = false;
       msg.textContent = /provider is not enabled|Unsupported provider/i.test(error.message)
         ? "La connexion avec Google n'est pas encore activée."
-        : "Connexion avec Google impossible : " + error.message;
+        : "Connexion avec Google impossible. Réessaie.";
       msg.className = "msg error";
     }
   }
@@ -157,14 +160,27 @@
     const err = p.get("error_description") || p.get("error");
     if (!err) return;
     const msg = document.getElementById("msg");
-    msg.textContent = /access_denied|denied/i.test(err) ? "Connexion avec Google annulée." : "Connexion avec Google impossible : " + err.replace(/\+/g, " ");
+    // Le texte de l'adresse n'est jamais affiché : n'importe qui peut fabriquer un lien
+    msg.textContent = /otp|expired|invalid.*link/i.test((p.get("error_code") || "") + " " + err)
+      ? "Ce lien a expiré ou a déjà servi. Connecte-toi, ou recrée ton compte si besoin."
+      : /denied/i.test(err) ? "Connexion avec Google annulée." : "Connexion avec Google impossible. Réessaie.";
     msg.className = "msg error";
   })();
 
   // Si déjà connecté, on saute direct à l'accueil
   (async () => {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (session) window.location.href = "index.html";
+    if (session){ window.location.href = "index.html"; return; }
+    const msg = document.getElementById("msg");
+    if (msg.textContent) return;
+    const p = new URLSearchParams(window.location.search);
+    if (p.has("code") || p.has("confirme")){
+      msg.textContent = "Adresse confirmée : connecte-toi.";
+      msg.className = "msg ok";
+      return;
+    }
+    const pending = window.offlinePendingCount ? await window.offlinePendingCount() : 0;
+    if (pending) msg.textContent = "Des saisies faites hors ligne attendent d'être envoyées : reconnecte-toi avec le même compte pour ne pas les perdre.";
   })();
 </script>
 </body>

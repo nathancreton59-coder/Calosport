@@ -448,12 +448,42 @@
       setTimeout(async () => {
         try {
           const meta = await tx("meta", "readonly", s => req2p(s.get("owner")));
-          if (meta && meta.uid && meta.uid !== session.user.id) await offlineClearAll();
+          if (meta && meta.uid && meta.uid !== session.user.id){
+            await clearDeviceData(session.user.id);
+            await dropPushSubscription();   // les rappels de l'ancien compte ne doivent plus arriver ici
+          }
           await tx("meta", "readwrite", s => { s.put({ k: "owner", uid: session.user.id }); });
         } catch (e){}
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){ authBlocked = false; flushQueue(); }
       }, 0);
     });
+  }
+
+  // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok)-/;
+  async function clearDeviceData(keepUid){
+    try {
+      Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
+        .forEach(k => localStorage.removeItem(k));
+    } catch (e){}
+    await offlineClearAll();
+  }
+  async function dropPushSubscription(){
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg && await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+    } catch (e){}
+  }
+  // Déconnexion complète de cet appareil : rappels coupés, copies locales effacées, session oubliée
+  // (même si le serveur ne répond pas). À utiliser partout à la place de auth.signOut().
+  async function signOutDevice(){
+    try { if (typeof pushDisable === "function") await pushDisable(); } catch (e){}
+    await dropPushSubscription();
+    await clearDeviceData();
+    try { if (!isOffline()) await supabaseClient.auth.signOut(); } catch (e){}
+    try { const k = storageKey(); if (k) localStorage.removeItem(k); } catch (e){}
+    await clearDeviceData();   // une écriture a pu être rangée entre-temps
   }
 
   async function offlineClearAll(){
@@ -472,6 +502,8 @@
   window.offlineFetch = offlineFetch;
   window.offlineInstall = offlineInstall;
   window.offlineClearAll = offlineClearAll;
+  window.clearDeviceData = clearDeviceData;
+  window.signOutDevice = signOutDevice;
   window.offlinePendingCount = queueCount;
   window.offlineFlush = flushQueue;
 })();

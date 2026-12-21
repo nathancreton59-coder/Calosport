@@ -2,12 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co https://world.openfoodfacts.org; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Social — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s5">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s5">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s5">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s6">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s6">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +18,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261221s5"></script>
-<script src="i18n-en.js?v=20261221s5"></script>
-<script src="app-mode.js?v=20261221s5"></script>
-<script src="names-en.js?v=20261221s5"></script>
-<link rel="stylesheet" href="social.css?v=20261221s5">
+<script src="i18n.js?v=20261221s6"></script>
+<script src="i18n-en.js?v=20261221s6"></script>
+<script src="app-mode.js?v=20261221s6"></script>
+<script src="names-en.js?v=20261221s6"></script>
+<link rel="stylesheet" href="social.css?v=20261221s6">
 </head>
 <body>
 
@@ -145,12 +148,23 @@
     <!-- ===== PANNEAU AMIS ===== -->
     <div id="social-panel-amis" style="display:none;">
       <div class="username-banner" id="username-banner" style="display:none;">
-        <span>Définis ton pseudo pour que tes amis puissent te trouver.</span>
+        <span>Tu peux aussi choisir un pseudo : tes amis pourront te trouver avec.</span>
         <a href="settings.html">Aller dans Réglages →</a>
       </div>
 
+      <div class="code-card" id="friend-code-card" style="display:none;">
+        <div class="code-label">Mon code ami</div>
+        <div class="code-value" id="friend-code" translate="no">…</div>
+        <div class="code-help">Donne-le à la personne de ton choix : elle pourra t'envoyer une demande d'ami.</div>
+        <div class="code-actions">
+          <button type="button" class="pbtn accept" onclick="copyFriendCode(this)">Copier</button>
+          <button type="button" class="pbtn accept" id="friend-code-share" onclick="shareFriendCode()">Partager</button>
+          <button type="button" class="pbtn decline" onclick="renewFriendCode()">Nouveau code</button>
+        </div>
+      </div>
+
       <div class="search-row">
-        <input type="text" id="search-input" placeholder="Rechercher un pseudo…" onkeydown="if(event.key==='Enter')searchUsers()">
+        <input type="text" id="search-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Code ami ou pseudo exact" placeholder="Code ami ou pseudo exact" onkeydown="if(event.key==='Enter')searchUsers()">
         <button class="search-btn" onclick="searchUsers()">Rechercher</button>
       </div>
       <div id="search-results"></div>
@@ -223,15 +237,15 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261221s5"></script>
-<script src="config.js?v=20261221s5"></script>
-<script src="pwa.js?v=20261221s5"></script>
-<script src="auth-guard.js?v=20261221s5"></script>
-<script src="tuto.js?v=20261221s5"></script>
-<script src="challenges.js?v=20261221s5"></script>
-<script src="monthly-challenge.js?v=20261221s5"></script>
-<script src="shared-workouts.js?v=20261221s5"></script>
-<script src="shared-recipes.js?v=20261221s5"></script>
+<script src="offline.js?v=20261221s6"></script>
+<script src="config.js?v=20261221s6"></script>
+<script src="pwa.js?v=20261221s6"></script>
+<script src="auth-guard.js?v=20261221s6"></script>
+<script src="tuto.js?v=20261221s6"></script>
+<script src="challenges.js?v=20261221s6"></script>
+<script src="monthly-challenge.js?v=20261221s6"></script>
+<script src="shared-workouts.js?v=20261221s6"></script>
+<script src="shared-recipes.js?v=20261221s6"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -289,7 +303,7 @@
     listEl.innerHTML = data.map(item => {
       const displayName = item.full_name || item.username || "Quelqu'un";
       return `
-      <div class="feed-card" id="card-${item.workout_id}">
+      <div class="feed-card" id="card-${item.workout_id}" data-owner="${escapeHtml(item.user_id)}">
         <div class="feed-top">
           <div class="feed-avatar">${initial(displayName)}</div>
           <div class="feed-who">
@@ -362,11 +376,22 @@
       listEl.innerHTML = `<div class="comment-row" style="color:var(--text-muted);">Aucun commentaire pour l'instant.</div>`;
       return;
     }
+    const owner = document.getElementById(`card-${workoutId}`).dataset.owner;
     listEl.innerHTML = data.map(c => `
       <div class="comment-row">
         <b>${escapeHtml(c.full_name || c.username)}</b> ${escapeHtml(c.body)}
         <span class="comment-time">${new Date(c.created_at).toLocaleDateString("fr-FR")}</span>
+        ${currentUser && (c.user_id === currentUser.id || owner === currentUser.id) ? `<button type="button" class="comment-del" aria-label="Supprimer ce commentaire" onclick="deleteComment('${escapeHtml(c.id)}', '${workoutId}')">✕</button>` : ""}
       </div>`).join("");
+  }
+
+  async function deleteComment(id, workoutId){
+    if (!await appConfirm("Supprimer ce commentaire ?", { ok: "Supprimer", danger: true })) return;
+    const { data, error } = await supabaseClient.rpc("delete_workout_comment", { p_id: id });
+    if (error || !data){ alert("Ce commentaire n'a pas pu être supprimé."); return; }
+    await refreshComments(workoutId);
+    const countEl = document.getElementById(`comment-count-${workoutId}`);
+    countEl.textContent = Math.max(0, (parseInt(countEl.textContent) || 0) - 1);
   }
 
   async function sendComment(workoutId){
@@ -391,6 +416,33 @@
     return `<span class="level-chip" style="background:${p.color};">Niv. ${p.level}</span>`;
   }
 
+  // ---------- code ami (schema_v74) ----------
+  let friendCode = "";
+  async function loadFriendCode(renew){
+    const { data, error } = await supabaseClient.rpc("my_friend_code", { p_renew: !!renew });
+    if (error || !data) return false;
+    friendCode = String(data);
+    document.getElementById("friend-code").textContent = friendCode;
+    document.getElementById("friend-code-share").style.display = navigator.share ? "" : "none";
+    document.getElementById("friend-code-card").style.display = "";
+    return true;
+  }
+  async function copyFriendCode(btn){
+    try { await navigator.clipboard.writeText(friendCode); }
+    catch (e){ alert("Copie impossible : ton code est " + friendCode); return; }
+    btn.textContent = "Copié ✓";
+    setTimeout(() => { btn.textContent = "Copier"; }, 1500);
+  }
+  async function shareFriendCode(){
+    const link = new URL("social.html", location.href).href;
+    const text = t("Ajoute-moi sur Calosport avec mon code ami : {x} (Social → Amis)", { x: friendCode });
+    try { await navigator.share({ text, url: link }); } catch (e){ /* partage annulé */ }
+  }
+  async function renewFriendCode(){
+    if (!await appConfirm("Créer un nouveau code ? L'ancien ne marchera plus. Tes amis actuels restent tes amis.", { ok: "Nouveau code" })) return;
+    if (!await loadFriendCode(true)) alert("Le code n'a pas pu être changé. Réessaie.");
+  }
+
   async function searchUsers(){
     const q = document.getElementById("search-input").value.trim();
     const resultsEl = document.getElementById("search-results");
@@ -400,7 +452,7 @@
     if (error){ resultsEl.innerHTML = `<div class="search-msg">Erreur : ${escapeHtml(error.message)}</div>`; return; }
 
     if (!data || !data.length){
-      resultsEl.innerHTML = `<div class="search-msg">Aucun utilisateur trouvé pour "${escapeHtml(q)}".</div>`;
+      resultsEl.innerHTML = `<div class="search-msg">Personne avec ce code ou ce pseudo exact : "${escapeHtml(q)}".</div>`;
       return;
     }
 
@@ -409,10 +461,10 @@
         <div class="person-avatar">${initial(u.full_name || u.username)}</div>
         <div class="person-body">
           <div class="person-name">${escapeHtml(u.full_name || u.username)}</div>
-          <div class="person-sub">@${escapeHtml(u.username)}</div>
+          ${u.username ? `<div class="person-sub">@${escapeHtml(u.username)}</div>` : ""}
         </div>
         <div class="person-actions">
-          <button class="pbtn add" data-u="${escapeHtml(u.username)}" onclick="sendRequest(this.dataset.u, this)">Ajouter</button>
+          <button class="pbtn add" data-u="${escapeHtml(q)}" onclick="sendRequest(this.dataset.u, this)">Ajouter</button>
         </div>
       </div>`).join("") + `</div>`;
   }
@@ -459,7 +511,7 @@
       <div class="person-avatar">${initial(f.full_name || f.username)}</div>
       <div class="person-body">
         <div class="person-name">${escapeHtml(f.full_name || f.username)}</div>
-        <div class="person-sub">@${escapeHtml(f.username)} ${levelChip(f.xp_total)}</div>
+        <div class="person-sub">${f.username ? "@" + escapeHtml(f.username) : ""} ${f.status === "accepted" ? levelChip(f.xp_total) : ""}</div>
       </div>`;
 
     if (incoming.length){
@@ -495,7 +547,7 @@
 
     const friendsEl = document.getElementById("friends-list");
     if (!accepted.length){
-      friendsEl.innerHTML = `<div class="empty-state">Pas encore d'amis — recherche un pseudo ci-dessus pour envoyer une demande.</div>`;
+      friendsEl.innerHTML = `<div class="empty-state">Pas encore d'amis — donne ton code ami, ou entre celui d'un ami ci-dessus.</div>`;
     } else {
       friendsEl.innerHTML = accepted.map(f => `
         <div class="person-row">
@@ -586,6 +638,7 @@
     }
     LB_ME = profile || { id: user.id, username: null, full_name: user.email, xp_total: 0 };
 
+    loadFriendCode();
     await loadFeed();
     await loadFriends();
     await loadLeaderboardData();

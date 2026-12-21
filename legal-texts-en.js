@@ -5,8 +5,8 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "19 décembre 2026";
-const LEGAL_EN_DATE = "December 19, 2026"; // date de LEGAL_EN_FOR, en anglais
+const LEGAL_EN_FOR = "21 décembre 2026";
+const LEGAL_EN_DATE = "December 21, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
@@ -44,6 +44,9 @@ const LEGAL_POLICY_HTML_EN = `
   <ul>
     <li><b>Only you</b>, for your meals, weight, measurements, sleep, readiness, pains or injuries and photos.</li>
     <li><b>Other users</b> who search for your username see your username and first name. <b>Your friends</b> also see your completed workouts (exercises, volume, duration, calories burned, records), your level and your points.</li>
+    <li><b>Friend code:</b> a random code is created for you. The person you give it to can send you a friend request and sees your first name and username. You can change it at any time.</li>
+    <li><b>Against abuse:</b> we keep declined friend requests (31 days at most) and the date of your friend searches (2 days at most), without what you typed.</li>
+    <li><b>Comments:</b> they are visible to the workout's owner and their friends. Both the owner and you can delete them.</li>
     <li><b>Participants in a challenge</b> you have accepted see your first name or username and your <b>score</b> over the challenge period: number of completed workouts, number of days with at least one meal logged, litres of water drunk or points earned, depending on the challenge type. Only this number is shared, never the details of your meals or workouts. Until you accept an invitation, nobody sees your score.</li>
     <li><b>The friend you do a live workout together with</b> sees, during that workout only, the sets you complete (exercise name, load and repetitions, or duration and distance for cardio). Nothing else is shared. These shared sets are erased as soon as the workout together ends (one of you leaves or finishes it, or after 3 hours); your sets stay in your history, visible to you alone.</li>
     <li><b>The friend you send a workout or program to</b> ("Send to a friend" button) receives a copy of its name, type and planned duration, and for each exercise: name, muscle, rest time, sets and repetitions (or duration and distance for cardio), and your weights only if you tick "Include my weights". They also see your first name or username. Nothing else is sent: not your notes, the date, your body weight or your meals. Each time, you choose the recipient friend(s) among your accepted friends. The item is erased as soon as one of you deletes it, after 60 days, if you are no longer friends or if one of you deletes their account; a workout your friend has copied into their Sport becomes theirs and stays in their account.</li>

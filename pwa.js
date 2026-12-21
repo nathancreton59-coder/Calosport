@@ -199,6 +199,21 @@ async function pushSendTest() {
   return callPushFunction("test");
 }
 
+// ---------- suppression de compte ----------
+// Compte avec mot de passe : on le vérifie avant d'effacer (téléphone laissé déverrouillé). Compte Google seul : rien à vérifier.
+async function accountHasPassword() {
+  const { data: { user }, error } = await supabaseClient.auth.getUser();
+  if (error || !user) throw new Error("Impossible de vérifier ton compte pour le moment. Réessaie.");
+  return (user.identities || []).some((i) => i.provider === "email") ? user.email : null;
+}
+async function checkAccountPassword(password) {
+  const email = await accountHasPassword();
+  if (!email) return;
+  if (!password) throw new Error("Tape ton mot de passe pour confirmer.");
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(/invalid/i.test(error.message || "") ? "Mot de passe incorrect." : "Impossible de vérifier ton mot de passe. Réessaie dans un moment.");
+}
+
 // ---------- fenêtres de l'appli (remplacent alert / confirm / prompt du navigateur) ----------
 // appAlert(message), await appConfirm(message, { ok, danger }), await appPrompt(message, valeur)
 // Les fenêtres suivent le thème (variables CSS de la page) et se ferment avec Échap.
@@ -223,7 +238,7 @@ async function pushSendTest() {
       .app-dialog button:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }`;
     document.head.appendChild(st);
   }
-  function open({ message, ok = "OK", cancel = null, danger = false, input = null }){
+  function open({ message, ok = "OK", cancel = null, danger = false, input = null, type = "text" }){
     return new Promise(resolve => {
       addStyle();
       const d = document.createElement("dialog");
@@ -232,7 +247,7 @@ async function pushSendTest() {
       const f = document.createElement("form"); f.method = "dialog";
       const p = document.createElement("p"); p.textContent = String(message ?? ""); f.appendChild(p);
       let field = null;
-      if (input !== null){ field = document.createElement("input"); field.type = "text"; field.value = input || ""; field.setAttribute("aria-label", String(message ?? "")); f.appendChild(field); }
+      if (input !== null){ field = document.createElement("input"); field.type = type; if (type === "password") field.autocomplete = "current-password"; field.value = input || ""; field.setAttribute("aria-label", String(message ?? "")); f.appendChild(field); }
       const row = document.createElement("div"); row.className = "row";
       if (cancel){ const c = document.createElement("button"); c.type = "button"; c.textContent = cancel; c.onclick = () => d.close("cancel"); row.appendChild(c); }
       const b = document.createElement("button"); b.type = "submit"; b.value = "ok"; b.className = "ok" + (danger ? " danger" : ""); b.textContent = ok; row.appendChild(b);
@@ -248,7 +263,7 @@ async function pushSendTest() {
   }
   window.appAlert = (message) => open({ message });
   window.appConfirm = (message, opts = {}) => open({ message, ok: opts.ok || "Confirmer", cancel: opts.cancel || "Annuler", danger: !!opts.danger });
-  window.appPrompt = (message, value = "") => open({ message, ok: "Valider", cancel: "Annuler", input: value });
+  window.appPrompt = (message, value = "", opts = {}) => open({ message, ok: "Valider", cancel: "Annuler", input: value, type: opts.type || "text" });
   // Les anciens alert() du code passent par la fenêtre de l'appli (elle ne bloque pas la page)
   window.alert = (message) => { window.appAlert(message); };
 })();

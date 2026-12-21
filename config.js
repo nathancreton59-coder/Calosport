@@ -5,7 +5,11 @@ const SUPABASE_ANON_KEY = "sb_publishable_QDQvVoRo42uwxTvH_vUAFA_0ay9nXqh";
 // Client global réutilisé sur toutes les pages
 // offlineFetch (offline.js) : copies locales des lectures + file d'attente des écritures sans réseau
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
-  window.offlineFetch ? { global: { fetch: window.offlineFetch } } : undefined);
+  {
+    // Le retour de Google ou d'un e-mail ne contient qu'un code à usage unique, inutilisable depuis un autre appareil
+    auth: { flowType: "pkce" },
+    ...(window.offlineFetch ? { global: { fetch: window.offlineFetch } } : {}),
+  });
 if (window.offlineInstall) window.offlineInstall(supabaseClient);
 
 // Règles des mots de passe — identiques à celles réglées dans Supabase

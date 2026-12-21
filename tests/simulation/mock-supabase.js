@@ -143,6 +143,7 @@
   const RPC = {
     award_xp: (a) => { const db = load(); db.xp_events = db.xp_events || []; const dup = a.p_related_key && db.xp_events.some(e => e.source === a.p_source && e.related_key === a.p_related_key); if (!dup){ db.xp_events.push({ id: uuid(), user_id: uid(), source: a.p_source, related_key: a.p_related_key || null, amount: a.p_amount || 0, created_at: new Date().toISOString() }); const p = (db.profiles || []).find(x => x.id === uid()); if (p) p.xp_total = (p.xp_total || 0) + (a.p_amount || 0); save(db); } return !dup; },
     get_friends_list: () => (load().__friends || []),
+    my_friend_code: (a) => { const db = load(); if (!db.__code || a.p_renew){ db.__code = db.__code ? "N3WC-0DE2".replace("0", "K") : "K7P4-X92M"; save(db); } return db.__code; }, delete_workout_comment: () => true,
     get_friends_weekly_xp: () => (load().__friends || []).filter(f => f.status === "accepted").map(f => ({ user_id: f.friend_id, weekly_xp: f.weekly_xp || 0 })),
     get_feed: () => (load().__feed || []),
     search_users_by_username: (a) => (load().__friends || []).filter(f => (f.username || "").includes(a.p_query || "")).map(f => ({ id: f.friend_id, username: f.username, full_name: f.full_name })),

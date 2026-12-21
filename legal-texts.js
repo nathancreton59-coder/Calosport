@@ -2,7 +2,7 @@
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
-const LEGAL_UPDATED = "19 décembre 2026";
+const LEGAL_UPDATED = "21 décembre 2026";
 
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
@@ -37,6 +37,9 @@ const LEGAL_POLICY_HTML = `
   <ul>
     <li><b>Toi seul</b>, pour tes repas, ton poids, tes mensurations, ton sommeil, ta forme du jour, tes douleurs ou blessures et tes photos.</li>
     <li><b>Les autres utilisateurs</b> qui recherchent ton pseudo voient ton pseudo et ton prénom. <b>Tes amis</b> voient en plus tes séances terminées (exercices, volume, durée, calories brûlées, records), ton niveau et tes points.</li>
+    <li><b>Code ami :</b> un code tiré au hasard est créé pour toi. La personne à qui tu le donnes peut t'envoyer une demande d'ami et voit ton prénom et ton pseudo. Tu peux le changer à tout moment.</li>
+    <li><b>Contre les abus :</b> nous gardons les demandes d'ami refusées (31 jours au plus) et la date de tes recherches d'amis (2 jours au plus), sans ce que tu as tapé.</li>
+    <li><b>Commentaires :</b> ils sont visibles par le propriétaire de la séance et par ses amis. Lui et toi pouvez les supprimer.</li>
     <li><b>Les participants d'un défi</b> que tu as accepté voient ton prénom ou ton pseudo et ton <b>score</b> sur la durée du défi : nombre de séances terminées, nombre de jours où tu as noté au moins un repas, litres d'eau bus ou points gagnés, selon le type de défi. Seul ce nombre est partagé, jamais le détail de tes repas ou de tes séances. Tant que tu n'as pas accepté une invitation, personne ne voit ton score.</li>
     <li><b>L'ami avec qui tu fais une séance à deux en direct</b> voit, pendant cette séance seulement, les séries que tu valides (nom de l'exercice, charge et répétitions, ou durée et distance pour le cardio). Rien d'autre n'est partagé. Ces séries partagées sont effacées dès que la séance à deux se termine (l'un de vous la quitte ou la termine, ou au bout de 3 heures) ; tes séries restent dans ton historique, visible de toi seul.</li>
     <li><b>L'ami à qui tu envoies une séance ou un programme</b> (bouton « Envoyer à un ami ») reçoit une copie de son nom, de son type et de sa durée prévue, et pour chaque exercice : nom, muscle, temps de repos, séries et répétitions (ou durée et distance pour le cardio), et tes charges seulement si tu coches « Inclure mes charges ». Il voit aussi ton prénom ou ton pseudo. Rien d'autre n'est envoyé : ni tes notes, ni la date, ni ton poids, ni tes repas. Tu choisis à chaque fois le ou les amis destinataires, parmi tes amis acceptés. L'envoi est effacé dès que l'un de vous le supprime, au bout de 60 jours, si vous n'êtes plus amis ou si l'un de vous supprime son compte ; une séance que ton ami a copiée dans son Sport devient la sienne et reste dans son compte.</li>

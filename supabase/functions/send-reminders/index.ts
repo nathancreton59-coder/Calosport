@@ -21,7 +21,7 @@
 // intelligent : seulement si la personne a déjà pris au moins une photo), pour tous les usages ; texte générique, compte dans
 // la limite de 3 par jour. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import webpush from "npm:web-push@3.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -63,14 +63,24 @@ async function ensureKeys(): Promise<PushConfig> {
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
 type Msg = { title: string; body: string; url: string; tag: string };
 
+// Services de notification connus des navigateurs (Google, Mozilla, Apple, Microsoft) : on n'écrit à aucune autre adresse
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
+function pushEndpointOk(endpoint: string): boolean {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && !u.port && !u.username && PUSH_HOSTS.test(u.hostname);
+  } catch { return false; }
+}
+const MAX_SUBS = 10; // appareils par personne
+
 async function sendTo(subs: Sub[], msg: Msg): Promise<number> {
   let ok = 0;
-  for (const s of subs) {
+  for (const s of subs.filter((x) => pushEndpointOk(x.endpoint)).slice(0, MAX_SUBS)) {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify(msg),
-        { TTL: 3600 },
+        { TTL: 3600, timeout: 8000 },
       );
       ok++;
     } catch (e) {
@@ -89,8 +99,10 @@ function parisParts(d: Date) {
   const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
 }
-const parisDay = (iso: string) => parisParts(new Date(iso)).day;
-const parisHour = (iso: string) => parisParts(new Date(iso)).hour;
+// Date illisible : « jamais », pour qu'une seule ligne abîmée n'arrête pas les rappels de tout le monde
+const okDate = (iso: string) => !Number.isNaN(new Date(iso).getTime());
+const parisDay = (iso: string) => okDate(iso) ? parisParts(new Date(iso)).day : "";
+const parisHour = (iso: string) => okDate(iso) ? parisParts(new Date(iso)).hour : -1;
 
 // ---------- réglages des rappels ----------
 // profiles.notif_settings = { mode: "smart" | "custom", hours: { breakfast, lunch, dinner, water, workout, weighin, weekly, protein } }
@@ -105,16 +117,22 @@ const SMART_HOURS: Record<Key, number> = { weighin: 8, breakfast: 10, lunch: 14,
 const SMART_MAX_PER_DAY = 3;
 
 type Settings = { mode: "smart" | "custom"; hours: Record<Key, number | null> };
+// Réglages lus avec méfiance : « hours » peut manquer ou ne pas être un objet
+// deno-lint-ignore no-explicit-any
+function notifOf(p: any): { mode?: unknown; hours: Record<string, any> } {
+  const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
+  return { mode: s.mode, hours: s.hours && typeof s.hours === "object" ? s.hours : {} };
+}
 // deno-lint-ignore no-explicit-any
 function settingsOf(p: any): Settings {
-  const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
+  const s = notifOf(p);
   const old: Record<Key, boolean | null> = {
     breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
     water: p.notif_water, workout: p.notif_workouts, weighin: p.notif_weighin, weekly: null, protein: null, photo: null,
   };
   const hours = {} as Record<Key, number | null>;
   for (const k of Object.keys(DEFAULT_HOURS) as Key[]) {
-    if (s.hours && k in s.hours) hours[k] = s.hours[k] == null ? null : Number(s.hours[k]);
+    if (k in s.hours) hours[k] = s.hours[k] == null ? null : Number(s.hours[k]);
     else hours[k] = old[k] === false ? null : DEFAULT_HOURS[k];
   }
   return { mode: s.mode === "custom" ? "custom" : "smart", hours };
@@ -179,8 +197,8 @@ const SUPP_TEXT = {
 async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, today: string, hour: number): Promise<number> {
   const users = profileRows.filter((p) => {
     if (p.notifications_enabled === false || !p.health_consent_at) return false;
-    const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
-    return !(s.hours && "supplements" in s.hours && s.hours.supplements == null); // activé par défaut
+    const s = notifOf(p);
+    return !("supplements" in s.hours && s.hours.supplements == null); // activé par défaut
   });
   if (!users.length) return 0;
   const ids = users.map((p) => p.id);
@@ -189,7 +207,7 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
   if (!supps?.length) return 0;
   // Prises de cette heure-ci, regroupées par personne et par horaire
   const slots = new Map<string, { uid: string; time: string; items: { id: string; label: string }[] }>();
-  for (const s of supps) for (const t of (s.times || []) as string[]) {
+  for (const s of supps) for (const t of (Array.isArray(s.times) ? s.times : []) as string[]) {
     if (suppSendHour(t) !== hour) continue;
     const k = `${s.user_id}|${t}`;
     if (!slots.has(k)) slots.set(k, { uid: s.user_id, time: t, items: [] });
@@ -231,8 +249,8 @@ const STOCK_TEXT = {
 async function runSuppStock(profileRows: any[], byUser: Map<string, Sub[]>, today: string): Promise<number> {
   const users = profileRows.filter((p) => {
     if (p.notifications_enabled === false || !p.health_consent_at) return false;
-    const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
-    return !(s.hours && "supplements" in s.hours && s.hours.supplements == null);
+    const s = notifOf(p);
+    return !("supplements" in s.hours && s.hours.supplements == null);
   });
   if (!users.length) return 0;
   const ids = users.map((p) => p.id);
@@ -273,10 +291,17 @@ async function runCron() {
 
   await ensureKeys();
 
-  const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth");
-  if (!subs?.length) return { hour, sent: 0 };
+  const subs: Sub[] = [];
+  for (let from = 0; ; from += 1000) { // la base renvoie 1 000 lignes au maximum par appel
+    const { data, error } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth")
+      .order("id").range(from, from + 999);
+    if (error) throw error;
+    subs.push(...(data || []) as Sub[]);
+    if (!data || data.length < 1000) break;
+  }
+  if (!subs.length) return { hour, sent: 0 };
   const byUser = new Map<string, Sub[]>();
-  for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
+  for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
 
   const { data: profileRowsAll } = await admin.from("profiles")
     .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods, app_mode")
@@ -427,7 +452,7 @@ Deno.serve(async (req) => {
       const { data: { user } } = await admin.auth.getUser(token);
       if (!user) return json({ error: "Non connecté" }, 401);
       await ensureKeys();
-      const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").eq("user_id", user.id);
+      const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").eq("user_id", user.id).limit(MAX_SUBS);
       const { data: prof } = await admin.from("profiles").select("lang").eq("id", user.id).maybeSingle();
       const sent = await sendTo((subs || []) as Sub[], {
         title: "Calosport", body: TEST_TEXT[langOf(prof)], url: "settings.html", tag: "test",

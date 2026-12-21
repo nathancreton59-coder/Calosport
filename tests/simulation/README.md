@@ -48,6 +48,8 @@ Refuser / Accepter / Arrêter, les séries allégées en séance, la progression
 
 `node tests/simulation/offline-style-check.js` : hors ligne avec une ancienne feuille de style en cache et sans copie des repas : boutons des boissons stylés, boisson comptée et affichée, envoyée une seule fois, page relue au retour du réseau.
 
+`node tests/simulation/securite-check.js` : déconnexion complète, changement de compte, accord santé, suppression avec mot de passe, code ami, commentaires, liens de connexion piégés, cadre d'un autre site, règles CSP sur toutes les pages (`fake-api.js` = fausse API partagée avec `xss-check.js`).
+
 `node tests/simulation/xss-check.js` : pseudo, titre, commentaire et recette piégés envoyés par un autre utilisateur : aucun code injecté dans Social, Défis, Recettes, Sport et Nutrition.
 
 ## Nouveautés ensemble (chantiers 12 à 27)

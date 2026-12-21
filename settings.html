@@ -2,13 +2,16 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co https://world.openfoodfacts.org; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s5">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s5">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s5">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s6">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s6">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,11 +19,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261221s5"></script>
-<script src="i18n-en.js?v=20261221s5"></script>
-<script src="app-mode.js?v=20261221s5"></script>
-<script src="names-en.js?v=20261221s5"></script>
-<link rel="stylesheet" href="settings.css?v=20261221s5">
+<script src="i18n.js?v=20261221s6"></script>
+<script src="i18n-en.js?v=20261221s6"></script>
+<script src="app-mode.js?v=20261221s6"></script>
+<script src="names-en.js?v=20261221s6"></script>
+<link rel="stylesheet" href="settings.css?v=20261221s6">
 </head>
 <body>
 
@@ -459,7 +462,7 @@
     <div class="modal-title">Modifier mon profil</div>
     <div class="field">
       <label>Nom affiché</label>
-      <input type="text" id="edit-name-input" autocomplete="off">
+      <input type="text" id="edit-name-input" autocomplete="off" maxlength="60">
     </div>
     <div class="field">
       <label>Pseudo (pour que tes amis te trouvent)</label>
@@ -508,6 +511,10 @@
     <div class="field" style="margin-bottom:16px;">
       <label>Tape <b>SUPPRIMER</b> pour confirmer</label>
       <input type="text" id="delete-confirm-input" autocomplete="off">
+    </div>
+    <div class="field" id="delete-password-field" style="margin-bottom:16px; display:none;">
+      <label for="delete-password-input">Ton mot de passe</label>
+      <input type="password" id="delete-password-input" autocomplete="current-password">
     </div>
     <div class="modal-actions">
       <button type="button" class="modal-btn cancel" onclick="closeModal('delete-account-overlay')">Annuler</button>
@@ -594,18 +601,18 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261221s5"></script>
-<script src="config.js?v=20261221s5"></script>
-<script src="pwa.js?v=20261221s5"></script>
-<script src="legal-texts.js?v=20261221s5"></script>
-<script src="legal-texts-en.js?v=20261221s5"></script>
-<script src="auth-guard.js?v=20261221s5"></script>
-<script src="tuto.js?v=20261221s5"></script>
-<script src="import-data.js?v=20261221s5"></script>
-<script src="rest-sounds.js?v=20261221s5"></script>
-<script src="voice-coach.js?v=20261221s5"></script>
-<script src="gym-gear.js?v=20261221s5"></script>
-<script src="pause.js?v=20261221s5"></script>
+<script src="offline.js?v=20261221s6"></script>
+<script src="config.js?v=20261221s6"></script>
+<script src="pwa.js?v=20261221s6"></script>
+<script src="legal-texts.js?v=20261221s6"></script>
+<script src="legal-texts-en.js?v=20261221s6"></script>
+<script src="auth-guard.js?v=20261221s6"></script>
+<script src="tuto.js?v=20261221s6"></script>
+<script src="import-data.js?v=20261221s6"></script>
+<script src="rest-sounds.js?v=20261221s6"></script>
+<script src="voice-coach.js?v=20261221s6"></script>
+<script src="gym-gear.js?v=20261221s6"></script>
+<script src="pause.js?v=20261221s6"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -620,7 +627,7 @@
     openModal("edit-profile-overlay");
   }
   async function saveProfileName(){
-    const name = document.getElementById("edit-name-input").value.trim();
+    const name = document.getElementById("edit-name-input").value.replace(/[\p{Cc}\p{Cf}<>]/gu, "").trim().slice(0, 60);
     if (!name) return;
     const usernameRaw = document.getElementById("edit-username-input").value.trim();
     const username = usernameRaw.replace(/[^A-Za-z0-9_.]/g, "").slice(0, 30) || null;
@@ -630,7 +637,8 @@
     const { error: e2 } = await supabaseClient.auth.updateUser({ data: { full_name: name } });
     if (e1 || e2){
       const err = e1 || e2;
-      msg.textContent = err.message && err.message.includes("duplicate") ? "Ce pseudo est déjà pris." : "Erreur : " + err.message;
+      msg.textContent = /duplicate/.test(err.message || "") ? "Ce pseudo est déjà pris."
+        : /reserved|username/.test(err.message || "") ? "Ce pseudo n'est pas disponible." : "Erreur : " + err.message;
       msg.className = "modal-msg";
       return;
     }
@@ -718,7 +726,11 @@
       return;
     }
     const current = await pushCurrentSubscription();
-    const on = !!current && Notification.permission === "granted";
+    let on = !!current && Notification.permission === "granted";
+    if (on){   // l'abonnement peut appartenir au compte précédent de cet appareil : on vérifie qu'il est bien au nôtre
+      const { data, error } = await supabaseClient.from("push_subscriptions").select("id").eq("endpoint", current.endpoint).limit(1);
+      if (!error && !(data && data.length)) on = false;
+    }
     box.checked = on; box.disabled = false;
     testRow.style.display = on ? "" : "none";
     sub.textContent = Notification.permission === "denied"
@@ -1004,7 +1016,8 @@
       out.profil = (await own("profiles", "id"))[0] || null;
       for (const t of ["meals", "favorite_meals", "food_library", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
-                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions"]){
+                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
+                       "meal_plans", "prepared_meals", "recurring_meals", "challenge_participants"]){
         out[t] = await own(t);
       }
       out.recipe_items = await byIds("recipe_items", "recipe_id", out.recipes.map(r => r.id));
@@ -1013,10 +1026,20 @@
       out.workout_sets = await byIds("workout_sets", "exercise_id", out.exercises.map(e => e.id));
       out.friendships = await all("friendships", () => supabaseClient.from("friendships").select("*").or(`user_a.eq.${uid},user_b.eq.${uid}`));
 
-      // Photos : lien de téléchargement temporaire (valable 24 h) pour chaque fichier
+      out.challenges = await own("challenges", "creator_id");
+      out.shopping_shares = await own("shopping_shares", "owner_id");
+      const pair = (t, a, b) => all(t, () => supabaseClient.from(t).select("*").or(`${a}.eq.${uid},${b}.eq.${uid}`));
+      out.shared_workouts = await pair("shared_workouts", "sender_id", "recipient_id");
+      out.shared_recipes = await pair("shared_recipes", "sender_id", "recipient_id");
+      out.duo_sessions = await pair("duo_sessions", "host_id", "guest_id");
+      out.duo_sets = await own("duo_sets");
+      // Clés techniques des notifications : inutiles pour toi, sensibles si le fichier circule
+      out.push_subscriptions.forEach(s => { delete s.p256dh; delete s.auth; delete s.endpoint; });
+
+      // Photos : lien de téléchargement temporaire (valable 1 h) pour chaque fichier
       for (const ph of out.progress_photos){
-        const { data } = await supabaseClient.storage.from("progress-photos").createSignedUrl(ph.storage_path, 86400);
-        ph.lien_telechargement_24h = data ? data.signedUrl : null;
+        const { data } = await supabaseClient.storage.from("progress-photos").createSignedUrl(ph.storage_path, 3600);
+        ph.lien_telechargement_1h = data ? data.signedUrl : null;
       }
       if (errors.length) out.export.erreurs = errors;
 
@@ -1051,9 +1074,29 @@
     URL.revokeObjectURL(url);
   }
 
+  // La base renvoie 1 000 lignes au maximum par appel : on lit page par page
+  async function allRows(query){
+    const rows = [];
+    for (let from = 0; ; from += 1000){
+      const { data, error } = await query().range(from, from + 999);
+      if (error) return { data: null, error };
+      rows.push(...(data || []));
+      if (!data || data.length < 1000) return { data: rows, error: null };
+    }
+  }
+  async function allRowsIn(table, col, ids){
+    const rows = [];
+    for (let i = 0; i < ids.length; i += 100){
+      const { data, error } = await allRows(() => supabaseClient.from(table).select("*").in(col, ids.slice(i, i + 100)).order("id"));
+      if (error) throw error;
+      rows.push(...data);
+    }
+    return rows;
+  }
+
   async function exportMealsCsv(){
-    const { data: meals, error } = await supabaseClient
-      .from("meals").select("*").eq("user_id", currentUser.id).order("logged_at", { ascending: true });
+    const { data: meals, error } = await allRows(() => supabaseClient
+      .from("meals").select("*").eq("user_id", currentUser.id).order("logged_at", { ascending: true }).order("id"));
     if (error){ alert("Erreur : " + error.message); return; }
     const rows = [["Date", "Repas", "Aliment", "Poids (g)", "Kcal", "Protéines (g)", "Glucides (g)", "Lipides (g)"]];
     (meals || []).forEach(m => {
@@ -1066,22 +1109,17 @@
   }
 
   async function exportWorkoutsCsv(){
-    const { data: workouts, error } = await supabaseClient
-      .from("workouts").select("*").eq("user_id", currentUser.id).order("scheduled_at", { ascending: true });
+    const { data: workouts, error } = await allRows(() => supabaseClient
+      .from("workouts").select("*").eq("user_id", currentUser.id).order("scheduled_at", { ascending: true }).order("id"));
     if (error){ alert("Erreur : " + error.message); return; }
 
     const workoutIds = (workouts || []).map(w => w.id);
     let exercises = [];
     let sets = [];
-    if (workoutIds.length){
-      const { data: exoData } = await supabaseClient.from("exercises").select("*").in("workout_id", workoutIds);
-      exercises = exoData || [];
-      const exoIds = exercises.map(e => e.id);
-      if (exoIds.length){
-        const { data: setData } = await supabaseClient.from("workout_sets").select("*").in("exercise_id", exoIds);
-        sets = setData || [];
-      }
-    }
+    try {
+      exercises = await allRowsIn("exercises", "workout_id", workoutIds);
+      sets = await allRowsIn("workout_sets", "exercise_id", exercises.map(e => e.id));
+    } catch (e){ alert("Erreur : " + (e.message || e)); return; }
 
     const rows = [["Date", "Séance", "Terminée", "Durée (min)", "Kcal brûlées", "Exercice", "Type de série", "N° série", "Poids (kg)", "Reps"]];
     (workouts || []).forEach(w => {
@@ -1112,7 +1150,9 @@
   function openDeleteAccountModal(){
     document.getElementById("delete-confirm-input").value = "";
     document.getElementById("delete-confirm-btn").disabled = true;
+    document.getElementById("delete-password-input").value = "";
     openModal("delete-account-overlay");
+    accountHasPassword().then(m => { document.getElementById("delete-password-field").style.display = m ? "" : "none"; }).catch(() => {});
   }
   document.addEventListener("input", (e) => {
     if (e.target && e.target.id === "delete-confirm-input"){
@@ -1123,6 +1163,15 @@
     const btn = document.getElementById("delete-confirm-btn");
     btn.disabled = true;
     btn.textContent = "Suppression en cours…";
+    try {
+      await checkAccountPassword(document.getElementById("delete-password-input").value);
+    } catch (e){
+      document.getElementById("delete-password-field").style.display = "";
+      alert(e.message || e);
+      btn.disabled = false;
+      btn.textContent = "Supprimer définitivement";
+      return;
+    }
     // Les photos sont des fichiers à part : on les efface avant le compte, sinon elles resteraient stockées.
     try {
       const bucket = supabaseClient.storage.from("progress-photos");
@@ -1146,7 +1195,7 @@
       btn.textContent = "Supprimer définitivement";
       return;
     }
-    await supabaseClient.auth.signOut();
+    await signOutDevice();
     window.location.href = "login.html";
   }
 

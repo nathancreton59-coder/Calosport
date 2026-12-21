@@ -2,12 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co https://world.openfoodfacts.org; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s5">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s5">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s5">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261221s6">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261221s6">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261221s6">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,12 +18,12 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261221s5"></script>
-<script src="i18n-en.js?v=20261221s5"></script>
-<script src="app-mode.js?v=20261221s5"></script>
-<script src="names-en.js?v=20261221s5"></script>
+<script src="i18n.js?v=20261221s6"></script>
+<script src="i18n-en.js?v=20261221s6"></script>
+<script src="app-mode.js?v=20261221s6"></script>
+<script src="names-en.js?v=20261221s6"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261221s5">
+<link rel="stylesheet" href="calories.css?v=20261221s6">
 </head>
 <body>
 
@@ -593,18 +596,18 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261221s5"></script>
-<script src="config.js?v=20261221s5"></script>
-<script src="pwa.js?v=20261221s5"></script>
-<script src="auth-guard.js?v=20261221s5"></script>
-<script src="day-goal.js?v=20261221s5"></script>
-<script src="protein-gap.js?v=20261221s5"></script>
-<script src="tuto.js?v=20261221s5"></script>
-<script src="recurring-meals.js?v=20261221s5"></script>
-<script src="prepared.js?v=20261221s5"></script>
-<script src="drinks.js?v=20261221s5"></script>
-<script src="protein-score.js?v=20261221s5"></script>
-<script src="supp-stock.js?v=20261221s5"></script>
+<script src="offline.js?v=20261221s6"></script>
+<script src="config.js?v=20261221s6"></script>
+<script src="pwa.js?v=20261221s6"></script>
+<script src="auth-guard.js?v=20261221s6"></script>
+<script src="day-goal.js?v=20261221s6"></script>
+<script src="protein-gap.js?v=20261221s6"></script>
+<script src="tuto.js?v=20261221s6"></script>
+<script src="recurring-meals.js?v=20261221s6"></script>
+<script src="prepared.js?v=20261221s6"></script>
+<script src="drinks.js?v=20261221s6"></script>
+<script src="protein-score.js?v=20261221s6"></script>
+<script src="supp-stock.js?v=20261221s6"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
