@@ -672,7 +672,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|friend-code)-/;
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
@@ -760,6 +760,7 @@
   // Les autres appareils restent connectés : pour eux, voir signout-all.js.
   async function signOutDevice(){
     signingOut = window.deviceSigningOut = true;
+    try { localStorage.removeItem("calosport-ami-link"); } catch (e){}   // code ami scanné, pas encore utilisé (friend-link.js)
     try { if (typeof pushDisable === "function") await pushDisable(); } catch (e){}
     await dropPushSubscription();
     await clearDeviceData();

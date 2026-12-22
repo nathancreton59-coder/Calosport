@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
+<script src="friend-link.js?v=20261222e"></script>
 <script src="vendor/supabase.js"></script>
 <script src="i18n.js?v=20261222e"></script>
 <script src="i18n-en.js?v=20261222e"></script>
@@ -38,6 +39,8 @@
     <button type="button" class="tab active btn-reset" id="tab-login" onclick="switchTab('login')">Se connecter</button>
     <button type="button" class="tab btn-reset" id="tab-signup" onclick="switchTab('signup')">Créer un compte</button>
   </div>
+
+  <div class="friend-link-note" id="friend-link-note" role="status" style="display:none;"></div>
 
   <!-- Connexion avec Google (Supabase Auth). Un nouveau compte passe ensuite par consent.html :
        accord santé + conditions + 15 ans, comme pour une inscription par e-mail. -->
@@ -126,7 +129,7 @@
       } else {
         const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        window.location.href = "index.html";
+        window.location.href = friendLinkNext("index.html");   // code ami scanné : page Social
       }
     } catch(err){
       msg.textContent = passwordErrorMessage(err);
@@ -170,7 +173,8 @@
   // Si déjà connecté, on saute direct à l'accueil
   (async () => {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (session){ window.location.href = "index.html"; return; }
+    if (session){ window.location.href = friendLinkNext("index.html"); return; }
+    friendLinkNotice(document.getElementById("friend-link-note"));
     const msg = document.getElementById("msg");
     if (msg.textContent) return;
     const p = new URLSearchParams(window.location.search);

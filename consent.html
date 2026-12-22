@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
+<script src="friend-link.js?v=20261222e"></script>
 <script src="vendor/supabase.js"></script>
 <script src="i18n.js?v=20261222e"></script>
 <script src="i18n-en.js?v=20261222e"></script>
@@ -86,7 +87,7 @@
       acceptBtn.disabled = false;
       return;
     }
-    window.location.href = "index.html";
+    window.location.href = friendLinkNext("index.html");
   }
 
   async function refuseConsent(){
@@ -125,7 +126,7 @@
     consentUser = session.user;
     const { data: profile, error } = await supabaseClient.from("profiles").select("health_consent_at").eq("id", consentUser.id).single();
     if (error){ msg.textContent = "Impossible de vérifier ton accord pour le moment. Vérifie ta connexion puis recharge la page."; return; }
-    if (profile && profile.health_consent_at){ window.location.href = "index.html"; }   // accord déjà donné
+    if (profile && profile.health_consent_at){ window.location.href = friendLinkNext("index.html"); }   // accord déjà donné
   })();
 </script>
 </body>

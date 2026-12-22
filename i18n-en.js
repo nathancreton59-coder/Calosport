@@ -2165,3 +2165,19 @@ i18nAdd({
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
 });
+
+i18nAdd({
+  // chantier 76 : QR code du code ami (friend-link.js, friend-qr.js)
+  "QR code": "QR code",
+  "Mon QR code": "My QR code",
+  "QR code de mon code ami": "QR code of my friend code",
+  "L'autre personne le scanne avec l'appareil photo de son téléphone, puis appuie sur « Ajouter ». Toi, tu acceptes sa demande.": "The other person scans it with their phone's camera, then taps “Add”. You then accept their request.",
+  "Code ami {x} gardé : connecte-toi ou crée ton compte, et tu verras la personne à ajouter. Si tu utilises déjà Calosport depuis son icône, tu peux aussi y taper ce code dans Social → Amis.": "Friend code {x} saved: sign in or create your account, and you'll see the person to add. If you already use Calosport from its icon, you can also type this code there, in Social → Friends.",
+  "Ce lien d'ami n'est pas valable. Demande à la personne de te redonner son code.": "This friend link isn't valid. Ask the person to give you their code again.",
+  "Recherche…": "Searching…",
+  "Pas de réseau. Le code est gardé : appuie sur « Rechercher » quand le réseau revient.": "No connection. The code is saved: tap “Search” when you're back online.",
+  "C'est ton propre code : donne-le à la personne que tu veux ajouter.": "That's your own code: give it to the person you want to add.",
+  "Cette personne t'a déjà envoyé une demande : accepte-la ci-dessous.": "This person has already sent you a request: accept it below.",
+  "Vous êtes déjà amis.": "You're already friends.",
+  "Demande déjà envoyée : elle attend sa réponse.": "Request already sent: waiting for their reply.",
+});
