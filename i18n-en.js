@@ -2164,6 +2164,8 @@ i18nAdd({
   "Séance déjà faite": "Workout already done", "Enregistrer la séance": "Save workout",
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
+});
+
 /* ---------- Recherche partout (chantier 80, search.js) ; les noms des pages et réglages sont dans search-index.js ---------- */
 i18nAdd({
   "Rechercher dans Calosport": "Search Calosport",
