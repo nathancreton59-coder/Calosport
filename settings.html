@@ -405,7 +405,7 @@
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openImportModal()">
           <div class="settings-row-body">
             <div class="settings-row-label">Importer mes données</div>
-            <div class="settings-row-sub">MyFitnessPal (.zip ou .csv) ou autre fichier CSV</div>
+            <div class="settings-row-sub">Repas, pesées et séances (.csv ou .zip)</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8m0 0-4 4m4-4 4 4M4 3h16"/></svg>
         </button>
@@ -556,10 +556,12 @@
     <div class="modal-title">Importer mes données</div>
     <div id="import-step-pick">
       <p class="modal-text">
-        Ajoute tes anciens repas et pesées. Depuis MyFitnessPal (offre Premium) : sur le site, « Rapports » → « Exporter les données »,
-        puis choisis ici le fichier .zip reçu par e-mail (ou les fichiers .csv qu'il contient).
-        Autre appli ou Excel : un fichier .csv avec une colonne « date » et une colonne « calories » (et si tu veux « repas », « nom »,
-        « protéines », « glucides », « lipides ») ou une colonne « poids ».
+        Ajoute tes anciens repas, tes pesées et tes séances de sport. Exporte tes données depuis ton ancienne appli (souvent dans ses réglages),
+        puis choisis ici le fichier .csv ou .zip : Calosport reconnaît tout seul ce qu'il contient.
+      </p>
+      <p class="modal-text">
+        Fichier fait à la main (Excel) : une colonne « date », avec « calories » pour les repas, « poids » pour les pesées,
+        ou « exercice », « répétitions » et « poids » pour les séances (une ligne par série).
       </p>
       <p class="modal-text">
         Le fichier est lu sur ton appareil uniquement. Tu verras un aperçu avant l'import. Rien d'existant n'est modifié ni supprimé,
@@ -608,6 +610,8 @@
 <script src="legal-texts-en.js?v=20261222a"></script>
 <script src="auth-guard.js?v=20261222a"></script>
 <script src="tuto.js?v=20261222a"></script>
+<script src="streaks.js?v=20261222a"></script>
+<script src="import-workouts.js?v=20261222a"></script>
 <script src="import-data.js?v=20261222a"></script>
 <script src="rest-sounds.js?v=20261222a"></script>
 <script src="voice-coach.js?v=20261222a"></script>
