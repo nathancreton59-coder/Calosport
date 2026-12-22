@@ -87,3 +87,10 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/deconnexion-check.js` : me déconnecter partout, session refusée, saisies en attente (chantier 83).
 - `node tests/simulation/zones-course-check.js` : zones de course (chantier 63).
 - `node tests/simulation/peremption-check.js` : dates de péremption du frigo, `PART=1` à `5` (chantier 68).
+- `node tests/simulation/machine-occupee-check.js` : machine occupée (chantier 58).
+- `node tests/simulation/records-reps-check.js` : records par nombre de répétitions (chantier 61).
+- `node tests/simulation/refaire-check.js` : refaire une séance passée (chantier 65).
+- `node tests/simulation/recopier-check.js` : recopier les repas d'un autre jour (chantier 66).
+- `node tests/simulation/portions-check.js` : portions pour plusieurs (chantier 70).
+- `JSQR=/chemin/node_modules/jsqr node tests/simulation/qr-ami-check.js` : QR code ami (chantier 76).
+- `node tests/simulation/recherche-check.js` : recherche partout (chantier 80).

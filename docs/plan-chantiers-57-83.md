@@ -11,19 +11,19 @@ Numéro du chantier = numéro de l'idée + 51. `schema_v75` = chantier 54 ; les 
 - **83. EN LIGNE** (idée 32) **Appareils connectés** : bouton « Me déconnecter partout » si un téléphone est perdu.
 
 ## Vague 2
-- **58.** (idée 7) **Machine occupée ?** : pendant la séance, passer l'exercice plus tard en un appui.
-- **61.** (idée 10) **Records par nombre de répétitions** : meilleur poids à 1, 3, 5, 8, 10 et 12 répétitions pour chaque exercice.
-- **76.** (idée 25) **QR code du code ami** : l'autre le scanne avec son téléphone. — *après le 54*
+- **58. EN LIGNE** (idée 7) **Machine occupée ?** : pendant la séance, passer l'exercice plus tard en un appui.
+- **61. EN LIGNE** (idée 10) **Records par nombre de répétitions** : meilleur poids à 1, 3, 5, 8, 10 et 12 répétitions pour chaque exercice.
+- **76. EN LIGNE** (idée 25) **QR code du code ami** : l'autre le scanne avec son téléphone. — *après le 54*
 - **68. EN LIGNE** (idée 17) **Dates de péremption dans « Mon frigo »** : « à cuisiner en premier », avec les recettes qui vont avec.
-- **80.** (idée 29) **Recherche partout** : une seule barre pour trouver un exercice, une recette, un aliment ou un réglage.
+- **80. EN LIGNE** (idée 29) **Recherche partout** : une seule barre pour trouver un exercice, une recette, un aliment ou un réglage.
 
 ## Vague 3
-- **66.** (idée 15) **Recopier les repas d'hier** (ou d'un autre jour) en un appui. — *après le 57*
+- **66. EN LIGNE** (idée 15) **Recopier les repas d'hier** (ou d'un autre jour) en un appui. — *après le 57*
 - **67.** (idée 16) **Caféine du jour** : café, thé, boissons énergisantes, avec l'heure du dernier café (lien avec le sommeil). — *après le 57 ; vérifier les textes légaux*
-- **70.** (idée 19) **Portions pour plusieurs** : une recette pour 4, chacun note sa part.
+- **70. EN LIGNE** (idée 19) **Portions pour plusieurs** : une recette pour 4, chacun note sa part.
 - **71.** (idée 20) **Signaler un aliment faux** : bouton qui envoie la correction à vérifier.
 - **69.** (idée 18) **Prix de la liste de courses** : prix notés une fois, total estimé avant d'aller au magasin.
-- **65.** (idée 14) **Copier une journée d'entraînement passée** vers une date au choix, avec les charges d'aujourd'hui.
+- **65. EN LIGNE** (idée 14) **Copier une journée d'entraînement passée** vers une date au choix, avec les charges d'aujourd'hui.
 
 ## Vague 4
 - **62.** (idée 11) **Tempo des répétitions** : par exemple 3 s en descendant, avec un bip.

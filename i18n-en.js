@@ -2164,28 +2164,6 @@ i18nAdd({
   "Séance déjà faite": "Workout already done", "Enregistrer la séance": "Save workout",
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
-/* chantier 65 : refaire une séance passée (redo-workout.js) */
-  "Je prépare ta séance avec tes charges du moment…": "Preparing your workout with your current loads…",
-  "Sans réseau, seules tes dernières séances peuvent être refaites. Réessaie avec du réseau.": "Offline, only your latest workouts can be repeated. Try again when you're online.",
-  "Impossible de lire cette séance pour le moment. Réessaie dans un instant.": "This workout can't be loaded right now. Try again in a moment.",
-  "Faite le {x}": "Done on {x}", "Quand ?": "When?", "Avec tes charges d'aujourd'hui": "With today's loads", "Prévoir la séance": "Schedule workout",
-  "Durée à noter": "Duration to log", "charge à choisir": "load to choose", "à l'époque : {x}": "back then: {x}", "reps": "reps",
-  "1 série d'échauffement": "1 warm-up set", "{n} séries d'échauffement": "{n} warm-up sets",
-  "Aucun exercice n'est noté dans cette séance : seuls son nom et sa durée seront repris.": "No exercises are logged in this workout: only its name and duration will be copied.",
-  "Semaine de décharge ce jour-là : la séance est allégée (moins de séries, charges baissées).": "Deload week on that day: the workout is lighter (fewer sets, lower loads).",
-  "C'était une séance de décharge : elle a moins de séries que d'habitude.": "This was a deload workout: it has fewer sets than usual.",
-  "Sans réseau, certaines charges n'ont pas pu être calculées : tu les choisiras sur place.": "Offline, some loads couldn't be calculated: you'll choose them on the spot.",
-  "Pas fait depuis plus de 6 semaines : {x}. Reprends léger, tu choisiras la charge sur place.": "Not done for over 6 weeks: {x}. Start light, you'll choose the load on the spot.",
-  "Répétitions ajustées à ta charge du moment : {x}.": "Reps adjusted to your current load: {x}.",
-  "Plus dans ta bibliothèque, mais gardé dans la séance : {x}.": "No longer in your library, but kept in the workout: {x}.",
-  "Tu as signalé une douleur ({z}). À alléger ou remplacer pendant la séance : {x}. Arrête si ça fait mal.": "You reported pain ({z}). Go lighter or swap during the workout: {x}. Stop if it hurts.",
-  "Tu es en pause ce jour-là : tu peux garder cette date, mais tu n'auras pas de rappel.": "You're on a break that day: you can keep this date, but you won't get a reminder.",
-  "La séance n'a pas pu être créée : rien n'a été ajouté. Réessaie dans un instant.": "The workout couldn't be created: nothing was added. Try again in a moment.",
-  "C'est noté : ta séance sera envoyée dès le retour du réseau.": "Got it: your workout will be sent as soon as you're back online.",
-  "C'est prêt : ta séance t'attend 💪": "All set: your workout is ready 💪",
-  "Ta séance à refaire n'a pas été créée en entier.": "Your repeated workout wasn't fully created.",
-  "C'est fait : ta séance est prévue.": "Done: your workout is scheduled.",
-  "Abandonner ? La nouvelle séance ne sera pas créée. Celle d'origine ne change pas.": "Give up? The new workout won't be created. The original one doesn't change.",
 });
 
 /* Zones de course (chantier 63, run-zones.js) */
@@ -2261,6 +2239,8 @@ i18nAdd({
   "Date dépassée ({x})": "Date passed ({x})",
   "(date dépassée)": "(date passed)",
   "À utiliser vite : {x}": "Use soon: {x}",
+});
+
 i18nAdd({
   // chantier 58 : machine occupée (machine-busy.js)
   "Machine occupée": "Machine taken",
@@ -2269,6 +2249,8 @@ i18nAdd({
   "Le mettre à la fin": "Move to the end",
   "Exercice équivalent": "Similar exercise",
   "1 série déjà faite": "1 set already done",
+});
+
 i18nAdd({
   // chantier 61 : records par nombre de répétitions (rep-records.js)
   "Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions": "Max load, estimated 1RM, volume and best weight from 1 to 12 reps",
@@ -2281,6 +2263,8 @@ i18nAdd({
   "Sans lest": "Bodyweight",
   "série de {n}": "set of {n}",
   "Hors ligne : records de la dernière fois où tu as ouvert cette fenêtre avec du réseau.": "Offline: records from the last time you opened this window with a connection.",
+});
+
 i18nAdd({
   // chantier 76 : QR code du code ami (friend-link.js, friend-qr.js)
   "QR code": "QR code",
@@ -2295,6 +2279,8 @@ i18nAdd({
   "Cette personne t'a déjà envoyé une demande : accepte-la ci-dessous.": "This person has already sent you a request: accept it below.",
   "Vous êtes déjà amis.": "You're already friends.",
   "Demande déjà envoyée : elle attend sa réponse.": "Request already sent: waiting for their reply.",
+});
+
 /* chantier 66 : recopier un jour */
 i18nAdd({
   "Recopier tout hier": "Copy all of yesterday", "Recopier toute la veille": "Copy all of the day before",
@@ -2307,6 +2293,31 @@ i18nAdd({
   "Ce jour n'a pas pu être lu en entier : il n'est pas gardé sur ton téléphone. Réessaie avec du réseau.": "This day couldn't be fully loaded: it isn't stored on your phone. Try again with a connection.",
   "Hors ligne : ce que tu avais déjà noté ce jour-là n'est pas affiché. Vérifie pour ne pas noter deux fois.": "Offline: what you had already logged that day isn't shown. Check so you don't log things twice.",
   "{n} aliment recopié": "{n} food copied", "{n} aliments recopiés": "{n} foods copied", "C'est annulé.": "Undone.",
+});
+
+i18nAdd({
+/* chantier 65 : refaire une séance passée (redo-workout.js) */
+  "Je prépare ta séance avec tes charges du moment…": "Preparing your workout with your current loads…",
+  "Sans réseau, seules tes dernières séances peuvent être refaites. Réessaie avec du réseau.": "Offline, only your latest workouts can be repeated. Try again when you're online.",
+  "Impossible de lire cette séance pour le moment. Réessaie dans un instant.": "This workout can't be loaded right now. Try again in a moment.",
+  "Faite le {x}": "Done on {x}", "Quand ?": "When?", "Avec tes charges d'aujourd'hui": "With today's loads", "Prévoir la séance": "Schedule workout",
+  "Durée à noter": "Duration to log", "charge à choisir": "load to choose", "à l'époque : {x}": "back then: {x}", "reps": "reps",
+  "1 série d'échauffement": "1 warm-up set", "{n} séries d'échauffement": "{n} warm-up sets",
+  "Aucun exercice n'est noté dans cette séance : seuls son nom et sa durée seront repris.": "No exercises are logged in this workout: only its name and duration will be copied.",
+  "Semaine de décharge ce jour-là : la séance est allégée (moins de séries, charges baissées).": "Deload week on that day: the workout is lighter (fewer sets, lower loads).",
+  "C'était une séance de décharge : elle a moins de séries que d'habitude.": "This was a deload workout: it has fewer sets than usual.",
+  "Sans réseau, certaines charges n'ont pas pu être calculées : tu les choisiras sur place.": "Offline, some loads couldn't be calculated: you'll choose them on the spot.",
+  "Pas fait depuis plus de 6 semaines : {x}. Reprends léger, tu choisiras la charge sur place.": "Not done for over 6 weeks: {x}. Start light, you'll choose the load on the spot.",
+  "Répétitions ajustées à ta charge du moment : {x}.": "Reps adjusted to your current load: {x}.",
+  "Plus dans ta bibliothèque, mais gardé dans la séance : {x}.": "No longer in your library, but kept in the workout: {x}.",
+  "Tu as signalé une douleur ({z}). À alléger ou remplacer pendant la séance : {x}. Arrête si ça fait mal.": "You reported pain ({z}). Go lighter or swap during the workout: {x}. Stop if it hurts.",
+  "Tu es en pause ce jour-là : tu peux garder cette date, mais tu n'auras pas de rappel.": "You're on a break that day: you can keep this date, but you won't get a reminder.",
+  "La séance n'a pas pu être créée : rien n'a été ajouté. Réessaie dans un instant.": "The workout couldn't be created: nothing was added. Try again in a moment.",
+  "C'est noté : ta séance sera envoyée dès le retour du réseau.": "Got it: your workout will be sent as soon as you're back online.",
+  "C'est prêt : ta séance t'attend 💪": "All set: your workout is ready 💪",
+  "Ta séance à refaire n'a pas été créée en entier.": "Your repeated workout wasn't fully created.",
+  "C'est fait : ta séance est prévue.": "Done: your workout is scheduled.",
+  "Abandonner ? La nouvelle séance ne sera pas créée. Celle d'origine ne change pas.": "Give up? The new workout won't be created. The original one doesn't change.",
 });
 
 /* chantier 70 : portions pour plusieurs */
