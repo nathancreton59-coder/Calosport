@@ -856,6 +856,7 @@ function liveKeepDrafts(){
 function renderLiveBody(){
   liveKeepDrafts();
   live.rowsExoIdx = null;
+  if (typeof tempoSync === "function") tempoSync(); // métronome ouvert sur une série qui n'est plus affichée (tempo.js)
   const progressLbl = document.getElementById("live-progress-lbl");
   const body = document.getElementById("live-body");
   const footer = document.getElementById("live-footer");
@@ -980,6 +981,7 @@ function renderLiveBody(){
     ${liveToolsHtml(exo)}
     ${liveWarmupBtnHtml(exo)}
     <button type="button" class="live-it-btn" onclick="openIntervalTimer(true)">⏱ Chrono d'intervalles (Tabata, EMOM, HIIT)</button>
+    ${typeof tempoButtonHtml === "function" ? `<div id="tempo-slot">${tempoButtonHtml(exo)}</div>` : ""}
     ${setsHtml}`;
 
   const isLast = live.currentExoIndex === live.exercises.length - 1;
