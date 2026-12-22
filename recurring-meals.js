@@ -54,9 +54,12 @@ function recDaysLabel(days){
 
 // Propositions du jour dans un repas (appelée par renderMeals de calories.html)
 function renderRecurringProposals(groupEl, groupKey){
-  const today = recToday(), dow = new Date().getDay();
+  // Jour passé (day-view.js) : proposé pour ce jour de la semaine s'il n'est pas déjà noté dans ce repas ; ni « Pas aujourd'hui »
+  // ni date enregistrée (done_on ne retient qu'une date : l'écraser ferait reproposer le repas d'aujourd'hui)
+  const past = dayIsPast(), today = dayViewKey(), dow = dayStart().getDay();
+  const already = r => past && recItems(r).every(it => TODAYS_MEALS.some(m => m.meal_type === groupKey && m.name === it.name));
   RECURRING.filter(r => r.meal_type === groupKey && (r.days || []).map(Number).includes(dow)
-      && r.done_on !== today && r.skipped_on !== today && recItems(r))
+      && r.done_on !== today && r.skipped_on !== today && recItems(r) && !already(r))
     .forEach(r => {
       const el = document.createElement("div");
       el.className = "recurring-proposal";
@@ -69,7 +72,7 @@ function renderRecurringProposals(groupEl, groupKey){
         </div>
         <div class="rp-actions">
           <button type="button" class="rp-eat" onclick="eatRecurring('${r.id}', this)">✓ Je l'ai mangé</button>
-          <button type="button" class="rp-skip" onclick="skipRecurring('${r.id}', this)">Pas aujourd'hui</button>
+          ${past ? "" : `<button type="button" class="rp-skip" onclick="skipRecurring('${r.id}', this)">Pas aujourd'hui</button>`}
         </div>`;
       groupEl.appendChild(el);
     });
@@ -80,14 +83,17 @@ async function eatRecurring(id, btn){
   const items = r && recItems(r);
   if (!items || !items.length) return;
   if (btn) btn.disabled = true;
-  const { error } = await supabaseClient.from("meals").insert(items.map(it => ({
+  const past = dayIsPast();
+  const { error } = await supabaseClient.from("meals").insert(items.map((it, i) => dayRow({
     user_id: currentUser.id, food_library_id: it.food_library_id || null, name: it.name,
     weight_g: it.weight_g || 0, meal_type: r.meal_type, calories: it.calories || 0,
     protein_g: it.protein_g || 0, carbs_g: it.carbs_g || 0, fat_g: it.fat_g || 0,
-  })));
+  }, i)));
   if (error){ if (btn) btn.disabled = false; appAlert(t("Erreur : {e}", { e: error.message })); return; }
-  r.done_on = recToday();
-  await supabaseClient.from("recurring_meals").update({ done_on: r.done_on }).eq("id", id).eq("user_id", currentUser.id);
+  if (!past){
+    r.done_on = recToday();
+    await supabaseClient.from("recurring_meals").update({ done_on: r.done_on }).eq("id", id).eq("user_id", currentUser.id);
+  }
   await loadCalories();
 }
 
@@ -153,7 +159,7 @@ function buildRecSources(){
               protein_g: m.protein_g || 0, carbs_g: m.carbs_g || 0, fat_g: m.fat_g || 0 }, meal_type: m.meal_type });
   };
   FAVORITE_MEALS.forEach(f => addFood(f, "Favoris"));
-  TODAYS_MEALS.forEach(m => addFood(m, "Aliments notés aujourd'hui"));
+  TODAYS_MEALS.forEach(m => addFood(m, dayIsPast() ? "Aliments notés ce jour-là" : "Aliments notés aujourd'hui"));
   return list;
 }
 

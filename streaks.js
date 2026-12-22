@@ -75,14 +75,32 @@ async function computeStreaks(userId){
   };
 }
 
+// Paliers déjà gagnés depuis le début de la série en cours (ensemble de sources) ; null si illisible.
+// La clé d'un palier est le début de la série : noter un repas oublié la veille de ce début (chantier 57) ou effacer
+// son premier jour changerait la clé et redonnerait tous les paliers. Une série gagnée ne se regagne qu'après une vraie coupure.
+async function streakPaidSince(startKey, sources){
+  const { data, error } = await supabaseClient.from("xp_events").select("source, created_at")
+    .eq("user_id", currentUser.id).in("source", sources).gte("created_at", new Date(startKey + "T00:00:00").toISOString());
+  return error ? null : new Set((data || []).map(e => e.source));
+}
+
 // Donne l'XP des paliers atteints par les séries en cours. Renvoie les paliers tout juste gagnés.
 async function awardStreakSteps(s){
   const won = [];
+  const none = new Set();
+  const paid = async (prefix, steps, cur, start) => {
+    const src = steps.filter(st => cur >= st.n).map(st => prefix + st.n);
+    return src.length && start ? streakPaidSince(start, src) : none;
+  };
+  const [mealPaid, weekPaid] = await Promise.all([
+    paid("meal_streak_", MEAL_STREAK_STEPS, s.mealCur, s.mealStart),
+    paid("week_streak_", WEEK_STREAK_STEPS, s.weekCur, s.weekStart),
+  ]);
   for (const st of MEAL_STREAK_STEPS){
-    if (s.mealCur >= st.n && s.mealStart && await awardXp("meal_streak_" + st.n, s.mealStart, st.xp)) won.push({ kind: "meal", ...st });
+    if (s.mealCur >= st.n && s.mealStart && mealPaid && !mealPaid.has("meal_streak_" + st.n) && await awardXp("meal_streak_" + st.n, s.mealStart, st.xp)) won.push({ kind: "meal", ...st });
   }
   for (const st of WEEK_STREAK_STEPS){
-    if (s.weekCur >= st.n && s.weekStart && await awardXp("week_streak_" + st.n, s.weekStart, st.xp)) won.push({ kind: "week", ...st });
+    if (s.weekCur >= st.n && s.weekStart && weekPaid && !weekPaid.has("week_streak_" + st.n) && await awardXp("week_streak_" + st.n, s.weekStart, st.xp)) won.push({ kind: "week", ...st });
   }
   return won;
 }

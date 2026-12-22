@@ -316,6 +316,7 @@
         <input type="number" id="weight-input" step="0.1" placeholder="Ton poids aujourd'hui">
         <button onclick="logWeight()">Enregistrer</button>
       </div>
+      <label class="log-day">Pesée du <input type="date" id="weight-date"></label>
       <div class="forecast-box">
         <div class="forecast-main" id="forecast-main">🎯 Prévision d'objectif</div>
         <div class="forecast-sub" id="forecast-sub">Indique ton poids objectif pour estimer la date à laquelle tu l'atteindras.</div>
@@ -341,6 +342,7 @@
         <input type="number" id="measure-input" step="0.1" min="0" placeholder="Nouvelle mesure">
         <button onclick="logMeasure()">Enregistrer</button>
       </div>
+      <label class="log-day">Mesure du <input type="date" id="measure-date"></label>
       <button class="measure-undo" id="measure-undo" onclick="deleteLastMeasure()" style="display:none;">Supprimer la dernière mesure</button>
     </div>
 
@@ -540,6 +542,17 @@
       </svg>`;
   }
 
+  // Date d'une pesée / mesure oubliée (chantier 57) : vide ou aujourd'hui = maintenant, sinon ce jour-là à midi.
+  // Renvoie null (maintenant), une date ISO, ou undefined si la date ne va pas (message affiché).
+  function logDayStamp(id){
+    const v = document.getElementById(id).value, today = localISODate();
+    if (!v || v === today || v === document.getElementById(id).dataset.today) return null; // date non touchée = maintenant
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > today || v < "2000-01-01"){ appAlert(t("Choisis une date passée ou aujourd'hui.")); return undefined; }
+    return new Date(v + "T12:00:00").toISOString();
+  }
+  function resetLogDay(id){ const el = document.getElementById(id); el.max = el.value = el.dataset.today = localISODate(); }
+  ["weight-date", "measure-date"].forEach(resetLogDay);
+
   const shortDate = iso => new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
 
   // ---------- poids ----------
@@ -703,10 +716,13 @@
   async function logMeasure(){
     const val = parseFloat(document.getElementById("measure-input").value);
     if (!val || val <= 0) return;
+    const at = logDayStamp("measure-date");
+    if (at === undefined) return;
     const { error } = await supabaseClient.from("body_measurements")
-      .insert({ user_id: currentUser.id, measure_type: currentMeasure, value: val });
+      .insert({ user_id: currentUser.id, measure_type: currentMeasure, value: val, ...(at ? { measured_at: at } : {}) });
     if (error){ alert("Impossible d'enregistrer la mesure (schema_v22.sql a-t-il été exécuté dans Supabase ?) : " + error.message); return; }
     document.getElementById("measure-input").value = "";
+    resetLogDay("measure-date");
     await loadMeasures();
   }
 
@@ -926,10 +942,16 @@
     const val = parseFloat(document.getElementById("weight-input").value);
     if (!val || val <= 0) return;
     const kg = displayWeightToKg(val);
-    const { error } = await supabaseClient.from("weight_logs").insert({ user_id: currentUser.id, weight_kg: kg });
+    const at = logDayStamp("weight-date");
+    if (at === undefined) return;
+    // Pesée oubliée plus ancienne que la dernière : elle complète la courbe sans changer le poids ni l'objectif actuels
+    const older = !!at && weightLogsCache.some(l => new Date(l.logged_at) > new Date(at));
+    const { error } = await supabaseClient.from("weight_logs").insert({ user_id: currentUser.id, weight_kg: kg, ...(at ? { logged_at: at } : {}) });
     if (error){ appAlert("Pesée non enregistrée : " + error.message); return; }
     document.getElementById("weight-input").value = "";
+    resetLogDay("weight-date");
     await loadWeightChart();
+    if (older) return;
     // Nouveau poids : l'objectif calorique est recalculé automatiquement
     const change = await recalcGoalsAfterWeighIn(kg);
     if (change){
@@ -1414,9 +1436,13 @@
       : `${Math.min(streak, target)} / ${target} — ${streak >= target ? "objectif atteint 🔥" : "continue !"}`;
 
     const todayStr = localISODate();
-    if (streak === 3) awardXp("streak_3", todayStr, 25);
-    else if (streak === 7) awardXp("streak_7", todayStr, 50);
-    else if (streak === 30) awardXp("streak_30", todayStr, 100);
+    const streakXp = { 3: 25, 7: 50, 30: 100 }[streak];
+    if (streakXp){
+      // Une seule fois par série, même complétée après coup (streakPaidSince : streaks.js)
+      cursor.setDate(cursor.getDate() + 1);
+      const paid = await streakPaidSince(localISODate(cursor), ["streak_" + streak]);
+      if (paid && !paid.size) awardXp("streak_" + streak, todayStr, streakXp);
+    }
   }
 
   // ---------- succès / badges ----------

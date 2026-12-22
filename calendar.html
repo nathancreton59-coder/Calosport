@@ -168,6 +168,8 @@
     <div class="modal-sub" id="day-modal-sub"></div>
     <div id="day-modal-body"></div>
     <button type="button" class="add-day-btn" id="day-add-btn" onclick="openQuickAdd()">+ Ajouter une séance ce jour-là</button>
+    <button type="button" class="add-day-btn" id="day-done-btn" onclick="addDoneWorkout()" hidden>✅ Ajouter une séance déjà faite</button>
+    <a class="day-nut-link only-nut" id="day-nut-link" hidden>🍎 Voir ou compléter la nutrition de ce jour</a>
     <button type="button" class="modal-close" onclick="closeDayModal()">Fermer</button>
   </div>
 </div>
@@ -340,7 +342,9 @@
 
     const body = document.getElementById("day-modal-body");
     if (!list.length){
-      body.innerHTML = `<div class="day-empty">Rien de prévu. Ajoute une séance ci-dessous.</div>`;
+      body.innerHTML = key < localISODate()
+        ? `<div class="day-empty">Rien de noté. Tu peux ajouter une séance oubliée ci-dessous.</div>`
+        : `<div class="day-empty">Rien de prévu. Ajoute une séance ci-dessous.</div>`;
     } else {
       body.innerHTML = list.map(w => {
         const time = w.scheduled_at ? new Date(w.scheduled_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -366,11 +370,23 @@
       }).join("");
     }
 
+    // Jour passé (chantier 57) : séance déjà faite avec ses séries (formulaire de Sport), et nutrition du jour
+    const today = localISODate();
+    document.getElementById("day-add-btn").hidden = key < today;
+    document.getElementById("day-done-btn").hidden = key >= today;
+    const nut = document.getElementById("day-nut-link");
+    nut.hidden = key > today;
+    nut.href = `calories.html?jour=${key}`;
+
     document.getElementById("day-overlay").classList.add("open");
   }
 
   function closeDayModal(){
     document.getElementById("day-overlay").classList.remove("open");
+  }
+
+  function addDoneWorkout(){
+    window.location.href = `sport.html?seance=${selectedDateStr}`;
   }
 
   function goToSport(workoutId){

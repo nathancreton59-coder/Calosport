@@ -270,10 +270,16 @@
         <div class="section-title">Sommeil</div>
         <div class="sleep-card">
           <div class="sleep-top">
-            <div class="t">Cette nuit</div>
+            <div class="t" id="sleep-title">Cette nuit</div>
             <div class="v" id="sleep-duration">— h</div>
           </div>
           <div class="sleep-bar-track"><div class="sleep-bar-fill" id="sleep-bar" style="width:0%"></div></div>
+          <div class="sleep-inputs">
+            <div class="sleep-field">
+              <label for="sleep-day">Réveil le</label>
+              <input type="date" id="sleep-day" onchange="pickSleepDay(this.value)">
+            </div>
+          </div>
           <div class="sleep-inputs">
             <div class="sleep-field">
               <label>Coucher</label>
@@ -845,11 +851,19 @@
     });
   }
 
+  // Nuit oubliée (chantier 57) : jour du réveil choisi, null = aujourd'hui
+  let sleepDay = null;
+  function pickSleepDay(v){
+    const today = localISODate();
+    sleepDay = /^\d{4}-\d{2}-\d{2}$/.test(v) && v < today && v >= "2015-01-01" ? v : null;
+    loadSleep();
+  }
+
   function computeSleepDates(){
     const bedStr = document.getElementById("sleep-bedtime").value;
     const wakeStr = document.getElementById("sleep-waketime").value;
     if (!bedStr || !wakeStr) return null;
-    const now = new Date();
+    const now = sleepDay ? new Date(sleepDay + "T12:00:00") : new Date();
     const [wh, wm] = wakeStr.split(":").map(Number);
     const wake = new Date(now); wake.setHours(wh, wm, 0, 0);
     const [bh, bm] = bedStr.split(":").map(Number);
@@ -859,24 +873,31 @@
   }
 
   async function loadSleep(){
+    const today = localISODate(), day = sleepDay || today;
+    const dayInput = document.getElementById("sleep-day");
+    dayInput.max = today; dayInput.value = day;
+    const short = d => d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+    const wake = new Date(day + "T12:00:00"), eve = new Date(wake); eve.setDate(eve.getDate() - 1);
+    document.getElementById("sleep-title").textContent = sleepDay ? t("Nuit du {x} au {y}", { x: short(eve), y: short(wake) }) : t("Cette nuit");
     const { data } = await supabaseClient
       .from("sleep_logs").select("*")
       .eq("user_id", currentUser.id)
-      .eq("sleep_date", localISODate())
+      .eq("sleep_date", day)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
 
     const { data: profile } = await supabaseClient.from("profiles").select("sleep_goal_hours").eq("id", currentUser.id).single();
     const goalH = profile?.sleep_goal_hours || 8;
+    if (day !== (sleepDay || localISODate())) return; // on a changé de nuit entre-temps
 
     if (data){
       const hours = data.duration_min / 60;
       document.getElementById("sleep-duration").textContent = hours.toFixed(1) + " h";
       document.getElementById("sleep-bar").style.width = Math.min(100, (hours / goalH) * 100) + "%";
-      window.todaySleepLogged = true;
+      if (!sleepDay) window.todaySleepLogged = true;
     } else {
       document.getElementById("sleep-duration").textContent = "— h";
       document.getElementById("sleep-bar").style.width = "0%";
-      window.todaySleepLogged = false;
+      if (!sleepDay) window.todaySleepLogged = false;
     }
   }
 
@@ -886,14 +907,15 @@
     const durationMin = Math.round((dates.wake - dates.bed) / 60000);
     if (durationMin <= 0 || durationMin > 20 * 60){ alert("Vérifie les heures saisies."); return; }
 
-    await supabaseClient.from("sleep_logs").upsert({
+    const { error } = await supabaseClient.from("sleep_logs").upsert({
       user_id: currentUser.id,
-      sleep_date: localISODate(),
+      sleep_date: sleepDay || localISODate(),
       bedtime: dates.bed.toISOString(),
       wake_time: dates.wake.toISOString(),
       duration_min: durationMin,
       quality: selectedSleepQuality,
     }, { onConflict: "user_id,sleep_date" });
+    if (error){ appAlert(t("Nuit non enregistrée. Vérifie ta connexion puis réessaie.")); return; }
     await loadSleep();
     computeDailyScore();
   }

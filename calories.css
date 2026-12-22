@@ -525,6 +525,7 @@ body{ display:flex; min-height:100vh; }
   .recipe-actions{ gap:6px; }
   .rp-actions{ width:100%; }
   .rp-eat, .rp-skip{ flex:1; }
+}
 /* ---------- plats préparés (batch cooking) ---------- */
 .prep-msg{ font-size:12px; color: var(--lime); min-height:0; margin:-4px 0 8px; }
 .prep-msg:empty{ display:none; }
@@ -602,4 +603,40 @@ body{ display:flex; min-height:100vh; }
   .drinks-card{ padding:14px 12px; }
   .drink-chip{ padding:0 11px; font-size:12.5px; }
   .drink-size{ flex:1 1 40%; }
+}
+
+/* ---------- jours passés (day-view.js, chantier 57) ---------- */
+.day-bar{ display:flex; align-items:center; gap:8px; margin:-12px 0 16px; }
+.day-arrow{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background: var(--surface); color: var(--text);
+  font:700 22px/1 'Work Sans'; cursor:pointer; flex-shrink:0; }
+.day-arrow:disabled{ opacity:.35; cursor:default; }
+.day-pick{ position:relative; display:flex; align-items:center; justify-content:center; gap:8px; min-width:170px; height:44px; padding:0 16px;
+  border-radius:12px; border:1px solid var(--line); background: var(--surface); font-weight:700; font-size:14px; }
+.day-pick:focus-within{ outline:2px solid var(--lime); outline-offset:2px; }
+.day-pick input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.day-banner{ position:sticky; top:8px; z-index:30; margin-bottom:18px; padding:12px 14px; border-radius:16px;
+  background: var(--flame-dim); border:1px solid var(--flame); color: var(--text); font-size:13px; }
+.day-banner[hidden]{ display:none; }
+.db-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.db-text b::first-letter{ text-transform:uppercase; }
+.db-text span{ display:block; font-size:12px; margin-top:2px; }
+.db-today{ border:none; border-radius:999px; background: var(--flame); color: var(--on-accent); font:700 12.5px 'Work Sans'; padding:10px 14px; cursor:pointer; flex-shrink:0; }
+.db-meal{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; font-size:12px; }
+.db-meal select{ background: var(--surface); color: var(--text); border:1px solid var(--line); border-radius:10px; padding:7px 8px; font:600 13px 'Work Sans'; }
+.db-warn{ margin-top:8px; font-size:12px; line-height:1.45; }
+.day-water{ display:none; }
+.day-past .day-water{ display:block; }
+.day-past .suggest-card, .day-past #protein-gap{ display:none; }
+.day-water-top{ display:flex; align-items:baseline; justify-content:space-between; }
+.day-water-top b{ font-family:'Fraunces'; font-size:15px; color: var(--volt); }
+.day-water-track{ height:10px; border-radius:6px; background: var(--line); overflow:hidden; margin:12px 0; }
+.day-water-track div{ height:100%; background: var(--volt); border-radius:6px; }
+.day-water-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+.day-water-btns button{ min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background: var(--surface-2); color: var(--text); font:600 13px 'Work Sans'; cursor:pointer; }
+.day-water-form{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0; font-size:13px; }
+.day-water-form input{ width:96px; min-height:44px; box-sizing:border-box; background: var(--bg); color: var(--text); border:1px solid var(--line); border-radius:11px; padding:9px 12px; font:600 14px 'Work Sans'; }
+#day-water-undo:disabled{ opacity:.4; cursor:default; }
+.food-meta.btn-reset{ text-align:left; }
+@media (max-width: 768px){
+  .day-pick{ flex:1; min-width:0; }
 }

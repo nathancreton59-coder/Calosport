@@ -261,6 +261,7 @@
       // Jamais lu avec du réseau (nouveau jour, nouvelle semaine) : on montre au moins ce qui vient d'être noté
       if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
         || !queue.some(q => !q.rpc && q.table === info.name)) return null;
+      window.dispatchEvent(new CustomEvent("calosport-partial-read", { detail: { table: info.name, params: info.u.searchParams } })); // jours passés (day-view.js)
       return jsonResponse(overlay(info.name, info.u.searchParams, [], queue), 200, accept);
     }
     let text = rec.text;

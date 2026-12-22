@@ -101,8 +101,8 @@ async function drinkAdd(drinkId, sizeKey, btn){
   if (!d || !s || typeof currentUser === "undefined" || !currentUser) return;
   if (btn) btn.disabled = true;
   const v = drinkValues(d, s);
-  const type = drinkMealTypeNow();
-  const { error } = await supabaseClient.from("meals").insert({
+  const type = window.dayMealType ? dayMealType(drinkMealTypeNow()) : drinkMealTypeNow(); // jour passé : repas choisi (day-view.js)
+  const { error } = await supabaseClient.from("meals").insert(dayRow({
     user_id: currentUser.id,
     food_library_id: null,
     weight_g: s.ml,
@@ -112,7 +112,7 @@ async function drinkAdd(drinkId, sizeKey, btn){
     protein_g: 0,
     carbs_g: v.carbs,
     fat_g: 0,
-  });
+  }));
   if (btn) btn.disabled = false;
   const msg = document.getElementById("drinks-msg");
   if (error){ if (msg) msg.textContent = t("Erreur : {e}", { e: error.message }); return; }
@@ -122,9 +122,9 @@ async function drinkAdd(drinkId, sizeKey, btn){
   if (typeof loadCalories === "function") await loadCalories();
 }
 
-// Lundi 0 h (heure locale) de la semaine en cours
+// Lundi 0 h (heure locale) de la semaine du jour affiché
 function drinksWeekStart(){
-  const d = new Date(); d.setHours(0, 0, 0, 0);
+  const d = dayStart(); d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return d;
 }
@@ -149,9 +149,21 @@ async function drinksRender(){
   drinksRenderChips();
   const week = document.getElementById("drinks-week");
   if (!week) return;
-  const { data } = await supabaseClient.from("meals").select("name, calories, logged_at")
-    .eq("user_id", currentUser.id).gte("logged_at", drinksWeekStart().toISOString());
+  const day = dayViewKey(), from = drinksWeekStart(), to = new Date(from);
+  to.setDate(to.getDate() + 7);
+  let q = supabaseClient.from("meals").select("name, calories, logged_at")
+    .eq("user_id", currentUser.id).gte("logged_at", from.toISOString());
+  const other = to <= new Date();   // semaine déjà finie
+  if (other) q = q.lt("logged_at", to.toISOString());
+  const { data } = await q;
+  if (day !== dayViewKey()) return; // on a changé de jour entre-temps
   const st = drinksWeekStats(data);
+  if (other){
+    week.textContent = st.count
+      ? t(st.alc ? "Cette semaine-là : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool." : "Cette semaine-là : {n} boisson(s) notée(s), {x} bues.", { n: st.count, x: formatEnergy(st.kcal), a: st.alc })
+      : t("Aucune boisson notée cette semaine-là.");
+    return;
+  }
   week.textContent = st.count
     ? t(st.alc ? "Cette semaine : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool." : "Cette semaine : {n} boisson(s) notée(s), {x} bues.", { n: st.count, x: formatEnergy(st.kcal), a: st.alc })
     : t("Aucune boisson notée cette semaine.");

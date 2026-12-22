@@ -2120,3 +2120,30 @@ i18nAdd({
   "Genou vers le mur": "Knee to wall",
   "Un pied devant un mur, avance le genou vers le mur puis reviens. Le talon reste au sol.": "One foot in front of a wall, move your knee toward the wall then back. Keep the heel down.",
 });
+
+/* chantier 57 : jours passés */
+i18nAdd({
+  "Hier": "Yesterday", "Jour précédent": "Previous day", "Jour suivant": "Next day", "Choisir un jour": "Choose a day",
+  "Tes ajouts vont sur ce jour-là.": "What you add goes on that day.",
+  "Revenir à aujourd'hui": "Back to today",
+  "Boissons et plats vont dans :": "Drinks and dishes go in:",
+  "Hors ligne : ce jour n'est pas gardé sur ton téléphone, ce que tu avais déjà noté n'est pas affiché. Tes repas et ton eau ajoutés maintenant seront bien envoyés.": "Offline: this day isn't stored on your phone, so what you had already logged isn't shown. Meals and water you add now will still be sent.",
+  "Prises de ce jour-là": "Doses that day",
+  "Un appui sur une boisson puis sur la taille : elle est ajoutée au repas choisi en haut de la page (valeurs moyennes).": "Tap a drink, then its size: it's added to the meal chosen at the top of the page (average values).",
+  "Prise non enregistrée. Vérifie ta connexion puis réessaie.": "Dose not saved. Check your connection, then try again.",
+  "Eau": "Water", "+{n} ml ajoutés ✓": "+{n} ml added ✓",
+  "Cette semaine-là : {n} boisson(s) notée(s), {x} bues, dont {a} verre(s) d'alcool.": "That week: {n} drink(s) logged, {x} from drinks, including {a} alcoholic drink(s).",
+  "Cette semaine-là : {n} boisson(s) notée(s), {x} bues.": "That week: {n} drink(s) logged, {x} from drinks.",
+  "Aucune boisson notée cette semaine-là.": "No drinks logged that week.",
+  "Comme la veille ({n} aliment · {x})": "Same as the day before ({n} food · {x})",
+  "Comme la veille ({n} aliments · {x})": "Same as the day before ({n} foods · {x})",
+  "Aliments notés ce jour-là": "Foods logged that day",
+  "Modifier cet aliment": "Edit this food", "Quantité (g)": "Amount (g)", "Indique une quantité valable.": "Enter a valid amount.",
+  "Pesée du": "Weigh-in on", "Mesure du": "Measured on", "Choisis une date passée ou aujourd'hui.": "Choose today or a past date.",
+  "Voir ou compléter la nutrition de ce jour": "View or complete that day's nutrition",
+  "Ajouter une séance déjà faite": "Add a workout already done",
+  "Rien de noté. Tu peux ajouter une séance oubliée ci-dessous.": "Nothing logged. You can add a forgotten workout below.",
+  "Séance déjà faite": "Workout already done", "Enregistrer la séance": "Save workout",
+  "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
+  "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
+});
