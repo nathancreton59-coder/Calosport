@@ -55,7 +55,7 @@ async function api(route){
   if (method === "GET" || method === "HEAD"){
     let rows = embed(t, db[t], P.get("select")).filter(r => match(r, P));
     const rg = req.headers()["range"]; if (rg){ const [a, b] = rg.split("-").map(Number); rows = rows.slice(a, b + 1); }
-    if (P.get("limit")) rows = rows.slice(0, +P.get("limit"));
+    if (P.get("limit")) rows = rows.slice(+P.get("offset") || 0, (+P.get("offset") || 0) + +P.get("limit"));
     const range = { "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}` };
     if (/pgrst\.object/.test(accept)){ if (rows.length !== 1) return json({ code: "PGRST116", message: "0 rows" }, 406); return json(rows[0], 200, range); }
     return json(method === "HEAD" ? null : rows, 200, range);
