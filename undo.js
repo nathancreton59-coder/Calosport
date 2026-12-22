@@ -219,8 +219,9 @@
   async function checkFailed(){
     if (!U() || cur) return;
     const f = (await U().stashed())[0];
-    if (!f || cur) return;
-    const state = { text: tr("La remise en place n'est pas terminée."), btn: tr("Réessayer"), dropText: tr("Abandonner") };
+    const copy = !!(f && f.info && f.info.kind === "copy");   // séance à refaire (redo-workout.js), pas une annulation
+    if (!f || cur || (copy && window.rdSending)) return;
+    const state = { text: tr(copy ? "Ta séance à refaire n'a pas été créée en entier." : "La remise en place n'est pas terminée."), btn: tr("Réessayer"), dropText: tr("Abandonner") };
     state.act = async () => {
       bar.querySelector(".undo-btn").disabled = true;
       let res = "failed";
@@ -230,7 +231,7 @@
       if (res === "ok") window.dispatchEvent(new CustomEvent("calosport-restored"));
     };
     state.drop = async () => {
-      if (!await appConfirm("Abandonner la remise en place ? Ce que tu avais supprimé sera perdu.", { ok: "Abandonner", danger: true })) return;
+      if (!await appConfirm(copy ? "Abandonner ? La nouvelle séance ne sera pas créée. Celle d'origine ne change pas." : "Abandonner la remise en place ? Ce que tu avais supprimé sera perdu.", { ok: "Abandonner", danger: true })) return;
       // Rien ne doit rester à moitié remis
       if (f.info && f.info.table){
         const { error } = await supabaseClient.from(f.info.table).delete().eq("id", f.info.id);

@@ -45,7 +45,7 @@ function deloadProposal(sessions, planned, name){
     + ". " + t("Laisse tes muscles récupérer : tu repartiras plus fort la semaine prochaine.");
   return {
     type: "deload", kg: w, reps: list, sets: list.map(r => ({ kg: w, reps: r })),
-    total: n2 * reps, lastTotal: sumReps(top), topKg: kg, text, plannedSets: n
+    total: n2 * reps, lastTotal: sumReps(top), topKg: kg, range: repRange(Math.max(...all.map(s => s.reps))), text, plannedSets: n
   };
 }
 

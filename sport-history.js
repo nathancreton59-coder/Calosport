@@ -60,7 +60,11 @@ async function fetchExerciseHistory(name){
     .ilike("exercises.name", pattern)
     .eq("completed", true).eq("is_warmup", false);
   if (error) throw error;
+  return exoSessionsFromRows(data);
+}
 
+// Séries d'un même exercice regroupées par séance, la plus récente en premier
+function exoSessionsFromRows(data){
   const byWorkout = {};
   (data || []).forEach(s => {
     const ex = s.exercises, w = ex && ex.workouts;
@@ -351,7 +355,7 @@ function computeProgression(sessions, muscle, planned, name){
     + (top.length < all.length ? " " + t(top.length > 1 ? "(sur {n} séries)" : "(sur {n} série)", { n: top.length }) : "");
   const result = (type, w, reps, text, extra = {}) => ({
     type, kg: w, reps, sets: reps.map(r => ({ kg: w, reps: r })), total: reps.reduce((t, r) => t + r, 0),
-    lastTotal: doneAtKg, topKg: kg, text, ...extra
+    lastTotal: doneAtKg, topKg: kg, range: [low, high], text, ...extra
   });
 
   // Séances ratées d'affilée : moins de reps à la même charge que la séance d'avant
