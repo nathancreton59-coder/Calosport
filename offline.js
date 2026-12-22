@@ -142,24 +142,86 @@
     m = v.match(/^in\.\((.*)\)$/); if (m) return m[1].split(",").map(x => x.replace(/^"|"$/g, ""));
     return null;
   }
-  // Applique la file d'attente à une copie lue (ajouts, modifications et suppressions repérables)
-  function overlay(table, params, data, queue){
+  // Remet les lignes dans l'ordre demandé par la page (order=…), puis applique limit=…
+  // (sans effet si une colonne de tri manque dans la copie, ou pour une lecture par paquets)
+  function sortAndLimit(rows, params){
+    const order = (params.get("order") || "").split(",").filter(Boolean).map(o => {
+      const [col, ...opts] = o.split("."); const desc = opts.includes("desc");
+      return { col, desc, nullsFirst: opts.includes("nullsfirst") || (desc && !opts.includes("nullslast")) };
+    });
+    if (!order.length || rows.some(r => !r || order.some(o => !(o.col in r)))) return rows;
+    const val = v => { const n = typeof v === "number" ? v : /^\d{4}-\d\d-\d\d/.test(String(v)) ? Date.parse(v) : NaN; return isNaN(n) ? String(v) : n; };
+    const out = rows.slice().sort((x, y) => {
+      for (const o of order){
+        const a = x[o.col], b = y[o.col];
+        if (a == null || b == null){ if (a == null && b == null) continue; return (a == null) === o.nullsFirst ? -1 : 1; }
+        const va = val(a), vb = val(b);
+        if (va < vb) return o.desc ? 1 : -1;
+        if (va > vb) return o.desc ? -1 : 1;
+      }
+      return 0;
+    });
+    const limit = parseInt(params.get("limit"));
+    return limit > 0 && !params.get("offset") ? out.slice(0, limit) : out;
+  }
+  // Séances modifiées hors ligne : la ligne complète est cherchée dans toutes les copies, pour qu'une séance
+  // reportée apparaisse aussi à sa nouvelle date (la copie de ce jour-là ne la contient pas)
+  async function knownRows(table, queue){
+    const ids = new Set();
+    queue.forEach(q => { if (!q.rpc && q.table === table && q.method === "PATCH") (idsTargeted(new URLSearchParams(q.query || "")) || []).forEach(i => ids.add(i)); });
+    const known = new Map();
+    if (!ids.size) return known;
+    try {
+      const uid = currentUserId();
+      const all = await tx("reads", "readonly", s => req2p(s.getAll()));
+      all.filter(r => r.key.includes("/rest/v1/" + table + "?") && (!r.uid || r.uid === uid) && r.text).sort((a, b) => a.at - b.at).forEach(r => {
+        let data; try { data = JSON.parse(r.text); } catch (e){ return; }
+        (Array.isArray(data) ? data : [data]).forEach(x => { if (x && ids.has(String(x.id))) known.set(String(x.id), Object.assign({}, known.get(String(x.id)), x)); });
+      });
+    } catch (e){}
+    return known;
+  }
+  // Applique la file d'attente à une copie lue (ajouts, modifications et suppressions repérables).
+  // Une ligne modifiée qui ne répond plus à la question posée (séance reportée à un autre jour) est retirée ;
+  // une ligne de « known » (voir knownRows) qui y répond maintenant est ajoutée.
+  function overlay(table, params, data, queue, known){
     if (!Array.isArray(data)) return data;
-    let rows = data.slice();
+    let rows = data.slice(), moved = false;
+    const off = new Map(known || []); // lignes connues mais absentes de cette liste
+    rows.forEach(x => { if (x) off.delete(String(x.id)); });
     for (const q of queue){
       if (q.rpc || q.table !== table) continue;
       const qp = new URLSearchParams(q.query || "");
       if (q.method === "POST"){
         const body = q.rows || [];
-        for (const r of body){ if (!rows.some(x => x && x.id === r.id) && matchFilters(r, params)) rows.push(Object.assign({}, r)); }
+        for (const r of body){
+          if (rows.some(x => x && x.id === r.id)) continue;
+          if (matchFilters(r, params)) rows.push(Object.assign({}, r)); else off.set(String(r.id), Object.assign({}, r));
+        }
       } else {
         const ids = idsTargeted(qp);
         const hit = (x) => x && (ids ? ids.includes(String(x.id)) : matchFilters(x, qp));
-        if (q.method === "DELETE") rows = rows.filter(x => !hit(x));
-        else if (q.method === "PATCH" && q.patch) rows = rows.map(x => (hit(x) ? Object.assign({}, x, q.patch) : x));
+        if (q.method === "DELETE"){
+          rows = rows.filter(x => !hit(x));
+          [...off].forEach(([k, x]) => { if (hit(x)) off.delete(k); });
+        } else if (q.method === "PATCH" && q.patch){
+          const kept = [];
+          rows.forEach(x => {
+            if (!hit(x)){ kept.push(x); return; }
+            const y = Object.assign({}, x, q.patch);
+            if (matchFilters(x, params) && !matchFilters(y, params)){ off.set(String(y.id), y); moved = true; } else kept.push(y);
+          });
+          rows = kept;
+          if (ids) [...off].forEach(([k, x]) => {
+            if (!hit(x)) return;
+            const y = Object.assign({}, x, q.patch);
+            if (!rows.some(r => r && String(r.id) === k) && matchFilters(y, params)){ rows.push(y); off.delete(k); moved = true; } else off.set(k, y);
+          });
+          if ((params.get("order") || "").split(",").some(o => o.split(".")[0] in q.patch)) moved = true;
+        }
       }
     }
-    return rows;
+    return moved ? sortAndLimit(rows, params) : rows;
   }
 
   // ---------- copies des lectures ----------
@@ -205,7 +267,8 @@
       try {
         const data = JSON.parse(text);
         const single = /vnd\.pgrst\.object/.test(accept || "");
-        const merged = overlay(info.name, info.u.searchParams, single ? [data] : data, queue);
+        const known = info.name === "workouts" && !single ? await knownRows(info.name, queue) : null;
+        const merged = overlay(info.name, info.u.searchParams, single ? [data] : data, queue, known);
         text = JSON.stringify(single ? (merged[0] ?? data) : merged);
       } catch (e){}
     }

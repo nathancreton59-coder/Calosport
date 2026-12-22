@@ -27,15 +27,15 @@ async function deleteExercise(exerciseId){
 }
 
 async function renderTodayWorkout(user){
-  const { data: todays } = await supabaseClient
+  // Toutes les séances du jour : la première, sauf si une séance précise est demandée (reprise, reschedule.js)
+  const { data: todayList } = await supabaseClient
     .from("workouts").select("*")
     .eq("user_id", user.id)
     .eq("completed", false)
     .gte("scheduled_at", startOfToday().toISOString())
     .lte("scheduled_at", endOfToday().toISOString())
-    .order("scheduled_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+    .order("scheduled_at", { ascending: true });
+  const todays = (todayList || []).find(w => w.id === window.sportWantedId) || (todayList || [])[0] || null;
 
   const heroContainer = document.getElementById("workout-hero-container");
   const exoContainer = document.getElementById("exo-list");
@@ -98,6 +98,7 @@ async function renderTodayWorkout(user){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         Démarrer la séance
       </button>
+      <button type="button" class="rs-hero-btn" onclick="rsOpen('${todays.id}')">📅 Reporter la séance</button>
     </div>`;
 
   exoContainer.innerHTML = "";
@@ -323,6 +324,7 @@ async function loadSport(){
   if (typeof strengthGoalsLoad === "function") strengthGoalsLoad(user); // objectifs de force (strength-goals.js)
   renderRecovery(user);
   renderDeloadCard(user);
+  rsRenderMissed(user); // séance manquée à reporter (reschedule.js)
 }
 
 // ---------- carte du corps + récupération musculaire ----------
@@ -422,6 +424,12 @@ async function renderRecovery(user){
   const params = new URLSearchParams(window.location.search);
   const editId = params.get("edit");
   if (editId) await editWorkout(editId);
+  // Séance déjà commencée à reprendre (reschedule.js, depuis l'accueil ou le calendrier)
+  const resumeId = params.get("resume");
+  if (resumeId){
+    history.replaceState(null, "", "sport.html");
+    await rsLaunch(resumeId);
+  }
   // Raccourci de l'icône « Démarrer ma séance » : lance la séance du jour, sinon ouvre la création
   if (params.get("start") === "1"){
     history.replaceState(null, "", "sport.html");
