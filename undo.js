@@ -227,7 +227,7 @@
       let res = "failed";
       try { res = await U().retry(f.batch); } catch (e){}
       if (res === "failed"){ paint({ ...state, text: tr("Ça n'a pas marché. Réessaie dans un moment.") }); return; }
-      report(res);
+      if (copy && res === "ok") note(tr("C'est fait : ta séance est prévue.")); else report(res);
       if (res === "ok") window.dispatchEvent(new CustomEvent("calosport-restored"));
     };
     state.drop = async () => {

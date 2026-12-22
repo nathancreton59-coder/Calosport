@@ -2184,5 +2184,6 @@ i18nAdd({
   "C'est noté : ta séance sera envoyée dès le retour du réseau.": "Got it: your workout will be sent as soon as you're back online.",
   "C'est prêt : ta séance t'attend 💪": "All set: your workout is ready 💪",
   "Ta séance à refaire n'a pas été créée en entier.": "Your repeated workout wasn't fully created.",
+  "C'est fait : ta séance est prévue.": "Done: your workout is scheduled.",
   "Abandonner ? La nouvelle séance ne sera pas créée. Celle d'origine ne change pas.": "Give up? The new workout won't be created. The original one doesn't change.",
 });

@@ -254,7 +254,7 @@ function rdChoice(src, hist, planned, done, start){
     <div class="rs-info" data-f="care" role="status" aria-live="polite"></div>
     ${src.exercises.length ? `<div class="rd-title">${t("Avec tes charges d'aujourd'hui")}</div><ul class="rd-list"></ul>` : ""}
     <div class="rs-info" data-f="info"></div>
-    <div class="rs-actions"><button type="button" class="rs-btn" data-a="no">${t("Annuler")}</button>
+    <div class="rs-actions rd-go"><button type="button" class="rs-btn" data-a="no">${t("Annuler")}</button>
     <button type="button" class="rs-btn ok" data-a="go" disabled>${t("Prévoir la séance")}</button></div>`, t("Refaire cette séance"));
   const date = d.querySelector("input[type=date]"), time = d.querySelector("input[type=time]"), go = d.querySelector("[data-a=go]");
   let day = start, picking = false, ownTime = false, plan = [], deload = false;
@@ -317,6 +317,8 @@ async function rdCreate(d, src, plan, day, time, deload){
   st.textContent = `
     .rd-when{ display:flex; gap:10px; }
     .rd-when .rs-date{ flex:1 1 0; min-width:0; }
+    :root[data-theme="dark"] .rd-when input{ color-scheme:dark; }
+    .rd-go{ position:sticky; bottom:-18px; margin:0 -20px -18px; padding:12px 20px 18px; background:var(--surface); }
     .rd-title{ font-weight:700; font-size:13px; margin:4px 0 2px; }
     .rd-list{ list-style:none; margin:0 0 12px; padding:0; }
     .rd-list li{ padding:8px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
