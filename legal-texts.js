@@ -2,7 +2,7 @@
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
-const LEGAL_UPDATED = "21 décembre 2026";
+const LEGAL_UPDATED = "22 décembre 2026";
 
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
@@ -18,7 +18,7 @@ const LEGAL_POLICY_HTML = `
     <li><b>Nutrition</b> : repas, aliments et recettes que tu crées, repas favoris, hydratation, compléments, et si tu les indiques, tes allergies, intolérances ou régime (sans gluten, sans lactose, sans porc, sans fruits à coque ni arachide, sans œuf, sans poisson ni fruits de mer, végétarien).</li>
     <li><b>Sport</b> : séances, exercices, séries, charges, répétitions, ressenti (RPE), exercices favoris, et, si tu choisis de la noter au lancement d'une séance, ta <b>forme du jour</b> (sommeil, énergie et courbatures, chacun de 1 à 5) avec l'allègement éventuellement choisi, et si tu les signales, tes <b>douleurs ou blessures</b> (zone du corps, intensité, période).</li>
     <li><b>Progression</b> : pesées, mensurations, photos de progression, sommeil, points d'expérience et succès.</li>
-    <li><b>Social</b> : liste d'amis, réactions et commentaires, défis entre amis (nom du défi, type, dates, participants), séances à deux en direct (ami invité, séries validées pendant la séance commune, effacées à la fin), séances et programmes envoyés à un ami ou reçus d'un ami (nom, exercices, séries, répétitions, charges si tu choisis de les inclure), recettes envoyées à un ami ou reçues d'un ami (nom, parts, temps, ingrédients avec leurs quantités et valeurs nutritionnelles, étapes), liste de courses partagée avec des amis (articles de la liste : nom, quantité, rayon, coché ou non).</li>
+    <li><b>Social</b> : liste d'amis, réactions et commentaires, défis entre amis (nom du défi, type, dates, participants), séances à deux en direct (ami invité, séries validées pendant la séance commune, effacées à la fin), séances et programmes envoyés à un ami ou reçus d'un ami (nom, exercices, séries, répétitions, charges si tu choisis de les inclure), recettes envoyées à un ami ou reçues d'un ami (nom, parts, temps, ingrédients avec leurs quantités et valeurs nutritionnelles, étapes), liste de courses partagée avec des amis (articles de la liste : nom, quantité, rayon, coché ou non), personnes que tu as bloquées (leur nom et leur pseudo au moment du blocage, la date ; visibles par toi seul, gardés jusqu'au déblocage ou à la suppression de l'un des deux comptes ; la personne n'est pas prévenue).</li>
   </ul>
   <p>Calosport n'enregistre que ce que tu saisis toi-même. Il n'y a ni publicité, ni traceur publicitaire, ni mesure d'audience, et tes données ne sont ni vendues ni cédées.</p>
 

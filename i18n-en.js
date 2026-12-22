@@ -1879,3 +1879,20 @@ i18nAdd({
   "Des saisies faites hors ligne attendent d'être envoyées : reconnecte-toi avec le même compte pour ne pas les perdre.": "Some entries made offline are waiting to be sent: sign back in with the same account so you don't lose them.",
   "Ce pseudo n'est pas disponible.": "This username isn't available.",
 });
+
+/* chantier 54 : bloquer une personne (schema_v75) */
+i18nAdd({
+  "Bloquer": "Block",
+  "Débloquer": "Unblock",
+  "cette personne": "this person",
+  "Sans nom": "No name",
+  "Participant": "Participant",
+  "Personnes bloquées": "Blocked people",
+  "Personnes bloquées ({n})": "Blocked people ({n})",
+  "Elles ne peuvent plus te trouver ni rien voir de toi, et tu ne vois plus rien d'elles.": "They can no longer find you or see anything about you, and you no longer see anything about them.",
+  "Bloquer {x} ? Cette personne ne pourra plus te trouver, t'envoyer de demande ni rien voir de toi. Si vous êtes amis, vous ne le serez plus, et ce que vous partagez s'arrête : défis lancés entre vous, séance à deux, liste de courses, séances et recettes envoyées. Elle ne sera pas prévenue.": "Block {x}? This person will no longer be able to find you, send you requests or see anything about you. If you're friends, you won't be any more, and what you share will stop: challenges between you, live workout together, shopping list, workouts and recipes sent. They won't be notified.",
+  "Débloquer {x} ? Vous pourrez de nouveau vous trouver et vous envoyer une demande d'ami. Vous ne redevenez pas amis automatiquement.": "Unblock {x}? You'll be able to find each other and send friend requests again. You won't automatically become friends again.",
+  "Cette personne n'a pas pu être bloquée. Réessaie.": "This person couldn't be blocked. Try again.",
+  "Cette personne n'a pas pu être débloquée. Réessaie.": "This person couldn't be unblocked. Try again.",
+  "Trop de personnes bloquées (200 au maximum).": "Too many blocked people (200 at most).",
+});

@@ -5,8 +5,8 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "21 décembre 2026";
-const LEGAL_EN_DATE = "December 21, 2026"; // date de LEGAL_EN_FOR, en anglais
+const LEGAL_EN_FOR = "22 décembre 2026";
+const LEGAL_EN_DATE = "December 22, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
@@ -25,7 +25,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements and, if you enter them, your allergies, intolerances or diet (gluten-free, lactose-free, no pork, no tree nuts or peanuts, no eggs, no fish or seafood, vegetarian).</li>
     <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises and, if you choose to rate it when starting a workout, your <b>readiness</b> (sleep, energy and soreness, each from 1 to 5) with any lightening you chose and, if you report them, your <b>pains or injuries</b> (body area, intensity, period).</li>
     <li><b>Progress</b>: weigh-ins, body measurements, progress photos, sleep, experience points and achievements.</li>
-    <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants), live workouts together (invited friend, sets completed during the shared workout, erased at the end), workouts and programs sent to or received from a friend (name, exercises, sets, repetitions, weights if you choose to include them), recipes sent to or received from a friend (name, servings, time, ingredients with their quantities and nutritional values, steps), shopping list shared with friends (list items: name, quantity, aisle, ticked or not).</li>
+    <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants), live workouts together (invited friend, sets completed during the shared workout, erased at the end), workouts and programs sent to or received from a friend (name, exercises, sets, repetitions, weights if you choose to include them), recipes sent to or received from a friend (name, servings, time, ingredients with their quantities and nutritional values, steps), shopping list shared with friends (list items: name, quantity, aisle, ticked or not), people you have blocked (their name and username at the time of blocking, and the date; visible only to you, kept until you unblock them or either account is deleted; the person is not notified).</li>
   </ul>
   <p>Calosport only stores what you enter yourself. There is no advertising, no advertising tracker and no audience measurement, and your data is never sold or transferred.</p>
 

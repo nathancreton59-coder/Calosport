@@ -10,7 +10,7 @@ Déjà refusés, ne pas reproposer : jeûne intermittent, Apple Health / Google 
 3. **Reporter une séance manquée** (chantier 53, en cours) : « Je n'ai pas pu » → demain, un autre jour, ou décaler toute la semaine.
 4. **Annuler une suppression** (chantier 52, en cours) : « Repas supprimé — Annuler » pendant 5 secondes (repas, séries, séances).
 5. **Raccourcis sur l'icône de l'app** (chantier 56, EN LIGNE le 22 déc. ; appui long, Android) : ajouter un repas, boire un verre, démarrer la séance.
-6. **Bloquer une personne** dans Social (chantier 54, en cours, `schema_v75` réservée) : elle ne peut plus te trouver ni t'envoyer de demande. Utile avant d'ouvrir l'app à plus de monde.
+6. **Bloquer une personne** dans Social (chantier 54, EN LIGNE le 22 déc., `schema_v75`) : elle ne peut plus te trouver ni t'envoyer de demande. Utile avant d'ouvrir l'app à plus de monde.
 
 ## Sport
 7. **Machine occupée ?** : pendant la séance, passer l'exercice plus tard en un appui.
