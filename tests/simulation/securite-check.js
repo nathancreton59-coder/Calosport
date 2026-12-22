@@ -6,7 +6,7 @@ const W = "77777777-7777-4777-8777-777777777777", OTHER = "99999999-9999-4999-89
 const now = new Date().toISOString();
 Object.assign(RPC, {
   my_friend_code: "K7P4-X92M", delete_workout_comment: true, delete_user: null, send_friend_request: { ok: true },
-  search_users_by_username: [{ id: OTHER, username: null, full_name: "Léa" }],
+  search_users_by_username: [{ id: "88888888-8888-4888-8888-888888888888", username: null, full_name: "Léa" }],
   get_friends_list: [{ friendship_id: W, friend_id: OTHER, username: null, full_name: "Léa", xp_total: null, status: "pending", is_incoming_request: true }],
   get_feed: [{ workout_id: W, user_id: UID, full_name: "Moi", scheduled_at: now, muscle_groups: "Dos", exercise_names: "Rowing", volume_kg: 1, comments_count: 1 }],
   get_workout_comments: [{ id: W, user_id: OTHER, full_name: "Léa", body: "Bravo", created_at: now }],
