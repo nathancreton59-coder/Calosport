@@ -249,7 +249,6 @@ body{ display:flex; min-height:100vh; }
 .import-pick{ display:block; width:100%; min-height:44px; }
 .import-actions{ margin-top:12px; }
 .import-subtitle{ font-weight:700; font-size:13px; margin-bottom:10px; }
-.import-src{ font-size:12px; color: var(--text-muted); margin-bottom:8px; }
 .import-sum{ font-size:13px; line-height:1.8; margin-bottom:10px; }
 .import-unit{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; margin:6px 0; }
 .import-unit select{ min-height:44px; padding:0 10px; border-radius:12px; border:1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
@@ -263,6 +262,13 @@ body{ display:flex; min-height:100vh; }
 .import-table th:first-child, .import-table td:first-child{ padding-left:8px; }
 .import-table tr:last-child td{ border-bottom:0; }
 .import-skip{ font-size:12px; color: var(--text-muted); margin:0; padding-left:18px; line-height:1.6; word-break:break-word; }
+/* séances : correspondance des exercices (import-workouts.js) */
+.imw-list{ border:1px solid var(--line); border-radius:12px; }
+.imw-exo{ padding:10px; border-bottom:1px solid var(--line); display:grid; gap:6px; }
+.imw-exo:last-child{ border-bottom:0; }
+.imw-name{ font-size:12.5px; overflow-wrap:anywhere; }
+.imw-name span{ color: var(--text-muted); font-size:11.5px; }
+.imw-exo select{ width:100%; min-width:0; min-height:44px; padding:0 10px; border-radius:12px; border:1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size:13px; }
 #import-go:disabled{ opacity:.45; cursor:default; }
 label.settings-row{ cursor:pointer; }
 
@@ -293,3 +299,11 @@ label.settings-row{ cursor:pointer; }
 @media (max-width: 420px){
   .rest-sound-ctrl{ flex-direction:column; align-items:stretch; }
 }
+
+/* ---------- me déconnecter partout (signout-all.js) ---------- */
+.so-btn{ min-height:44px; }
+.modal-sheet > .so-btn{ width:100%; }
+.modal-sheet > .so-btn + .modal-text{ margin:6px 0 14px; text-align:center; }
+.so-title{ font-weight:700; font-size:13px; margin:4px 0 8px; }
+.so-list{ padding-left:18px; }
+.so-list li + li{ margin-top:6px; }

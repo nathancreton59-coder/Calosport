@@ -10,7 +10,8 @@
 //    qu'une fois (Prefer: resolution=ignore-duplicates). Pas de doublon même si le réseau coupe au mauvais moment.
 // 3. Au retour du réseau (événement « online », chargement de page, toutes les 30 s), la file est envoyée dans l'ordre.
 // 4. Session expirée hors ligne : on garde la session enregistrée (pas de renvoi vers la connexion) ; elle est
-//    renouvelée au retour du réseau. Si elle est vraiment refusée, le bandeau propose de se reconnecter.
+//    renouvelée au retour du réseau. Si le serveur la refuse vraiment (fermée depuis un autre appareil, chantier 83),
+//    les copies locales sont effacées et on revient à la connexion ; les saisies pas encore envoyées restent en file.
 // 5. Déconnexion (offlineClearAll) : file et copies effacées. Autre compte sur le même appareil : idem.
 
 (function(){
@@ -142,24 +143,86 @@
     m = v.match(/^in\.\((.*)\)$/); if (m) return m[1].split(",").map(x => x.replace(/^"|"$/g, ""));
     return null;
   }
-  // Applique la file d'attente à une copie lue (ajouts, modifications et suppressions repérables)
-  function overlay(table, params, data, queue){
+  // Remet les lignes dans l'ordre demandé par la page (order=…), puis applique limit=…
+  // (sans effet si une colonne de tri manque dans la copie, ou pour une lecture par paquets)
+  function sortAndLimit(rows, params){
+    const order = (params.get("order") || "").split(",").filter(Boolean).map(o => {
+      const [col, ...opts] = o.split("."); const desc = opts.includes("desc");
+      return { col, desc, nullsFirst: opts.includes("nullsfirst") || (desc && !opts.includes("nullslast")) };
+    });
+    if (!order.length || rows.some(r => !r || order.some(o => !(o.col in r)))) return rows;
+    const val = v => { const n = typeof v === "number" ? v : /^\d{4}-\d\d-\d\d/.test(String(v)) ? Date.parse(v) : NaN; return isNaN(n) ? String(v) : n; };
+    const out = rows.slice().sort((x, y) => {
+      for (const o of order){
+        const a = x[o.col], b = y[o.col];
+        if (a == null || b == null){ if (a == null && b == null) continue; return (a == null) === o.nullsFirst ? -1 : 1; }
+        const va = val(a), vb = val(b);
+        if (va < vb) return o.desc ? 1 : -1;
+        if (va > vb) return o.desc ? -1 : 1;
+      }
+      return 0;
+    });
+    const limit = parseInt(params.get("limit"));
+    return limit > 0 && !params.get("offset") ? out.slice(0, limit) : out;
+  }
+  // Séances modifiées hors ligne : la ligne complète est cherchée dans toutes les copies, pour qu'une séance
+  // reportée apparaisse aussi à sa nouvelle date (la copie de ce jour-là ne la contient pas)
+  async function knownRows(table, queue){
+    const ids = new Set();
+    queue.forEach(q => { if (!q.rpc && q.table === table && q.method === "PATCH") (idsTargeted(new URLSearchParams(q.query || "")) || []).forEach(i => ids.add(i)); });
+    const known = new Map();
+    if (!ids.size) return known;
+    try {
+      const uid = currentUserId();
+      const all = await tx("reads", "readonly", s => req2p(s.getAll()));
+      all.filter(r => r.key.includes("/rest/v1/" + table + "?") && (!r.uid || r.uid === uid) && r.text).sort((a, b) => a.at - b.at).forEach(r => {
+        let data; try { data = JSON.parse(r.text); } catch (e){ return; }
+        (Array.isArray(data) ? data : [data]).forEach(x => { if (x && ids.has(String(x.id))) known.set(String(x.id), Object.assign({}, known.get(String(x.id)), x)); });
+      });
+    } catch (e){}
+    return known;
+  }
+  // Applique la file d'attente à une copie lue (ajouts, modifications et suppressions repérables).
+  // Une ligne modifiée qui ne répond plus à la question posée (séance reportée à un autre jour) est retirée ;
+  // une ligne de « known » (voir knownRows) qui y répond maintenant est ajoutée.
+  function overlay(table, params, data, queue, known){
     if (!Array.isArray(data)) return data;
-    let rows = data.slice();
+    let rows = data.slice(), moved = false;
+    const off = new Map(known || []); // lignes connues mais absentes de cette liste
+    rows.forEach(x => { if (x) off.delete(String(x.id)); });
     for (const q of queue){
       if (q.rpc || q.table !== table) continue;
       const qp = new URLSearchParams(q.query || "");
       if (q.method === "POST"){
         const body = q.rows || [];
-        for (const r of body){ if (!rows.some(x => x && x.id === r.id) && matchFilters(r, params)) rows.push(Object.assign({}, r)); }
+        for (const r of body){
+          if (rows.some(x => x && x.id === r.id)) continue;
+          if (matchFilters(r, params)) rows.push(Object.assign({}, r)); else off.set(String(r.id), Object.assign({}, r));
+        }
       } else {
         const ids = idsTargeted(qp);
         const hit = (x) => x && (ids ? ids.includes(String(x.id)) : matchFilters(x, qp));
-        if (q.method === "DELETE") rows = rows.filter(x => !hit(x));
-        else if (q.method === "PATCH" && q.patch) rows = rows.map(x => (hit(x) ? Object.assign({}, x, q.patch) : x));
+        if (q.method === "DELETE"){
+          rows = rows.filter(x => !hit(x));
+          [...off].forEach(([k, x]) => { if (hit(x)) off.delete(k); });
+        } else if (q.method === "PATCH" && q.patch){
+          const kept = [];
+          rows.forEach(x => {
+            if (!hit(x)){ kept.push(x); return; }
+            const y = Object.assign({}, x, q.patch);
+            if (matchFilters(x, params) && !matchFilters(y, params)){ off.set(String(y.id), y); moved = true; } else kept.push(y);
+          });
+          rows = kept;
+          if (ids) [...off].forEach(([k, x]) => {
+            if (!hit(x)) return;
+            const y = Object.assign({}, x, q.patch);
+            if (!rows.some(r => r && String(r.id) === k) && matchFilters(y, params)){ rows.push(y); off.delete(k); moved = true; } else off.set(k, y);
+          });
+          if ((params.get("order") || "").split(",").some(o => o.split(".")[0] in q.patch)) moved = true;
+        }
       }
     }
-    return rows;
+    return moved ? sortAndLimit(rows, params) : rows;
   }
 
   // ---------- copies des lectures ----------
@@ -205,7 +268,8 @@
       try {
         const data = JSON.parse(text);
         const single = /vnd\.pgrst\.object/.test(accept || "");
-        const merged = overlay(info.name, info.u.searchParams, single ? [data] : data, queue);
+        const known = info.name === "workouts" && !single ? await knownRows(info.name, queue) : null;
+        const merged = overlay(info.name, info.u.searchParams, single ? [data] : data, queue, known);
         text = JSON.stringify(single ? (merged[0] ?? data) : merged);
       } catch (e){}
     }
@@ -330,7 +394,11 @@
     const url = typeof input === "string" ? input : input.url;
     const method = (init.method || (typeof input === "object" && input.method) || "GET").toUpperCase();
     const info = (() => { try { return parseUrl(url); } catch (e){ return null; } })();
-    if (!info) return realFetch(input, init);
+    if (!info){
+      const res = await realFetch(input, init);
+      if ([400, 401, 403].includes(res.status) && url.includes("/auth/v1/")) await checkSessionRefused(url, init, res);
+      return res;
+    }
     const accept = headersObj(init.headers)["accept"] || "";
 
     if (method === "GET" || method === "HEAD"){
@@ -402,6 +470,8 @@
     if (isOffline() || netDown){
       html = "📴 " + (n ? tr("Hors ligne : {n} enregistrement(s) gardé(s) sur le téléphone, envoi au retour du réseau.", { n })
                         : tr("Hors ligne : tes séances et repas restent enregistrés sur le téléphone."));
+    } else if (n && !currentUserId() && /\/login(\.html)?$/.test(location.pathname)){
+      html = "";   // rien ne part sans session : la page de connexion l'explique elle-même
     } else if (n && authBlocked){
       html = "🔑 " + escText(tr("Session expirée : {n} enregistrement(s) en attente.", { n })) + ` <a href="login.html">${escText(tr("Se reconnecter"))}</a>`;
     } else if (n){
@@ -460,7 +530,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|run-zones|diet|courses|shopshare|pause|consent-ok)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|run-zones|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule)-/;
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
@@ -468,6 +538,74 @@
     } catch (e){}
     await offlineClearAll();
   }
+
+  // ---------- session fermée à distance (« Me déconnecter partout », chantier 83) ----------
+  // Seule une réponse explicite du serveur compte : une coupure de réseau, une panne ou la page d'accueil
+  // d'un wifi public n'effacent rien. Le repère CLOSED_KEY permet de finir l'effacement sur la page de connexion.
+  const CLOSED_KEY = "calosport-session-closed";
+  const REFUSED_CODES = ["refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "user_not_found", "user_banned"];
+  let signingOut = false, closing = false;
+  async function checkSessionRefused(url, init, res){
+    if (signingOut || closing) return;
+    let body = null;
+    try { body = await res.clone().json(); } catch (e){ return; }
+    const code = body && (typeof body.code === "string" ? body.code : body.error_code);
+    const s = storedSession();
+    if (!s || !REFUSED_CODES.includes(code)) return;
+    if (url.includes("grant_type=refresh_token")){
+      // Un autre onglet a pu renouveler la session entre-temps : le refus concerne alors un ancien jeton
+      try { if (JSON.parse(init.body).refresh_token !== s.refresh_token) return; } catch (e){ return; }
+    } else if (code !== "session_not_found" || headersObj(init.headers)["authorization"] !== "Bearer " + s.access_token) return;
+    closing = true;
+    const stillValid = (s.expires_at || 0) * 1000 > Date.now();
+    if (!stillValid) markClosed();   // Supabase va oublier la session et la page partir vers la connexion
+    setTimeout(() => closeRefusedSession(s.refresh_token, stillValid), 0);
+  }
+  function markClosed(){ try { localStorage.setItem(CLOSED_KEY, "1"); } catch (e){} }
+  async function closeRefusedSession(refused, stillValid){
+    try {
+      // L'accès marche encore quelques instants : on en profite pour envoyer les saisies en attente
+      if (stillValid) await Promise.race([flushQueue(), new Promise(r => setTimeout(r, SLOW_MS))]);
+      const s = storedSession();
+      if (s && s.refresh_token !== refused) return;   // reconnecté entre-temps
+      markClosed();
+      await wipeCopies();
+      try { await client.auth.signOut({ scope: "local" }); } catch (e){}   // prévient la page et les autres onglets
+      const left = storedSession();
+      if (left && left.refresh_token === refused) localStorage.removeItem(storageKey());
+    } catch (e){} finally { closing = false; }
+  }
+  // Efface les copies, mais garde les saisies pas encore envoyées (rendues à la reconnexion avec le même compte)
+  async function wipeCopies(){
+    try {
+      Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k)).forEach(k => {
+        const keep = k.startsWith("calosport-shopshare-") ? shopPending(k) : null;
+        if (keep) localStorage.setItem(k, JSON.stringify(keep)); else localStorage.removeItem(k);
+      });
+    } catch (e){}
+    try { await tx("reads", "readwrite", s => { s.clear(); }); } catch (e){}
+  }
+  // Liste de courses partagée : seulement les modifications en attente et le numéro de la liste
+  function shopPending(key){
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      if (!v || !Array.isArray(v.pending) || !v.pending.length) return null;
+      return { share: null, invitations: [], pending: v.pending, shareId: v.shareId || (v.share && v.share.id) || null };
+    } catch (e){ return null; }
+  }
+  // Page de connexion : termine l'effacement ; renvoie null, ou le nombre de saisies encore en attente
+  async function sessionClosedNotice(){
+    try {
+      if (localStorage.getItem(CLOSED_KEY) !== "1") return null;
+      if (storedSession()){ localStorage.removeItem(CLOSED_KEY); return null; }
+      await wipeCopies();
+      localStorage.removeItem(CLOSED_KEY);
+    } catch (e){ return null; }
+    let n = await queueCount();
+    try { Object.keys(localStorage).filter(k => k.startsWith("calosport-shopshare-")).forEach(k => { const p = shopPending(k); if (p) n += p.pending.length; }); } catch (e){}
+    return { pending: n };
+  }
+
   async function dropPushSubscription(){
     try {
       const reg = await navigator.serviceWorker.getRegistration();
@@ -477,11 +615,20 @@
   }
   // Déconnexion complète de cet appareil : rappels coupés, copies locales effacées, session oubliée
   // (même si le serveur ne répond pas). À utiliser partout à la place de auth.signOut().
+  // Les autres appareils restent connectés : pour eux, voir signout-all.js.
   async function signOutDevice(){
+    signingOut = window.deviceSigningOut = true;
     try { if (typeof pushDisable === "function") await pushDisable(); } catch (e){}
     await dropPushSubscription();
     await clearDeviceData();
-    try { if (!isOffline()) await supabaseClient.auth.signOut(); } catch (e){}
+    try {
+      if (!isOffline()){
+        // Le serveur d'abord : oublier la session fait partir la page, ce qui couperait l'envoi
+        const s = storedSession();
+        if (s) await supabaseClient.auth.admin.signOut(s.access_token, "local");
+        await supabaseClient.auth.signOut({ scope: "local" });
+      }
+    } catch (e){}
     try { const k = storageKey(); if (k) localStorage.removeItem(k); } catch (e){}
     await clearDeviceData();   // une écriture a pu être rangée entre-temps
   }
@@ -504,6 +651,7 @@
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
   window.signOutDevice = signOutDevice;
+  window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;
   window.offlineFlush = flushQueue;
 })();

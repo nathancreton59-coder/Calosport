@@ -1,17 +1,17 @@
 /* =====================================================================
    import-data.js — Réglages → « Importer mes données »
    ---------------------------------------------------------------------
-   Importe des repas et des pesées depuis :
-   - l'export MyFitnessPal (Premium → « Exporter les données ») : un .zip
-     ou ses fichiers CSV
-       · Nutrition-Summary-….csv : Date,Meal,(Time),Calories,Fat (g),…,
+   Importe des repas, des pesées et des séances (import-workouts.js) :
+   - l'export d'une autre appli : un .zip ou ses fichiers CSV
+       · résumé nutrition : Date,Meal,(Time),Calories,Fat (g),…,
          Carbohydrates (g),…,Protein (g),…,Note — UNE ligne par repas et
          par jour (totaux du repas, sans le nom des aliments) ;
-       · Measurement-Summary-….csv : Date,Body Fat %,Weight (unité du
-         compte MyFitnessPal : kg ou lb, choisie dans l'aperçu) ;
-       · Exercise-Summary-….csv : ignoré (pas d'équivalent fiable).
+       · résumé des mesures : Date,Body Fat %,Weight (kg ou lb, choisi
+         dans l'aperçu) ;
+       · résumé d'exercices sans détail des séries : ignoré.
    - un CSV générique (Excel, autre appli) : colonnes date + calories
-     (+ repas, nom, protéines, glucides, lipides) et/ou date + poids.
+     (+ repas, nom, protéines, glucides, lipides) et/ou date + poids ;
+   - un CSV de séances : reconnu à ses colonnes.
    Le fichier est lu dans le navigateur uniquement (rien n'est envoyé
    ailleurs que les lignes acceptées, dans le compte de la personne).
    Toujours un aperçu avant d'importer. L'import AJOUTE seulement des
@@ -171,16 +171,16 @@
   }
 
   /* ---------- analyse d'un fichier CSV ---------- */
-  // Renvoie { kind, source, meals:[…], weights:[…], skipped:{raison:n}, note }
+  // Renvoie { kind, meals:[…], weights:[…], skipped:{raison:n}, note, workoutCsv }
   function analyseCsv(fileName, text) {
-    var res = { file: fileName, kind: "inconnu", source: "CSV", meals: [], weights: [], skipped: {}, note: "" };
+    var res = { file: fileName, kind: "inconnu", meals: [], weights: [], skipped: {}, note: "" };
     var skip = function (why) { res.skipped[why] = (res.skipped[why] || 0) + 1; };
     var csv = parseCsv(text);
     if (csv.truncated) res.note = T("Fichier très long : seules les {n} premières lignes sont lues.", { n: MAX_ROWS });
-    var h = csv.header.map(normHeader);
-    var isMfp = /nutrition.?summary|measurement.?summary|exercise.?summary|myfitnesspal/i.test(fileName || "");
-    if (h.indexOf("exercise") >= 0 || h.indexOf("exercise calories") >= 0) {
-      res.kind = "exercice"; res.note = T("Séances MyFitnessPal non importées (pas d'équivalent fiable dans Calosport)."); return res;
+    var W = window.CalosportWorkoutImport, wk = W ? W.detect(csv.header) : null;
+    if (wk === "sets") { res.kind = "seances"; res.workoutCsv = csv; return res; }
+    if (wk === "summary") {
+      res.kind = "exercice"; res.note = T("Résumé d'exercices sans le détail des séries : non importé."); return res;
     }
     var cols = mapColumns(csv.header);
     if (cols.date == null || (cols.calories == null && cols.weight == null)) {
@@ -188,11 +188,9 @@
       res.note = T("Colonnes non reconnues : il faut au moins une colonne « date » et une colonne « calories » ou « poids ».");
       return res;
     }
-    if (isMfp || (h.indexOf("meal") >= 0 && h.indexOf("fat") >= 0 && h.indexOf("sodium") >= 0) || (h.indexOf("body fat") >= 0)) res.source = "MyFitnessPal";
     res.kind = cols.calories != null ? (cols.weight != null ? "mixte" : "repas") : "poids";
     res.weightUnit = cols.weightUnit || null;
     var order = guessOrder(csv.rows.map(function (r) { return r[cols.date]; }));
-    var label = res.source === "MyFitnessPal" ? "MyFitnessPal" : T("import");
 
     csv.rows.forEach(function (r) {
       if (r.length === 1 && String(r[0]).trim() === "") return;
@@ -209,10 +207,11 @@
         else {
           var type = cols.meal != null ? mealType(r[cols.meal]) : "collation";
           var name = cols.name != null ? cleanText(r[cols.name]) : "";
-          if (!name) name = label === "MyFitnessPal" ? "MyFitnessPal · " + MEAL_LABELS[type] : T("Repas importé") + " · " + MEAL_LABELS[type];
+          var auto = !name; // pas de nom dans le fichier : « Repas importé · Déjeuner »
+          if (auto) name = T("Repas importé") + " · " + MEAL_LABELS[type];
           var hh = hm || MEAL_HOURS[type];
           var macro = function (c) { if (c == null) return 0; var x = parseNum(r[c]); return (x == null || x < 0 || x > 1000) ? 0 : Math.round(x * 10) / 10; };
-          res.meals.push({ day: isoDay(dt), h: hh[0], mi: hh[1], meal_type: type, name: name, calories: Math.round(kcal),
+          res.meals.push({ day: isoDay(dt), h: hh[0], mi: hh[1], meal_type: type, name: name, auto: auto, calories: Math.round(kcal),
             protein_g: macro(cols.protein), carbs_g: macro(cols.carbs), fat_g: macro(cols.fat) });
         }
       }
@@ -226,7 +225,7 @@
     return res;
   }
 
-  /* ---------- .zip (export MyFitnessPal) : lu avec DecompressionStream ---------- */
+  /* ---------- .zip : lu avec DecompressionStream ---------- */
   async function unzipCsvs(buf) {
     var dv = new DataView(buf), u8 = new Uint8Array(buf), out = [];
     // fin du répertoire central
@@ -274,6 +273,12 @@
 
   /* ---------- doublons + préparation ---------- */
   function mealKey(m) { return m.day + "|" + m.meal_type + "|" + m.name.toLowerCase() + "|" + m.calories; }
+  // Repas sans nom dans le fichier : le nom donné par l'import a changé (et dépend de la langue), donc
+  // « … · Déjeuner » est comparé sans ce qui précède, pour qu'un fichier déjà importé ne revienne pas en double
+  function autoKey(day, type, name, kcal) {
+    var l = " · " + MEAL_LABELS[type], n = String(name || "");
+    return MEAL_LABELS[type] && n.length > l.length && n.slice(-l.length) === l ? day + "|" + type + "|" + kcal : null;
+  }
   function toTs(day, h, mi) { var p = day.split("-"); return new Date(+p[0], +p[1] - 1, +p[2], h, mi, 0).toISOString(); }
 
   async function fetchAll(table, cols, userId, fromDay, toDay) {
@@ -293,11 +298,11 @@
   var STATE = null;
 
   async function prepare(analyses, userId) {
-    var meals = [], weights = [], skipped = {}, notes = [], unit = null, sources = {};
+    var meals = [], weights = [], skipped = {}, notes = [], unit = null, wkFiles = [];
     analyses.forEach(function (a) {
       if (a.note) notes.push(a.file + " : " + a.note);
       Object.keys(a.skipped).forEach(function (k) { skipped[k] = (skipped[k] || 0) + a.skipped[k]; });
-      if (a.meals.length || a.weights.length) sources[a.source] = 1;
+      if (a.workoutCsv) wkFiles.push({ csv: a.workoutCsv });
       meals = meals.concat(a.meals); weights = weights.concat(a.weights);
       if (a.weightUnit) unit = a.weightUnit;
     });
@@ -315,11 +320,12 @@
     if (days.length) {
       if (m2.length) {
         var md = m2.map(function (m) { return m.day; }).sort();
-        var have = {};
+        var have = {}, haveAuto = {};
         (await fetchAll("meals", "name, meal_type, calories, logged_at", userId, md[0], md[md.length - 1])).forEach(function (r) {
           have[localDay(r.logged_at) + "|" + r.meal_type + "|" + String(r.name || "").toLowerCase() + "|" + r.calories] = 1;
+          var ak = autoKey(localDay(r.logged_at), r.meal_type, r.name, r.calories); if (ak) haveAuto[ak] = 1;
         });
-        var before = m2.length; m2 = m2.filter(function (m) { return !have[mealKey(m)]; }); existingMeals = before - m2.length;
+        var before = m2.length; m2 = m2.filter(function (m) { return !have[mealKey(m)] && !(m.auto && haveAuto[autoKey(m.day, m.meal_type, m.name, m.calories)]); }); existingMeals = before - m2.length;
       }
       if (w2.length) {
         var wd = w2.map(function (w) { return w.day; }).sort();
@@ -338,7 +344,8 @@
       var med = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
       unit = med > 180 ? "lb" : "kg";
     }
-    return { meals: m2, weights: w2, skipped: skipped, notes: notes, unit: unit, sources: Object.keys(sources) };
+    var wk = wkFiles.length ? await window.CalosportWorkoutImport.prepare(wkFiles, userId) : null;
+    return { meals: m2, weights: w2, skipped: skipped, notes: notes, unit: unit, wk: wk };
   }
 
   function weightKg(v, unit) { return Math.round((unit === "lb" ? v * LB : v) * 10) / 10; }
@@ -354,7 +361,8 @@
     var st = STATE, box = $("import-preview"); if (!box || !st) return;
     var ws = validWeights(st), badW = st.weights.length - ws.length;
     var html = "";
-    if (st.sources.length) html += '<div class="import-src">' + esc(T("Source détectée : {x}", { x: st.sources.join(", ") })) + "</div>";
+    if (st.wk) html += window.CalosportWorkoutImport.html(st.wk);
+    var nWk = st.wk ? st.wk.sessions.length : 0;
     html += '<div class="import-sum">';
     if (st.meals.length) {
       html += "<div>🍽️ <b>" + st.meals.length + "</b> " + esc(T("repas")) + " · " + esc(T("du {a} au {b}", { a: frDay(st.meals[0].day), b: frDay(st.meals[st.meals.length - 1].day) })) + "</div>";
@@ -362,7 +370,7 @@
     if (st.weights.length) {
       html += "<div>⚖️ <b>" + ws.length + "</b> " + esc(T("pesées")) + (ws.length ? " · " + esc(T("du {a} au {b}", { a: frDay(ws[0].day), b: frDay(ws[ws.length - 1].day) })) : "") + "</div>";
     }
-    if (!st.meals.length && !ws.length) html += "<div>" + esc(T("Rien de nouveau à importer.")) + "</div>";
+    if (!st.meals.length && !ws.length && !nWk) html += "<div>" + esc(T("Rien de nouveau à importer.")) + "</div>";
     html += "</div>";
 
     if (st.weights.length) {
@@ -389,17 +397,24 @@
       ws.slice(-5).forEach(function (w) { html += "<tr><td>" + esc(shortDay(w.day)) + "</td><td>" + String(weightKg(w.value, st.unit)).replace(".", ",") + " kg</td></tr>"; });
       html += "</tbody></table></div>";
     }
-    var sk = Object.keys(st.skipped);
+    var skipped = Object.assign({}, st.skipped);
+    if (st.wk) Object.keys(st.wk.skipped).forEach(function (k) { skipped[k] = (skipped[k] || 0) + st.wk.skipped[k]; });
+    var sk = Object.keys(skipped);
     if (sk.length || st.notes.length) {
       html += '<div class="import-table-title">' + esc(T("Lignes laissées de côté")) + '</div><ul class="import-skip">';
-      sk.forEach(function (k) { html += "<li>" + esc(k) + " : " + st.skipped[k] + "</li>"; });
+      sk.forEach(function (k) { html += "<li>" + esc(k) + " : " + skipped[k] + "</li>"; });
       st.notes.forEach(function (n) { html += "<li>" + esc(n) + "</li>"; });
       html += "</ul>";
     }
     box.innerHTML = html;
     var total = st.meals.length + ws.length, btn = $("import-go");
-    if (btn) { btn.disabled = !total; btn.textContent = total ? T("Importer {n} lignes", { n: total }) : T("Importer"); }
+    if (btn) {
+      btn.disabled = !total && !nWk;
+      btn.textContent = nWk ? (total ? T("Tout importer") : nWk === 1 ? T("Importer 1 séance") : T("Importer {n} séances", { n: nWk })) : total ? T("Importer {n} lignes", { n: total }) : T("Importer");
+    }
   }
+  window.importRefresh = renderPreview;                          // appelés par import-workouts.js
+  window.importShowError = function (msg) { setMsg(msg); };
 
   window.importSetUnit = function (u) { if (STATE) { STATE.unit = u === "lb" ? "lb" : "kg"; renderPreview(); } };
 
@@ -449,10 +464,12 @@
         carbs_g: m.carbs_g, fat_g: m.fat_g, logged_at: toTs(m.day, m.h, m.mi) };
     });
     var wRows = ws.map(function (w) { return { user_id: st.userId, weight_kg: weightKg(w.value, st.unit), logged_at: toTs(w.day, w.h, w.mi) }; });
-    var total = mealRows.length + wRows.length; if (!total) return;
+    var total = mealRows.length + wRows.length, nWk = st.wk ? st.wk.sessions.length : 0; if ((!total && !nWk) || (st.wk && st.wk.busy)) return;
     st.busy = true;
     var btn = $("import-go"); if (btn) btn.disabled = true;
-    var done = 0;
+    var done = 0, wkRes = null, inWk = false;
+    var lock = function (on) { document.querySelectorAll("#import-preview select").forEach(function (s) { s.disabled = on; }); };
+    lock(true);
     try {
       var jobs = [["meals", mealRows], ["weight_logs", wRows]];
       for (var j = 0; j < jobs.length; j++) {
@@ -464,14 +481,26 @@
           setMsg(T("Import… {n} / {a}", { n: done, a: total }), true);
         }
       }
+      if (nWk) {
+        inWk = true;
+        setMsg(T("Import des séances… {n} / {a}", { n: 0, a: nWk }), true);
+        wkRes = await window.CalosportWorkoutImport.run(st.wk, function (n, a) { setMsg(T("Import des séances… {n} / {a}", { n: n, a: a }), true); });
+      }
       st.busy = false; STATE = null;
       $("import-preview").innerHTML = "";
       $("import-step-preview").style.display = "none";
       $("import-step-pick").style.display = "";
-      setMsg(T("✓ {a} repas et {b} pesées importés.", { a: mealRows.length, b: wRows.length }), true);
+      setMsg([wkRes ? (wkRes.done === 1 ? T("✓ 1 séance importée.") : T("✓ {n} séances importées.", { n: wkRes.done })) : "",
+        total ? T("✓ {a} repas et {b} pesées importés.", { a: mealRows.length, b: wRows.length }) : ""].filter(Boolean).join(" "), true);
     } catch (e) {
-      st.busy = false;
-      setMsg(T("Erreur après {n} lignes importées : {x}. Relance l'import : les lignes déjà ajoutées seront reconnues comme doublons.", { n: done, x: e.message || "?" }));
+      st.busy = false; lock(false);
+      if (inWk) {
+        st.meals = []; st.weights = []; // déjà importés : ne pas les renvoyer si on réessaie
+        setMsg((total ? T("✓ {a} repas et {b} pesées importés.", { a: mealRows.length, b: wRows.length }) + " " : "") +
+          T("Import des séances arrêté : {n} importée(s) sur {a}.", { n: e.done || 0, a: e.total || nWk }) + " " +
+          (e.dirty ? T("Le dernier envoi n'a pas pu être annulé : il sera nettoyé au prochain import.") : T("Aucune séance n'est importée à moitié.")) + " " +
+          T("Tu peux réessayer : les séances déjà ajoutées ne seront pas ajoutées deux fois.") + " (" + (e.message || "?") + ")");
+      } else setMsg(T("Erreur après {n} lignes importées : {x}. Relance l'import : les lignes déjà ajoutées seront reconnues comme doublons.", { n: done, x: e.message || "?" }));
       if (btn) btn.disabled = false;
     }
   };
@@ -482,11 +511,8 @@
   /* ---------- traductions anglaises ---------- */
   if (typeof window.i18nAdd === "function") window.i18nAdd({
     "Importer mes données": "Import my data",
-    "Ajoute tes anciens repas et pesées. Depuis MyFitnessPal (offre Premium) : sur le site, « Rapports » → « Exporter les données », puis choisis ici le fichier .zip reçu par e-mail (ou les fichiers .csv qu'il contient). Autre appli ou Excel : un fichier .csv avec une colonne « date » et une colonne « calories » (et si tu veux « repas », « nom », « protéines », « glucides », « lipides ») ou une colonne « poids ».":
-      "Add your past meals and weigh-ins. From MyFitnessPal (Premium): on the website, “Reports” → “Export Data”, then choose here the .zip file you received by email (or the .csv files inside it). Other app or Excel: a .csv file with a “date” column and a “calories” column (optionally “meal”, “name”, “protein”, “carbs”, “fat”) or a “weight” column.",
     "Le fichier est lu sur ton appareil uniquement. Tu verras un aperçu avant l'import. Rien d'existant n'est modifié ni supprimé, et les lignes déjà présentes ne sont pas ajoutées deux fois.":
       "The file is read on your device only. You will see a preview before importing. Nothing existing is changed or deleted, and rows already present are not added twice.",
-    "MyFitnessPal (.zip ou .csv) ou autre fichier CSV": "MyFitnessPal (.zip or .csv) or another CSV file",
     "Choisir un fichier": "Choose a file",
     "Aperçu avant import": "Preview before import",
     "Retour": "Back",
@@ -494,7 +520,6 @@
     "Importer": "Import",
     "Importer {n} lignes": "Import {n} rows",
     "Lecture du fichier…": "Reading file…",
-    "Source détectée : {x}": "Detected source: {x}",
     "repas": "meals",
     "pesées": "weigh-ins",
     "du {a} au {b}": "from {a} to {b}",
@@ -519,14 +544,12 @@
     "repas déjà dans Calosport": "meal already in Calosport",
     "jour déjà pesé dans Calosport": "day already weighed in Calosport",
     "Repas importé": "Imported meal",
-    "import": "import",
     "Aucun fichier .csv trouvé.": "No .csv file found.",
     "Fichier illisible.": "Unreadable file.",
     "Fichier .zip illisible.": "Unreadable .zip file.",
     "Session expirée : reconnecte-toi.": "Session expired: please log in again.",
     "Import… {n} / {a}": "Importing… {n} / {a}",
     "✓ {a} repas et {b} pesées importés.": "✓ {a} meals and {b} weigh-ins imported.",
-    "Séances MyFitnessPal non importées (pas d'équivalent fiable dans Calosport).": "MyFitnessPal workouts not imported (no reliable equivalent in Calosport).",
     "Colonnes non reconnues : il faut au moins une colonne « date » et une colonne « calories » ou « poids ».": "Columns not recognised: you need at least a “date” column and a “calories” or “weight” column.",
     "Fichier très long : seules les {n} premières lignes sont lues.": "Very long file: only the first {n} rows are read.",
     "Fichier trop gros dans le .zip (25 Mo maximum).": "File too big inside the .zip (25 MB max).",

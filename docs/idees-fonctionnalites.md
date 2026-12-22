@@ -5,9 +5,9 @@ Absentes de l'app après une recherche par mots-clés dans le code ; à revérif
 Déjà refusés, ne pas reproposer : jeûne intermittent, Apple Health / Google Fit, photo IA des repas, Lift Off, nutrition détaillée, dons, Calosport+.
 
 ## Les 6 à faire en premier
-1. **Importer ses séances** (chantier 51, en cours ; ne nommer aucune autre application) : fichier CSV lu dans le navigateur, aperçu, correspondance des noms d'exercices, puis import sans doublon. Aujourd'hui l'import ne prend que les repas et le poids. Colonnes vues sur un export : date, heure, durée, énergie, exercice, superset, n° de série, type de série, répétitions, poids, distance, durée de série, inclinaison, pas, effort, notes.
+1. **Importer ses séances** (chantier 51, EN LIGNE le 22 déc. ; ne nommer aucune autre application) : fichier CSV lu dans le navigateur, aperçu, correspondance des noms d'exercices, puis import sans doublon. Aujourd'hui l'import ne prend que les repas et le poids. Colonnes vues sur un export : date, heure, durée, énergie, exercice, superset, n° de série, type de série, répétitions, poids, distance, durée de série, inclinaison, pas, effort, notes.
 2. **Écran toujours allumé pendant la séance** (chantier 55, EN LIGNE le 22 déc.) : existe seulement dans le chrono d'intervalles.
-3. **Reporter une séance manquée** (chantier 53, en cours) : « Je n'ai pas pu » → demain, un autre jour, ou décaler toute la semaine.
+3. **Reporter une séance manquée** (chantier 53, EN LIGNE le 22 déc.) : « Je n'ai pas pu » → demain, un autre jour, ou décaler toute la semaine.
 4. **Annuler une suppression** (chantier 52, en cours) : « Repas supprimé — Annuler » pendant 5 secondes (repas, séries, séances).
 5. **Raccourcis sur l'icône de l'app** (chantier 56, EN LIGNE le 22 déc. ; appui long, Android) : ajouter un repas, boire un verre, démarrer la séance.
 6. **Bloquer une personne** dans Social (chantier 54, EN LIGNE le 22 déc., `schema_v75`) : elle ne peut plus te trouver ni t'envoyer de demande. Utile avant d'ouvrir l'app à plus de monde.

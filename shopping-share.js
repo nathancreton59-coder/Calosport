@@ -106,6 +106,15 @@ async function shsRefresh(force){
   SHS.share = share;
   SHS.at = Date.now();
   if (!share) SHS.pending = [];
+  else if (!SHS.loaded){
+    // Modifications faites avant de quitter la page (ou avant une déconnexion à distance) : envoyées maintenant
+    const loc = shsLoadLocal(), locId = loc && (loc.shareId || (loc.share && loc.share.id));
+    if (loc && locId === share.id && Array.isArray(loc.pending)){
+      const have = new Set(SHS.pending.map(o => o.id));
+      SHS.pending = loc.pending.filter(o => !have.has(o.id)).concat(SHS.pending);
+      if (SHS.pending.length) setTimeout(shsFlush, 0);
+    }
+  }
   SHS.loaded = true;
   shsSaveLocal();
   if (share) shsShow();

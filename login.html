@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Connexion — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261222b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261222c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,10 +18,10 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261222b"></script>
-<script src="i18n-en.js?v=20261222b"></script>
-<script src="app-mode.js?v=20261222b"></script>
-<link rel="stylesheet" href="login.css?v=20261222b">
+<script src="i18n.js?v=20261222c"></script>
+<script src="i18n-en.js?v=20261222c"></script>
+<script src="app-mode.js?v=20261222c"></script>
+<link rel="stylesheet" href="login.css?v=20261222c">
 </head>
 <body>
 
@@ -75,9 +75,9 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261222b"></script>
-<script src="config.js?v=20261222b"></script>
-<script src="pwa.js?v=20261222b"></script>
+<script src="offline.js?v=20261222c"></script>
+<script src="config.js?v=20261222c"></script>
+<script src="pwa.js?v=20261222c"></script>
 <script>
   { const b = document.getElementById("lang-" + (window.i18nLang || "fr")); if (b) b.classList.add("active"); }
   let mode = "login";
@@ -177,6 +177,14 @@
     if (p.has("code") || p.has("confirme")){
       msg.textContent = "Adresse confirmée : connecte-toi.";
       msg.className = "msg ok";
+      return;
+    }
+    // Session refusée par le serveur (fermée depuis un autre appareil, ou expirée) : offline.js a effacé les copies
+    const closed = window.sessionClosedNotice ? await window.sessionClosedNotice() : null;
+    if (closed){
+      const line = (s) => { const d = document.createElement("div"); d.textContent = s; msg.appendChild(d); };
+      line("Cet appareil a été déconnecté : session expirée ou fermée depuis un autre appareil. Les copies de tes données gardées ici ont été effacées.");
+      if (closed.pending) line("Des saisies faites hors ligne attendent d'être envoyées : reconnecte-toi avec le même compte pour ne pas les perdre.");
       return;
     }
     const pending = window.offlinePendingCount ? await window.offlinePendingCount() : 0;

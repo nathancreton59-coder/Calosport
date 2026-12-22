@@ -9,9 +9,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261222b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261222c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,11 +19,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261222b"></script>
-<script src="i18n-en.js?v=20261222b"></script>
-<script src="app-mode.js?v=20261222b"></script>
-<script src="names-en.js?v=20261222b"></script>
-<link rel="stylesheet" href="settings.css?v=20261222b">
+<script src="i18n.js?v=20261222c"></script>
+<script src="i18n-en.js?v=20261222c"></script>
+<script src="app-mode.js?v=20261222c"></script>
+<script src="names-en.js?v=20261222c"></script>
+<link rel="stylesheet" href="settings.css?v=20261222c">
 </head>
 <body>
 
@@ -143,6 +143,13 @@
         </button>
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="logout()">
           <div class="settings-row-body"><div class="settings-row-label">Déconnexion</div></div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="signout-all-row" onclick="openSignoutAll()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Me déconnecter partout</div>
+            <div class="settings-row-sub">Téléphone perdu ou volé, ordinateur prêté</div>
+          </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
         <button type="button" class="settings-row clickable danger btn-reset btn-block" onclick="openDeleteAccountModal()">
@@ -405,7 +412,7 @@
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openImportModal()">
           <div class="settings-row-body">
             <div class="settings-row-label">Importer mes données</div>
-            <div class="settings-row-sub">MyFitnessPal (.zip ou .csv) ou autre fichier CSV</div>
+            <div class="settings-row-sub">Repas, pesées et séances (.csv ou .zip)</div>
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8m0 0-4 4m4-4 4 4M4 3h16"/></svg>
         </button>
@@ -501,6 +508,31 @@
   </div>
 </div>
 
+<!-- ===== Modale : me déconnecter partout (signout-all.js) ===== -->
+<div class="modal-overlay" id="signout-all-overlay">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="signout-all-title">
+    <div class="modal-title" id="signout-all-title">Me déconnecter partout</div>
+    <button type="button" class="modal-btn confirm so-btn" id="so-others" onclick="signoutAll('others')">Déconnecter mes autres appareils</button>
+    <p class="modal-text">Tu restes connecté ici.</p>
+    <button type="button" class="modal-btn danger-confirm so-btn" id="so-all" onclick="signoutAll('all')">Tout déconnecter</button>
+    <p class="modal-text">Cet appareil aussi : il faudra te reconnecter.</p>
+    <div class="so-title">Ce qui se passe sur les autres appareils</div>
+    <ul class="modal-text so-list">
+      <li>Ils ne reçoivent plus les rappels de Calosport.</li>
+      <li id="so-delay"></li>
+      <li>Sans internet, un appareil peut encore montrer la copie de tes dernières données (repas, séances, pesées). Elle est effacée quand Calosport y est ouvert avec internet, une fois l'accès coupé.</li>
+      <li>Les saisies faites là-bas et pas encore envoyées y restent, jusqu'à ce que tu t'y reconnectes.</li>
+    </ul>
+    <div class="so-title">À faire aussi</div>
+    <p class="modal-text" id="so-tip-password">Change ton mot de passe : quelqu'un qui le connaît, ou un appareil qui l'a enregistré, pourrait se reconnecter.</p>
+    <p class="modal-text" id="so-tip-google">Sécurise ton compte Google (mot de passe, appareils connectés) : il permet d'entrer dans Calosport.</p>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn cancel so-btn" onclick="closeModal('signout-all-overlay')">Fermer</button>
+      <button type="button" class="modal-btn cancel so-btn" id="so-password-btn" onclick="closeModal('signout-all-overlay'); openPasswordModal()">Changer mon mot de passe</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== Modale : suppression de compte ===== -->
 <div class="modal-overlay" id="delete-account-overlay">
   <div class="modal-sheet" style="max-width:420px;">
@@ -556,10 +588,12 @@
     <div class="modal-title">Importer mes données</div>
     <div id="import-step-pick">
       <p class="modal-text">
-        Ajoute tes anciens repas et pesées. Depuis MyFitnessPal (offre Premium) : sur le site, « Rapports » → « Exporter les données »,
-        puis choisis ici le fichier .zip reçu par e-mail (ou les fichiers .csv qu'il contient).
-        Autre appli ou Excel : un fichier .csv avec une colonne « date » et une colonne « calories » (et si tu veux « repas », « nom »,
-        « protéines », « glucides », « lipides ») ou une colonne « poids ».
+        Ajoute tes anciens repas, tes pesées et tes séances de sport. Exporte tes données depuis ton ancienne appli (souvent dans ses réglages),
+        puis choisis ici le fichier .csv ou .zip : Calosport reconnaît tout seul ce qu'il contient.
+      </p>
+      <p class="modal-text">
+        Fichier fait à la main (Excel) : une colonne « date », avec « calories » pour les repas, « poids » pour les pesées,
+        ou « exercice », « répétitions » et « poids » pour les séances (une ligne par série).
       </p>
       <p class="modal-text">
         Le fichier est lu sur ton appareil uniquement. Tu verras un aperçu avant l'import. Rien d'existant n'est modifié ni supprimé,
@@ -601,18 +635,21 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261222b"></script>
-<script src="config.js?v=20261222b"></script>
-<script src="pwa.js?v=20261222b"></script>
-<script src="legal-texts.js?v=20261222b"></script>
-<script src="legal-texts-en.js?v=20261222b"></script>
-<script src="auth-guard.js?v=20261222b"></script>
-<script src="tuto.js?v=20261222b"></script>
-<script src="import-data.js?v=20261222b"></script>
-<script src="rest-sounds.js?v=20261222b"></script>
-<script src="voice-coach.js?v=20261222b"></script>
-<script src="gym-gear.js?v=20261222b"></script>
-<script src="pause.js?v=20261222b"></script>
+<script src="offline.js?v=20261222c"></script>
+<script src="config.js?v=20261222c"></script>
+<script src="pwa.js?v=20261222c"></script>
+<script src="legal-texts.js?v=20261222c"></script>
+<script src="legal-texts-en.js?v=20261222c"></script>
+<script src="auth-guard.js?v=20261222c"></script>
+<script src="tuto.js?v=20261222c"></script>
+<script src="streaks.js?v=20261222c"></script>
+<script src="import-workouts.js?v=20261222c"></script>
+<script src="import-data.js?v=20261222c"></script>
+<script src="rest-sounds.js?v=20261222c"></script>
+<script src="voice-coach.js?v=20261222c"></script>
+<script src="gym-gear.js?v=20261222c"></script>
+<script src="pause.js?v=20261222c"></script>
+<script src="signout-all.js?v=20261222c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
