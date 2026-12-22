@@ -25,37 +25,40 @@ function frigoLoad(){
   try {
     const v = JSON.parse(localStorage.getItem(frigoKey()) || "[]");
     const ok = new Set(frigoIngredients());
-    FRIGO = new Set((Array.isArray(v) ? v : []).filter(k => ok.has(k)));
-  } catch (e) { FRIGO = new Set(); }
+    const list = Array.isArray(v) ? v : [];
+    FRIGO = new Set(list.filter(k => ok.has(k)));
+    fdRead(list);   // dates de péremption (frigo-dates.js)
+  } catch (e) { FRIGO = new Set(); FRIGO_DATES = {}; }
 }
-function frigoSave(){ try { localStorage.setItem(frigoKey(), JSON.stringify([...FRIGO])); } catch (e) {} }
+function frigoSave(){ try { localStorage.setItem(frigoKey(), JSON.stringify([...FRIGO, ...fdWrite()])); } catch (e) {} }
 
 function frigoToggle(k){
   FRIGO.has(k) ? FRIGO.delete(k) : FRIGO.add(k);
+  delete FRIGO_DATES[k];   // aliment retiré : sa date aussi (elle ne vaudrait pas pour le prochain achat)
   frigoSave();
   const b = document.querySelector(`.fr-ing[data-k="${k}"]`);
   if (b) b.setAttribute("aria-pressed", String(FRIGO.has(k)));
-  renderFrigoHead(); renderFrigoResults();
+  renderFrigoHead(); renderFrigoDates(); renderFrigoResults();
 }
 async function frigoClear(){
   if (!FRIGO.size) return;
   if (!await appConfirm("Décocher tous les ingrédients ?", { ok: "Tout décocher" })) return;
-  FRIGO.clear(); frigoSave(); renderFrigo();
+  FRIGO.clear(); FRIGO_DATES = {}; frigoSave(); renderFrigo();
 }
 
-// Ingrédients manquants d'une recette (clés uniques, sans les ingrédients de base)
+// Ingrédients manquants d'une recette (clés uniques, sans les ingrédients de base) ; un aliment à jeter compte comme manquant
 function frigoMissing(r){
   const keys = [...new Set(r.ing.map(i => i[0]).filter(k => k && !FRIGO_BASICS.has(k)))];
-  return { keys, missing: keys.filter(k => !FRIGO.has(k)) };
+  return { keys, missing: keys.filter(k => !FRIGO.has(k) || fdState(k) === "expired") };
 }
 // Recettes Calosport classées : le moins d'ingrédients manquants d'abord, puis la plus grande part déjà là
 function frigoRank(){
   if (!FRIGO.size) return [];
-  return RECIPES
+  return fdBoost(RECIPES
     .filter(r => dietShowAll || recipeFitsDiet(r, DIET_PREFS))
     .map(r => { const m = frigoMissing(r); return { r, keys: m.keys, missing: m.missing, have: m.keys.length - m.missing.length }; })
     .filter(x => x.have > 0)
-    .sort((a, b) => a.missing.length - b.missing.length || b.have / b.keys.length - a.have / a.keys.length || a.r.temps - b.r.temps)
+    .sort((a, b) => a.missing.length - b.missing.length || b.have / b.keys.length - a.have / a.keys.length || a.r.temps - b.r.temps))
     .slice(0, FRIGO_MAX);
 }
 
@@ -74,13 +77,13 @@ function renderFrigo(){
     <div class="fr-chips">${byRayon[ry].sort((a, b) => frigoName(a).localeCompare(frigoName(b))).map(k =>
       `<button type="button" class="rec-chip small fr-ing" data-k="${k}" aria-pressed="${FRIGO.has(k)}" onclick="frigoToggle('${k}')" translate="no">${escHtml(frigoName(k))}</button>`).join("")}</div>`).join("")
     : `<div class="empty-state">Aucun ingrédient ne correspond.</div>`;
-  renderFrigoHead(); renderFrigoResults();
+  renderFrigoHead(); renderFrigoDates(); renderFrigoResults();
 }
 function renderFrigoHead(){
   const el = document.getElementById("fr-head");
   if (!el) return;
   el.innerHTML = FRIGO.size
-    ? `<span>${FRIGO.size > 1 ? t("{n} ingrédients cochés", { n: FRIGO.size }) : t("1 ingrédient coché")}</span><button type="button" class="mp-mini" onclick="frigoClear()">Tout décocher</button>`
+    ? `<span>${FRIGO.size > 1 ? t("{n} ingrédients cochés", { n: FRIGO.size }) : t("1 ingrédient coché")}</span><button type="button" class="mp-mini" id="fd-btn" onclick="fdOpen()">📅 Dates de péremption</button><button type="button" class="mp-mini" id="fr-clear" onclick="frigoClear()">Tout décocher</button>`
     : `<span>Coche ce que tu as dans ton frigo et tes placards.</span>`;
 }
 function renderFrigoResults(){
@@ -92,10 +95,11 @@ function renderFrigoResults(){
   if (!FRIGO.size){ el.innerHTML = `<div class="empty-state">Coche au moins un ingrédient pour voir les recettes que tu peux faire.</div>`; return; }
   const list = frigoRank();
   if (!list.length){ el.innerHTML = `<div class="empty-state">Aucune recette avec ces ingrédients. Coche-en quelques-uns de plus.</div>`; return; }
-  el.innerHTML = list.map(({ r, missing }) => {
+  el.innerHTML = list.map(x => {
+    const { r, missing } = x;
     const m = perPortion(r);
     const miss = missing.length
-      ? `<span class="fr-miss">${t("Il te manque : {x}", { x: `<span translate="no">${missing.map(k => escHtml(frigoName(k))).join(", ")}</span>` })}</span>`
+      ? `<span class="fr-miss">${t("Il te manque : {x}", { x: `<span translate="no">${missing.map(k => escHtml(frigoName(k)) + (FRIGO.has(k) ? " " + t("(date dépassée)") : "")).join(", ")}</span>` })}</span>`
       : `<span class="fr-ok">✓ Tu as tout</span>`;
     return `<div class="fr-card${missing.length ? "" : " all"}">
       <button type="button" class="fr-open btn-reset" onclick="openRecipe('${r.id}')">
@@ -103,7 +107,7 @@ function renderFrigoResults(){
         <span class="rec-body">
           <span class="rec-name">${escHtml(r.nom)}</span>
           <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"}</span>
-          ${miss}
+          ${miss}${fdBadge(x)}
         </span>
       </button>
       ${missing.length ? `<button type="button" class="mp-mini fr-shop" onclick="frigoAddMissing('${r.id}')">🛒 Ajouter à ma liste</button>` : ""}
