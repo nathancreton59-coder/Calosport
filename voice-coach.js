@@ -28,6 +28,7 @@ function voicePick(){
 
 function voiceSay(text, interrupt){
   if (!voiceSupported() || !text) return;
+  if (typeof tempoRunning === "function" && tempoRunning()) return; // métronome en marche (tempo.js) : pas les deux à la fois
   try {
     if (interrupt) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
