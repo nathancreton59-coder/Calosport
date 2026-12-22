@@ -226,6 +226,7 @@
 
       <div>
         <div class="section-title">Repas du jour</div>
+        <div id="copy-day-row"></div>
         <div id="meals-container">Chargement des repas…</div>
       </div>
 
@@ -658,6 +659,7 @@
 <script src="undo.js?v=20261222e"></script>
 <script src="auth-guard.js?v=20261222e"></script>
 <script src="day-view.js?v=20261222e"></script>
+<script src="copy-day.js?v=20261222e"></script>
 <script src="day-goal.js?v=20261222e"></script>
 <script src="protein-gap.js?v=20261222e"></script>
 <script src="tuto.js?v=20261222e"></script>
@@ -1147,6 +1149,7 @@
   }
 
   function renderMeals(meals){
+    cdRender(); // « Recopier toute la journée d'hier » / « un autre jour » (copy-day.js)
     const container = document.getElementById("meals-container");
     container.innerHTML = "";
     MEAL_GROUPS.forEach(group => {
@@ -1296,14 +1299,8 @@
   // « Comme hier » : recopie les aliments d'hier dans ce repas
   async function copyYesterday(groupKey){
     const isGroup = m => m.meal_type === groupKey || (groupKey === "collation" && !MEAL_GROUPS.some(g => g.key === m.meal_type));
-    const items = YESTERDAY_MEALS.filter(isGroup);
-    if (!items.length) return;
-    const { error } = await supabaseClient.from("meals").insert(items.map((m, i) => dayRow({
-      user_id: currentUser.id, name: m.name, meal_type: groupKey, calories: m.calories,
-      protein_g: m.protein_g, carbs_g: m.carbs_g, fat_g: m.fat_g, food_library_id: m.food_library_id, weight_g: m.weight_g,
-    }, i)));
-    if (error){ appAlert("Erreur : " + error.message); return; }
-    loadCalories();
+    // Envoi en un bloc et « Annuler » : copy-day.js
+    await cdSend(YESTERDAY_MEALS.filter(isGroup), dayViewKey());
   }
 
   // ---------- onglets Nutrition ----------

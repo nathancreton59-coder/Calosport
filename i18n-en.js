@@ -2165,3 +2165,17 @@ i18nAdd({
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
 });
+
+/* chantier 66 : recopier un jour */
+i18nAdd({
+  "Recopier toute la journée d'hier": "Copy all of yesterday", "Recopier toute la veille": "Copy all of the day before",
+  "Choisir le jour et les repas": "Choose the day and meals", "Recopier les repas d'un autre jour": "Copy meals from another day",
+  "Recopier un jour": "Copy a day", "Recopier": "Copy", "Vers : {x}": "To: {x}", "Jour à recopier": "Day to copy",
+  "Il y a déjà des aliments notés :": "Some foods are already logged:",
+  "Remplir seulement les repas vides": "Only fill empty meals", "Tout ajouter en plus": "Add everything on top", "Déjà rempli": "Already filled",
+  "L'eau et les compléments ne sont pas recopiés.": "Water and supplements are not copied.",
+  "Aucun aliment noté ce jour-là. Choisis un autre jour.": "No food logged that day. Choose another day.",
+  "Ce jour n'a pas pu être lu en entier : il n'est pas gardé sur ton téléphone. Réessaie avec du réseau.": "This day couldn't be fully loaded: it isn't stored on your phone. Try again with a connection.",
+  "Hors ligne : ce que tu avais déjà noté ce jour-là n'est pas affiché. Vérifie pour ne pas noter deux fois.": "Offline: what you had already logged that day isn't shown. Check so you don't log things twice.",
+  "{n} aliment recopié": "{n} food copied", "{n} aliments recopiés": "{n} foods copied", "C'est annulé.": "Undone.",
+});
