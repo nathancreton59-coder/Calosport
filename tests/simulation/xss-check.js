@@ -7,7 +7,7 @@ const BAD = `x" onmouseover="window.__hack=1" title="<img src=x onerror='window.
 const now = new Date().toISOString(), W = "77777777-7777-4777-8777-777777777777";
 const person = { id: W, user_id: W, friend_id: W, username: BAD, full_name: BAD, xp_total: 10, weekly_xp: 10, xp: 10 };
 Object.assign(RPC, {
-  search_users_by_username: [person],
+  search_users_by_username: [{ ...person, id: "88888888-8888-4888-8888-888888888888" }],
   get_friends_list: ["incoming", "outgoing", "accepted"].map((d, i) => ({ ...person, friendship_id: W.slice(0, -1) + i, status: d === "accepted" ? "accepted" : "pending", direction: d, is_incoming_request: d === "incoming" })),
   get_friends_weekly_xp: [person],
   get_feed: [{ ...person, workout_id: W, scheduled_at: now, muscle_groups: BAD, exercise_names: BAD, volume_kg: 1 }],

@@ -8,21 +8,22 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Social — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222f">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261222f">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222f">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=VER">
+<link rel="alternate icon" href="calosport-icon-32.png?v=VER">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=VER">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
+<script src="friend-link.js?v=VER"></script>
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261222f"></script>
-<script src="i18n-en.js?v=20261222f"></script>
-<script src="app-mode.js?v=20261222f"></script>
-<script src="names-en.js?v=20261222f"></script>
-<link rel="stylesheet" href="social.css?v=20261222f">
+<script src="i18n.js?v=VER"></script>
+<script src="i18n-en.js?v=VER"></script>
+<script src="app-mode.js?v=VER"></script>
+<script src="names-en.js?v=VER"></script>
+<link rel="stylesheet" href="social.css?v=VER">
 </head>
 <body>
 
@@ -157,6 +158,7 @@
         <div class="code-value" id="friend-code" translate="no">…</div>
         <div class="code-help">Donne-le à la personne de ton choix : elle pourra t'envoyer une demande d'ami.</div>
         <div class="code-actions">
+          <button type="button" class="pbtn accept" id="friend-code-qr" onclick="openFriendQr()">QR code</button>
           <button type="button" class="pbtn accept" onclick="copyFriendCode(this)">Copier</button>
           <button type="button" class="pbtn accept" id="friend-code-share" onclick="shareFriendCode()">Partager</button>
           <button type="button" class="pbtn decline" onclick="renewFriendCode()">Nouveau code</button>
@@ -243,15 +245,16 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261222f"></script>
-<script src="config.js?v=20261222f"></script>
-<script src="pwa.js?v=20261222f"></script>
-<script src="auth-guard.js?v=20261222f"></script>
-<script src="tuto.js?v=20261222f"></script>
-<script src="challenges.js?v=20261222f"></script>
-<script src="monthly-challenge.js?v=20261222f"></script>
-<script src="shared-workouts.js?v=20261222f"></script>
-<script src="shared-recipes.js?v=20261222f"></script>
+<script src="offline.js?v=VER"></script>
+<script src="config.js?v=VER"></script>
+<script src="pwa.js?v=VER"></script>
+<script src="auth-guard.js?v=VER"></script>
+<script src="tuto.js?v=VER"></script>
+<script src="challenges.js?v=VER"></script>
+<script src="monthly-challenge.js?v=VER"></script>
+<script src="shared-workouts.js?v=VER"></script>
+<script src="shared-recipes.js?v=VER"></script>
+<script src="friend-qr.js?v=VER"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -424,13 +427,24 @@
 
   // ---------- code ami (schema_v74) ----------
   let friendCode = "";
-  async function loadFriendCode(renew){
-    const { data, error } = await supabaseClient.rpc("my_friend_code", { p_renew: !!renew });
-    if (error || !data) return false;
-    friendCode = String(data);
-    document.getElementById("friend-code").textContent = friendCode;
+  const friendCodeKey = () => "calosport-friend-code-" + currentUser.id;   // copie sur l'appareil : code et QR code hors ligne
+  function showFriendCode(code){
+    friendCode = code;
+    document.getElementById("friend-code").textContent = code;
     document.getElementById("friend-code-share").style.display = navigator.share ? "" : "none";
     document.getElementById("friend-code-card").style.display = "";
+    friendQrRefresh(code);
+  }
+  async function loadFriendCode(renew){
+    if (!renew && !friendCode){
+      let saved = null;
+      try { saved = friendCodeNormalize(localStorage.getItem(friendCodeKey())); } catch (e){}
+      if (saved) showFriendCode(saved);
+    }
+    const { data, error } = await supabaseClient.rpc("my_friend_code", { p_renew: !!renew });
+    if (error || !data) return false;
+    showFriendCode(String(data));
+    try { localStorage.setItem(friendCodeKey(), friendCode); } catch (e){}
     return true;
   }
   async function copyFriendCode(btn){
@@ -449,31 +463,51 @@
     if (!await loadFriendCode(true)) alert("Le code n'a pas pu être changé. Réessaie.");
   }
 
+  // Rend true si on a eu une réponse (même « personne »), false en cas d'erreur
   async function searchUsers(){
     const q = document.getElementById("search-input").value.trim();
     const resultsEl = document.getElementById("search-results");
-    if (!q){ resultsEl.innerHTML = ""; return; }
+    if (!q){ resultsEl.innerHTML = ""; return true; }
+
+    const code = friendCodeNormalize(q), fromLink = code && code === friendLinkPending();
+    if (code && code === friendCodeNormalize(friendCode)){
+      if (fromLink) friendLinkForget();
+      resultsEl.innerHTML = `<div class="search-msg">C'est ton propre code : donne-le à la personne que tu veux ajouter.</div>`;
+      return true;
+    }
 
     const { data, error } = await supabaseClient.rpc("search_users_by_username", { p_query: q });
-    if (error){ resultsEl.innerHTML = `<div class="search-msg">Erreur : ${escapeHtml(error.message)}</div>`; return; }
+    if (error){ resultsEl.innerHTML = `<div class="search-msg">Erreur : ${escapeHtml(error.message)}</div>`; return false; }
+    if (fromLink) friendLinkForget();   // lien du QR code traité : le code n'est plus gardé
 
     if (!data || !data.length){
       resultsEl.innerHTML = `<div class="search-msg">Personne avec ce code ou ce pseudo exact : "${escapeHtml(q)}".</div>`;
-      return;
+      return true;
     }
 
     resultsEl.innerHTML = `<div class="card-list">` + data.map(u => `
       <div class="person-row">
         <div class="person-avatar">${initial(u.full_name || u.username)}</div>
         <div class="person-body">
-          <div class="person-name">${escapeHtml(u.full_name || u.username)}</div>
+          <div class="person-name" translate="no">${escapeHtml(u.full_name || u.username)}</div>
           ${u.username ? `<div class="person-sub">@${escapeHtml(u.username)}</div>` : ""}
+          ${friendshipNote(u.id) ? `<div class="person-sub">${friendshipNote(u.id)}</div>` : ""}
         </div>
         <div class="person-actions">
-          <button class="pbtn add" data-u="${escapeHtml(q)}" onclick="sendRequest(this.dataset.u, this)">Ajouter</button>
+          ${friendshipNote(u.id) ? "" : `<button class="pbtn add" data-u="${escapeHtml(q)}" onclick="sendRequest(this.dataset.u, this)">Ajouter</button>`}
           ${blockBtn(u.id, u.full_name || u.username, q)}
         </div>
       </div>`).join("") + `</div>`;
+    return true;
+  }
+
+  // Personne trouvée avec qui il y a déjà un lien : on le dit au lieu de proposer « Ajouter »
+  let FRIENDSHIPS = [];
+  function friendshipNote(id){
+    const f = FRIENDSHIPS.find(x => x.friend_id === id);
+    if (!f) return "";
+    if (f.status === "accepted") return "Vous êtes déjà amis.";
+    return f.is_incoming_request ? "Cette personne t'a déjà envoyé une demande : accepte-la ci-dessous." : "Demande déjà envoyée : elle attend sa réponse.";
   }
 
   async function sendRequest(username, btnEl){
@@ -553,7 +587,7 @@
       <div class="person-row">
         <div class="person-avatar">${initial(b.name || b.username)}</div>
         <div class="person-body">
-          <div class="person-name">${escapeHtml(b.name || b.username || t("Sans nom"))}</div>
+          <div class="person-name" translate="no">${escapeHtml(b.name || b.username || t("Sans nom"))}</div>
           ${b.username ? `<div class="person-sub">@${escapeHtml(b.username)}</div>` : ""}
         </div>
         <div class="person-actions">
@@ -569,7 +603,7 @@
       return;
     }
 
-    const list = data || [];
+    const list = FRIENDSHIPS = data || [];
     const accepted = list.filter(f => f.status === "accepted");
     const incoming = list.filter(f => f.status === "pending" && f.is_incoming_request);
     const outgoing = list.filter(f => f.status === "pending" && !f.is_incoming_request);
@@ -577,7 +611,7 @@
     const rowBase = (f) => `
       <div class="person-avatar">${initial(f.full_name || f.username)}</div>
       <div class="person-body">
-        <div class="person-name">${escapeHtml(f.full_name || f.username)}</div>
+        <div class="person-name" translate="no">${escapeHtml(f.full_name || f.username)}</div>
         <div class="person-sub">${f.username ? "@" + escapeHtml(f.username) : ""} ${f.status === "accepted" ? levelChip(f.xp_total) : ""}</div>
       </div>`;
 
@@ -707,9 +741,12 @@
     }
     LB_ME = profile || { id: user.id, username: null, full_name: user.email, xp_total: 0 };
 
-    loadFriendCode();
+    const codeLoaded = loadFriendCode();
+    // Arrivé par le QR code d'un ami : la personne est montrée dès que mon code et ma liste d'amis sont connus
+    const friendsLoaded = loadFriends();
+    Promise.all([codeLoaded, friendsLoaded]).then(() => friendLinkOpen(true));
     await loadFeed();
-    await loadFriends();
+    await friendsLoaded;
     loadBlocked();
     await loadLeaderboardData();
     await initChallenges(user.id);
