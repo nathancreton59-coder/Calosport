@@ -68,10 +68,13 @@ async function launchLiveSession(){
     priorVolume[e.name] = Math.max(0, ...past.map(se => se.volume || 0));
   });
 
+  // Ordre choisi avec « Machine occupée », s'il y en a un (machine-busy.js)
+  const kept = typeof busyRestore === "function" ? busyRestore(currentWorkout, exercisesData) : { exercises: exercisesData, idx: 0, later: [] };
+
   live = {
     workout: currentWorkout, lastByName,
-    exercises: exercisesData,
-    currentExoIndex: 0,
+    exercises: kept.exercises,
+    currentExoIndex: kept.idx, postponed: kept.later,
     phase: "log",
     startTime: new Date(), endTime: null,
     exoMs: {}, exoCur: null, exoSince: Date.now(),
@@ -452,6 +455,11 @@ function liveBlockMembers(blockId){
     .sort((a, b) => a.e.blockOrder - b.e.blockOrder);
 }
 
+// Exercice suivant : dans un superset déjà entamé puis repoussé, celui où reprendre (machine-busy.js)
+function liveEnterIdx(from, to){
+  return typeof busyEnterIdx === "function" ? busyEnterIdx(from, to) : to;
+}
+
 // Décide de la suite après validation d'une série : durée du repos (0 = aucun) et exercice suivant (null = résumé)
 function computeNextStep(exoIdx, setIdx){
   const exo = live.exercises[exoIdx];
@@ -476,8 +484,9 @@ function computeNextStep(exoIdx, setIdx){
       return { rest: block.rest, exoIdx: nextRoundFirst.idx, label: `Tour ${r}/${totalRounds} terminé · ensuite : ${nextRoundFirst.e.name}` };
     }
 
-    const after = Math.max(...members.map(m => m.idx)) + 1;
-    if (after >= live.exercises.length) return { rest: 0, exoIdx: null };
+    const end = Math.max(...members.map(m => m.idx)) + 1;
+    if (end >= live.exercises.length) return { rest: 0, exoIdx: null };
+    const after = liveEnterIdx(exoIdx, end);
     return { rest: block.rest, exoIdx: after, label: `${blockLabel(block)} terminé · ensuite : ${live.exercises[after].name}` };
   }
 
@@ -485,7 +494,8 @@ function computeNextStep(exoIdx, setIdx){
   if (nextSet && cur.isWarmup) return { rest: Math.min(60, exo.rest_seconds || 90), exoIdx, label: "Repos avant la série suivante" };
   if (nextSet) return { rest: exo.rest_seconds || 90, exoIdx, label: "Repos avant la série suivante" };
   if (exoIdx >= live.exercises.length - 1) return { rest: 0, exoIdx: null };
-  return { rest: exo.rest_seconds || 90, exoIdx: exoIdx + 1, label: `Ensuite : ${live.exercises[exoIdx + 1].name}` };
+  const after = liveEnterIdx(exoIdx, exoIdx + 1);
+  return { rest: exo.rest_seconds || 90, exoIdx: after, label: `Ensuite : ${live.exercises[after].name}` };
 }
 
 // Record battu pendant la séance : charge la plus lourde, ou meilleur 1RM estimé (plus de reps au même poids).
@@ -643,6 +653,7 @@ function startRest(seconds, justCompletedSetIdx){
   live.restRemaining = seconds;
   live.restLastTick = null;
   live.pendingSetIdx = justCompletedSetIdx;
+  live.replacing = false; // liste « Remplacer » restée ouverte : elle concernait l'exercice d'avant
   autoAskRestNotif();
   renderLiveBody();
   clearInterval(live.timer);
@@ -698,7 +709,7 @@ function finishRest(){
 
 function skipToNextExercise(){
   if (live.currentExoIndex < live.exercises.length - 1){
-    live.currentExoIndex++;
+    live.currentExoIndex = liveEnterIdx(live.currentExoIndex, live.currentExoIndex + 1);
     live.phase = "log";
     renderLiveBody();
   } else {
@@ -756,7 +767,7 @@ function moreReplaceChoices(){
 }
 
 async function replaceLiveExercise(libId){
-  const exo = live.exercises[live.currentExoIndex];
+  const exo = live.exercises[live.phase === "rest" ? live.nextExoIdx : live.currentExoIndex]; // pendant le repos : celui qui arrive
   const lib = EXERCISE_LIBRARY.find(e => e.id === libId);
   if (!exo || !lib || exo.loggedSets.some(s => s.completed)) return;
   const { error } = await supabaseClient.from("exercises")
@@ -764,6 +775,7 @@ async function replaceLiveExercise(libId){
   if (error){ appAlert("Le remplacement n'a pas pu être enregistré. Vérifie ta connexion et réessaie."); return; }
   const oldName = exo.name;
   exo.name = lib.name; exo.libId = lib.id;
+  if (live.phase === "rest") live.restLabel = `Ensuite : ${lib.name}`;
   live.replacing = false;
   const cw = currentWorkoutExercises.find(e => e.id === exo.id);
   if (cw){ cw.name = lib.name; cw.exercise_library_id = lib.id; }
@@ -816,6 +828,7 @@ async function finishWorkout(){
     .update({ completed: true, duration_min: duration, calories_burned: calories })
     .eq("id", live.workout.id);
   awardXp("workout_completed", live.workout.id, 50);
+  if (typeof busyClear === "function") busyClear(live.workout);
   stopLiveClock();
   if (typeof duoEnd === "function") duoEnd(); // fin automatique de la séance à deux
   document.getElementById("live-overlay").classList.remove("open");
@@ -882,12 +895,18 @@ function renderLiveBody(){
   const exo = live.exercises[live.currentExoIndex];
   progressLbl.textContent = `Exercice ${live.currentExoIndex + 1}/${live.exercises.length}`;
 
+  // « Machine occupée ? » (machine-busy.js) : bouton, et rappel des exercices repoussés
+  const busyBtn = typeof busyButtonHtml === "function" ? busyButtonHtml() : "";
+  const busyCards = typeof busyCardsHtml === "function" ? busyCardsHtml() : "";
+
   if (live.phase === "rest"){
     body.innerHTML = `
       ${rpePromptHtml()}
       ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
+      ${busyCards}
       <div class="live-exo-name">${escHtml(exo.name)}</div>
-      <div class="live-exo-meta">${live.restLabel || "Repos avant la série suivante"}</div>
+      <div class="live-exo-meta">${escHtml(live.restLabel || "Repos avant la série suivante")}</div>
+      ${live.replacing && live.exercises[live.nextExoIdx] ? replacePanelHtml(live.exercises[live.nextExoIdx]) : ""}
       <div class="rest-card">
         <div class="rest-label">Temps de repos</div>
         <div class="rest-time" id="rest-time-display">${formatTime(live.restRemaining)}</div>
@@ -897,7 +916,8 @@ function renderLiveBody(){
           <button class="rest-btn skip" onclick="skipRest()">Passer le repos</button>
           <button class="rest-btn add" onclick="addRestTime(15)" aria-label="Ajouter 15 secondes">+15s</button>
         </div>
-      </div>`;
+      </div>
+      ${busyBtn}`;
     footer.innerHTML = "";
     return;
   }
@@ -910,7 +930,7 @@ function renderLiveBody(){
     const totalRounds = Math.max(...members.map(e => liveRoundCount(e)));
     const doneRounds = exo.loggedSets.filter(s => s.completed && !s.isWarmup && !s.noRestBefore).length;
     const round = Math.min(totalRounds, doneRounds + 1);
-    const others = members.filter(e => e !== exo).map(e => e.name).join(", ");
+    const others = members.filter(e => e !== exo).map(e => escHtml(e.name)).join(", ");
     blockBanner = `<div class="block-live-banner ${block.type}">🔗 ${blockLabel(block)} · Tour ${round}/${totalRounds}
       <span>Une série ici, puis enchaîne sans repos avec : ${others}. Repos de ${block.rest}s à la fin de chaque tour.</span></div>`;
   }
@@ -944,11 +964,13 @@ function renderLiveBody(){
     ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — environ 40 % de séries en moins et des charges baissées de 10 %</div>' : ""}
     ${rpePromptHtml()}
     ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
+    ${busyCards}
     ${blockBanner}
     <div class="live-exo-head">
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       ${exo.loggedSets.some(s => s.completed) ? "" : `<button type="button" class="live-replace-btn" onclick="toggleReplacePanel()" aria-expanded="${live.replacing ? "true" : "false"}">🔄 Remplacer</button>`}
     </div>
+    ${busyBtn}
     ${typeof painWarnHtml === "function" && !live.replacing ? painWarnHtml((libEntryOf(exo) || {}).muscle_group || muscleOfExercise(exo.name), !exo.loggedSets.some(s => s.completed)) : ""}
     ${live.replacing ? replacePanelHtml(exo) : ""}
     ${typeof machineNoteHtml === "function" && !live.replacing ? machineNoteHtml(exo) : ""}

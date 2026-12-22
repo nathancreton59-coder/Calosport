@@ -2165,3 +2165,13 @@ i18nAdd({
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
 });
+
+i18nAdd({
+  // chantier 58 : machine occupée (machine-busy.js)
+  "Machine occupée": "Machine taken",
+  "À faire plus tard :": "For later:",
+  "Y revenir": "Go back to it",
+  "Le mettre à la fin": "Move to the end",
+  "Exercice équivalent": "Similar exercise",
+  "1 série déjà faite": "1 set already done",
+});
