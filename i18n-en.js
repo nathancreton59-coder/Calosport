@@ -2364,7 +2364,7 @@ i18nAdd({
   "Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion.": "Not found: this item was deleted, or isn't available offline.",
 });
 /* chantier 62 : tempo des répétitions (tempo.js) */
-Object.assign(I18N_EN, {
+i18nAdd({
   "Suivre un tempo (descendre, tenir, monter)": "Follow a tempo (lower, hold, lift)",
   "Démarrer le tempo": "Start the tempo", "Régler le tempo": "Set the tempo", "Tempo": "Tempo", "Tempo des répétitions": "Rep tempo",
   "descendre {n} s": "lower {n} s", "tenir {n} s": "hold {n} s", "monter {n} s": "lift {n} s",

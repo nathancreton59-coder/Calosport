@@ -406,6 +406,7 @@ function tempoRenderRun(){
   tempoOverlay().innerHTML = tempoRunHtml(`
     <button type="button" class="it-start" id="tempo-end" onclick="tempoFinish()">J'ai fini</button>
     <button type="button" class="it-btn it-wide" onclick="tempoPause()">⏸ Pause</button>`, `<span translate="no">${tempoText(tempo.cfg)}</span>`);
+  tempoOverlay().scrollTop = 0; // le réglage, plus long, a pu être défilé
   tempoFocus("#tempo-end");
 }
 function tempoRenderPause(){
@@ -418,6 +419,7 @@ function tempoRenderPause(){
   document.getElementById("tempo-run").classList.add("paused");
   document.getElementById("tempo-word").textContent = t("En pause");
   document.getElementById("tempo-disc").style.transform = "scale(.7)";
+  tempoOverlay().scrollTop = 0;
   tempoFocus("#tempo-resume");
 }
 
@@ -455,6 +457,7 @@ function tempoRenderEnd(){
       <button type="button" class="it-btn it-wide" onclick="tempoStart()">🔁 Refaire</button>
       <button type="button" class="it-btn it-wide" id="tempo-close" onclick="tempoClose()">Fermer</button>
     </div>`;
+  tempoOverlay().scrollTop = 0;
   tempoFocus(n ? "#tempo-note-btn" : "#tempo-close");
 }
 function tempoResult(d){
