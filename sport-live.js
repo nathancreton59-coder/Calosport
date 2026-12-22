@@ -139,10 +139,26 @@ async function launchLiveSession(){
   if (readiness && readiness.lighten) readinessApply(live, readiness.lighten);
 
   document.getElementById("live-overlay").classList.add("open");
+  liveWakeLock(true);
   renderLiveBody();
   startLiveClock();
   if (typeof duoRefresh === "function"){ duoRefresh(); duoSchedule(); } // séance à deux (duo.js)
 }
+
+// ---------- écran toujours allumé pendant la séance (chantier 55) ----------
+// Le navigateur relâche le verrou dès que la page est cachée : on le redemande au retour.
+let liveWake = null, liveWakeOn = false;
+async function liveWakeLock(on){
+  liveWakeOn = on;
+  try {
+    if (!on){ const w = liveWake; liveWake = null; if (w) await w.release(); return; }
+    if (!("wakeLock" in navigator) || document.hidden || (liveWake && !liveWake.released)) return;
+    const w = await navigator.wakeLock.request("screen");
+    // séance quittée pendant la demande, ou verrou déjà obtenu par un autre appel : on rend celui-ci
+    if (!liveWakeOn || (liveWake && !liveWake.released)) await w.release(); else liveWake = w;
+  } catch (e) {} // refusé (batterie faible…) : l'écran s'éteint comme d'habitude
+}
+document.addEventListener("visibilitychange", () => { if (liveWakeOn && !document.hidden) liveWakeLock(true); });
 
 // Exercice de cardio (groupe « Cardio » de la bibliothèque) : on note durée + distance, l'allure est calculée
 function liveIsCardio(libId, name){
@@ -787,6 +803,7 @@ async function confirmExitLive(){
     stopLiveClock();
     if (typeof duoEnd === "function") duoEnd(); // fin automatique de la séance à deux
     document.getElementById("live-overlay").classList.remove("open");
+    liveWakeLock(false);
     loadSport();
   }
 }
@@ -802,6 +819,7 @@ async function finishWorkout(){
   stopLiveClock();
   if (typeof duoEnd === "function") duoEnd(); // fin automatique de la séance à deux
   document.getElementById("live-overlay").classList.remove("open");
+  liveWakeLock(false);
   loadSport();
 }
 
