@@ -53,6 +53,8 @@ create policy "food_reports_insert_own" on public.food_reports
 create function private.check_food_report() returns trigger
 language plpgsql security definer set search_path to '' as $$
 begin
+  -- ligne au nom de quelqu'un d'autre : la règle RLS la refuse, ne rien laisser deviner de ses signalements
+  if auth.uid() is not null and new.user_id is distinct from auth.uid() then return new; end if;
   if not exists (select 1 from public.food_library f where f.id = new.food_id and f.user_id is null) then
     raise exception 'food_report_food';
   end if;

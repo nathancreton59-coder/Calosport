@@ -18,7 +18,7 @@
 
 (function(){
   const DB_NAME = "calosport-offline";
-  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals"];
+  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "food_reports"];
   // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
   // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
   const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
@@ -632,14 +632,14 @@
       html = "🔑 " + escText(tr("Session expirée : {n} enregistrement(s) en attente.", { n })) + ` <a href="login.html">${escText(tr("Se reconnecter"))}</a>`;
     } else if (n){
       html = "⏳ " + tr("Envoi de {n} enregistrement(s)…", { n });
-    } else if (lastSentCount){
+    } else if (lastSentCount && !failedCount){
       html = "✅ " + tr("De retour en ligne : tout est envoyé.");
       lastSentCount = 0;
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => { const b = document.getElementById("offline-banner"); if (b) b.hidden = true; }, 4000);
     } else if (failedCount){
       html = "⚠️ " + tr("{n} enregistrement(s) n'ont pas pu être envoyés.", { n: failedCount });
-      failedCount = 0;
+      failedCount = 0; lastSentCount = 0;   // un envoi refusé : ne pas annoncer « tout est envoyé »
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => { const b = document.getElementById("offline-banner"); if (b) b.hidden = true; }, 8000);
     }

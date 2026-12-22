@@ -408,6 +408,7 @@
         </div>
         <button type="button" class="selected-food-change" onclick="clearSelectedFood()">Changer</button>
       </div>
+      <div id="food-report-row" hidden></div><!-- « Signaler une erreur » (food-report.js) -->
 
       <div id="custom-food-fields" style="display:none;">
         <div class="cf-barcode-msg" id="cf-barcode-msg"></div>
@@ -670,6 +671,7 @@
 <script src="drinks.js?v=20261222g"></script>
 <script src="protein-score.js?v=20261222g"></script>
 <script src="supp-stock.js?v=20261222g"></script>
+<script src="food-report.js?v=20261222g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -840,7 +842,8 @@
   }
 
   async function handleBarcodeScanned(code){
-    const existing = FOOD_LIBRARY.find(f => f.barcode === code);
+    // ma version corrigée passe avant l'aliment commun du même code-barres (food-report.js)
+    const existing = FOOD_LIBRARY.find(f => f.barcode === code && f.user_id) || FOOD_LIBRARY.find(f => f.barcode === code);
     if (existing){
       selectFood(existing);
       return;
@@ -996,6 +999,7 @@
     document.getElementById("weight-section").style.display = "block";
     setupUnitRow(food);
     updateComputedPreview();
+    frRender(); // « Signaler une erreur » (food-report.js)
   }
 
   // ---- Portions en unités (« 1 œuf (55 g) ») ----
@@ -1048,6 +1052,7 @@
 
   function clearSelectedFood(){
     selectedFood = null;
+    frRender();
     document.getElementById("search-field").style.display = "block";
     document.getElementById("selected-food-box").style.display = "none";
     document.getElementById("weight-section").style.display = "none";

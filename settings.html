@@ -1053,7 +1053,7 @@
         compte: { id: uid, email: currentUser.email, cree_le: currentUser.created_at },
       };
       out.profil = (await own("profiles", "id"))[0] || null;
-      for (const t of ["meals", "favorite_meals", "food_library", "recipes", "water_logs", "user_supplements", "supplement_logs",
+      for (const t of ["meals", "favorite_meals", "food_library", "food_reports", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
                        "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
                        "meal_plans", "prepared_meals", "recurring_meals", "challenge_participants"]){
