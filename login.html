@@ -179,6 +179,14 @@
       msg.className = "msg ok";
       return;
     }
+    // Session refusée par le serveur (fermée depuis un autre appareil, ou expirée) : offline.js a effacé les copies
+    const closed = window.sessionClosedNotice ? await window.sessionClosedNotice() : null;
+    if (closed){
+      const line = (s) => { const d = document.createElement("div"); d.textContent = s; msg.appendChild(d); };
+      line("Cet appareil a été déconnecté : session expirée ou fermée depuis un autre appareil. Les copies de tes données gardées ici ont été effacées.");
+      if (closed.pending) line("Des saisies faites hors ligne attendent d'être envoyées : reconnecte-toi avec le même compte pour ne pas les perdre.");
+      return;
+    }
     const pending = window.offlinePendingCount ? await window.offlinePendingCount() : 0;
     if (pending) msg.textContent = "Des saisies faites hors ligne attendent d'être envoyées : reconnecte-toi avec le même compte pour ne pas les perdre.";
   })();
