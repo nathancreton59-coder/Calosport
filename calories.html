@@ -321,8 +321,9 @@
         <select id="me-type">
           <option value="petit-dejeuner">Petit-déjeuner</option>
           <option value="dejeuner">Déjeuner</option>
-          <option value="collation">Collation</option>
+          <option value="gouter">Goûter</option>
           <option value="diner">Dîner</option>
+          <option value="collation">Collation</option>
         </select>
       </div>
       <div class="modal-field" id="me-qty-field">
@@ -377,6 +378,7 @@
             <select id="q-type">
               <option value="petit-dejeuner">Petit-déjeuner</option>
               <option value="dejeuner">Déjeuner</option>
+              <option value="gouter">Goûter</option>
               <option value="diner">Dîner</option>
               <option value="collation">Collation</option>
             </select>
@@ -458,6 +460,7 @@
             <select id="m-type">
               <option value="petit-dejeuner">Petit-déjeuner</option>
               <option value="dejeuner">Déjeuner</option>
+              <option value="gouter">Goûter</option>
               <option value="diner">Dîner</option>
               <option value="collation">Collation</option>
             </select>
@@ -638,6 +641,7 @@
       <select id="rec-type">
         <option value="petit-dejeuner">🌅 Petit-déjeuner</option>
         <option value="dejeuner">☀️ Déjeuner</option>
+        <option value="gouter">🍪 Goûter</option>
         <option value="diner">🌙 Dîner</option>
         <option value="collation">🍎 Collation</option>
       </select>
@@ -660,6 +664,7 @@
 <script src="pwa.js?v=20261222h"></script>
 <script src="undo.js?v=20261222h"></script>
 <script src="auth-guard.js?v=20261222h"></script>
+<script src="meal-types.js?v=20261222h"></script>
 <script src="search-index.js?v=20261222h"></script>
 <script src="search.js?v=20261222h"></script>
 <script src="day-view.js?v=20261222h"></script>
@@ -684,6 +689,7 @@
   const MEAL_GROUPS = [
     { key: "petit-dejeuner", label: "🌅 Petit-déjeuner" },
     { key: "dejeuner", label: "☀️ Déjeuner" },
+    { key: "gouter", label: "🍪 Goûter" },
     { key: "diner", label: "🌙 Dîner" },
     { key: "collation", label: "🍎 Collation" },
   ];
@@ -1529,8 +1535,10 @@
       .eq("user_id", currentUser.id).not("food_library_id", "is", null)
       .order("logged_at", { ascending: false }).limit(300);
 
+    // Goûter : les aliments pris en Collation comptent aussi comme des habitudes de ce moment-là
+    const sameSlot = type => type === slotKey || (slotKey === "gouter" && type === "collation");
     const freq = {};
-    (history || []).forEach(m => { freq[m.food_library_id] = (freq[m.food_library_id] || 0) + (m.meal_type === slotKey ? 3 : 1); });
+    (history || []).forEach(m => { freq[m.food_library_id] = (freq[m.food_library_id] || 0) + (sameSlot(m.meal_type) ? 3 : 1); });
     const topIds = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 25);
     if (!topIds.length) return [];
 
@@ -1548,11 +1556,11 @@
   }
 
   // Repas de l'heure actuelle et part de ce qui reste qu'il doit couvrir
-  // (petit-déj 25 %, déjeuner 35 %, collation 10 %, dîner 30 % ; on répartit sur les repas encore à venir)
+  // (petit-déj 25 %, déjeuner 35 %, goûter 10 %, dîner 30 % ; on répartit sur les repas encore à venir)
   const SUGGEST_SLOTS = [
     { key: "petit-dejeuner", label: "petit-déjeuner", end: 11, share: 25 },
     { key: "dejeuner", label: "déjeuner", end: 15, share: 35 },
-    { key: "collation", label: "collation", end: 18, share: 10 },
+    { key: "gouter", label: "goûter", end: 18, share: 10 },
     { key: "diner", label: "dîner", end: 24, share: 30 },
   ];
   function mealTarget(remaining){
@@ -1837,8 +1845,7 @@
     const recipe = RECIPES.find(r => r.id === recipeId);
     if (!recipe) return;
     // Range les aliments dans le repas correspondant à l'heure actuelle (jour passé : repas choisi dans le bandeau)
-    const h = new Date().getHours();
-    const mealType = dayMealType(h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner");
+    const mealType = dayMealType(mealTypeNow());
     const rows = recipe.items.map((it, i) => dayRow({
       user_id: currentUser.id,
       food_library_id: it.food_library_id,

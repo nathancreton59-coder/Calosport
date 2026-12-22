@@ -243,6 +243,7 @@
 <script src="config.js?v=20261222h"></script>
 <script src="pwa.js?v=20261222h"></script>
 <script src="auth-guard.js?v=20261222h"></script>
+<script src="meal-types.js?v=20261222h"></script>
 <script src="search-index.js?v=20261222h"></script>
 <script src="search.js?v=20261222h"></script>
 <script src="recettes-data.js?v=20261222h"></script>
@@ -397,8 +398,7 @@
     const r = rpCurrent();
     if (!r) return;
     const m = perPortion(r), mine = portions, id = openId;
-    const h = new Date().getHours();
-    const mealType = rpMealType(h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner");
+    const mealType = rpMealType(mealTypeNow());
     const btn = document.getElementById("rec-eat-btn");
     btn.disabled = true;
     const { error } = await supabaseClient.from("meals").insert(rpDayRow({
@@ -412,7 +412,7 @@
     btn.disabled = false;
     const msg = document.getElementById("rec-msg");
     if (error){ msg.textContent = "Erreur : " + error.message; return; }
-    const label = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" }[mealType];
+    const label = MEAL_TYPE_LABEL[mealType];
     msg.textContent = RP_DAY ? t("✓ Ajouté à ton {x} du {y}.", { x: t(label), y: rpDayText() }) : `✓ Ajouté à ton ${label} d'aujourd'hui.`;
     if (openId === id) rpAte(mine);   // propose de garder les restes
   }

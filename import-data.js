@@ -24,8 +24,8 @@
   var MAX_BYTES = 25 * 1024 * 1024;  // 25 Mo par fichier
   var MAX_ROWS = 60000;              // lignes lues au maximum (tous fichiers)
   var BATCH = 500;                   // lignes envoyées par requête
-  var MEAL_HOURS = { "petit-dejeuner": [8, 0], "dejeuner": [12, 30], "collation": [16, 0], "diner": [19, 30] };
-  var MEAL_LABELS = { "petit-dejeuner": "Petit-déjeuner", "dejeuner": "Déjeuner", "collation": "Collation", "diner": "Dîner" };
+  var MEAL_HOURS = { "petit-dejeuner": [8, 0], "dejeuner": [12, 30], "gouter": [16, 30], "collation": [16, 0], "diner": [19, 30] };
+  var MEAL_LABELS = { "petit-dejeuner": "Petit-déjeuner", "dejeuner": "Déjeuner", "gouter": "Goûter", "collation": "Collation", "diner": "Dîner" };
   var LB = 0.45359237;
 
   var T = function (s, p) { return (typeof window.t === "function") ? window.t(s, p) : fill(s, p); };
@@ -140,6 +140,13 @@
   function mealType(v) {
     var s = normHeader(v);
     if (/petit|breakfast|matin|desayuno|fruhstuck/.test(s)) return "petit-dejeuner";
+    if (GOUTER_RE.test(s)) return "gouter";
+    return mealTypeNoSnack(s);
+  }
+  // Classement d'avant le Goûter (chantier 84) : sert aussi à reconnaître un fichier déjà importé à cette époque
+  var GOUTER_RE = /gouter|merienda|apres ?midi|afternoon/;
+  function mealTypeNoSnack(v) {
+    var s = normHeader(v);
     if (/dejeuner|lunch|midi|almuerzo|mittag/.test(s)) return "dejeuner";
     if (/diner|dinner|souper|soir|supper|cena|abend/.test(s)) return "diner";
     return "collation";
@@ -211,7 +218,7 @@
           if (auto) name = T("Repas importé") + " · " + MEAL_LABELS[type];
           var hh = hm || MEAL_HOURS[type];
           var macro = function (c) { if (c == null) return 0; var x = parseNum(r[c]); return (x == null || x < 0 || x > 1000) ? 0 : Math.round(x * 10) / 10; };
-          res.meals.push({ day: isoDay(dt), h: hh[0], mi: hh[1], meal_type: type, name: name, auto: auto, calories: Math.round(kcal),
+          res.meals.push({ day: isoDay(dt), h: hh[0], mi: hh[1], meal_type: type, oldType: type === "gouter" ? mealTypeNoSnack(r[cols.meal]) : null, name: name, auto: auto, calories: Math.round(kcal),
             protein_g: macro(cols.protein), carbs_g: macro(cols.carbs), fat_g: macro(cols.fat) });
         }
       }
@@ -272,7 +279,7 @@
   }
 
   /* ---------- doublons + préparation ---------- */
-  function mealKey(m) { return m.day + "|" + m.meal_type + "|" + m.name.toLowerCase() + "|" + m.calories; }
+  function mealKey(m, type) { return m.day + "|" + (type || m.meal_type) + "|" + m.name.toLowerCase() + "|" + m.calories; }
   // Repas sans nom dans le fichier : le nom donné par l'import a changé (et dépend de la langue), donc
   // « … · Déjeuner » est comparé sans ce qui précède, pour qu'un fichier déjà importé ne revienne pas en double
   function autoKey(day, type, name, kcal) {
@@ -325,7 +332,16 @@
           have[localDay(r.logged_at) + "|" + r.meal_type + "|" + String(r.name || "").toLowerCase() + "|" + r.calories] = 1;
           var ak = autoKey(localDay(r.logged_at), r.meal_type, r.name, r.calories); if (ak) haveAuto[ak] = 1;
         });
-        var before = m2.length; m2 = m2.filter(function (m) { return !have[mealKey(m)] && !(m.auto && haveAuto[autoKey(m.day, m.meal_type, m.name, m.calories)]); }); existingMeals = before - m2.length;
+        // Goûter déjà importé avant que la section existe : il est dans le compte sous son ancien repas (sauf si cette ligne
+        // du compte correspond à une autre ligne du fichier)
+        var inFile = {}, inFileAuto = {};
+        m2.forEach(function (m) { inFile[mealKey(m)] = 1; if (m.auto) inFileAuto[m.day + "|" + m.meal_type + "|" + m.calories] = 1; });
+        var asOld = function (m) {
+          if (!m.oldType) return false;
+          var k = mealKey(m, m.oldType), ka = m.day + "|" + m.oldType + "|" + m.calories;
+          return (have[k] && !inFile[k]) || (m.auto && haveAuto[ka] && !inFileAuto[ka]);
+        };
+        var before = m2.length; m2 = m2.filter(function (m) { return !have[mealKey(m)] && !(m.auto && haveAuto[autoKey(m.day, m.meal_type, m.name, m.calories)]) && !asOld(m); }); existingMeals = before - m2.length;
       }
       if (w2.length) {
         var wd = w2.map(function (w) { return w.day; }).sort();

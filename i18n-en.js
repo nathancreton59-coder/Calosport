@@ -2449,3 +2449,9 @@ i18nAdd({
   "Inutile d'aller plus vite ou de manger moins : un rythme doux se tient mieux.": "No need to go faster or eat less: a gentle pace is easier to keep up.",
   "Impossible de lire toutes tes données pour le moment. Vérifie ta connexion puis réessaie.": "Your data can't be fully read right now. Check your connection and try again.",
 });
+
+i18nAdd({
+  // chantier 84 : section Goûter
+  "Goûter": "Afternoon snack",
+  "goûter": "afternoon snack",
+});
