@@ -640,3 +640,26 @@ body{ display:flex; min-height:100vh; }
 @media (max-width: 768px){
   .day-pick{ flex:1; min-width:0; }
 }
+
+/* ---------- recopier un jour (copy-day.js, chantier 66) ---------- */
+#copy-day-row{ margin-bottom:16px; }
+#copy-day-row .copy-yesterday-btn{ margin-top:0; min-height:44px; }
+.copy-day-other{ display:block; width:100%; min-height:44px; padding:8px 12px; border:0; background:transparent; color: var(--text-muted);
+  font:600 13px 'Work Sans'; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+#copy-day-overlay .modal-sheet:focus{ outline:none; }
+#copy-day-overlay .modal-title{ margin-bottom:6px; }
+.cd-to{ font-size:13px; font-weight:600; margin-bottom:14px; }
+.cd-label{ font-size:12px; font-weight:600; color: var(--text-muted); margin-bottom:6px; }
+.cd-bar{ margin:0 0 14px; }
+.cd-bar .day-pick{ flex:1; min-width:0; }
+#cd-mode{ margin-bottom:12px; }
+#cd-mode[hidden]{ display:none; }
+.cd-check{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:13.5px; cursor:pointer; }
+.cd-check input{ width:20px; height:20px; margin:0; accent-color: var(--lime); flex-shrink:0; }
+.cd-meal{ align-items:flex-start; padding:10px 12px; margin-bottom:8px; border:1px solid var(--line); border-radius:14px; background: var(--surface); }
+.cd-meal.full{ opacity:.6; cursor:default; }
+.cd-body{ min-width:0; overflow-wrap:anywhere; }
+.cd-k{ font-size:12.5px; color: var(--text-muted); }
+.cd-names{ display:block; margin-top:3px; font-size:12.5px; line-height:1.45; color: var(--text-muted); }
+.cd-total{ margin-top:12px; font-weight:700; font-size:13.5px; }
+.cd-note{ margin-top:6px; font-size:12px; color: var(--text-muted); }

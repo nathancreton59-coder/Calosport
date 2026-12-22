@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222f">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261222f">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222f">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222g">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261222g">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222g">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,11 +18,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261222f"></script>
-<script src="i18n-en.js?v=20261222f"></script>
-<script src="app-mode.js?v=20261222f"></script>
-<script src="names-en.js?v=20261222f"></script>
-<link rel="stylesheet" href="recettes.css?v=20261222f">
+<script src="i18n.js?v=20261222g"></script>
+<script src="i18n-en.js?v=20261222g"></script>
+<script src="app-mode.js?v=20261222g"></script>
+<script src="names-en.js?v=20261222g"></script>
+<link rel="stylesheet" href="recettes.css?v=20261222g">
 </head>
 <body>
 
@@ -239,18 +239,21 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261222f"></script>
-<script src="config.js?v=20261222f"></script>
-<script src="pwa.js?v=20261222f"></script>
-<script src="auth-guard.js?v=20261222f"></script>
-<script src="recettes-data.js?v=20261222f"></script>
-<script src="recettes-data-en.js?v=20261222f"></script>
-<script src="courses.js?v=20261222f"></script>
-<script src="shopping-share.js?v=20261222f"></script>
-<script src="prepared.js?v=20261222f"></script>
-<script src="frigo-dates.js?v=20261222f"></script>
-<script src="frigo.js?v=20261222f"></script>
-<script src="shared-recipes.js?v=20261222f"></script>
+<script src="offline.js?v=20261222g"></script>
+<script src="config.js?v=20261222g"></script>
+<script src="pwa.js?v=20261222g"></script>
+<script src="auth-guard.js?v=20261222g"></script>
+<script src="search-index.js?v=20261222g"></script>
+<script src="search.js?v=20261222g"></script>
+<script src="recettes-data.js?v=20261222g"></script>
+<script src="recettes-data-en.js?v=20261222g"></script>
+<script src="courses.js?v=20261222g"></script>
+<script src="shopping-share.js?v=20261222g"></script>
+<script src="prepared.js?v=20261222g"></script>
+<script src="frigo-dates.js?v=20261222g"></script>
+<script src="recipe-portions.js?v=20261222g"></script>
+<script src="frigo.js?v=20261222g"></script>
+<script src="shared-recipes.js?v=20261222g"></script>
 <script>
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
@@ -335,6 +338,7 @@
 
   function openRecipe(id, parts){
     openId = id; portions = parts || 1;
+    rpOpen(ALL().find(x => x.id === id), parts);   // pour combien de personnes (recipe-portions.js)
     renderDetail();
     document.getElementById("rec-overlay").classList.add("open");
   }
@@ -342,33 +346,38 @@
   function setPortions(d){ portions = Math.min(6, Math.max(0.5, portions + d)); renderDetail(); }
 
   function renderDetail(){
-    const r = ALL().find(x => x.id === openId);
-    if (!r) return;
+    const base = ALL().find(x => x.id === openId);
+    if (!base) return;
+    const r = rpScale(base, RP.cook);   // quantités pour le nombre de personnes choisi
     const m = perPortion(r);
     const k = n => Math.round(n * portions);
     document.getElementById("rec-detail").innerHTML = `
       <div class="rec-d-head"><span class="rec-emoji big" aria-hidden="true">${r.emoji}</span>
         <div><div class="rec-d-title" id="rec-title">${escHtml(r.nom)}</div>
-        <div class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + une nuit au frigo" : ""} · recette pour ${r.parts} part${r.parts > 1 ? "s" : ""}${r.unite ? " (1 part = " + r.unite + ")" : ""}</div></div></div>
+        <div class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + une nuit au frigo" : ""} · recette pour ${base.parts} part${base.parts > 1 ? "s" : ""}${r.unite ? " (1 part = " + r.unite + ")" : ""}</div></div></div>
       <div class="rec-portion-weight">⚖️ 1 part ≈ <b>${m.plate} g</b> dans l'assiette${r.unite ? " (" + r.unite + ")" : ""}<span>${r.own ? "Poids des ingrédients (avant cuisson)" : `Estimation après cuisson (${m.grams} g d'ingrédients crus)`}</span></div>
       <div class="rec-macros">
         <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
       </div>
+      ${rpCookHtml(base)}
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
-      <ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}</li>`).join("")}</ul>
+      ${rpIngHtml(r)}
       ${dietDetailHtml(r)}
-      ${r.etapes.length ? `<div class="rec-section">Préparation</div>
+      ${r.etapes.length ? `<div class="rec-section">Préparation</div>${rpStepsHint(base)}
       <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>` : ""}
       ${r.own ? `<div class="rec-own-actions"><button type="button" onclick="openRecipeForm('${r.dbId}')">✏️ Modifier</button><button type="button" onclick="srOpenSend(OWN.find(x => x.dbId === '${r.dbId}'))">👥 Envoyer à un ami</button><button type="button" class="danger" onclick="deleteOwnRecipe('${r.dbId}')">🗑️ Supprimer</button></div>` : ""}
       <div class="rec-eat">
+        <div class="rec-section rp-mine">${t("Ma part")}</div>
+        ${rpDayHtml()}
         <div class="rec-portions" role="group" aria-label="Nombre de parts mangées">
           <button type="button" onclick="setPortions(-0.5)" aria-label="Une demi-part de moins">−</button>
-          <span><b>${fmtDec(portions)}</b> part${portions > 1 ? "s" : ""} · ≈ ${k(m.plate)} g · ${formatEnergy(k(m.kcal))}</span>
+          <span><b>${fmtDec(portions)}</b> part${portions > 1 ? "s" : ""} · ≈ ${k(m.plate)} g · ${formatEnergy(k(m.kcal))}<small>${t("{n} g de protéines", { n: k(m.p) })}</small></span>
           <button type="button" onclick="setPortions(0.5)" aria-label="Une demi-part de plus">+</button>
         </div>
+        ${rpMineHint()}
         <button type="button" class="rec-eat-btn" id="rec-eat-btn" onclick="logRecipeMeal()">J'ai mangé ça</button>
         <button type="button" class="rec-shop-btn" onclick="addRecipeToShopping()">🛒 Ajouter à ma liste de courses</button>
-        <button type="button" class="rec-shop-btn" id="rec-prep-btn" onclick="prepareRecipe()">🍱 J'ai préparé plusieurs portions</button>
+        <button type="button" class="rec-shop-btn" id="rec-prep-btn" onclick="prepareRecipe()">${rpPrepLabel()}</button>
         <div class="rec-msg" id="rec-msg" role="status"></div>
       </div>`;
   }
@@ -385,33 +394,34 @@
 
   // Ajoute la recette au journal, dans le repas correspondant à l'heure actuelle
   async function logRecipeMeal(){
-    const r = ALL().find(x => x.id === openId);
+    const r = rpCurrent();
     if (!r) return;
-    const m = perPortion(r);
+    const m = perPortion(r), mine = portions, id = openId;
     const h = new Date().getHours();
-    const mealType = h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
+    const mealType = rpMealType(h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner");
     const btn = document.getElementById("rec-eat-btn");
     btn.disabled = true;
-    const { error } = await supabaseClient.from("meals").insert({
+    const { error } = await supabaseClient.from("meals").insert(rpDayRow({
       user_id: currentUser.id,
       name: `${r.nom} (${fmtDec(portions)} ${window.i18nLang === "en" ? "serving" : "part"}${portions > 1 ? "s" : ""})`,
       meal_type: mealType,
       calories: Math.round(m.kcal * portions),
       protein_g: Math.round(m.p * portions), carbs_g: Math.round(m.g * portions), fat_g: Math.round(m.l * portions),
       weight_g: Math.round(m.plate * portions),
-    });
+    }));
     btn.disabled = false;
     const msg = document.getElementById("rec-msg");
     if (error){ msg.textContent = "Erreur : " + error.message; return; }
     const label = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" }[mealType];
-    msg.textContent = `✓ Ajouté à ton ${label} d'aujourd'hui.`;
+    msg.textContent = RP_DAY ? t("✓ Ajouté à ton {x} du {y}.", { x: t(label), y: rpDayText() }) : `✓ Ajouté à ton ${label} d'aujourd'hui.`;
+    if (openId === id) rpAte(mine);   // propose de garder les restes
   }
 
   // Batch cooking : « J'ai préparé N portions » → Nutrition, « 🍱 Mes plats préparés » (prepared.js)
   async function prepareRecipe(){
-    const r = ALL().find(x => x.id === openId);
+    const r = rpCurrent();
     if (!r) return;
-    const n = await preparedAskPortions(r.parts || 4);
+    const n = rpLeft() ? await rpAskLeft() : await preparedAskPortions(r.parts || 4);
     if (!n) return;
     const m = perPortion(r);
     const btn = document.getElementById("rec-prep-btn");
@@ -423,7 +433,8 @@
     const msg = document.getElementById("rec-msg");
     if (!msg) return;
     if (err){ msg.textContent = t("Erreur : {e}", { e: err.message }); return; }
-    msg.innerHTML = `${escHtml(t("✓ {n} portions rangées dans tes plats préparés.", { n: fmtDec(n) }))} <a href="calories.html#prepared-section">${escHtml(t("Voir dans Nutrition ›"))}</a>`;
+    RP.eaten = 0; rpAte(0);   // restes rangés : on ne les propose plus
+    msg.innerHTML = `${escHtml(t(n > 1 ? "✓ {n} portions rangées dans tes plats préparés." : "✓ {n} portion rangée dans tes plats préparés.", { n: fmtDec(n) }))} <a href="calories.html#prepared-section">${escHtml(t("Voir dans Nutrition ›"))}</a>`;
   }
 
   // ---------- mes recettes ----------
@@ -444,7 +455,7 @@
         nomFr: r.name, nomEn: nameEnTxt, etapesFr: splitSteps(r.steps), etapesEn: stepsEn, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
         temps: r.prep_min || 0, parts: r.parts || 1, tags: [], items: its,
         etapes: en && stepsEn.length ? stepsEn : splitSteps(r.steps),
-        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${nameEn(i.name)}`]) };
+        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g ${en ? "" : "de "}${nameEn(i.name)}`]) };
     });
   }
 

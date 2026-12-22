@@ -690,7 +690,7 @@ i18nAdd({
   "Modifier la séance": "Edit workout",
   "Supprimer la séance": "Delete workout",
   "Supprimer l'exercice": "Delete exercise",
-  "Refaire aujourd'hui en un clic": "Repeat today in one click",
+  "Refaire cette séance": "Do this workout again",
   "Dupliquer et modifier": "Duplicate and edit",
   "Supprimer cette séance et tout ce qu'elle contient (exercices, séries loggées) ?": "Delete this workout and everything in it (exercises, logged sets)?",
   "Supprimer cet exercice de la séance ?": "Remove this exercise from the workout?",
@@ -2239,4 +2239,127 @@ i18nAdd({
   "Date dépassée ({x})": "Date passed ({x})",
   "(date dépassée)": "(date passed)",
   "À utiliser vite : {x}": "Use soon: {x}",
+});
+
+i18nAdd({
+  // chantier 58 : machine occupée (machine-busy.js)
+  "Machine occupée": "Machine taken",
+  "À faire plus tard :": "For later:",
+  "Y revenir": "Go back to it",
+  "Le mettre à la fin": "Move to the end",
+  "Exercice équivalent": "Similar exercise",
+  "1 série déjà faite": "1 set already done",
+});
+
+i18nAdd({
+  // chantier 61 : records par nombre de répétitions (rep-records.js)
+  "Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions": "Max load, estimated 1RM, volume and best weight from 1 to 12 reps",
+  "Par nombre de répétitions : le poids le plus lourd vraiment soulevé, jamais une estimation. Une série de 8 compte aussi pour 5, 3 et 1 : « série de 8 » est alors écrit dans la case.": "By number of reps: the heaviest weight you actually lifted, never an estimate. A set of 8 also counts for 5, 3 and 1: the box then says “set of 8”.",
+  "Meilleur poids par nombre de répétitions": "Best weight by number of reps",
+  "Meilleur lest par nombre de répétitions": "Best added weight by number of reps",
+  "Répétitions max {x}": "Max reps {x}",
+  "sans charge notée": "with no weight logged",
+  "pas encore fait": "not done yet",
+  "Sans lest": "Bodyweight",
+  "série de {n}": "set of {n}",
+  "Hors ligne : records de la dernière fois où tu as ouvert cette fenêtre avec du réseau.": "Offline: records from the last time you opened this window with a connection.",
+});
+
+i18nAdd({
+  // chantier 76 : QR code du code ami (friend-link.js, friend-qr.js)
+  "QR code": "QR code",
+  "Mon QR code": "My QR code",
+  "QR code de mon code ami": "QR code of my friend code",
+  "L'autre personne le scanne avec l'appareil photo de son téléphone, puis appuie sur « Ajouter ». Toi, tu acceptes sa demande.": "The other person scans it with their phone's camera, then taps “Add”. You then accept their request.",
+  "Code ami {x} gardé : connecte-toi ou crée ton compte, et tu verras la personne à ajouter. Si tu utilises déjà Calosport depuis son icône, tu peux aussi y taper ce code dans Social → Amis.": "Friend code {x} saved: sign in or create your account, and you'll see the person to add. If you already use Calosport from its icon, you can also type this code there, in Social → Friends.",
+  "Ce lien d'ami n'est pas valable. Demande à la personne de te redonner son code.": "This friend link isn't valid. Ask the person to give you their code again.",
+  "Recherche…": "Searching…",
+  "Pas de réseau. Le code est gardé : appuie sur « Rechercher » quand le réseau revient.": "No connection. The code is saved: tap “Search” when you're back online.",
+  "C'est ton propre code : donne-le à la personne que tu veux ajouter.": "That's your own code: give it to the person you want to add.",
+  "Cette personne t'a déjà envoyé une demande : accepte-la ci-dessous.": "This person has already sent you a request: accept it below.",
+  "Vous êtes déjà amis.": "You're already friends.",
+  "Demande déjà envoyée : elle attend sa réponse.": "Request already sent: waiting for their reply.",
+});
+
+/* chantier 66 : recopier un jour */
+i18nAdd({
+  "Recopier tout hier": "Copy all of yesterday", "Recopier toute la veille": "Copy all of the day before",
+  "Choisir le jour et les repas": "Choose the day and meals", "Recopier les repas d'un autre jour": "Copy meals from another day",
+  "Recopier un jour": "Copy a day", "Recopier": "Copy", "Vers : {x}": "To: {x}", "Jour à recopier": "Day to copy",
+  "Il y a déjà des aliments notés :": "Some foods are already logged:",
+  "Remplir seulement les repas vides": "Only fill empty meals", "Tout ajouter en plus": "Add everything on top", "Déjà rempli": "Already filled",
+  "L'eau et les compléments ne sont pas recopiés.": "Water and supplements are not copied.",
+  "Aucun aliment noté ce jour-là. Choisis un autre jour.": "No food logged that day. Choose another day.",
+  "Ce jour n'a pas pu être lu en entier : il n'est pas gardé sur ton téléphone. Réessaie avec du réseau.": "This day couldn't be fully loaded: it isn't stored on your phone. Try again with a connection.",
+  "Hors ligne : ce que tu avais déjà noté ce jour-là n'est pas affiché. Vérifie pour ne pas noter deux fois.": "Offline: what you had already logged that day isn't shown. Check so you don't log things twice.",
+  "{n} aliment recopié": "{n} food copied", "{n} aliments recopiés": "{n} foods copied", "C'est annulé.": "Undone.",
+});
+
+i18nAdd({
+/* chantier 65 : refaire une séance passée (redo-workout.js) */
+  "Je prépare ta séance avec tes charges du moment…": "Preparing your workout with your current loads…",
+  "Sans réseau, seules tes dernières séances peuvent être refaites. Réessaie avec du réseau.": "Offline, only your latest workouts can be repeated. Try again when you're online.",
+  "Impossible de lire cette séance pour le moment. Réessaie dans un instant.": "This workout can't be loaded right now. Try again in a moment.",
+  "Faite le {x}": "Done on {x}", "Quand ?": "When?", "Avec tes charges d'aujourd'hui": "With today's loads", "Prévoir la séance": "Schedule workout",
+  "Durée à noter": "Duration to log", "charge à choisir": "load to choose", "à l'époque : {x}": "back then: {x}", "reps": "reps",
+  "1 série d'échauffement": "1 warm-up set", "{n} séries d'échauffement": "{n} warm-up sets",
+  "Aucun exercice n'est noté dans cette séance : seuls son nom et sa durée seront repris.": "No exercises are logged in this workout: only its name and duration will be copied.",
+  "Semaine de décharge ce jour-là : la séance est allégée (moins de séries, charges baissées).": "Deload week on that day: the workout is lighter (fewer sets, lower loads).",
+  "C'était une séance de décharge : elle a moins de séries que d'habitude.": "This was a deload workout: it has fewer sets than usual.",
+  "Sans réseau, certaines charges n'ont pas pu être calculées : tu les choisiras sur place.": "Offline, some loads couldn't be calculated: you'll choose them on the spot.",
+  "Pas fait depuis plus de 6 semaines : {x}. Reprends léger, tu choisiras la charge sur place.": "Not done for over 6 weeks: {x}. Start light, you'll choose the load on the spot.",
+  "Répétitions ajustées à ta charge du moment : {x}.": "Reps adjusted to your current load: {x}.",
+  "Plus dans ta bibliothèque, mais gardé dans la séance : {x}.": "No longer in your library, but kept in the workout: {x}.",
+  "Tu as signalé une douleur ({z}). À alléger ou remplacer pendant la séance : {x}. Arrête si ça fait mal.": "You reported pain ({z}). Go lighter or swap during the workout: {x}. Stop if it hurts.",
+  "Tu es en pause ce jour-là : tu peux garder cette date, mais tu n'auras pas de rappel.": "You're on a break that day: you can keep this date, but you won't get a reminder.",
+  "La séance n'a pas pu être créée : rien n'a été ajouté. Réessaie dans un instant.": "The workout couldn't be created: nothing was added. Try again in a moment.",
+  "C'est noté : ta séance sera envoyée dès le retour du réseau.": "Got it: your workout will be sent as soon as you're back online.",
+  "C'est prêt : ta séance t'attend 💪": "All set: your workout is ready 💪",
+  "Ta séance à refaire n'a pas été créée en entier.": "Your repeated workout wasn't fully created.",
+  "C'est fait : ta séance est prévue.": "Done: your workout is scheduled.",
+  "Abandonner ? La nouvelle séance ne sera pas créée. Celle d'origine ne change pas.": "Give up? The new workout won't be created. The original one doesn't change.",
+});
+
+/* chantier 70 : portions pour plusieurs */
+i18nAdd({
+  "Je cuisine pour": "I'm cooking for", "Je prépare": "I'm making", "Nombre de personnes": "Number of people",
+  "Une personne de moins": "One person less", "Une personne de plus": "One person more",
+  "{n} personne": "{n} person", "{n} personnes": "{n} people", "{n} part": "{n} serving",
+  "Revenir à la recette de base ({x})": "Back to the original recipe ({x})",
+  "Toujours cuisiner pour {n} personne": "Always cook for {n} person", "Toujours cuisiner pour {n} personnes": "Always cook for {n} people",
+  "(arrondi, calcul exact : {x})": "(rounded, exact amount: {x})",
+  "Quantités arrondies pour être faciles à cuisiner. Les calories en tiennent compte.": "Amounts rounded to be easy to cook with. The calories take this into account.",
+  "Les quantités et les temps cités dans les étapes sont ceux de la recette de base ({x}).": "The amounts and times mentioned in the steps are those of the original recipe ({x}).",
+  "Ma part": "My share", "{n} g de protéines": "{n} g of protein",
+  "C'est plus que ce que tu cuisines : augmente le nombre de personnes si besoin.": "That's more than you're cooking: increase the number of people if needed.",
+  "🍱 Garder les restes ({n} part au plus)": "🍱 Save the leftovers (up to {n} serving)",
+  "🍱 Garder les restes ({n} parts au plus)": "🍱 Save the leftovers (up to {n} servings)",
+  "Combien de parts reste-t-il à garder ? (sans celles des autres)": "How many servings are left to save? (not counting other people's)",
+  "Indique un nombre de portions entre {a} et {b}.": "Enter a number of servings between {a} and {b}.",
+  "✓ {n} portion rangée dans tes plats préparés.": "✓ {n} serving saved in your prepared meals.",
+  "✓ Ingrédients ajoutés à ta liste de courses (pour {n} part).": "✓ Ingredients added to your shopping list (for {n} serving).",
+  "✓ Ingrédients ajoutés à ta liste de courses (pour {n} parts).": "✓ Ingredients added to your shopping list (for {n} servings).",
+  "Ta part sera notée le": "Your share will be logged on",
+  "✓ Ajouté à ton {x} du {y}.": "✓ Added to your {x} on {y}.",
+});
+
+/* ---------- Recherche partout (chantier 80, search.js) ; les noms des pages et réglages sont dans search-index.js ---------- */
+i18nAdd({
+  "Rechercher dans Calosport": "Search Calosport",
+  "Exercice, recette, aliment, réglage…": "Exercise, recipe, food, setting…",
+  "Exercice, page, réglage…": "Exercise, page, setting…",
+  "Recette, aliment, réglage…": "Recipe, food, setting…",
+  "Résultats": "Results", "Raccourcis": "Shortcuts", "Pages": "Pages", "Recettes et repas": "Recipes and meals",
+  "Recette Calosport": "Calosport recipe",
+  "{n} résultats": "{n} results", "{n} résultat": "{n} result",
+  "Voir plus de résultats ({n})": "Show more results ({n})",
+  "Recherche en cours…": "Searching…",
+  "Rien d'exact : voici ce qui s'en rapproche.": "No exact match: here's what comes close.",
+  "Aucun résultat. Essaie un autre mot.": "No results. Try another word.",
+  "La nutrition n'est pas proposée ici : tu utilises Calosport comme carnet de sport (Réglages → Mon usage).": "Nutrition isn't included here: you use Calosport as a training log (Settings → How I use it).",
+  "Le sport n'est pas proposé ici : tu utilises Calosport comme compteur de calories (Réglages → Mon usage).": "Training isn't included here: you use Calosport as a calorie counter (Settings → How I use it).",
+  "Des recettes sont masquées à cause de tes allergies et régimes.": "Some recipes are hidden because of your allergies and diets.",
+  "Connexion impossible : seuls les pages, les réglages et ce qui est déjà en copie sur l'appareil sont proposés.": "No connection: only pages, settings and what's already saved on this device are included.",
+  "Ce bloc est masqué sur ton accueil. Tu peux le réafficher dans Réglages → Accueil.": "This block is hidden on your home screen. You can show it again in Settings → Home.",
+  "Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion.": "Not found: this item was deleted, or isn't available offline.",
 });

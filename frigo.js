@@ -115,13 +115,13 @@ function renderFrigoResults(){
   }).join("") + `<div class="mp-note">Sel, poivre, huile et épices sont considérés comme présents.</div>`;
 }
 
-// Ajoute à la liste de courses seulement les ingrédients manquants (quantités de la recette entière)
+// Ajoute à la liste de courses seulement les ingrédients manquants (recette entière, ou nombre de personnes habituel : recipe-portions.js)
 function frigoAddMissing(id){
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
   const { missing } = frigoMissing(r);
   if (!missing.length) return;
-  r.ing.forEach(([key, g]) => {
+  rpForHabit(r).ing.forEach(([key, g]) => {
     if (!missing.includes(key)) return;
     mergeItem({ k: "n:" + key, n: ingName(key), g, r: RAYON_OF[key] || "🥫 Épicerie", ml: ING_ML.has(key) || undefined, pc: ING_PIECE[key] });
   });

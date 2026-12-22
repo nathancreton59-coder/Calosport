@@ -65,6 +65,7 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 }
 .submit-btn:disabled{ opacity:0.6; }
 
+.friend-link-note{ font-size:13px; line-height:1.45; margin:0 0 16px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background: var(--surface-2); color: var(--text); }
 .msg{ font-size:12.5px; margin-top:14px; text-align:center; min-height:16px; }
 .msg.error{ color: var(--flame); }
 .msg.ok{ color: var(--lime); }

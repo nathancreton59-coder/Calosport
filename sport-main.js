@@ -157,10 +157,11 @@ async function viewWorkoutDetail(workoutId){
   const { data: exercises } = await supabaseClient
     .from("exercises").select("*").eq("workout_id", workoutId).order("position", { ascending: true });
 
+  const redoBtn = `<button type="button" class="share-workout-btn" onclick="rdOpen('${workoutId}')">🔁 Refaire cette séance</button>`; // redo-workout.js
   if (!workout || !exercises || !exercises.length){
     document.getElementById("detail-title").textContent = workout ? workout.name : "Séance";
     body.innerHTML = (workout && workout.notes ? `<div class="detail-notes"><span>📝 Note</span>${escHtml(workout.notes)}</div>` : "")
-      + `<div class="detail-empty">Aucun exercice enregistré pour cette séance.</div>`;
+      + `<div class="detail-empty">Aucun exercice enregistré pour cette séance.</div>` + (workout ? redoBtn : "");
     return;
   }
 
@@ -227,7 +228,7 @@ async function viewWorkoutDetail(workoutId){
     })),
     records: [...recordNames]
   };
-  html += `<button type="button" class="share-workout-btn" onclick="shareDetailWorkout()">📸 Partager en image</button>`;
+  html += redoBtn + `<button type="button" class="share-workout-btn rd-next" onclick="shareDetailWorkout()">📸 Partager en image</button>`;
   // Envoyer la séance à un ami (shared-workouts.js, chantier 29)
   if (typeof swWorkoutPayload === "function"){
     const sw = swWorkoutPayload(workout, exercises, sets);
@@ -270,7 +271,7 @@ function renderHistory(workouts){
       </div>
       <div class="history-dur">${w.duration_min || "?"} min</div>
       <div class="history-actions">
-        <button class="history-duplicate" onclick="event.stopPropagation(); repeatWorkout('${w.id}')" title="Refaire aujourd'hui en un clic">
+        <button class="history-duplicate" onclick="event.stopPropagation(); rdOpen('${w.id}')" title="Refaire cette séance">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
         </button>
         <button class="history-duplicate" onclick="event.stopPropagation(); duplicateWorkout('${w.id}')" title="Dupliquer et modifier">
@@ -285,6 +286,7 @@ function renderHistory(workouts){
       </div>`;
     container.appendChild(el);
   });
+  rdPrefetch(completed.map(w => w.id)); // refaire sans réseau (redo-workout.js)
 }
 
 async function loadSport(){
@@ -428,6 +430,11 @@ async function renderRecovery(user){
   if (resumeId){
     history.replaceState(null, "", "sport.html");
     await rsLaunch(resumeId);
+  }
+  // Depuis le Calendrier : refaire une séance passée (redo-workout.js)
+  if (params.has("refaire")){
+    history.replaceState(null, "", "sport.html");
+    rdOpen(params.get("refaire"));
   }
   // Depuis le Calendrier : séance oubliée d'un jour passé (chantier 57)
   if (params.has("seance")){

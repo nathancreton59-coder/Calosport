@@ -207,6 +207,22 @@
     };
     paint(state);
   }
+  // Annuler un ajout fait en un appui (copy-day.js) : undo() retire les lignes ajoutées et rend { error }
+  function undoableAdd({ label, undo, refresh }){
+    settle();
+    const state = { text: label, btn: en() ? "Undo" : "Annuler", ms: SHOW_MS };
+    state.act = async () => {
+      clearTimeout(timer);
+      bar.querySelector(".undo-btn").disabled = true;
+      let error;
+      try { ({ error } = await undo()); } catch (e){ error = e; }
+      const mine = !cur || cur.act === state.act;   // un autre bandeau a pu prendre la place
+      if (error){ if (mine) paint({ ...state, text: tr("Ça n'a pas marché. Réessaie dans un moment."), btn: tr("Réessayer"), ms: 8000 }); return; }
+      if (mine) note(tr("C'est annulé."));
+      await refresh();
+    };
+    paint(state);
+  }
   function report(res){
     if (res === "ok") note(tr("C'est remis en place."));
     else if (res === "pending") note(tr("C'est noté : remise en place dès le retour du réseau."), 5000);
@@ -219,18 +235,19 @@
   async function checkFailed(){
     if (!U() || cur) return;
     const f = (await U().stashed())[0];
-    if (!f || cur) return;
-    const state = { text: tr("La remise en place n'est pas terminée."), btn: tr("Réessayer"), dropText: tr("Abandonner") };
+    const copy = !!(f && f.info && f.info.kind === "copy");   // séance à refaire (redo-workout.js), pas une annulation
+    if (!f || cur || (copy && window.rdSending)) return;
+    const state = { text: tr(copy ? "Ta séance à refaire n'a pas été créée en entier." : "La remise en place n'est pas terminée."), btn: tr("Réessayer"), dropText: tr("Abandonner") };
     state.act = async () => {
       bar.querySelector(".undo-btn").disabled = true;
       let res = "failed";
       try { res = await U().retry(f.batch); } catch (e){}
       if (res === "failed"){ paint({ ...state, text: tr("Ça n'a pas marché. Réessaie dans un moment.") }); return; }
-      report(res);
+      if (copy && res === "ok") note(tr("C'est fait : ta séance est prévue.")); else report(res);
       if (res === "ok") window.dispatchEvent(new CustomEvent("calosport-restored"));
     };
     state.drop = async () => {
-      if (!await appConfirm("Abandonner la remise en place ? Ce que tu avais supprimé sera perdu.", { ok: "Abandonner", danger: true })) return;
+      if (!await appConfirm(copy ? "Abandonner ? La nouvelle séance ne sera pas créée. Celle d'origine ne change pas." : "Abandonner la remise en place ? Ce que tu avais supprimé sera perdu.", { ok: "Abandonner", danger: true })) return;
       // Rien ne doit rester à moitié remis
       if (f.info && f.info.table){
         const { error } = await supabaseClient.from(f.info.table).delete().eq("id", f.info.id);
@@ -252,4 +269,5 @@
     ? "Supprimer cette séance terminée et tout ce qu'elle contient (exercices, séries faites) ? Les réactions et commentaires de tes amis seront perdus, même si tu annules ensuite."
     : "Supprimer cette séance et tout ce qu'elle contient ?";
   window.undoableDelete = undoableDelete;
+  window.undoableAdd = undoableAdd;
 })();

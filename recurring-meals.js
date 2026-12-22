@@ -57,7 +57,8 @@ function renderRecurringProposals(groupEl, groupKey){
   // Jour passé (day-view.js) : proposé pour ce jour de la semaine s'il n'est pas déjà noté dans ce repas ; ni « Pas aujourd'hui »
   // ni date enregistrée (done_on ne retient qu'une date : l'écraser ferait reproposer le repas d'aujourd'hui)
   const past = dayIsPast(), today = dayViewKey(), dow = dayStart().getDay();
-  const already = r => past && recItems(r).every(it => TODAYS_MEALS.some(m => m.meal_type === groupKey && m.name === it.name));
+  // Aujourd'hui aussi : après « Recopier tout hier », le repas habituel est déjà noté, le proposer le ferait compter deux fois
+  const already = r => recItems(r).every(it => TODAYS_MEALS.some(m => m.meal_type === groupKey && m.name === it.name));
   RECURRING.filter(r => r.meal_type === groupKey && (r.days || []).map(Number).includes(dow)
       && r.done_on !== today && r.skipped_on !== today && recItems(r) && !already(r))
     .forEach(r => {

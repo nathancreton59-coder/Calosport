@@ -228,6 +228,17 @@
     return moved ? sortAndLimit(rows, params) : rows;
   }
 
+  // Séance créée sans réseau : le serveur ne la connaît pas encore, tout son contenu est dans la file
+  const QUEUE_PARENT = { workouts: ["id", "workouts"], exercises: ["workout_id", "workouts"], workout_blocks: ["workout_id", "workouts"], workout_sets: ["exercise_id", "exercises"] };
+  function onlyInQueue(info, queue){
+    const p = QUEUE_PARENT[info.name];
+    const ids = p && idsTargeted(new URLSearchParams({ id: info.u.searchParams.get(p[0]) || "" }));
+    if (!ids || !ids.length) return false;
+    const made = new Set();
+    queue.forEach(q => { if (!q.rpc && q.method === "POST" && q.table === p[1]) (q.rows || []).forEach(r => made.add(String(r.id))); });
+    return ids.every(i => made.has(i));
+  }
+
   // ---------- copies des lectures ----------
   async function saveRead(key, res){
     try {
@@ -260,6 +271,10 @@
     if (!rec){ try { rec = await tx("reads", "readonly", s => req2p(s.get(fuzzyKey(key)))); } catch (e){} }
     if (rec && rec.uid && rec.uid !== currentUserId()) rec = null;
     const queue = await queueAll();
+    if (!rec && key.startsWith("GET ") && !info.rpc && onlyInQueue(info, queue)){
+      const rows = sortAndLimit(overlay(info.name, info.u.searchParams, [], queue), info.u.searchParams);
+      if (rows.length || !/vnd\.pgrst\.object/.test(accept || "")) return jsonResponse(rows, 200, accept);
+    }
     if (!rec){
       // Jamais lu avec du réseau (nouveau jour, nouvelle semaine) : on montre au moins ce qui vient d'être noté
       if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
@@ -672,7 +687,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|run-zones|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for)-/;
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
@@ -760,6 +775,7 @@
   // Les autres appareils restent connectés : pour eux, voir signout-all.js.
   async function signOutDevice(){
     signingOut = window.deviceSigningOut = true;
+    try { localStorage.removeItem("calosport-ami-link"); } catch (e){}   // code ami scanné, pas encore utilisé (friend-link.js)
     try { if (typeof pushDisable === "function") await pushDisable(); } catch (e){}
     await dropPushSubscription();
     await clearDeviceData();
@@ -797,5 +813,5 @@
   window.offlinePendingCount = queueCount;
   window.offlineFlush = flushQueue;
   window.offlineUndo = { ready: undoReady, copiesServed: () => copiesServed, holdDelete, cancelHold, releaseHold, releaseAllHolds,
-    restore: restoreRows, retry: retryRestore, drop: dropRestore, stashed: stashedRestores };
+    restore: restoreRows, retry: retryRestore, drop: dropRestore, stashed: stashedRestores, uuid };
 })();

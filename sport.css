@@ -916,6 +916,25 @@ body{ display:flex; min-height:100vh; }
 .rec-name{ font-weight:700; font-size:14.5px; }
 .rec-card .eh-stats{ margin:10px 0 0; }
 .rec-card .eh-record{ margin-top:0; }
+/* Meilleur poids par nombre de répétitions (rep-records.js) */
+.rec-item{ background: var(--surface-2); border:1px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden; }
+.rec-item .rec-card{ background:none; border:0; margin:0; }
+.rec-item:hover{ border-color: var(--volt); }
+.rec-item .rec-card:focus-visible, .rec-reps summary:focus-visible{ outline-offset:-3px; }
+.rec-name{ overflow-wrap:anywhere; }
+.eh-stats.rr-single{ grid-template-columns:1fr; }
+.rec-reps{ border-top:1px solid var(--line); }
+.rec-reps summary{ cursor:pointer; padding:12px 14px; min-height:44px; box-sizing:border-box; font-size:13px; font-weight:600; list-style-position:inside; }
+.rr-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; padding:0 14px 12px; }
+.rr-cell{ background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:8px; text-align:center; overflow-wrap:anywhere; }
+.rr-cell.empty{ background:none; border-style:dashed; }
+.rr-n, .rr-d, .rr-from{ font-size:11.5px; color: var(--text-muted); }
+.rr-v{ font-weight:800; font-size:15px; margin:2px 0; }
+.rr-cell.empty .rr-v{ color: var(--text-muted); }
+.rr-from{ font-style:italic; }
+.rr-max{ padding:0 14px 12px; font-size:12.5px; color: var(--text-muted); }
+.rr-max b{ color: var(--text); }
+.rr-offline{ margin:0 0 10px; }
 
 /* ---------- cardio : allure calculée ---------- */
 .pace-line{ grid-column:1 / -1; flex-basis:100%; font-size:12px; color: var(--volt); font-weight:600; min-height:0; }
@@ -1272,4 +1291,18 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
   .rz-zone-head, .rz-zone-sub{ flex-wrap:wrap; gap:2px 12px; }
   .rz-times{ gap:6px; }
   .rz-time input{ width:44px; }
+}
+/* ---------- « Machine occupée ? » (machine-busy.js) ---------- */
+.busy-btn{ display:inline-flex; align-items:center; border:1px solid var(--line); background: var(--surface-2); color: var(--text);
+  border-radius:999px; padding:8px 14px; min-height:36px; margin:2px 0 10px; font-family:'Work Sans'; font-weight:600; font-size:12.5px; cursor:pointer; }
+.rest-card + .busy-btn{ display:flex; margin:14px auto 0; }
+.busy-card{ background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:13px; line-height:1.45; }
+.busy-txt{ overflow-wrap:anywhere; }
+.busy-n{ display:block; color: var(--text-muted); font-size:12px; }
+.busy-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.busy-act{ border:1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius:999px; padding:8px 12px;
+  min-height:36px; font-family:'Work Sans'; font-weight:600; font-size:12.5px; cursor:pointer; }
+.busy-back{ background: var(--volt-dim); border-color: var(--volt); color: var(--volt); }
+@media (pointer: coarse){
+  .busy-btn, .busy-act{ min-height:44px; }
 }
