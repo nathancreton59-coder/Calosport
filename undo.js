@@ -207,6 +207,22 @@
     };
     paint(state);
   }
+  // Annuler un ajout fait en un appui (copy-day.js) : undo() retire les lignes ajoutées et rend { error }
+  function undoableAdd({ label, undo, refresh }){
+    settle();
+    const state = { text: label, btn: en() ? "Undo" : "Annuler", ms: SHOW_MS };
+    state.act = async () => {
+      clearTimeout(timer);
+      bar.querySelector(".undo-btn").disabled = true;
+      let error;
+      try { ({ error } = await undo()); } catch (e){ error = e; }
+      const mine = !cur || cur.act === state.act;   // un autre bandeau a pu prendre la place
+      if (error){ if (mine) paint({ ...state, text: tr("Ça n'a pas marché. Réessaie dans un moment."), btn: tr("Réessayer"), ms: 8000 }); return; }
+      if (mine) note(tr("C'est annulé."));
+      await refresh();
+    };
+    paint(state);
+  }
   function report(res){
     if (res === "ok") note(tr("C'est remis en place."));
     else if (res === "pending") note(tr("C'est noté : remise en place dès le retour du réseau."), 5000);
@@ -252,4 +268,5 @@
     ? "Supprimer cette séance terminée et tout ce qu'elle contient (exercices, séries faites) ? Les réactions et commentaires de tes amis seront perdus, même si tu annules ensuite."
     : "Supprimer cette séance et tout ce qu'elle contient ?";
   window.undoableDelete = undoableDelete;
+  window.undoableAdd = undoableAdd;
 })();
