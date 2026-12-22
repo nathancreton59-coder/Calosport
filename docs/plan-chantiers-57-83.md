@@ -7,14 +7,14 @@ Numéro du chantier = numéro de l'idée + 51. `schema_v75` = chantier 54 ; les 
 ## Vague 1
 - **57. Jours passés** — EN LIGNE : consulter un jour passé et y ajouter ce qu'on a oublié (repas, eau, compléments, boissons, poids, sommeil, séance).
 - **59. EN LIGNE** (idée 8) **Étirements et mobilité** : routines de 5 à 10 min avec chrono, après la séance ou les jours de repos.
-- **63.** (idée 12) **Zones de course** : allures conseillées à partir d'un temps sur 5 km.
+- **63. EN LIGNE** (idée 12) **Zones de course** : allures conseillées à partir d'un temps sur 5 km.
 - **83. EN LIGNE** (idée 32) **Appareils connectés** : bouton « Me déconnecter partout » si un téléphone est perdu.
 
 ## Vague 2
 - **58.** (idée 7) **Machine occupée ?** : pendant la séance, passer l'exercice plus tard en un appui.
 - **61.** (idée 10) **Records par nombre de répétitions** : meilleur poids à 1, 3, 5, 8, 10 et 12 répétitions pour chaque exercice.
 - **76.** (idée 25) **QR code du code ami** : l'autre le scanne avec son téléphone. — *après le 54*
-- **68.** (idée 17) **Dates de péremption dans « Mon frigo »** : « à cuisiner en premier », avec les recettes qui vont avec.
+- **68. EN LIGNE** (idée 17) **Dates de péremption dans « Mon frigo »** : « à cuisiner en premier », avec les recettes qui vont avec.
 - **80.** (idée 29) **Recherche partout** : une seule barre pour trouver un exercice, une recette, un aliment ou un réglage.
 
 ## Vague 3

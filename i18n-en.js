@@ -2210,6 +2210,8 @@ i18nAdd({
   "Ouvrir dans le chrono": "Open in the timer",
   "Avant une séance rapide : 10 à 15 min de footing facile. Après : 5 à 10 min tranquilles.": "Before a fast session: 10 to 15 min of easy running. Afterwards: 5 to 10 min nice and slow.",
   "Ces allures sont des estimations calculées à partir d'un seul temps : adapte-les à tes sensations, à la chaleur et au relief. Si le footing facile te paraît trop lent pour courir, alterne marche et course. Arrête-toi en cas de douleur.": "These paces are estimates based on a single time: adjust them to how you feel, the heat and the hills. If the easy pace feels too slow to run, alternate walking and running. Stop if you feel pain.",
+});
+
 i18nAdd({
   // chantier 68 : dates de péremption dans « Mon frigo » (frigo-dates.js)
   "Dates de péremption": "Expiry dates",

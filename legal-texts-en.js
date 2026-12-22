@@ -61,7 +61,7 @@ const LEGAL_POLICY_HTML_EN = `
   </ul>
 
   <h4>6. What is stored on your device</h4>
-  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language, rest timer sound) and, so that the app opens even without a network, a copy of the site's pages.</p>
+  <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language, rest timer sound, this month's stretching counter, and your reference running time if you enter one; these last two are erased when you sign out) and, so that the app opens even without a network, a copy of the site's pages.</p>
   <p><b>Offline mode</b>: so that you can use Calosport without a network (for example at the gym), your browser also keeps on your device a copy of the latest data you viewed (meals, workouts, weigh-ins…) as well as the meals, workouts, weigh-ins and glasses of water logged without a network (and, if you share a shopping list, a copy of that list and the changes made without a network), until they can be sent once the connection is back. This copy stays on your device, is not shared with anyone and is erased when you log out (Calosport warns you if some entries have not been sent yet) or when another account logs in on the same device.</p>
 
   <h4>7. How long it is kept</h4>

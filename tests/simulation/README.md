@@ -85,3 +85,5 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/jours-passes-check.js` : jours passés, 4 parties en parallèle (chantier 57).
 - `node tests/simulation/etirements-check.js` : étirements et mobilité (chantier 59).
 - `node tests/simulation/deconnexion-check.js` : me déconnecter partout, session refusée, saisies en attente (chantier 83).
+- `node tests/simulation/zones-course-check.js` : zones de course (chantier 63).
+- `node tests/simulation/peremption-check.js` : dates de péremption du frigo, `PART=1` à `5` (chantier 68).
