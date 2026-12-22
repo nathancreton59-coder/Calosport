@@ -174,101 +174,9 @@ function applyProgramDayObj(p, di){
   refreshFavButtons();
 }
 
-// ---------- REPRISE D'UNE SÉANCE EN UN CLIC ----------
-// Recrée la séance pour aujourd'hui, avec les mêmes exercices, groupes et charges que la dernière fois.
-let repeatInProgress = false;
-
+// ---------- REPRISE D'UNE SÉANCE EN UN CLIC : voir redo-workout.js ----------
 function escHtml(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-async function repeatWorkout(workoutId){
-  if (repeatInProgress) return;
-  repeatInProgress = true;
-  try {
-    const { data: src } = await supabaseClient.from("workouts").select("*").eq("id", workoutId).single();
-    if (!src){ alert("Séance introuvable."); return; }
-    if (currentWorkout && !await appConfirm(`Tu as déjà une séance prévue aujourd'hui (« ${currentWorkout.name} »). Ajouter quand même « ${src.name} » ?`, { ok: "Ajouter" })) return;
-
-    const { data: exercises } = await supabaseClient
-      .from("exercises").select("*").eq("workout_id", workoutId).order("position", { ascending: true });
-    const exoList = exercises || [];
-    const exoIds = exoList.map(e => e.id);
-
-    let sets = [];
-    if (exoIds.length){
-      const { data } = await supabaseClient
-        .from("workout_sets").select("*").in("exercise_id", exoIds).order("set_number", { ascending: true });
-      sets = data || [];
-    }
-    let blocks = [];
-    if (exoList.some(e => e.block_id)){
-      const { data } = await supabaseClient.from("workout_blocks").select("*").eq("workout_id", workoutId);
-      blocks = data || [];
-    }
-
-    const { data: created, error } = await supabaseClient
-      .from("workouts")
-      .insert({
-        user_id: currentUser.id, name: src.name, workout_type: src.workout_type,
-        duration_min: src.duration_min, calories_burned: src.calories_burned,
-        scheduled_at: new Date().toISOString(), completed: false, is_deload: typeof deloadActive === "function" && !!deloadActive()
-      })
-      .select().single();
-    if (error){ alert("Erreur : " + error.message); return; }
-
-    const blockIdMap = {};
-    for (const b of blocks){
-      const { data: nb, error: blockErr } = await supabaseClient
-        .from("workout_blocks")
-        .insert({ workout_id: created.id, block_type: b.block_type, rounds: b.rounds, rest_between_rounds: b.rest_between_rounds, position: b.position })
-        .select().single();
-      if (!blockErr && nb) blockIdMap[b.id] = nb.id;
-    }
-    const anyBlock = Object.keys(blockIdMap).length > 0;
-
-    if (exoList.length){
-      const exoRows = exoList.map((e, i) => {
-        const r = {
-          workout_id: created.id, name: e.name, exercise_library_id: e.exercise_library_id,
-          sets: e.sets, reps: e.reps, rest_seconds: e.rest_seconds, position: i
-        };
-        if (anyBlock){
-          r.block_id = blockIdMap[e.block_id] || null;
-          r.block_order = r.block_id ? e.block_order : null;
-        }
-        return r;
-      });
-      const { data: inserted, error: exErr } = await supabaseClient.from("exercises").insert(exoRows).select();
-      if (exErr){
-        alert("La séance a été créée, mais ses exercices n'ont pas pu être copiés : " + exErr.message);
-      } else {
-        const newIdByPos = {};
-        (inserted || []).forEach(x => { newIdByPos[x.position] = x.id; });
-        const setRows = [];
-        exoList.forEach((e, i) => {
-          sets.filter(s => s.exercise_id === e.id).forEach(s => {
-            setRows.push({
-              exercise_id: newIdByPos[i], set_number: s.set_number, is_warmup: !!s.is_warmup,
-              weight_kg: s.weight_kg, reps: s.reps, completed: false, completed_at: null,
-              no_rest_before: !!s.no_rest_before
-            });
-          });
-        });
-        if (!setRows.some(s => s.no_rest_before)) setRows.forEach(s => { delete s.no_rest_before; });
-        if (setRows.length){
-          const { error: setErr } = await supabaseClient.from("workout_sets").insert(setRows);
-          if (setErr) alert("Les séries n'ont pas pu être copiées : " + setErr.message);
-        }
-      }
-    }
-
-    showPRToast(`« ${src.name} » ajoutée à aujourd'hui`);
-    await loadSport();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } finally {
-    repeatInProgress = false;
-  }
 }
 
 // Sous « Aucune séance planifiée » : les dernières séances différentes, à relancer en un clic
@@ -288,6 +196,7 @@ async function renderRepeatSuggestions(){
     picks.push(w);
   });
   if (!picks.length){ box.innerHTML = ""; return; }
+  rdPrefetch(picks.map(w => w.id)); // refaire sans réseau (redo-workout.js)
   const ago = iso => {
     const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
     return d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : `il y a ${d} jours`;
