@@ -137,6 +137,7 @@
       <div class="mp-intro">Qu'est-ce que je cuisine avec ce que j'ai ? Coche tes ingrédients : les recettes qui demandent le moins de courses s'affichent en premier.</div>
       <input type="search" class="search-input" id="fr-search" placeholder="Chercher un ingrédient…" aria-label="Chercher un ingrédient" oninput="renderFrigo()">
       <div class="fr-head" id="fr-head" role="status"></div>
+      <div id="fr-first"></div>
       <div class="fr-ings" id="fr-ings"></div>
       <div class="rec-section fr-title">Recettes possibles</div>
       <div class="fr-diet" id="fr-diet"></div>
@@ -193,6 +194,16 @@
   </div>
 </div>
 
+<!-- Dates de péremption de « Mon frigo » (frigo-dates.js, chantier 68) -->
+<div class="rec-overlay" id="fd-overlay">
+  <div class="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="fd-title">
+    <button type="button" class="rec-close btn-reset" onclick="fdClose()" aria-label="Fermer">✕</button>
+    <div class="rec-d-title" id="fd-title">Dates de péremption</div>
+    <div class="fd-hint">Facultatif : touche un aliment pour lui mettre une date. Tout reste sur ton appareil.</div>
+    <div id="fd-list"></div>
+  </div>
+</div>
+
 <!-- Formulaire : créer / modifier une de mes recettes -->
 <div class="rec-overlay" id="rf-overlay">
   <div class="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="rf-title">
@@ -237,6 +248,7 @@
 <script src="courses.js?v=20261222e"></script>
 <script src="shopping-share.js?v=20261222e"></script>
 <script src="prepared.js?v=20261222e"></script>
+<script src="frigo-dates.js?v=20261222e"></script>
 <script src="frigo.js?v=20261222e"></script>
 <script src="shared-recipes.js?v=20261222e"></script>
 <script>

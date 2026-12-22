@@ -2165,3 +2165,32 @@ i18nAdd({
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
 });
+
+i18nAdd({
+  // chantier 68 : dates de péremption dans « Mon frigo » (frigo-dates.js)
+  "Dates de péremption": "Expiry dates",
+  "Facultatif : touche un aliment pour lui mettre une date. Tout reste sur ton appareil.": "Optional: tap a food to give it a date. Everything stays on your device.",
+  "À jeter": "Throw away",
+  "La date « à consommer jusqu'au » est dépassée : ne le mange pas et ne le cuisine pas, même s'il a l'air bon.": "The “use by” date has passed: don't eat it or cook it, even if it looks fine.",
+  "Je l'ai jeté": "I've thrown it away",
+  "À cuisiner en premier": "Cook these first",
+  "Les recettes qui utilisent ces aliments passent en tête de la liste plus bas.": "Recipes that use these foods come first in the list below.",
+  "« De préférence avant » : souvent encore bon. Vérifie l'emballage, l'aspect et l'odeur ; au moindre doute, jette-le.": "“Best before”: often still fine. Check the packaging, look and smell; if in any doubt, throw it away.",
+  "Je n'en ai plus": "I've run out",
+  "Modifier la date": "Change date",
+  "Enlever la date": "Remove date",
+  "Choisir une date": "Choose a date",
+  "Pas de date": "No date",
+  "Que dit l'emballage ?": "What does the packaging say?",
+  "À consommer jusqu'au": "Use by",
+  "De préférence avant": "Best before",
+  "Pas sûr, ou rien d'écrit ? Garde « À consommer jusqu'au » : c'est le plus prudent.": "Not sure, or nothing written? Keep “Use by”: it's the safest choice.",
+  "Quelle date ?": "Which date?",
+  "Dans 3 jours": "In 3 days",
+  "Dans 1 semaine": "In 1 week",
+  "Dans {n} jours": "In {n} days",
+  "Aujourd'hui, dernier jour": "Today, last day",
+  "Date dépassée ({x})": "Date passed ({x})",
+  "(date dépassée)": "(date passed)",
+  "À utiliser vite : {x}": "Use soon: {x}",
+});

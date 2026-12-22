@@ -143,7 +143,7 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
       ok(ids.length && ids.every(r => r.ing.every(i => !["poulet", "boeuf_5", "dinde", "saumon", "thon", "cabillaud", "jambon", "boeuf_braise"].includes(i[0]))), `${tag} végétarien : aucune viande ni poisson (${ids.length} recettes)`);
       ok((await page.locator("#fr-diet").innerText()).length > 5, `${tag} préférences rappelées`);
       // Tout décocher
-      await page.locator("#fr-head .mp-mini").click(); await page.waitForTimeout(200);
+      await page.locator("#fr-clear").click(); await page.waitForTimeout(200);
       await page.locator(".app-modal button, .modal-ok, [data-ok]").last().click().catch(() => {});
       await page.waitForTimeout(300);
       ok(outgoing.length === 0, `${tag} rien d'envoyé au serveur (hors liste de courses) ${outgoing.slice(0,3).join(" ")}`);
