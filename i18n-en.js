@@ -2247,4 +2247,16 @@ i18nAdd({
   "Le mettre à la fin": "Move to the end",
   "Exercice équivalent": "Similar exercise",
   "1 série déjà faite": "1 set already done",
+i18nAdd({
+  // chantier 61 : records par nombre de répétitions (rep-records.js)
+  "Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions": "Max load, estimated 1RM, volume and best weight from 1 to 12 reps",
+  "Par nombre de répétitions : le poids le plus lourd vraiment soulevé, jamais une estimation. Une série de 8 compte aussi pour 5, 3 et 1 : « série de 8 » est alors écrit dans la case.": "By number of reps: the heaviest weight you actually lifted, never an estimate. A set of 8 also counts for 5, 3 and 1: the box then says “set of 8”.",
+  "Meilleur poids par nombre de répétitions": "Best weight by number of reps",
+  "Meilleur lest par nombre de répétitions": "Best added weight by number of reps",
+  "Répétitions max {x}": "Max reps {x}",
+  "sans charge notée": "with no weight logged",
+  "pas encore fait": "not done yet",
+  "Sans lest": "Bodyweight",
+  "série de {n}": "set of {n}",
+  "Hors ligne : records de la dernière fois où tu as ouvert cette fenêtre avec du réseau.": "Offline: records from the last time you opened this window with a connection.",
 });

@@ -151,7 +151,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
     <button class="programs-btn" onclick="openRecords()">
-      <div>🏆 Mes records<small>Charge max, 1RM estimé et meilleur volume de chaque exercice</small></div>
+      <div>🏆 Mes records<small>Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions</small></div>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
 
@@ -365,6 +365,7 @@
       <input type="search" id="records-search" class="records-search" placeholder="Chercher un exercice…" aria-label="Chercher un exercice" oninput="renderRecords()">
       <div id="records-body"></div>
       <div class="eh-note">1RM estimé : charge maximale théorique sur une répétition (formule de Brzycki). Volume : total charge × reps d'une séance. Touche un exercice pour voir son historique.</div>
+      <div class="eh-note">Par nombre de répétitions : le poids le plus lourd vraiment soulevé, jamais une estimation. Une série de 8 compte aussi pour 5, 3 et 1 : « série de 8 » est alors écrit dans la case.</div>
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" style="width:100%;" onclick="closeRecords()">Fermer</button>
       </div>
@@ -422,6 +423,7 @@
 <script src="sport-live.js?v=VER"></script>
 <script src="machine-busy.js?v=VER"></script>
 <script src="sport-history.js?v=VER"></script>
+<script src="rep-records.js?v=VER"></script>
 <script src="interval-timer.js?v=VER"></script>
 <script src="run-zones.js?v=VER"></script>
 <script src="mobility.js?v=VER"></script>

@@ -416,16 +416,18 @@ function muscleOfExercise(name){
 }
 
 // ---------- Mes records : meilleure charge, 1RM estimé et meilleur volume par exercice ----------
-async function fetchAllWorkSets(){
+// noLoad : lit aussi les séries sans charge (poids du corps), pour les records par nombre de répétitions
+async function fetchAllWorkSets(noLoad){
   const rows = [];
   for (let from = 0; ; from += 1000){
-    const { data, error } = await supabaseClient
+    let q = supabaseClient
       .from("workout_sets")
       .select("weight_kg, reps, exercises!inner(name, workouts!inner(id, user_id, scheduled_at, created_at))")
       .eq("exercises.workouts.user_id", currentUser.id)
-      .eq("completed", true).eq("is_warmup", false)
-      .not("weight_kg", "is", null).gt("weight_kg", 0)
-      .range(from, from + 999);
+      .eq("completed", true).eq("is_warmup", false);
+    if (!noLoad) q = q.not("weight_kg", "is", null).gt("weight_kg", 0);
+    // Ordre fixe : sans lui, une série pourrait être lue deux fois ou manquer d'un paquet à l'autre
+    const { data, error } = await q.order("id", { ascending: true }).range(from, from + 999);
     if (error) throw error;
     rows.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -441,6 +443,7 @@ function computeRecords(rows){
     const key = normalizeExoName(ex.name);
     if (!key) return;
     const kg = parseFloat(r.weight_kg), reps = r.reps != null ? parseInt(r.reps) : null;
+    if (!(kg > 0)) return; // sans charge : voir addRepRecords (rep-records.js)
     const date = new Date(w.scheduled_at || w.created_at);
     const rec = byName[key] || (byName[key] = { name: ex.name.trim(), kg: 0, kgReps: null, kgDate: null, e1rm: 0, e1rmSet: null, e1rmDate: null, vols: {}, last: date });
     if (kg > rec.kg || (kg === rec.kg && (reps || 0) > (rec.kgReps || 0))){ rec.kg = kg; rec.kgReps = reps; rec.kgDate = date; }
@@ -462,13 +465,17 @@ function computeRecords(rows){
 }
 
 let recordsList = [];
+let recordsFromCopy = false; // hors ligne : records de la dernière ouverture avec du réseau
 async function openRecords(){
   const overlay = document.getElementById("records-overlay");
   const body = document.getElementById("records-body");
   body.innerHTML = `<div class="detail-empty">Chargement…</div>`;
   overlay.classList.add("open");
   try {
-    recordsList = computeRecords(await fetchAllWorkSets());
+    const copies = () => window.offlineUndo ? offlineUndo.copiesServed() : 0, before = copies();
+    const rows = await fetchAllWorkSets(true);
+    recordsFromCopy = copies() > before;
+    recordsList = addRepRecords(computeRecords(rows), rows); // rep-records.js
   } catch (e){
     console.error("Records", e);
     body.innerHTML = `<div class="detail-empty">Impossible de charger tes records. Vérifie ta connexion.</div>`;
@@ -492,13 +499,14 @@ function renderRecords(){
   const list = q ? recordsList.filter(r => normalizeExoName(window.nameBoth ? nameBoth(r.name) : r.name).includes(q)) : recordsList; // nom français ou anglais
   const unit = weightUnitLabel();
   const recent = Date.now() - 14 * 86400000;
-  body.innerHTML = list.length ? list.map(r => `
-    <button type="button" class="rec-card btn-reset" onclick="openExerciseHistory(this.dataset.name)" data-name="${histEsc(r.name)}">
+  const note = recordsFromCopy ? `<div class="eh-note rr-offline">Hors ligne : records de la dernière fois où tu as ouvert cette fenêtre avec du réseau.</div>` : "";
+  body.innerHTML = note + (list.length ? list.map(r => `
+    <div class="rec-item"><button type="button" class="rec-card btn-reset" onclick="openExerciseHistory(this.dataset.name)" data-name="${histEsc(r.name)}">
       <div class="rec-head"><span class="rec-name">${histEsc(r.name)}</span>${r.lastRecord >= recent ? '<span class="eh-record">Récent</span>' : ""}</div>
-      <div class="eh-stats">
+      ${!(r.kg > 0) ? repMaxStatHtml(r) : `<div class="eh-stats">
         <div class="item"><div class="v">${histWeight(r.kg)} ${unit}</div><div class="k">Charge max<br>${r.kgReps ? `× ${r.kgReps} · ` : ""}${histShortDate(r.kgDate)}</div></div>
         <div class="item"><div class="v gold">${r.e1rm > 0 ? Math.round(kgToDisplayWeight(r.e1rm)) + " " + unit : "—"}</div><div class="k">1RM estimé${r.e1rmSet ? `<br>${histWeight(r.e1rmSet.kg)} × ${r.e1rmSet.reps}` : ""}</div></div>
         <div class="item"><div class="v">${r.volume > 0 ? Math.round(kgToDisplayWeight(r.volume)).toLocaleString("fr-FR") + " " + unit : "—"}</div><div class="k">Volume max<br>${r.volumeDate ? histShortDate(r.volumeDate) : ""}</div></div>
-      </div>
-    </button>`).join("") : `<div class="detail-empty">Aucun exercice ne correspond.</div>`;
+      </div>`}
+    </button>${repRecordsHtml(r)}</div>`).join("") : `<div class="detail-empty">Aucun exercice ne correspond.</div>`);
 }
