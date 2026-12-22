@@ -661,24 +661,25 @@ body{ display:flex; min-height:100vh; }
 .sv-close:hover{ background: rgba(255,255,255,0.12); }
 
 /* Nombre de pas du jour (steps.js, chantier 64) */
-.steps-card{ background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px; }
-.steps-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.steps-card{ container-type:inline-size; background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px; }
+.steps-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; }
 .steps-top .t{ font-weight:700; font-size:14.5px; }
 .steps-top .t::first-letter{ text-transform:uppercase; }
 .steps-top .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color: var(--lime); white-space:nowrap; }
 .steps-track{ height:10px; border-radius:6px; background: var(--line); overflow:hidden; }
 .steps-track div{ height:100%; background: var(--lime); border-radius:6px; transition: width .3s ease; }
 .steps-state{ font-size:12.5px; color: var(--text-muted); margin:8px 0 14px; min-height:17px; }
-.steps-form{ display:grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap:8px; align-items:end; }
+.steps-form{ display:grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap:8px; }
 .steps-field{ min-width:0; }
 .steps-field label{ display:block; font-size:11px; font-weight:600; color: var(--text-muted); margin-bottom:5px; }
 .steps-field input{
   width:100%; min-width:0; height:44px; box-sizing:border-box; background: var(--bg); border:1px solid var(--line); border-radius:12px;
   padding:0 10px; font-size:14px; color: var(--text); font-family:'Work Sans';
 }
+[data-theme="dark"] #steps-day{ color-scheme:dark; } /* petit calendrier du navigateur visible en sombre */
 .steps-field input:focus{ outline:none; border-color: var(--lime); }
 .steps-form button{
-  height:44px; border:none; border-radius:999px; padding:0 14px; background: var(--lime); color: var(--on-accent);
+  grid-column: 1 / -1; height:44px; border:none; border-radius:999px; padding:0 14px; background: var(--lime); color: var(--on-accent);
   font-family:'Work Sans'; font-weight:700; font-size:13px; cursor:pointer;
 }
 .steps-form button:disabled{ opacity:.5; }
@@ -697,9 +698,10 @@ body{ display:flex; min-height:100vh; }
 .steps-col .b em{ position:absolute; left:0; right:0; border-top:2px dashed var(--text); opacity:.45; transform: translateY(1px); }
 .steps-col.off .b{ background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px); }
 .steps-col.off .b em{ display:none; }
+@container (max-width: 279px){ .steps-col .n{ display:none; } .steps-week{ gap:2px; } } /* carte étroite : le nombre se lit en touchant le jour */
 .steps-avg{ font-size:12px; color: var(--text-muted); margin-top:8px; }
 .steps-avg:empty{ display:none; }
-.steps-links{ display:flex; flex-wrap:wrap; gap:0 14px; margin-top:6px; }
+.steps-links{ display:flex; flex-wrap:wrap; gap:0 14px; margin-top:6px; padding-right:48px; } /* place du bouton « + » */
 .steps-links button{ background:none; border:none; padding:0; min-height:40px; color: var(--text-muted); font-family:'Work Sans'; font-size:12px; font-weight:600; text-decoration:underline; cursor:pointer; }
 .steps-links button[hidden]{ display:none; }
 #steps-offer:empty{ display:none; }

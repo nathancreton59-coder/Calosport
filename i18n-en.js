@@ -2392,6 +2392,5 @@ i18nAdd({
   "Ajouter la carte": "Add the card", "Non merci": "No thanks",
   "D'accord. Tu peux l'ajouter plus tard dans Réglages → Accueil.": "OK. You can add it later in Settings → Home.",
   "Masquer la carte des pas ? Tes nombres déjà notés sont gardés. Tu peux la remettre dans Réglages → Accueil.": "Hide the step card? The numbers you've logged are kept. You can bring it back in Settings → Home.",
-  "Nombre de pas du jour": "Daily step count",
-  "Une carte sur l'accueil pour noter à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif.": "A card on the home screen to enter the number shown on your phone or watch. Your steps change neither your calories nor your goal.",
+  "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif calorique.": "You enter the number shown on your phone or watch. Your steps change neither your calories nor your calorie goal.",
 });

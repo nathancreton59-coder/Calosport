@@ -17,6 +17,8 @@ let stepsBusy = false, stepsDirty = false, stepsShownToday = null;
 
 const stepsKey = () => "calosport-steps-" + currentUser.id;
 const stepsNum = n => n.toLocaleString(window.i18nLang === "en" ? "en-GB" : "fr-FR");
+// Au-dessus des barres : « 9 000 », « 12,3k », « 100k »
+const stepsShort = n => n < 10000 ? stepsNum(n) : stepsNum(Math.floor(n / 100) / 10) + "k";
 const stepsOn = () => stepsState.available && stepsState.enabled === true;
 function stepsLocal(){ try { return JSON.parse(localStorage.getItem(stepsKey()) || "null") || {}; } catch (e){ return {}; } }
 function stepsLocalSave(v){ try { localStorage.setItem(stepsKey(), JSON.stringify(Object.assign(stepsLocal(), v))); } catch (e){} }
@@ -112,7 +114,9 @@ function stepsApply(){
 async function stepsRefresh(){
   stepsRender();
   const read = await stepsLoad();
-  if (!read && !stepsRows) stepsMsg("Impossible de lire tes pas pour le moment. Tu peux quand même noter un nombre.");
+  const unread = "Impossible de lire tes pas pour le moment. Tu peux quand même noter un nombre.";
+  if (!read && !stepsRows) stepsMsg(unread);
+  else if (stepsEl("steps-msg").textContent === t(unread)) stepsMsg("");
   stepsRender();
 }
 
@@ -213,7 +217,7 @@ function stepsRender(){
     const label = `${stepsDayText(d)} : ${v ? t("{n} pas", { n: stepsNum(v) }) : t("rien de noté")}${off ? ", " + t("jour de pause") : ""}`;
     const short = new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
     return `<button type="button" class="steps-col${d === day ? " sel" : ""}${v >= goal ? " ok" : ""}${off ? " off" : ""}" data-day="${d}" onclick="stepsPick('${d}')" aria-pressed="${d === day}" aria-label="${escHtml(label)}">
-      <span class="n">${v ? stepsNum(v) : "—"}</span><span class="b"><i style="height:${v ? Math.max(4, v / top * 100) : 0}%"></i><em style="bottom:${goal / top * 100}%"></em></span><span class="d">${escHtml(short)}</span></button>`;
+      <span class="n">${v ? stepsShort(v) : "—"}</span><span class="b"><i style="height:${v ? Math.max(4, v / top * 100) : 0}%"></i><em style="bottom:${goal / top * 100}%"></em></span><span class="d">${escHtml(short)}</span></button>`;
   }).join("");
   const week = stepsEl("steps-week");
   if (week.innerHTML !== html){
@@ -292,17 +296,12 @@ if (document.getElementById("block-steps")){
   });
 }
 
-// ---------- Réglages → Accueil ----------
+// ---------- Réglages → Accueil : interrupteur dans la liste des blocs (renderHomeBlocksList), objectif dessous ----------
 function renderStepsSettings(){
   const box = document.getElementById("steps-settings");
   if (!box) return;
   box.hidden = !stepsState.available;
-  if (!stepsState.available){ box.innerHTML = ""; return; }
-  box.innerHTML = `<div class="settings-row" id="steps-switch-row"><div class="settings-row-body">
-      <label class="settings-row-label" for="steps-switch">👟 Nombre de pas du jour</label>
-      <div class="settings-row-sub">Une carte sur l'accueil pour noter à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif.</div></div>
-      <label class="switch"><input type="checkbox" id="steps-switch" ${stepsOn() ? "checked" : ""} onchange="stepsSetFromSettings(this.checked)"><span class="slider"></span></label></div>
-    ${stepsOn() ? `<form class="settings-row" novalidate onsubmit="event.preventDefault(); stepsGoalFromSettings();"><div class="settings-row-body"><label class="settings-row-label" for="steps-goal">Objectif de pas par jour</label></div>
+  box.innerHTML = `${stepsOn() ? `<form class="settings-row" novalidate onsubmit="event.preventDefault(); stepsGoalFromSettings();"><div class="settings-row-body"><label class="settings-row-label" for="steps-goal">Objectif de pas par jour</label></div>
       <input type="text" inputmode="numeric" autocomplete="off" maxlength="9" id="steps-goal" class="pause-date" style="width:96px;" value="${stepsNum(stepsState.goal)}">
       <button type="submit" class="theme-pill">OK</button></form>` : ""}
     <div class="save-msg" id="steps-settings-msg" role="status" style="display:none;"></div>`;
@@ -317,7 +316,7 @@ async function stepsSetFromSettings(on){
   const sending = stepsSaveSettings({ enabled: on });
   renderStepsSettings();
   renderHomeBlocksList();
-  const sw = document.getElementById("steps-switch"); if (sw) sw.focus({ preventScroll: true });
+  const sw = document.querySelector('.home-block-row[data-key="steps"] input'); if (sw) sw.focus({ preventScroll: true });
   stepsSettingsMsg(stepsSavedText(await sending));
 }
 async function stepsGoalFromSettings(){
