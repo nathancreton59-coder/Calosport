@@ -72,3 +72,16 @@ tout est envoyé une seule fois.
 × français / anglais × téléphone / ordinateur : souvenir « Il y a un an », blocs et liens masqués selon l'usage, boissons (ajout + bilan), alerte de stock
 des compléments, Mon frigo, objectif de force, sonneries de Réglages, Progression `?photo=1` ; à chaque page : erreurs JS, colonnes inexistantes,
 « NaN / undefined », débordement, français resté en anglais. `MODE_ONLY=both|nutrition|sport` et `LANG_ONLY=fr|en` pour réduire (500 contrôles le 19 déc.).
+
+## Chantiers 51 à 59 et 83 (décembre 2026)
+
+Serveur local sur le port 8765, puis :
+
+- `node tests/simulation/import-seances-check.js` : import des séances depuis un CSV (chantier 51).
+- `node tests/simulation/annuler-check.js` : annuler une suppression, en ligne, hors ligne, réponse perdue, refus du serveur (chantier 52).
+- `node tests/simulation/reporter-check.js` : reporter une séance ou décaler toute la suite (chantier 53).
+- `node tests/simulation/bloquer-check.js` : bloquer une personne (chantier 54).
+- `node tests/simulation/ecran-eau-check.js` : écran allumé pendant la séance, raccourci « verre d'eau » (chantiers 55 et 56).
+- `node tests/simulation/jours-passes-check.js` : jours passés, 4 parties en parallèle (chantier 57).
+- `node tests/simulation/etirements-check.js` : étirements et mobilité (chantier 59).
+- `node tests/simulation/deconnexion-check.js` : me déconnecter partout, session refusée, saisies en attente (chantier 83).

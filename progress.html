@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Progression — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222d">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261222d">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222d">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261222e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,11 +18,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261222d"></script>
-<script src="i18n-en.js?v=20261222d"></script>
-<script src="app-mode.js?v=20261222d"></script>
-<script src="names-en.js?v=20261222d"></script>
-<link rel="stylesheet" href="progress.css?v=20261222d">
+<script src="i18n.js?v=20261222e"></script>
+<script src="i18n-en.js?v=20261222e"></script>
+<script src="app-mode.js?v=20261222e"></script>
+<script src="names-en.js?v=20261222e"></script>
+<link rel="stylesheet" href="progress.css?v=20261222e">
 </head>
 <body>
 
@@ -316,6 +316,7 @@
         <input type="number" id="weight-input" step="0.1" placeholder="Ton poids aujourd'hui">
         <button onclick="logWeight()">Enregistrer</button>
       </div>
+      <label class="log-day">Pesée du <input type="date" id="weight-date"></label>
       <div class="forecast-box">
         <div class="forecast-main" id="forecast-main">🎯 Prévision d'objectif</div>
         <div class="forecast-sub" id="forecast-sub">Indique ton poids objectif pour estimer la date à laquelle tu l'atteindras.</div>
@@ -341,6 +342,7 @@
         <input type="number" id="measure-input" step="0.1" min="0" placeholder="Nouvelle mesure">
         <button onclick="logMeasure()">Enregistrer</button>
       </div>
+      <label class="log-day">Mesure du <input type="date" id="measure-date"></label>
       <button class="measure-undo" id="measure-undo" onclick="deleteLastMeasure()" style="display:none;">Supprimer la dernière mesure</button>
     </div>
 
@@ -456,18 +458,18 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261222d"></script>
-<script src="config.js?v=20261222d"></script>
-<script src="pwa.js?v=20261222d"></script>
-<script src="auth-guard.js?v=20261222d"></script>
-<script src="nutrition-calc.js?v=20261222d"></script>
-<script src="pause.js?v=20261222d"></script>
-<script src="goal-auto.js?v=20261222d"></script>
-<script src="weight-forecast.js?v=20261222d"></script>
-<script src="streaks.js?v=20261222d"></script>
-<script src="readiness.js?v=20261222d"></script>
-<script src="consistency-calendar.js?v=20261222d"></script>
-<script src="body-fat.js?v=20261222d"></script>
+<script src="offline.js?v=20261222e"></script>
+<script src="config.js?v=20261222e"></script>
+<script src="pwa.js?v=20261222e"></script>
+<script src="auth-guard.js?v=20261222e"></script>
+<script src="nutrition-calc.js?v=20261222e"></script>
+<script src="pause.js?v=20261222e"></script>
+<script src="goal-auto.js?v=20261222e"></script>
+<script src="weight-forecast.js?v=20261222e"></script>
+<script src="streaks.js?v=20261222e"></script>
+<script src="readiness.js?v=20261222e"></script>
+<script src="consistency-calendar.js?v=20261222e"></script>
+<script src="body-fat.js?v=20261222e"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -539,6 +541,17 @@
         <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans" text-anchor="end">${lastLbl}</text>
       </svg>`;
   }
+
+  // Date d'une pesée / mesure oubliée (chantier 57) : vide ou aujourd'hui = maintenant, sinon ce jour-là à midi.
+  // Renvoie null (maintenant), une date ISO, ou undefined si la date ne va pas (message affiché).
+  function logDayStamp(id){
+    const v = document.getElementById(id).value, today = localISODate();
+    if (!v || v === today || v === document.getElementById(id).dataset.today) return null; // date non touchée = maintenant
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > today || v < "2000-01-01"){ appAlert(t("Choisis une date passée ou aujourd'hui.")); return undefined; }
+    return new Date(v + "T12:00:00").toISOString();
+  }
+  function resetLogDay(id){ const el = document.getElementById(id); el.max = el.value = el.dataset.today = localISODate(); }
+  ["weight-date", "measure-date"].forEach(resetLogDay);
 
   const shortDate = iso => new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
 
@@ -703,10 +716,13 @@
   async function logMeasure(){
     const val = parseFloat(document.getElementById("measure-input").value);
     if (!val || val <= 0) return;
+    const at = logDayStamp("measure-date");
+    if (at === undefined) return;
     const { error } = await supabaseClient.from("body_measurements")
-      .insert({ user_id: currentUser.id, measure_type: currentMeasure, value: val });
+      .insert({ user_id: currentUser.id, measure_type: currentMeasure, value: val, ...(at ? { measured_at: at } : {}) });
     if (error){ alert("Impossible d'enregistrer la mesure (schema_v22.sql a-t-il été exécuté dans Supabase ?) : " + error.message); return; }
     document.getElementById("measure-input").value = "";
+    resetLogDay("measure-date");
     await loadMeasures();
   }
 
@@ -926,10 +942,16 @@
     const val = parseFloat(document.getElementById("weight-input").value);
     if (!val || val <= 0) return;
     const kg = displayWeightToKg(val);
-    const { error } = await supabaseClient.from("weight_logs").insert({ user_id: currentUser.id, weight_kg: kg });
+    const at = logDayStamp("weight-date");
+    if (at === undefined) return;
+    // Pesée oubliée plus ancienne que la dernière : elle complète la courbe sans changer le poids ni l'objectif actuels
+    const older = !!at && weightLogsCache.some(l => new Date(l.logged_at) > new Date(at));
+    const { error } = await supabaseClient.from("weight_logs").insert({ user_id: currentUser.id, weight_kg: kg, ...(at ? { logged_at: at } : {}) });
     if (error){ appAlert("Pesée non enregistrée : " + error.message); return; }
     document.getElementById("weight-input").value = "";
+    resetLogDay("weight-date");
     await loadWeightChart();
+    if (older) return;
     // Nouveau poids : l'objectif calorique est recalculé automatiquement
     const change = await recalcGoalsAfterWeighIn(kg);
     if (change){
@@ -1414,9 +1436,13 @@
       : `${Math.min(streak, target)} / ${target} — ${streak >= target ? "objectif atteint 🔥" : "continue !"}`;
 
     const todayStr = localISODate();
-    if (streak === 3) awardXp("streak_3", todayStr, 25);
-    else if (streak === 7) awardXp("streak_7", todayStr, 50);
-    else if (streak === 30) awardXp("streak_30", todayStr, 100);
+    const streakXp = { 3: 25, 7: 50, 30: 100 }[streak];
+    if (streakXp){
+      // Une seule fois par série, même complétée après coup (streakPaidSince : streaks.js)
+      cursor.setDate(cursor.getDate() + 1);
+      const paid = await streakPaidSince(localISODate(cursor), ["streak_" + streak]);
+      if (paid && !paid.size) awardXp("streak_" + streak, todayStr, streakXp);
+    }
   }
 
   // ---------- succès / badges ----------

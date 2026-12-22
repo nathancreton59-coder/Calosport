@@ -136,6 +136,18 @@ function openWorkoutModal(){
   renderUsualSlotHint();
 }
 
+// Séance déjà faite un jour passé (sport.html?seance=AAAA-MM-JJ) : même formulaire, date remplie et « terminée » coché
+function openPastWorkoutModal(key){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key || "") || localDateKey(new Date(key + "T12:00:00")) !== key || key > localDateKey(new Date())) return;
+  openWorkoutModal();
+  document.getElementById("workout-modal-title").textContent = "Séance déjà faite";
+  document.getElementById("workout-modal-submit").textContent = "Enregistrer la séance";
+  document.getElementById("w-date").value = key;
+  document.getElementById("w-time").value = "18:00";
+  document.getElementById("w-completed").checked = true;
+  document.getElementById("w-deload").checked = false;
+}
+
 // Date locale au format AAAA-MM-JJ (toISOString donnerait la date UTC, fausse après minuit en France)
 function localDateKey(d){
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -824,7 +836,9 @@ async function saveWorkoutForm(){
   if (oldExerciseIds.length) await supabaseClient.from("exercises").delete().in("id", oldExerciseIds);
   if (oldBlockIds.length) await supabaseClient.from("workout_blocks").delete().in("id", oldBlockIds);
 
-  if (isCompleted){
+  // XP : séance d'aujourd'hui ou de la veille ; remplir un passé plus ancien n'en donne pas (chantier 57)
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  if (isCompleted && localDateKey(when) >= localDateKey(yesterday)){
     awardXp("workout_completed", workout.id, 50);
   }
 

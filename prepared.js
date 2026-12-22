@@ -34,7 +34,7 @@ async function preparedCreate(name, source, portions, per, nameEn){
     calories: Math.max(0, Math.round(per.kcal || 0)),
     protein_g: Math.round((per.p || 0) * 10) / 10, carbs_g: Math.round((per.g || 0) * 10) / 10, fat_g: Math.round((per.l || 0) * 10) / 10,
     weight_g: per.w ? Math.round(per.w) : null,
-    prepared_on: localISODate(),
+    prepared_on: window.dayViewKey ? dayViewKey() : localISODate(), // Nutrition : jour affiché (day-view.js)
   });
   return error;
 }
@@ -101,9 +101,9 @@ async function eatPrepared(id){
   if (!p || prepBusy) return;
   prepBusy = true;
   const k = Math.min(1, +p.portions_left);
-  const mealType = prepMealTypeNow();
+  const mealType = dayMealType(prepMealTypeNow()); // jour passé : repas choisi (day-view.js)
   const en = window.i18nLang === "en";
-  const { error } = await supabaseClient.from("meals").insert({
+  const { error } = await supabaseClient.from("meals").insert(dayRow({
     user_id: currentUser.id,
     // comme « J'ai mangé ça » de la page Recettes : le nom affiché dans la langue choisie
     name: `${en && p.name_en ? p.name_en : p.name} (${prepFmt(k)} ${en ? "serving" : "part"})`,
@@ -111,7 +111,7 @@ async function eatPrepared(id){
     calories: Math.round(p.calories * k),
     protein_g: Math.round(p.protein_g * k * 10) / 10, carbs_g: Math.round(p.carbs_g * k * 10) / 10, fat_g: Math.round(p.fat_g * k * 10) / 10,
     weight_g: p.weight_g ? Math.round(p.weight_g * k) : null,
-  });
+  }));
   if (error){ prepBusy = false; appAlert(t("Erreur : {e}", { e: error.message })); return; }
   const left = Math.round((+p.portions_left - k) * 10) / 10;
   // Plat vide : on le supprime ; sinon on enregistre le nouveau stock

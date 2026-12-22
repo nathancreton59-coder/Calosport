@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222d">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261222d">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222d">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261222e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261222e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261222e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261222d"></script>
-<script src="i18n-en.js?v=20261222d"></script>
-<script src="app-mode.js?v=20261222d"></script>
-<script src="names-en.js?v=20261222d"></script>
+<script src="i18n.js?v=20261222e"></script>
+<script src="i18n-en.js?v=20261222e"></script>
+<script src="app-mode.js?v=20261222e"></script>
+<script src="names-en.js?v=20261222e"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261222d">
+<link rel="stylesheet" href="calories.css?v=20261222e">
 </head>
 <body>
 
@@ -134,6 +134,16 @@
       </button>
     </div>
 
+    <div class="day-bar">
+      <button type="button" class="day-arrow" id="day-prev" onclick="dayMove(-1)" aria-label="Jour précédent">‹</button>
+      <div class="day-pick">
+        <span aria-hidden="true">📅</span> <span class="notranslate" id="day-label"></span>
+        <input type="date" id="day-input" aria-label="Choisir un jour" onclick="dayOpenPicker(this)" onchange="dayPick(this)">
+      </div>
+      <button type="button" class="day-arrow" id="day-next" onclick="dayMove(1)" aria-label="Jour suivant">›</button>
+    </div>
+    <div class="day-banner" id="day-banner" role="status" hidden></div>
+
     <div class="tab-row">
       <button class="tab-btn active" id="tab-suivi-btn" onclick="switchNutritionTab('suivi')">Suivi</button>
       <button class="tab-btn" id="tab-supplements-btn" onclick="switchNutritionTab('supplements')">Compléments</button>
@@ -219,9 +229,27 @@
         <div id="meals-container">Chargement des repas…</div>
       </div>
 
+      <!-- Eau d'un jour passé (day-view.js) ; pour aujourd'hui, carte Hydratation de l'accueil -->
+      <div class="drinks-card day-water only-nut" id="day-water">
+        <div class="day-water-top"><div class="section-title" style="margin:0;">💧 Eau</div><b id="day-water-total">— L</b></div>
+        <div class="day-water-track"><div id="day-water-bar" style="width:0%"></div></div>
+        <div class="day-water-btns">
+          <button type="button" onclick="dayWaterAdd(250)">+250 ml</button>
+          <button type="button" onclick="dayWaterAdd(500)">+500 ml</button>
+          <button type="button" onclick="dayWaterAdd(1000)">+1 L</button>
+        </div>
+        <form class="day-water-form" onsubmit="event.preventDefault(); dayWaterCustom();" novalidate>
+          <input type="number" id="day-water-input" inputmode="numeric" placeholder="ex. 330" aria-label="Autre quantité">
+          <span>ml</span>
+          <button type="submit" class="recipe-create-btn">Ajouter</button>
+          <button type="button" class="recipe-create-btn" id="day-water-undo" onclick="dayWaterUndo()" disabled>Annuler le dernier ajout</button>
+        </form>
+        <div class="prep-msg" id="day-water-msg" role="status"></div>
+      </div>
+
       <div class="drinks-card only-nut" id="drinks-card">
         <div class="section-title" style="margin:0 0 4px;">🥤 Boissons</div>
-        <div class="drinks-intro">Un appui sur une boisson puis sur la taille : elle est ajoutée au repas de l'heure (valeurs moyennes).</div>
+        <div class="drinks-intro" id="drinks-intro">Un appui sur une boisson puis sur la taille : elle est ajoutée au repas de l'heure (valeurs moyennes).</div>
         <div id="drinks-body"></div>
         <div class="prep-msg" id="drinks-msg" role="status"></div>
         <div class="drinks-week" id="drinks-week"></div>
@@ -260,7 +288,7 @@
 
     <div id="tab-panel-supplements" style="display:none;">
       <div class="supp-header-row">
-        <div class="section-title" style="margin:0;">Aujourd'hui</div>
+        <div class="section-title" style="margin:0;" id="supp-day-title">Aujourd'hui</div>
         <button class="add-meal-header-btn" onclick="openAddSupplementModal()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           Ajouter un complément
@@ -276,6 +304,34 @@
         <div class="empty-state">Chargement…</div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Modifier un aliment déjà noté (day-view.js) -->
+<div class="modal-overlay" id="meal-edit-overlay">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="me-title">
+    <div class="modal-title" id="me-title">Modifier cet aliment</div>
+    <form onsubmit="saveMealEdit(event)" novalidate>
+      <div class="rec-name" id="me-name" translate="no" style="margin-bottom:14px;"></div>
+      <div class="modal-field">
+        <label for="me-type">Repas</label>
+        <select id="me-type">
+          <option value="petit-dejeuner">Petit-déjeuner</option>
+          <option value="dejeuner">Déjeuner</option>
+          <option value="collation">Collation</option>
+          <option value="diner">Dîner</option>
+        </select>
+      </div>
+      <div class="modal-field" id="me-qty-field">
+        <label for="me-qty" id="me-qty-label">Quantité (g)</label>
+        <input type="number" id="me-qty" min="0" step="any" inputmode="decimal">
+      </div>
+      <div class="prep-warn" id="me-msg" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" onclick="closeMealEdit()">Annuler</button>
+        <button type="submit" class="modal-btn save" id="me-save">Enregistrer</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -596,19 +652,20 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261222d"></script>
-<script src="config.js?v=20261222d"></script>
-<script src="pwa.js?v=20261222d"></script>
-<script src="undo.js?v=20261222d"></script>
-<script src="auth-guard.js?v=20261222d"></script>
-<script src="day-goal.js?v=20261222d"></script>
-<script src="protein-gap.js?v=20261222d"></script>
-<script src="tuto.js?v=20261222d"></script>
-<script src="recurring-meals.js?v=20261222d"></script>
-<script src="prepared.js?v=20261222d"></script>
-<script src="drinks.js?v=20261222d"></script>
-<script src="protein-score.js?v=20261222d"></script>
-<script src="supp-stock.js?v=20261222d"></script>
+<script src="offline.js?v=20261222e"></script>
+<script src="config.js?v=20261222e"></script>
+<script src="pwa.js?v=20261222e"></script>
+<script src="undo.js?v=20261222e"></script>
+<script src="auth-guard.js?v=20261222e"></script>
+<script src="day-view.js?v=20261222e"></script>
+<script src="day-goal.js?v=20261222e"></script>
+<script src="protein-gap.js?v=20261222e"></script>
+<script src="tuto.js?v=20261222e"></script>
+<script src="recurring-meals.js?v=20261222e"></script>
+<script src="prepared.js?v=20261222e"></script>
+<script src="drinks.js?v=20261222e"></script>
+<script src="protein-score.js?v=20261222e"></script>
+<script src="supp-stock.js?v=20261222e"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -858,7 +915,7 @@
     const name = document.getElementById("q-name").value.trim().slice(0, 80) || "Ajout rapide";
     const btn = document.getElementById("submit-meal-btn");
     btn.disabled = true;
-    const { error } = await supabaseClient.from("meals").insert({
+    const { error } = await supabaseClient.from("meals").insert(dayRow({
       user_id: currentUser.id,
       food_library_id: null,
       weight_g: null,
@@ -868,7 +925,7 @@
       protein_g: macro("q-protein"),
       carbs_g: macro("q-carbs"),
       fat_g: macro("q-fat"),
-    });
+    }));
     if (error){ btn.disabled = false; await appAlert("Erreur : " + error.message); return; }
     closeModal();
     loadCalories();
@@ -1068,7 +1125,7 @@
     if (weight <= 0) return;
     const ratio = weight / 100;
 
-    const { error } = await supabaseClient.from("meals").insert({
+    const { error } = await supabaseClient.from("meals").insert(dayRow({
       user_id: currentUser.id,
       food_library_id: selectedFood.id,
       name: selectedFood.name,
@@ -1078,7 +1135,7 @@
       protein_g: Math.round(selectedFood.protein_per_100g * ratio * 10) / 10,
       carbs_g: Math.round(selectedFood.carbs_per_100g * ratio * 10) / 10,
       fat_g: Math.round(selectedFood.fat_per_100g * ratio * 10) / 10,
-    });
+    }));
     if (error){ alert("Erreur : " + error.message); return; }
     closeModal();
     loadCalories();
@@ -1115,10 +1172,10 @@
         const isFav = !isQuick && FAVORITE_MEALS.some(f => f.food_library_id === m.food_library_id && f.weight_g == m.weight_g);
         foodEl.innerHTML = `
           <div class="food-icon a">🍽️</div>
-          <div class="food-meta">
+          <button type="button" class="food-meta btn-reset" onclick="openMealEdit('${m.id}')">
             <div class="food-name" translate="no">${escapeMealHtml(mealDisplayName(m.name))}</div>
-            <div class="food-detail">${weightLabel}</div>
-          </div>
+            <div class="food-detail"><span>${weightLabel}</span> · <u>Modifier</u></div>
+          </button>
           <div class="food-kcal">${formatEnergy(m.calories)}</div>
           ${isQuick ? "" : `<button class="food-fav ${isFav ? "active" : ""}" onclick="toggleFavoriteFromMeal('${m.id}')" title="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -1140,7 +1197,7 @@
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "copy-yesterday-btn";
-        copyBtn.textContent = `↺ Comme hier (${yest.length} aliment${yest.length > 1 ? "s" : ""} · ${formatEnergy(yest.reduce((t, m) => t + (m.calories || 0), 0))})`;
+        copyBtn.textContent = `↺ Comme ${dayIsPast() ? "la veille" : "hier"} (${yest.length} aliment${yest.length > 1 ? "s" : ""} · ${formatEnergy(yest.reduce((t, m) => t + (m.calories || 0), 0))})`;
         copyBtn.onclick = () => { copyBtn.disabled = true; copyYesterday(group.key); };
         groupEl.appendChild(copyBtn);
       }
@@ -1156,28 +1213,36 @@
     document.getElementById(prefix + "-amt").textContent = `${Math.round(current)} / ${goal} g`;
   }
 
+  let loadCaloriesSeq = 0;
   async function loadCalories(){
     const user = await requireAuth();
     if (!user) return;
+    // Jour affiché (day-view.js) ; si on change de jour pendant une lecture, l'ancienne réponse est ignorée
+    const seq = ++loadCaloriesSeq, day = dayViewKey(), past = dayIsPast();
+    dayRender();
 
     document.getElementById("cal-date").textContent =
-      new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      dayStart().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
     const { data: profile } = await supabaseClient
       .from("profiles").select("*").eq("id", user.id).single();
     // Objectif du jour : plus haut un jour de séance, plus bas un jour de repos si l'option est active (day-goal.js)
-    const dayGoal = await loadDayGoal(profile);
+    const dayGoal = await loadDayGoal(profile, day);
+    DAY_WATER_GOAL = profile?.water_goal_ml || 2000;
     const calorieGoal = dayGoal.kcal;
     const proteinGoal = dayGoal.protein;
     const carbsGoal = dayGoal.carbs;
     const fatGoal = dayGoal.fat;
 
-    const { data: meals } = await supabaseClient
+    if (seq !== loadCaloriesSeq) return;
+    const { data: meals, error: mealsError } = await supabaseClient
       .from("meals").select("*")
       .eq("user_id", user.id)
-      .gte("logged_at", startOfToday().toISOString())
-      .lte("logged_at", endOfToday().toISOString())
+      .gte("logged_at", dayStart().toISOString())
+      .lte("logged_at", dayEnd().toISOString())
       .order("logged_at", { ascending: true });
+    if (seq !== loadCaloriesSeq) return;
+    dayReadResult(day, !!mealsError);
 
     const list = meals || [];
     const consumed = list.reduce((s, m) => s + (m.calories || 0), 0);
@@ -1199,9 +1264,11 @@
     setMacro("fat", fat, fatGoal);
 
     TODAYS_MEALS = list;
-    await loadPastMeals(user.id, calorieGoal, consumed);
+    await loadPastMeals(user.id);
+    if (seq !== loadCaloriesSeq) return;
     renderMeals(list);
     if (window.drinksRender) drinksRender(); // 🥤 Boissons : boutons + bilan de la semaine (drinks.js)
+    if (past){ await dayWaterLoad(); return; } // la suite ne concerne qu'aujourd'hui
     // « Il te manque des protéines » : le soir, ou tout de suite si on arrive par la notification (?protein=1)
     const pgForce = new URLSearchParams(location.search).get("protein") === "1";
     await proteinGapRender(document.getElementById("protein-gap"), { user, force: pgForce, onAdded: loadCalories });
@@ -1218,8 +1285,8 @@
 
   // ---------- semaine en cours + repas d'hier ----------
   let YESTERDAY_MEALS = [];
-  async function loadPastMeals(userId, calorieGoal, consumedToday){
-    const today = startOfToday();
+  async function loadPastMeals(userId){ // veille du jour affiché
+    const today = dayStart();
     const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
     const { data } = await supabaseClient.from("meals").select("*").eq("user_id", userId)
       .gte("logged_at", yesterday.toISOString()).lt("logged_at", today.toISOString());
@@ -1231,10 +1298,10 @@
     const isGroup = m => m.meal_type === groupKey || (groupKey === "collation" && !MEAL_GROUPS.some(g => g.key === m.meal_type));
     const items = YESTERDAY_MEALS.filter(isGroup);
     if (!items.length) return;
-    const { error } = await supabaseClient.from("meals").insert(items.map(m => ({
+    const { error } = await supabaseClient.from("meals").insert(items.map((m, i) => dayRow({
       user_id: currentUser.id, name: m.name, meal_type: groupKey, calories: m.calories,
       protein_g: m.protein_g, carbs_g: m.carbs_g, fat_g: m.fat_g, food_library_id: m.food_library_id, weight_g: m.weight_g,
-    })));
+    }, i)));
     if (error){ appAlert("Erreur : " + error.message); return; }
     loadCalories();
   }
@@ -1246,12 +1313,12 @@
     document.getElementById("tab-panel-suivi").style.display = tab === "suivi" ? "block" : "none";
     document.getElementById("tab-panel-supplements").style.display = tab === "supplements" ? "block" : "none";
     document.getElementById("add-meal-header-btn").style.display = tab === "suivi" ? "flex" : "none";
+    dayRender();
   }
 
   // ---------- compléments alimentaires ----------
   let SUPPLEMENTS = [];
-  let TODAY_SUPP_LOGS = new Set(); // clés "supplementId|time" déjà prises aujourd'hui
-  const suppTodayStr = localISODate();
+  let TODAY_SUPP_LOGS = new Set(); // clés "supplementId|time" déjà prises le jour affiché
 
   function closeSuppOverlay(){ document.getElementById("supp-overlay").classList.remove("open"); }
   function openSuppOverlay(){ document.getElementById("supp-overlay").classList.add("open"); }
@@ -1323,17 +1390,21 @@
   }
 
   async function toggleDose(supplementId, time){
-    const key = `${supplementId}|${time}`;
-    if (TODAY_SUPP_LOGS.has(key)){
-      await supabaseClient.from("supplement_logs").delete()
-        .eq("supplement_id", supplementId).eq("log_date", suppTodayStr).eq("scheduled_time", time);
-      TODAY_SUPP_LOGS.delete(key);
-    } else {
-      await supabaseClient.from("supplement_logs").insert({
-        user_id: currentUser.id, supplement_id: supplementId, log_date: suppTodayStr, scheduled_time: time
-      });
-      TODAY_SUPP_LOGS.add(key);
+    const key = `${supplementId}|${time}`, day = dayViewKey(), taken = TODAY_SUPP_LOGS.has(key);
+    const row = { user_id: currentUser.id, supplement_id: supplementId, log_date: day, scheduled_time: time };
+    // Jour passé : heure prévue de la prise, pour que le stock (supp-stock.js) ne baisse que si le pot était déjà commencé
+    if (dayIsPast()){
+      const [h, mi] = String(time).split(":").map(Number);
+      row.taken_at = dayLocal(day, h || 0, mi || 0).toISOString();
     }
+    const { error } = taken
+      ? await supabaseClient.from("supplement_logs").delete()
+          .eq("supplement_id", supplementId).eq("log_date", day).eq("scheduled_time", time)
+      : await supabaseClient.from("supplement_logs").insert(row);
+    // Code 23505 : prise déjà notée (double appui, autre appareil) → elle est bien cochée
+    if (error && error.code !== "23505"){ appAlert(t("Prise non enregistrée. Vérifie ta connexion puis réessaie.")); return; }
+    if (day !== dayViewKey()) return; // on a changé de jour entre-temps
+    if (taken) TODAY_SUPP_LOGS.delete(key); else TODAY_SUPP_LOGS.add(key);
     renderSuppToday();
     // Stock : la prise cochée / décochée fait baisser / remonter le pot
     if (SUPPLEMENTS.some(suppStockTracked)){
@@ -1406,13 +1477,15 @@
   function escapeMealHtml(str){ return escHtml(str); }
 
   async function loadSupplements(){
+    const day = dayViewKey();
     const { data: supps } = await supabaseClient
       .from("user_supplements").select("*").eq("user_id", currentUser.id).order("name");
     SUPPLEMENTS = supps || [];
 
     const { data: logs } = await supabaseClient
       .from("supplement_logs").select("supplement_id, scheduled_time")
-      .eq("user_id", currentUser.id).eq("log_date", suppTodayStr);
+      .eq("user_id", currentUser.id).eq("log_date", day);
+    if (day !== dayViewKey()) return; // on a changé de jour entre-temps
     TODAY_SUPP_LOGS = new Set((logs || []).map(l => `${l.supplement_id}|${l.scheduled_time}`));
     await loadSuppStockCounts(SUPPLEMENTS);
 
@@ -1760,17 +1833,16 @@
   async function logRecipe(recipeId){
     const recipe = RECIPES.find(r => r.id === recipeId);
     if (!recipe) return;
-    // Range les aliments dans le repas correspondant à l'heure actuelle
+    // Range les aliments dans le repas correspondant à l'heure actuelle (jour passé : repas choisi dans le bandeau)
     const h = new Date().getHours();
-    const mealType = h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
-    for (const it of recipe.items){
-      await supabaseClient.from("meals").insert({
-        user_id: currentUser.id,
-        food_library_id: it.food_library_id,
-        name: it.name, weight_g: it.weight_g, meal_type: mealType,
-        calories: it.calories, protein_g: it.protein_g, carbs_g: it.carbs_g, fat_g: it.fat_g,
-      });
-    }
+    const mealType = dayMealType(h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner");
+    const rows = recipe.items.map((it, i) => dayRow({
+      user_id: currentUser.id,
+      food_library_id: it.food_library_id,
+      name: it.name, weight_g: it.weight_g, meal_type: mealType,
+      calories: it.calories, protein_g: it.protein_g, carbs_g: it.carbs_g, fat_g: it.fat_g,
+    }, i));
+    for (const row of rows) await supabaseClient.from("meals").insert(row);
     await loadCalories();
   }
 

@@ -146,5 +146,6 @@ function renderRegDetail(){
   box.classList.add("on");
   box.innerHTML = `<b class="notranslate">${escHtml(date)}</b>` +
     (regIsPause(regSelected) ? ` <span class="reg-item">⏸️ ${t("Pause")}</span>` : "") +
-    `<div class="reg-items">${item(d.w, "Séance")}${item(d.m, "Repas notés")}${item(d.p, "Pesée")}</div>`;
+    `<div class="reg-items">${item(d.w, "Séance")}${item(d.m, "Repas notés")}${item(d.p, "Pesée")}</div>` +
+    `<a class="reg-day-link only-nut" href="calories.html?jour=${encodeURIComponent(regSelected)}">${t("🍎 Voir ou compléter la nutrition de ce jour")}</a>`;
 }

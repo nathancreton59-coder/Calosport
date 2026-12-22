@@ -5,7 +5,7 @@ Une session par chantier, par vagues (les vagues évitent que deux sessions touc
 Numéro du chantier = numéro de l'idée + 51. `schema_v75` = chantier 54 ; les numéros suivants sont donnés au lancement.
 
 ## Vague 1
-- **57. Jours passés** (priorité) : consulter un jour passé et y ajouter ce qu'on a oublié (repas, eau, compléments, boissons, poids, sommeil, séance).
+- **57. Jours passés** — EN LIGNE : consulter un jour passé et y ajouter ce qu'on a oublié (repas, eau, compléments, boissons, poids, sommeil, séance).
 - **59. EN LIGNE** (idée 8) **Étirements et mobilité** : routines de 5 à 10 min avec chrono, après la séance ou les jours de repos.
 - **63.** (idée 12) **Zones de course** : allures conseillées à partir d'un temps sur 5 km.
 - **83. EN LIGNE** (idée 32) **Appareils connectés** : bouton « Me déconnecter partout » si un téléphone est perdu.

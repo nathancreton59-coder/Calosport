@@ -265,6 +265,7 @@
       if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
         || !queue.some(q => !q.rpc && q.table === info.name)) return null;
       copiesServed++;
+      window.dispatchEvent(new CustomEvent("calosport-partial-read", { detail: { table: info.name, params: info.u.searchParams } })); // jours passés (day-view.js)
       return jsonResponse(overlay(info.name, info.u.searchParams, [], queue), 200, accept);
     }
     copiesServed++;

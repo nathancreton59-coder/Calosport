@@ -428,6 +428,11 @@ async function renderRecovery(user){
     history.replaceState(null, "", "sport.html");
     await rsLaunch(resumeId);
   }
+  // Depuis le Calendrier : séance oubliée d'un jour passé (chantier 57)
+  if (params.has("seance")){
+    history.replaceState(null, "", "sport.html");
+    openPastWorkoutModal(params.get("seance"));
+  }
   // Raccourci de l'icône « Démarrer ma séance » : lance la séance du jour, sinon ouvre la création
   if (params.get("start") === "1"){
     history.replaceState(null, "", "sport.html");
