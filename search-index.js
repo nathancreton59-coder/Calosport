@@ -21,7 +21,7 @@ window.SEARCH_INDEX = [
   { id: "accueil", name: "Accueil", en: "Home", words: "debut tableau de bord aujourd'hui start dashboard today", icon: "🏠", kind: "page", page: "index.html" },
   { id: "eau", name: "Hydratation : noter de l'eau", en: "Hydration: log water", words: "boire verre bouteille litre ml drink glass bottle", icon: "💧", kind: "page", page: "index.html", mode: "nutrition", show: "#block-water", top: true },
   { id: "sommeil", name: "Sommeil : noter ma nuit", en: "Sleep: log my night", words: "dormir nuit coucher reveil fatigue bedtime wake", icon: "😴", kind: "page", page: "index.html", show: "#block-sleep" },
-  { id: "pas", name: "Nombre de pas du jour", en: "Daily step count", words: "marche marcher podometre montre compteur walk walking pedometer watch", icon: "👟", kind: "page", page: "index.html", show: "#block-steps" },
+  { id: "pas", name: "Nombre de pas du jour", en: "Daily step count", words: "marche marcher podometre montre compteur walk walking pedometer watch", icon: "👟", kind: "page", page: "index.html", wait: "steps", show: "#block-steps" },
   { id: "semaine-bilan", name: "Bilan de ma semaine", en: "My weekly summary", words: "recap resume hebdo 30 secondes week recap", icon: "🗓️", kind: "page", page: "index.html", show: "#week-recap" },
   { id: "prochaine-seance", name: "Prochaine séance", en: "Next workout", words: "entrainement prevu reporter planned training", icon: "⏭️", kind: "page", page: "index.html", mode: "sport", show: "#block-workout" },
 

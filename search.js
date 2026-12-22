@@ -346,6 +346,7 @@
   }
   // Données à attendre avant d'appuyer (champ « wait » de search-index.js)
   const WAITS = {
+    steps: () => typeof stepsReady !== "undefined" && stepsReady, // carte affichée seulement une fois le compte lu (steps.js)
     foods: () => typeof FOOD_LIBRARY !== "undefined" && FOOD_LIBRARY.length > 0,
     settings: () => document.getElementById("profile-name-preview").textContent.trim() !== "—",
   };

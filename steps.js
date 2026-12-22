@@ -13,6 +13,7 @@ const STEPS_FIRST_DAY = "2015-01-01";
 let stepsState = { available: false, enabled: null, goal: STEPS_GOAL_DEFAULT };
 let stepsRows = null;            // { "AAAA-MM-JJ": { steps, updated_at } }, null = pas lu
 let stepsDay = null;             // jour choisi, null = aujourd'hui
+let stepsReady = false;          // réglages lus, carte affichée ou non (search.js)
 let stepsBusy = false, stepsDirty = false, stepsShownToday = null;
 
 const stepsKey = () => "calosport-steps-" + currentUser.id;
@@ -104,6 +105,7 @@ async function stepsHome(profile){
   if (typeof loadPausePeriods === "function") await loadPausePeriods(currentUser.id, profile || undefined);
   stepsFromProfile(profile);
   stepsApply();
+  stepsReady = true;
   stepsOffer(profile);
   if (stepsOn()) await stepsRefresh();
 }
