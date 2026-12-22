@@ -61,6 +61,7 @@ window.SEARCH_INDEX = [
   // ---------- Progression ----------
   { id: "progression", name: "Progression", en: "Progress", words: "statistiques graphiques niveau evolution stats charts level", icon: "📈", kind: "page", page: "progress.html", top: true },
   { id: "poids", name: "Mon poids : noter une pesée", en: "My weight: log a weigh-in", words: "balance kg peser courbe scale weigh", icon: "⚖️", kind: "page", page: "progress.html", show: "#weight-input", top: true },
+  { id: "poids-habitudes", name: "Ton poids et tes habitudes", en: "Your weight and your habits", words: "lien comparer semaines constat analyse compare weeks insight", icon: "🔎", kind: "page", page: "progress.html", show: "#habit-card" },
   { id: "mesures", name: "Mesures corporelles", en: "Body measurements", words: "tour de taille bras hanches cou mensurations waist arm hips", icon: "📏", kind: "page", page: "progress.html", show: "#measure-chips" },
   { id: "masse-grasse", name: "Masse grasse estimée", en: "Estimated body fat", words: "graisse pourcentage img percentage", icon: "📐", kind: "page", page: "progress.html", show: "#bf-card" },
   { id: "photos", name: "Photos de progression", en: "Progress photos", words: "avant apres image before after picture", icon: "📸", kind: "page", page: "progress.html", show: "#photos" },

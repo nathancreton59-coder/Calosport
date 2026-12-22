@@ -47,8 +47,8 @@ function hlWeekChange(pts, monday, steady){
   if (p.length < 3 || p[p.length - 1].i - p[0].i < 7) return null;
   if (steady && p.length > 3){
     const near = (list, x) => list.reduce((a, b) => Math.abs(b.i - monday - x) < Math.abs(a.i - monday - x) ? b : a);
-    const a = near(p, 0), b = near(p.filter(q => q.i >= a.i + 6), 7), m = near(p.filter(q => q !== a && q !== b), 3.5);
-    if (b.i - a.i >= 6) p = [a, m, b];
+    const a = near(p, 0), after = p.filter(q => q.i >= a.i + 6);
+    if (after.length){ const b = near(after, 7); p = [a, near(p.filter(q => q !== a && q !== b), 3.5), b]; }
   }
   const mt = hlMean(p.map(q => q.i)), mw = hlMean(p.map(q => q.w));
   let num = 0, den = 0;
@@ -195,7 +195,7 @@ function hlWhen(h){
 function hlKg(kg, signed){
   const v = Math.round(kgToDisplayWeight(Math.abs(kg)) * 10) / 10;
   const s = !signed || v === 0 ? "" : kg > 0 ? "+" : "−";
-  return s + v.toLocaleString(window.i18nLang === "en" ? "en-GB" : "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " " + weightUnitLabel();
+  return s + v.toLocaleString(window.i18nLang === "en" ? "en-GB" : "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "\u00a0" + weightUnitLabel();
 }
 function hlFoundHtml(h, dir){
   const vars = { w: hlWhen(h), x: hlKg(h.avgYes, dir !== 0), y: hlKg(h.avgNo, dir !== 0) };
@@ -207,7 +207,8 @@ function hlFoundHtml(h, dir){
 }
 // État d'une habitude dans la liste
 function hlStateText(h, r){
-  if (h.held) return t("tenue presque chaque semaine, bravo : rien à comparer");
+  if (h.held) return t("presque chaque semaine, bravo : rien à comparer");
+  if (h.missing && h.no >= HL_MIN) return h.missing === 1 ? t("encore 1 semaine avec cette habitude pour comparer") : t("encore {n} semaines avec cette habitude pour comparer", { n: h.missing });
   if (h.missing) return h.missing === 1 ? t("encore 1 semaine à noter pour comparer") : t("encore {n} semaines à noter pour comparer", { n: h.missing });
   if (r.found.includes(h)) return t("écart net");
   return h.net ? t("mêmes semaines que le constat ci-dessus") : t("rien de net");
@@ -220,7 +221,7 @@ function hlHowHtml(r){
   const lines = [
     t("Tes semaines terminées des 6 derniers mois, du lundi au dimanche. Les semaines de pause ne comptent pas."),
     t("Le poids est lissé : il faut au moins 3 jours de pesée étalés sur 7 jours, sinon la semaine n'est pas utilisée."),
-    t("Une phrase n'apparaît qu'avec au moins 4 semaines de chaque côté et un écart trop grand pour être dû au hasard."),
+    t("Une phrase n'apparaît qu'avec au moins 4 semaines de chaque côté et un écart difficile à expliquer par le hasard."),
     t("Une semaine où tu n'as pas noté ton sommeil ou ton eau n'est pas comptée contre toi : elle est laissée de côté."),
     t("Les objectifs utilisés sont ceux d'aujourd'hui (protéines : à partir de 90 % de l'objectif)."),
     t("Tout est calculé sur ton appareil, rien n'est enregistré."),

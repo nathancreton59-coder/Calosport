@@ -432,3 +432,23 @@ body{ display:flex; min-height:100vh; }
 .log-day{ display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; font-weight:600; color: var(--text-muted); }
 .log-day input{ background: var(--bg); color: var(--text); border:1px solid var(--line); border-radius:11px; padding:8px 10px; min-height:40px; font:600 13px 'Work Sans'; }
 .reg-day-link{ display:inline-flex; align-items:center; min-height:44px; color: var(--lime); font-weight:700; }
+
+/* ---------- ton poids et tes habitudes (habit-link.js) ---------- */
+#habit-body{ margin-top:12px; }
+.hl-text{ margin:0; font-size:14px; line-height:1.5; }
+.hl-note{ margin:10px 0 0; font-size:12.5px; line-height:1.5; color: var(--text-muted); }
+.hl-found{ background: var(--surface-2); border-radius:14px; padding:12px 14px; }
+.hl-found + .hl-found{ margin-top:8px; }
+.hl-found p{ margin:0; font-size:14.5px; line-height:1.5; font-weight:600; }
+.hl-found span{ display:block; margin-top:4px; font-size:12.5px; color: var(--text-muted); }
+.hl-list{ list-style:none; margin:12px 0 0; padding:0; }
+.hl-list li{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-top:1px solid var(--line); font-size:13px; line-height:1.4; }
+.hl-list b{ flex-shrink:0; font-weight:600; }
+.hl-list span{ color: var(--text-muted); text-align:right; }
+.hl-how{ margin-top:8px; }
+.hl-how summary{ min-height:44px; display:flex; align-items:center; font-size:13px; font-weight:600; color: var(--lime); cursor:pointer; }
+.hl-how summary::before{ content:"▸"; margin-right:6px; }
+.hl-how[open] summary::before{ content:"▾"; }
+.hl-how summary::-webkit-details-marker{ display:none; }
+.hl-how p{ margin:8px 0 0; font-size:12.5px; line-height:1.5; color: var(--text-muted); }
+.hl-retry{ margin-top:10px; min-height:44px; padding:0 18px; border:1px solid var(--line); border-radius:999px; background: var(--surface-2); color: var(--text); font:600 14px 'Work Sans',sans-serif; cursor:pointer; }

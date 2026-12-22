@@ -328,6 +328,12 @@
       </div>
     </div>
 
+    <div class="card" id="habit-card">
+      <div class="card-title">Ton poids et tes habitudes</div>
+      <div class="card-sub">Tes propres semaines comparées entre elles.</div>
+      <div id="habit-body" aria-live="polite"><p class="hl-text">Chargement…</p></div>
+    </div>
+
     <div class="card">
       <div class="card-top">
         <div>
@@ -472,6 +478,7 @@
 <script src="readiness.js?v=20261222g"></script>
 <script src="consistency-calendar.js?v=20261222g"></script>
 <script src="body-fat.js?v=20261222g"></script>
+<script src="habit-link.js?v=20261222g"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -611,6 +618,7 @@
     targetWeightKg = kg;
     targetWeightAvailable = true;
     renderForecast();
+    habitLinkRefresh(); // habit-link.js
   }
 
   function renderForecast(){
@@ -953,6 +961,7 @@
     document.getElementById("weight-input").value = "";
     resetLogDay("weight-date");
     await loadWeightChart();
+    habitLinkRefresh(); // habit-link.js
     if (older) return;
     // Nouveau poids : l'objectif calorique est recalculé automatiquement
     const change = await recalcGoalsAfterWeighIn(kg);
