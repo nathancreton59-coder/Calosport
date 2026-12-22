@@ -2331,3 +2331,24 @@ i18nAdd({
   "Ta part sera notée le": "Your share will be logged on",
   "✓ Ajouté à ton {x} du {y}.": "✓ Added to your {x} on {y}.",
 });
+
+/* ---------- Recherche partout (chantier 80, search.js) ; les noms des pages et réglages sont dans search-index.js ---------- */
+i18nAdd({
+  "Rechercher dans Calosport": "Search Calosport",
+  "Exercice, recette, aliment, réglage…": "Exercise, recipe, food, setting…",
+  "Exercice, page, réglage…": "Exercise, page, setting…",
+  "Recette, aliment, réglage…": "Recipe, food, setting…",
+  "Résultats": "Results", "Raccourcis": "Shortcuts", "Pages": "Pages", "Recettes et repas": "Recipes and meals",
+  "Recette Calosport": "Calosport recipe",
+  "{n} résultats": "{n} results", "{n} résultat": "{n} result",
+  "Voir plus de résultats ({n})": "Show more results ({n})",
+  "Recherche en cours…": "Searching…",
+  "Rien d'exact : voici ce qui s'en rapproche.": "No exact match: here's what comes close.",
+  "Aucun résultat. Essaie un autre mot.": "No results. Try another word.",
+  "La nutrition n'est pas proposée ici : tu utilises Calosport comme carnet de sport (Réglages → Mon usage).": "Nutrition isn't included here: you use Calosport as a training log (Settings → How I use it).",
+  "Le sport n'est pas proposé ici : tu utilises Calosport comme compteur de calories (Réglages → Mon usage).": "Training isn't included here: you use Calosport as a calorie counter (Settings → How I use it).",
+  "Des recettes sont masquées à cause de tes allergies et régimes.": "Some recipes are hidden because of your allergies and diets.",
+  "Connexion impossible : seuls les pages, les réglages et ce qui est déjà en copie sur l'appareil sont proposés.": "No connection: only pages, settings and what's already saved on this device are included.",
+  "Ce bloc est masqué sur ton accueil. Tu peux le réafficher dans Réglages → Accueil.": "This block is hidden on your home screen. You can show it again in Settings → Home.",
+  "Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion.": "Not found: this item was deleted, or isn't available offline.",
+});

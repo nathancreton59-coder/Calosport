@@ -257,3 +257,6 @@ function allergenText(r, only){
 function dietPrefsText(prefs){
   return DIET_KEYS.filter(k => prefs.includes(k)).map(k => _tr(DIET_LABELS[k][0].replace(/^\S+\s/, ""))).join(", ");
 }
+
+// Pour la recherche partout (search.js), qui charge ce fichier à part sur les autres pages
+window.CALO_RECIPES = { list: RECIPES, fits: recipeFitsDiet };
