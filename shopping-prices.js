@@ -142,7 +142,7 @@ function spOpen(i){
   if (!it) return;
   spItem = { ...it };
   const dlg = spDialog(), d = spLoad(), f = spFind(it, d);
-  document.getElementById("sp-title").innerHTML = `${t("Prix")} : <span translate="no">${escHtml(shName(it))}</span>`;
+  document.getElementById("sp-title").innerHTML = t("Prix de {x}", { x: `<span translate="no">${escHtml(shName(it))}</span>` });
   const inp = document.getElementById("sp-price");
   inp.value = f ? (window.i18nLang === "en" ? f[1].v.toFixed(2) : f[1].v.toFixed(2).replace(".", ",")) : "";
   document.getElementById("sp-cur").value = d.cur;

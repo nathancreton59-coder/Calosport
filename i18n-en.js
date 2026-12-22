@@ -2169,7 +2169,7 @@ i18nAdd({
 // chantier 69 : prix de la liste de courses (shopping-prices.js)
 i18nAdd({
   "+ prix": "+ price", "Prix": "Price", "Monnaie": "Currency", "ex. 2,50": "e.g. 2.50", "Ce prix est": "This price is",
-  "Noter le prix de {x}": "Add the price of {x}", "Prix de {x} : {y}. Modifier": "Price of {x}: {y}. Edit",
+  "Noter le prix de {x}": "Add the price of {x}", "Prix de {x}": "Price of {x}", "Prix de {x} : {y}. Modifier": "Price of {x}: {y}. Edit",
   "Touche « + prix » à côté d'un article : son prix est retenu pour les prochaines fois et le total s'affiche ici.": "Tap “+ price” next to an item: its price is remembered for next time and the total shows here.",
   "Reste à acheter": "Left to buy", "Dans le panier": "In the basket", "Toute la liste": "Whole list",
   "au moins {x}": "at least {x}", "environ {x}": "about {x}", "aucun prix noté": "no price added",

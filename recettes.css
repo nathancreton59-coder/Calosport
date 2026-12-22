@@ -330,9 +330,9 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
 #sp-clear{ margin-right:auto; }
 @media (max-width: 480px){
   /* la quantité passe sous le nom pour laisser la place au prix */
-  .sh-check{ flex-wrap:wrap; row-gap:2px; }
-  .sh-check .sh-name{ flex-basis:calc(100% - 34px); }
-  .sh-check .sh-qty{ flex-basis:100%; padding-left:34px; }
+  .sh-check{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; row-gap:2px; }
+  .sh-check input{ margin:0; }
+  .sh-check .sh-qty{ grid-column:2; }
   .sh-check .sh-qty:empty{ display:none; }
 }
 .sh-remove{ width:40px; height:40px; flex:none; border-radius:10px; color: var(--text-muted); display:grid; place-items:center; }
