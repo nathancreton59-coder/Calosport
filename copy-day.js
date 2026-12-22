@@ -1,5 +1,5 @@
 // Recopier les repas d'un autre jour vers le jour affiché (chantier 66). Chargé par calories.html après day-view.js et undo.js.
-// - « ↺ Recopier toute la journée d'hier » : un appui, si le jour affiché est vide ; sinon la fenêtre s'ouvre pour choisir.
+// - « ↺ Recopier tout hier » : un appui, si le jour affiché est vide ; sinon la fenêtre s'ouvre pour choisir.
 // - « 📅 Choisir le jour et les repas » : calendrier, aperçu, repas à cocher, « seulement les repas vides » ou « en plus ».
 // Toutes les lignes partent en un seul envoi (tout ou rien), hors ligne compris, avec « Annuler » pendant 5 s (undo.js).
 // Les boissons sont des lignes de repas : recopiées aussi. L'eau et les compléments ne le sont pas. Aucun XP demandé ici.
@@ -29,7 +29,7 @@ async function cdRead(key){
     let partial = false;
     const spy = e => { if (e.detail.table === "meals" && e.detail.params.getAll("logged_at").includes("gte." + start)) partial = true; };
     window.addEventListener("calosport-partial-read", spy);
-    const { data, error } = await run();
+    const { data, error } = await run().retry(navigator.onLine !== false); // sans réseau, inutile d'attendre plusieurs essais
     window.removeEventListener("calosport-partial-read", spy);
     if (data) rows = data;
     if (!error && !partial) return { rows: cdSort(rows), seen: true };
@@ -76,7 +76,7 @@ function cdRender(){
   const n = YESTERDAY_MEALS.length;
   box.dataset.target = dayViewKey();
   box.innerHTML = `
-    ${n ? `<button type="button" class="copy-yesterday-btn" id="copy-day-all" translate="no" onclick="cdCopyEve(this)">↺ ${escHtml(t(dayIsPast() ? "Recopier toute la veille" : "Recopier toute la journée d'hier"))} (${escHtml(cdCount(YESTERDAY_MEALS))})</button>` : ""}
+    ${n ? `<button type="button" class="copy-yesterday-btn" id="copy-day-all" translate="no" onclick="cdCopyEve(this)">↺ ${escHtml(t(dayIsPast() ? "Recopier toute la veille" : "Recopier tout hier"))} (${escHtml(cdCount(YESTERDAY_MEALS))})</button>` : ""}
     <button type="button" class="copy-day-other" onclick="cdOpen(this)">📅 ${escHtml(t(n ? "Choisir le jour et les repas" : "Recopier les repas d'un autre jour"))}</button>`;
 }
 // Le bouton a-t-il été dessiné pour le jour affiché maintenant ? (minuit, ou jour en train de changer)
@@ -196,7 +196,7 @@ async function cdLoad(key, got){
   document.querySelectorAll('#cd-mode input').forEach(r => { r.checked = r.value === CD.mode; r.disabled = none && r.value === "empty"; });
   cdList();
 }
-// Place libre dans le jour affiché ? Un café noté seul n'empêche pas de recopier le petit-déjeuner, mais la boisson n'est pas doublée
+// Place libre dans le jour affiché ? Une boisson notée seule n'empêche pas de recopier le petit-déjeuner, mais la boisson n'est pas doublée
 function cdFree(m){
   return !TODAYS_MEALS.some(x => cdGroup(x) === cdGroup(m) && cdIsDrink(x) === cdIsDrink(m));
 }
@@ -213,7 +213,7 @@ function cdList(){
     const names = (rows.length ? rows : all).map(m => escHtml(mealDisplayName(m.name)) + (+m.weight_g > 0 && !cdIsDrink(m) ? ` (${+m.weight_g} g)` : "")).join(", ");
     return `<label class="cd-check cd-meal${rows.length ? "" : " full"}">
       <input type="checkbox" ${rows.length ? "" : "disabled"} ${rows.length && !CD.off.has(g.key) ? "checked" : ""} onchange="cdToggle('${g.key}', this.checked)">
-      <span class="cd-body" translate="no"><b>${escHtml(t(g.label))}</b> <span class="cd-k">${rows.length ? escHtml(cdCount(rows)) : escHtml(t("Déjà rempli"))}</span><span class="cd-names">${names}</span></span></label>`;
+      <span class="cd-body"><b>${g.label}</b> <span class="cd-k" translate="no">${rows.length ? escHtml(cdCount(rows)) : escHtml(t("Déjà rempli"))}</span><span class="cd-names" translate="no">${names}</span></span></label>`;
   }).join("");
   document.getElementById("cd-list").innerHTML = warn + (list || (CD.seen ? `<div class="empty-state">${t("Aucun aliment noté ce jour-là. Choisis un autre jour.")}</div>` : ""));
   cdTotal();

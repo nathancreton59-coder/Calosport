@@ -1149,7 +1149,7 @@
   }
 
   function renderMeals(meals){
-    cdRender(); // « Recopier toute la journée d'hier » / « un autre jour » (copy-day.js)
+    cdRender(); // « Recopier tout hier » / « un autre jour » (copy-day.js)
     const container = document.getElementById("meals-container");
     container.innerHTML = "";
     MEAL_GROUPS.forEach(group => {
@@ -1300,7 +1300,7 @@
   async function copyYesterday(groupKey){
     const isGroup = m => m.meal_type === groupKey || (groupKey === "collation" && !MEAL_GROUPS.some(g => g.key === m.meal_type));
     // Envoi en un bloc et « Annuler » : copy-day.js
-    await cdSend(YESTERDAY_MEALS.filter(isGroup), dayViewKey());
+    await cdSend(YESTERDAY_MEALS.filter(isGroup), document.getElementById("copy-day-row").dataset.target);
   }
 
   // ---------- onglets Nutrition ----------

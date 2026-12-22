@@ -2168,7 +2168,7 @@ i18nAdd({
 
 /* chantier 66 : recopier un jour */
 i18nAdd({
-  "Recopier toute la journée d'hier": "Copy all of yesterday", "Recopier toute la veille": "Copy all of the day before",
+  "Recopier tout hier": "Copy all of yesterday", "Recopier toute la veille": "Copy all of the day before",
   "Choisir le jour et les repas": "Choose the day and meals", "Recopier les repas d'un autre jour": "Copy meals from another day",
   "Recopier un jour": "Copy a day", "Recopier": "Copy", "Vers : {x}": "To: {x}", "Jour à recopier": "Day to copy",
   "Il y a déjà des aliments notés :": "Some foods are already logged:",
