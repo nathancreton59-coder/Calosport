@@ -42,3 +42,8 @@ Numéro du chantier = numéro de l'idée + 51. `schema_v75` = chantier 54 ; les 
 - **72.** (idée 21) **Humeur et énergie du jour** : un appui sur un visage, puis « tes meilleures séances suivent tes nuits de 8 h ». Donnée de santé : textes légaux à valider. — *donnée de santé : phrase légale à valider par Nathan avant la mise en ligne*
 - **73.** (idée 22) **Cycle menstruel** (facultatif, désactivé au départ) : expliquer les variations de poids et adapter la charge. Donnée très sensible : textes légaux à valider, à garder si possible sur l'appareil. — *donnée très sensible : si possible sur l'appareil seulement ; phrase légale à valider par Nathan*
 - **81.** (idée 30) **Page d'aide** : questions fréquentes et bouton « Signaler un problème » (demande une adresse e-mail Calosport). — *attend l'adresse e-mail Calosport*
+
+## Ajouté ensuite
+- **84.** **Section Goûter** dans Nutrition, entre Déjeuner et Dîner (demande de Nathan, 22 déc.) ; la Collation reste. Migration réservée : `schema_v76`.
+
+Migrations réservées : 71 → `schema_v77`, 60 → `schema_v78`, 64 → `schema_v79`.

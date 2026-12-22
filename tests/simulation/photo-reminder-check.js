@@ -22,7 +22,7 @@ function q(table){
     lte(k, v){ f.push((r) => r[k] <= v); return api; }, lt(k, v){ f.push((r) => r[k] < v); return api; },
     gt(k, v){ f.push((r) => r[k] > v); return api; }, neq(k, v){ f.push((r) => String(r[k]) !== String(v)); return api; },
     is(k, v){ f.push((r) => v === null ? r[k] == null : r[k] === v); return api; }, not(){ return api; },
-    order(){ return api; }, limit(){ return api; }, maybeSingle(){ return api; },
+    order(){ return api; }, range(a, b){ const all = rows; rows = () => all().slice(a, b + 1); return api; }, limit(){ return api; }, maybeSingle(){ return api; },
     delete(){ return api; },
     insert(row){ const key = row.user_id + ":" + row.code + ":" + row.day;
       if (db.reminder_sends.some((r) => r.user_id + ":" + r.code + ":" + r.day === key)) return Promise.resolve({ error: { m: "dup" } });
@@ -33,7 +33,7 @@ function q(table){
 }
 globalThis.__fake = {
   createClient: () => ({ from: q, rpc: async () => ({ data: { calosport_vapid_public: "p", calosport_vapid_private: "k", calosport_cron_secret: "s" }, error: null }) }),
-  webpush: { setVapidDetails(){}, generateVAPIDKeys(){ return {}; }, async sendNotification(sub, body){ sent.push({ ep: sub.endpoint, ...JSON.parse(body) }); } },
+  webpush: { setVapidDetails(){}, generateVAPIDKeys(){ return {}; }, async sendNotification(sub, body){ sent.push({ ep: sub.endpoint.split("/").pop(), ...JSON.parse(body) }); } },
 };
 let handler;
 globalThis.Deno = { env: { get: () => "x" }, serve: (h) => { handler = h; } };
@@ -51,7 +51,7 @@ const prof = (n, extra = {}) => ({ id: UID(n), notifications_enabled: true, heal
   notif_settings: { mode: "smart", hours: { breakfast: null, lunch: null, dinner: null, water: null, workout: null, weighin: null, weekly: null, protein: null } }, ...extra });
 function reset(){
   db = {
-    push_subscriptions: [1,2,3,4,5,6,7,8,9].map((n) => ({ id: "s" + n, user_id: UID(n), endpoint: "ep" + n, p256dh: "a", auth: "b" })),
+    push_subscriptions: [1,2,3,4,5,6,7,8,9].map((n) => ({ id: "s" + n, user_id: UID(n), endpoint: "https://fcm.googleapis.com/ep" + n, p256dh: "a", auth: "b" })),
     profiles: [
       prof(1),                                               // photo il y a 40 jours → rappel
       prof(2),                                               // photo il y a 10 jours → rien

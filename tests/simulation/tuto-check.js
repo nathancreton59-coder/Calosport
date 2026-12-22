@@ -24,7 +24,8 @@ const OUT = DIR + "/resultats/tuto";
   const browser = await chromium.launch();
   let checks = 0; const problems = [];
 
-  for (const d of devices){
+  const [part, parts] = (process.env.PART || "1/1").split("/").map(Number); // PART=2/3 : deuxième tiers des appareils
+  for (const d of devices.filter((_, i) => i % parts === part - 1)){
     for (const acc of accounts){
       const ctx = await browser.newContext({
         viewport: { width: d.w, height: d.h }, screen: d.screen || { width: d.w, height: d.h },
