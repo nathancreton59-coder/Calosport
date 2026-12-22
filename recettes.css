@@ -407,3 +407,21 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
   .shs-overlay{ align-items:flex-end; }
   .shs-sheet{ border-radius:20px 20px 0 0; }
 }
+
+/* ---------- portions pour plusieurs (recipe-portions.js, chantier 70) ---------- */
+.rp-cook{ background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:12px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.rp-row{ width:100%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.rp-label{ font-weight:700; font-size:14px; }
+.rp-step{ display:flex; align-items:center; gap:8px; }
+.rp-step b{ font-size:14px; min-width:96px; text-align:center; }
+.rp-step button{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background: var(--bg); color: var(--text); font-size:20px; cursor:pointer; }
+.rp-step button:disabled{ opacity:.4; cursor:default; }
+.rp-link{ border:none; background:none; padding:8px 0; min-height:36px; color: var(--lime); font:600 13px 'Work Sans'; text-decoration:underline; cursor:pointer; text-align:left; }
+.rp-habit{ display:flex; align-items:center; gap:8px; min-height:36px; font-size:13px; color: var(--text-muted); cursor:pointer; }
+.rp-habit input{ width:18px; height:18px; accent-color: var(--lime); flex-shrink:0; }
+.rp-hint{ font-size:12.5px; line-height:1.45; color: var(--text-muted); margin:6px 0; }
+.rec-ing small{ font-size:12px; }
+.rec-section.rp-mine{ margin:0; }
+.rec-portions small{ display:block; font-size:12px; color: var(--text-muted); margin-top:2px; }
+.rp-day{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:13px; background: var(--volt-dim); border-radius:14px; padding:10px 12px; }
+.rp-day select{ border:1px solid var(--line); border-radius:10px; background: var(--bg); color: var(--text); padding:8px 10px; min-height:40px; font:600 13px 'Work Sans'; }

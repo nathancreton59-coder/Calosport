@@ -225,7 +225,7 @@ async function planToShopping(){
   showTab("courses");
 }
 function addRecipeToShopping(){
-  const r = ALL().find(x => x.id === openId);
+  const r = rpCurrent();   // quantités pour le nombre de personnes choisi (recipe-portions.js)
   if (!r) return;
   addRecipeToList(r, r.parts || 1);
   saveMealPlan(); renderShopping();

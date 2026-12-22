@@ -16,12 +16,14 @@ const prepId = () => (crypto.randomUUID ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
 
 // Demande le nombre de portions préparées (1 à 50). Renvoie null si annulé.
-async function preparedAskPortions(def){
-  let v = await appPrompt(t("Combien de portions as-tu préparées ?"), String(def || 4));
+// Restes d'une recette (recipe-portions.js) : autre question, de 0,5 à « max » portions.
+async function preparedAskPortions(def, question, max){
+  const min = max ? 0.5 : 1, top = max || 50;
+  let v = await appPrompt(question || t("Combien de portions as-tu préparées ?"), max ? prepFmt(def) : String(def || 4));
   while (v !== null && v !== undefined){
     const n = Math.round(prepNum(v) * 2) / 2;
-    if (n >= 1 && n <= 50) return n;
-    v = await appPrompt(t("Indique un nombre de portions entre 1 et 50."), String(def || 4));
+    if (n >= min && n <= top) return n;
+    v = await appPrompt(t("Indique un nombre de portions entre {a} et {b}.", { a: prepFmt(min), b: prepFmt(top) }), max ? prepFmt(def) : String(def || 4));
   }
   return null;
 }

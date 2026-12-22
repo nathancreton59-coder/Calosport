@@ -270,7 +270,7 @@
         <div class="section-title" style="margin:0;">Mes repas</div>
         <button class="recipe-create-btn" onclick="openCreateRecipeModal()">+ Enregistrer un repas du jour</button>
       </div>
-      <a class="recipe-ideas-link" href="recettes.html">🍳 Des idées ? Voir les recettes pour sportifs ›</a>
+      <a class="recipe-ideas-link" href="recettes.html" onclick="this.href = 'recettes.html' + (dayIsPast() ? '?jour=' + dayViewKey() : '')">🍳 Des idées ? Voir les recettes pour sportifs ›</a>
       <div class="card-list" id="recipes-list">
         <div class="empty-state">Chargement…</div>
       </div>
