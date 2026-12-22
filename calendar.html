@@ -206,6 +206,7 @@
 <script src="config.js?v=20261221s6"></script>
 <script src="pwa.js?v=20261221s6"></script>
 <script src="auth-guard.js?v=20261221s6"></script>
+<script src="reschedule.js?v=20261221s6"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -350,6 +351,7 @@
             <div class="day-workout-status ${w.completed ? "done" : "planned"}">${w.completed ? "Terminée" : "Planifiée"}</div>
           </div>
           <div class="day-workout-meta">${time}${w.workout_type ? " · " + escapeHtml(w.workout_type) : ""}${w.duration_min ? " · " + w.duration_min + " min" : ""}${w.completed && w.calories_burned ? " · " + formatEnergy(w.calories_burned) : ""}</div>
+          ${w.completed ? "" : `<button type="button" class="dw-btn rs-day-btn" onclick="rsOpen('${w.id}')">📅 Reporter</button>`}
           <div class="day-workout-actions">
             <button type="button" class="dw-btn" onclick="goToSport('${w.id}')">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
@@ -433,6 +435,7 @@
     viewYear = now.getFullYear();
     viewMonth = now.getMonth();
     await loadMonth();
+    rsPrefetch(); // séances à venir gardées en copie : reporter marche aussi sans réseau (reschedule.js)
   })();
 </script>
 </body>
