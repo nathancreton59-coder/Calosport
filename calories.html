@@ -255,6 +255,8 @@
         <div class="prep-msg" id="drinks-msg" role="status"></div>
         <div class="drinks-week" id="drinks-week"></div>
       </div>
+      <!-- ☕ Caféine du jour (caffeine.js) : cachée sans boisson caféinée ce jour-là -->
+      <div class="drinks-card only-nut" id="caffeine-card" hidden></div>
 
       <div id="prepared-section">
         <div class="recipe-header-row">
@@ -668,6 +670,7 @@
 <script src="recurring-meals.js?v=20261222g"></script>
 <script src="prepared.js?v=20261222g"></script>
 <script src="drinks.js?v=20261222g"></script>
+<script src="caffeine.js?v=20261222g"></script>
 <script src="protein-score.js?v=20261222g"></script>
 <script src="supp-stock.js?v=20261222g"></script>
 <script>
@@ -1273,6 +1276,7 @@
     if (seq !== loadCaloriesSeq) return;
     renderMeals(list);
     if (window.drinksRender) drinksRender(); // 🥤 Boissons : boutons + bilan de la semaine (drinks.js)
+    if (window.caffeineRender) caffeineRender(); // ☕ Caféine du jour affiché (caffeine.js)
     if (past){ await dayWaterLoad(); return; } // la suite ne concerne qu'aujourd'hui
     // « Il te manque des protéines » : le soir, ou tout de suite si on arrive par la notification (?protein=1)
     const pgForce = new URLSearchParams(location.search).get("protein") === "1";

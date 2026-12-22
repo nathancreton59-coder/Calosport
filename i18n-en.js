@@ -2363,3 +2363,18 @@ i18nAdd({
   "Ce bloc est masqué sur ton accueil. Tu peux le réafficher dans Réglages → Accueil.": "This block is hidden on your home screen. You can show it again in Settings → Home.",
   "Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion.": "Not found: this item was deleted, or isn't available offline.",
 });
+
+/* ---------- Caféine du jour (chantier 67, caffeine.js) ---------- */
+i18nAdd({
+  "Caféine du jour": "Caffeine for the day",
+  "Afficher la caféine du jour": "Show the day's caffeine",
+  "Masquer la caféine du jour": "Hide the day's caffeine",
+  "Dernière boisson avec caféine : {x}, notée à {y}.": "Last drink with caffeine: {x}, logged at {y}.",
+  "Pour info, le repère européen est de 400 mg par jour pour un adulte en bonne santé.": "For reference, the European guide figure is 400 mg a day for a healthy adult.",
+  "Tu te couches souvent vers {x}. Chez certaines personnes, la caféine prise dans les heures d'avant peut gêner le sommeil.": "You often go to bed around {x}. For some people, caffeine in the hours before can disturb sleep.",
+  "D'où viennent ces chiffres ?": "Where do these figures come from?",
+  "Ce sont des moyennes : la vraie quantité dépend du café, du thé, de la marque et de la préparation.": "These are averages: the real amount depends on the coffee, the tea, the brand and how it's made.",
+  "Comptés : café, décaféiné, thé, cola et boissons énergisantes notés dans ta journée. Pas comptés : « Soda » sans précision, thé glacé, chocolat, compléments et aliments que tu as créés.": "Counted: coffee, decaf, tea, cola and energy drinks logged for the day. Not counted: generic “Soda”, iced tea, chocolate, supplements and foods you created.",
+  "Repères de l'EFSA (autorité européenne de sécurité des aliments) : jusqu'à 400 mg par jour et 200 mg en une fois pour un adulte en bonne santé, 200 mg par jour pendant la grossesse, environ 3 mg par kilo et par jour avant 18 ans.": "Guide figures from EFSA (European Food Safety Authority): up to 400 mg a day and 200 mg at once for a healthy adult, 200 mg a day during pregnancy, about 3 mg per kilo a day under 18.",
+  "Chacun réagit différemment. En cas de question sur ta santé, parles-en à un professionnel.": "Everyone reacts differently. If you have a question about your health, talk to a professional.",
+});
