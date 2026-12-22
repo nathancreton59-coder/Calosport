@@ -2363,6 +2363,7 @@ i18nAdd({
   "Ce bloc est masqué sur ton accueil. Tu peux le réafficher dans Réglages → Accueil.": "This block is hidden on your home screen. You can show it again in Settings → Home.",
   "Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion.": "Not found: this item was deleted, or isn't available offline.",
 });
+
 /* chantier 62 : tempo des répétitions (tempo.js) */
 i18nAdd({
   "Suivre un tempo (descendre, tenir, monter)": "Follow a tempo (lower, hold, lift)",
@@ -2388,6 +2389,7 @@ i18nAdd({
   "Répétitions comptées": "Reps counted", "Aucune répétition complète": "No full rep",
   "Corrige si besoin. La série n'est pas validée toute seule : appuie ensuite sur ✓.": "Adjust if needed. The set isn't confirmed automatically: tap ✓ afterwards.",
   "Noter {n} répétitions": "Log {n} reps", "Noter {n} répétition": "Log {n} rep",
+});
 
 /* ---------- Caféine du jour (chantier 67, caffeine.js) ---------- */
 i18nAdd({

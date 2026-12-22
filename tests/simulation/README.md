@@ -94,3 +94,5 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/portions-check.js` : portions pour plusieurs (chantier 70).
 - `JSQR=/chemin/node_modules/jsqr node tests/simulation/qr-ami-check.js` : QR code ami (chantier 76).
 - `node tests/simulation/recherche-check.js` : recherche partout (chantier 80).
+- `node tests/simulation/tempo-check.js` : tempo des répétitions (chantier 62).
+- `node tests/simulation/cafeine-check.js` : caféine du jour (chantier 67).
