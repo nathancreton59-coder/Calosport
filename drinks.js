@@ -9,6 +9,13 @@
 
 const DRINKS = [
   // kcal et glucides (g) pour 100 ml ; alc = boisson alcoolisée (comptée dans « verres d'alcool »)
+  // Boissons avec caféine : teneurs dans caffeine.js (chantier 67)
+  { id: "expresso", emoji: "☕", fr: "Expresso",          en: "Espresso",          kcal: 2,   carbs: 0,   alc: false, sizes: ["tasse6", "double12"] },
+  { id: "cafe",    emoji: "☕", fr: "Café filtre",        en: "Filter coffee",     kcal: 2,   carbs: 0,   alc: false, sizes: ["tasse20", "mug30"] },
+  { id: "deca",    emoji: "☕", fr: "Décaféiné",          en: "Decaf coffee",      kcal: 2,   carbs: 0,   alc: false, sizes: ["tasse6", "tasse20", "mug30"] },
+  { id: "the",     emoji: "🍵", fr: "Thé",                en: "Tea",               kcal: 1,   carbs: 0.2, alc: false, sizes: ["tasse20", "mug30"] },
+  { id: "cola",    emoji: "🥤", fr: "Cola",               en: "Cola",              kcal: 42,  carbs: 10.6, alc: false, sizes: ["verre25", "canette", "bouteille"] },
+  { id: "cola0",   emoji: "🥤", fr: "Cola sans sucre",    en: "Sugar-free cola",   kcal: 1,   carbs: 0,   alc: false, sizes: ["verre25", "canette", "bouteille"] },
   { id: "biere",   emoji: "🍺", fr: "Bière",              en: "Beer",              kcal: 43,  carbs: 3.6, alc: true,  sizes: ["demi", "canette", "pinte"] },
   { id: "biere0",  emoji: "🍺", fr: "Bière sans alcool",  en: "Alcohol-free beer", kcal: 22,  carbs: 4.8, alc: false, sizes: ["demi", "canette", "pinte"] },
   { id: "vinr",    emoji: "🍷", fr: "Vin rouge",          en: "Red wine",          kcal: 70,  carbs: 0.6, alc: true,  sizes: ["verre", "grandverre"] },
@@ -25,6 +32,10 @@ const DRINKS = [
   { id: "energy",  emoji: "⚡", fr: "Boisson énergisante", en: "Energy drink",     kcal: 45,  carbs: 11,  alc: false, sizes: ["canette25", "canette50"] },
 ];
 const DRINK_SIZES = {
+  tasse6:        { fr: "tasse 6 cl",          en: "cup 6 cl",             ml: 60 },
+  double12:      { fr: "double 12 cl",        en: "double 12 cl",         ml: 120 },
+  tasse20:       { fr: "tasse 20 cl",         en: "cup 20 cl",            ml: 200 },
+  mug30:         { fr: "mug 30 cl",           en: "mug 30 cl",            ml: 300 },
   demi:          { fr: "demi 25 cl",          en: "half 25 cl",           ml: 250 },
   canette:       { fr: "canette 33 cl",       en: "can 33 cl",            ml: 330 },
   pinte:         { fr: "pinte 50 cl",         en: "pint 50 cl",           ml: 500 },
