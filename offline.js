@@ -530,7 +530,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility)-/;
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))

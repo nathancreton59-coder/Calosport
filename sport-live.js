@@ -866,6 +866,7 @@ function renderLiveBody(){
         <p>Beau travail. Vérifie les derniers détails avant d'enregistrer.</p>
         ${liveRecordsSummaryHtml()}
         <button type="button" class="share-workout-btn" onclick="shareLiveWorkout()">📸 Partager ma séance en image</button>
+        ${typeof mobSuggestHtml === "function" ? mobSuggestHtml() : ""}
         <div class="summary-times">
           <div class="st-title">Temps par exercice (repos compris)</div>
           ${timeRows}
