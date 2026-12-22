@@ -120,21 +120,27 @@ function formatEnergy(kcal){
 
 // Réagit si l'utilisateur se déconnecte depuis un autre onglet
 supabaseClient.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") {
+  // Déconnexion lancée ici : signOutDevice() finit d'effacer, puis la page appelante part elle-même
+  if (event === "SIGNED_OUT" && !window.deviceSigningOut) {
     window.location.href = "login.html";
   }
 });
 
-async function logout() {
-  // Enregistrements faits hors ligne pas encore envoyés : on prévient avant de les perdre
+// Enregistrements faits hors ligne pas encore envoyés : on prévient avant de les perdre (false = l'utilisateur renonce)
+async function confirmPendingLoss() {
   try {
     const pending = window.offlinePendingCount ? await window.offlinePendingCount() : 0;
     if (pending){
       if (navigator.onLine !== false && window.offlineFlush) await window.offlineFlush();
       const left = await window.offlinePendingCount();
-      if (left && !(await appConfirm(`${left} enregistrement(s) fait(s) hors ligne ne sont pas encore envoyés. Si tu te déconnectes maintenant, ils seront perdus.`, { ok: "Me déconnecter quand même", danger: true }))) return;
+      if (left && !(await appConfirm(`${left} enregistrement(s) fait(s) hors ligne ne sont pas encore envoyés. Si tu te déconnectes maintenant, ils seront perdus.`, { ok: "Me déconnecter quand même", danger: true }))) return false;
     }
   } catch (e) {}
+  return true;
+}
+
+async function logout() {
+  if (!(await confirmPendingLoss())) return;
   // Rappels coupés, copies locales effacées, session fermée (offline.js)
   await signOutDevice();
   window.location.href = "login.html";

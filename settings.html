@@ -145,6 +145,13 @@
           <div class="settings-row-body"><div class="settings-row-label">Déconnexion</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="signout-all-row" onclick="openSignoutAll()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Me déconnecter partout</div>
+            <div class="settings-row-sub">Téléphone perdu ou volé, ordinateur prêté</div>
+          </div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
         <button type="button" class="settings-row clickable danger btn-reset btn-block" onclick="openDeleteAccountModal()">
           <div class="settings-row-body"><div class="settings-row-label">Supprimer mon compte</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
@@ -501,6 +508,31 @@
   </div>
 </div>
 
+<!-- ===== Modale : me déconnecter partout (signout-all.js) ===== -->
+<div class="modal-overlay" id="signout-all-overlay">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="signout-all-title">
+    <div class="modal-title" id="signout-all-title">Me déconnecter partout</div>
+    <button type="button" class="modal-btn confirm so-btn" id="so-others" onclick="signoutAll('others')">Déconnecter mes autres appareils</button>
+    <p class="modal-text">Tu restes connecté ici.</p>
+    <button type="button" class="modal-btn danger-confirm so-btn" id="so-all" onclick="signoutAll('all')">Tout déconnecter</button>
+    <p class="modal-text">Cet appareil aussi : il faudra te reconnecter.</p>
+    <div class="so-title">Ce qui se passe sur les autres appareils</div>
+    <ul class="modal-text so-list">
+      <li>Ils ne reçoivent plus les rappels de Calosport.</li>
+      <li id="so-delay"></li>
+      <li>Sans internet, un appareil peut encore montrer la copie de tes dernières données (repas, séances, pesées). Elle est effacée quand Calosport y est ouvert avec internet, une fois l'accès coupé.</li>
+      <li>Les saisies faites là-bas et pas encore envoyées y restent, jusqu'à ce que tu t'y reconnectes.</li>
+    </ul>
+    <div class="so-title">À faire aussi</div>
+    <p class="modal-text" id="so-tip-password">Change ton mot de passe : quelqu'un qui le connaît, ou un appareil qui l'a enregistré, pourrait se reconnecter.</p>
+    <p class="modal-text" id="so-tip-google">Sécurise ton compte Google (mot de passe, appareils connectés) : il permet d'entrer dans Calosport.</p>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn cancel so-btn" onclick="closeModal('signout-all-overlay')">Fermer</button>
+      <button type="button" class="modal-btn cancel so-btn" id="so-password-btn" onclick="closeModal('signout-all-overlay'); openPasswordModal()">Changer mon mot de passe</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== Modale : suppression de compte ===== -->
 <div class="modal-overlay" id="delete-account-overlay">
   <div class="modal-sheet" style="max-width:420px;">
@@ -613,6 +645,7 @@
 <script src="voice-coach.js?v=20261222a"></script>
 <script src="gym-gear.js?v=20261222a"></script>
 <script src="pause.js?v=20261222a"></script>
+<script src="signout-all.js?v=20261222a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

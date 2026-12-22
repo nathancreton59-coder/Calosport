@@ -10,7 +10,8 @@
 //    qu'une fois (Prefer: resolution=ignore-duplicates). Pas de doublon même si le réseau coupe au mauvais moment.
 // 3. Au retour du réseau (événement « online », chargement de page, toutes les 30 s), la file est envoyée dans l'ordre.
 // 4. Session expirée hors ligne : on garde la session enregistrée (pas de renvoi vers la connexion) ; elle est
-//    renouvelée au retour du réseau. Si elle est vraiment refusée, le bandeau propose de se reconnecter.
+//    renouvelée au retour du réseau. Si le serveur la refuse vraiment (fermée depuis un autre appareil, chantier 83),
+//    les copies locales sont effacées et on revient à la connexion ; les saisies pas encore envoyées restent en file.
 // 5. Déconnexion (offlineClearAll) : file et copies effacées. Autre compte sur le même appareil : idem.
 
 (function(){
@@ -330,7 +331,11 @@
     const url = typeof input === "string" ? input : input.url;
     const method = (init.method || (typeof input === "object" && input.method) || "GET").toUpperCase();
     const info = (() => { try { return parseUrl(url); } catch (e){ return null; } })();
-    if (!info) return realFetch(input, init);
+    if (!info){
+      const res = await realFetch(input, init);
+      if ([400, 401, 403].includes(res.status) && url.includes("/auth/v1/")) await checkSessionRefused(url, init, res);
+      return res;
+    }
     const accept = headersObj(init.headers)["accept"] || "";
 
     if (method === "GET" || method === "HEAD"){
@@ -402,6 +407,8 @@
     if (isOffline() || netDown){
       html = "📴 " + (n ? tr("Hors ligne : {n} enregistrement(s) gardé(s) sur le téléphone, envoi au retour du réseau.", { n })
                         : tr("Hors ligne : tes séances et repas restent enregistrés sur le téléphone."));
+    } else if (n && !currentUserId() && /\/login(\.html)?$/.test(location.pathname)){
+      html = "";   // rien ne part sans session : la page de connexion l'explique elle-même
     } else if (n && authBlocked){
       html = "🔑 " + escText(tr("Session expirée : {n} enregistrement(s) en attente.", { n })) + ` <a href="login.html">${escText(tr("Se reconnecter"))}</a>`;
     } else if (n){
@@ -468,6 +475,74 @@
     } catch (e){}
     await offlineClearAll();
   }
+
+  // ---------- session fermée à distance (« Me déconnecter partout », chantier 83) ----------
+  // Seule une réponse explicite du serveur compte : une coupure de réseau, une panne ou la page d'accueil
+  // d'un wifi public n'effacent rien. Le repère CLOSED_KEY permet de finir l'effacement sur la page de connexion.
+  const CLOSED_KEY = "calosport-session-closed";
+  const REFUSED_CODES = ["refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "user_not_found", "user_banned"];
+  let signingOut = false, closing = false;
+  async function checkSessionRefused(url, init, res){
+    if (signingOut || closing) return;
+    let body = null;
+    try { body = await res.clone().json(); } catch (e){ return; }
+    const code = body && (typeof body.code === "string" ? body.code : body.error_code);
+    const s = storedSession();
+    if (!s || !REFUSED_CODES.includes(code)) return;
+    if (url.includes("grant_type=refresh_token")){
+      // Un autre onglet a pu renouveler la session entre-temps : le refus concerne alors un ancien jeton
+      try { if (JSON.parse(init.body).refresh_token !== s.refresh_token) return; } catch (e){ return; }
+    } else if (code !== "session_not_found" || headersObj(init.headers)["authorization"] !== "Bearer " + s.access_token) return;
+    closing = true;
+    const stillValid = (s.expires_at || 0) * 1000 > Date.now();
+    if (!stillValid) markClosed();   // Supabase va oublier la session et la page partir vers la connexion
+    setTimeout(() => closeRefusedSession(s.refresh_token, stillValid), 0);
+  }
+  function markClosed(){ try { localStorage.setItem(CLOSED_KEY, "1"); } catch (e){} }
+  async function closeRefusedSession(refused, stillValid){
+    try {
+      // L'accès marche encore quelques instants : on en profite pour envoyer les saisies en attente
+      if (stillValid) await Promise.race([flushQueue(), new Promise(r => setTimeout(r, SLOW_MS))]);
+      const s = storedSession();
+      if (s && s.refresh_token !== refused) return;   // reconnecté entre-temps
+      markClosed();
+      await wipeCopies();
+      try { await client.auth.signOut({ scope: "local" }); } catch (e){}   // prévient la page et les autres onglets
+      const left = storedSession();
+      if (left && left.refresh_token === refused) localStorage.removeItem(storageKey());
+    } catch (e){} finally { closing = false; }
+  }
+  // Efface les copies, mais garde les saisies pas encore envoyées (rendues à la reconnexion avec le même compte)
+  async function wipeCopies(){
+    try {
+      Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k)).forEach(k => {
+        const keep = k.startsWith("calosport-shopshare-") ? shopPending(k) : null;
+        if (keep) localStorage.setItem(k, JSON.stringify(keep)); else localStorage.removeItem(k);
+      });
+    } catch (e){}
+    try { await tx("reads", "readwrite", s => { s.clear(); }); } catch (e){}
+  }
+  // Liste de courses partagée : seulement les modifications en attente et le numéro de la liste
+  function shopPending(key){
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      if (!v || !Array.isArray(v.pending) || !v.pending.length) return null;
+      return { share: null, invitations: [], pending: v.pending, shareId: v.shareId || (v.share && v.share.id) || null };
+    } catch (e){ return null; }
+  }
+  // Page de connexion : termine l'effacement ; renvoie null, ou le nombre de saisies encore en attente
+  async function sessionClosedNotice(){
+    try {
+      if (localStorage.getItem(CLOSED_KEY) !== "1") return null;
+      if (storedSession()){ localStorage.removeItem(CLOSED_KEY); return null; }
+      await wipeCopies();
+      localStorage.removeItem(CLOSED_KEY);
+    } catch (e){ return null; }
+    let n = await queueCount();
+    try { Object.keys(localStorage).filter(k => k.startsWith("calosport-shopshare-")).forEach(k => { const p = shopPending(k); if (p) n += p.pending.length; }); } catch (e){}
+    return { pending: n };
+  }
+
   async function dropPushSubscription(){
     try {
       const reg = await navigator.serviceWorker.getRegistration();
@@ -477,11 +552,20 @@
   }
   // Déconnexion complète de cet appareil : rappels coupés, copies locales effacées, session oubliée
   // (même si le serveur ne répond pas). À utiliser partout à la place de auth.signOut().
+  // Les autres appareils restent connectés : pour eux, voir signout-all.js.
   async function signOutDevice(){
+    signingOut = window.deviceSigningOut = true;
     try { if (typeof pushDisable === "function") await pushDisable(); } catch (e){}
     await dropPushSubscription();
     await clearDeviceData();
-    try { if (!isOffline()) await supabaseClient.auth.signOut(); } catch (e){}
+    try {
+      if (!isOffline()){
+        // Le serveur d'abord : oublier la session fait partir la page, ce qui couperait l'envoi
+        const s = storedSession();
+        if (s) await supabaseClient.auth.admin.signOut(s.access_token, "local");
+        await supabaseClient.auth.signOut({ scope: "local" });
+      }
+    } catch (e){}
     try { const k = storageKey(); if (k) localStorage.removeItem(k); } catch (e){}
     await clearDeviceData();   // une écriture a pu être rangée entre-temps
   }
@@ -504,6 +588,7 @@
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
   window.signOutDevice = signOutDevice;
+  window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;
   window.offlineFlush = flushQueue;
 })();
