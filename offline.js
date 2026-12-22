@@ -664,7 +664,8 @@
           }
           await tx("meta", "readwrite", s => { s.put({ k: "owner", uid: session.user.id }); });
         } catch (e){}
-        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){ authBlocked = false; flushQueue(); }
+        // Page de connexion : l'accueil s'ouvre aussitôt et fait l'envoi (sinon il serait coupé, puis refait)
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){ authBlocked = false; if (!/\/login(\.html)?$/.test(location.pathname)) flushQueue(); }
       }, 0);
     });
   }

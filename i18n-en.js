@@ -1878,21 +1878,6 @@ i18nAdd({
   "Adresse confirmée : connecte-toi.": "Email confirmed: please sign in.",
   "Des saisies faites hors ligne attendent d'être envoyées : reconnecte-toi avec le même compte pour ne pas les perdre.": "Some entries made offline are waiting to be sent: sign back in with the same account so you don't lose them.",
   "Ce pseudo n'est pas disponible.": "This username isn't available.",
-  // chantier 52 : annuler une suppression (undo.js)
-  "Réessayer": "Try again",
-  "Abandonner": "Give up",
-  "Aliment supprimé": "Food deleted",
-  "Exercice supprimé": "Exercise deleted",
-  "Séance supprimée": "Workout deleted",
-  "C'est remis en place.": "It's back.",
-  "C'est noté : remise en place dès le retour du réseau.": "Got it: it will be put back when you're online again.",
-  "Trop tard : la suppression est déjà partie.": "Too late: it has already been deleted.",
-  "La remise en place a échoué.": "Couldn't put it back.",
-  "La remise en place n'est pas terminée.": "It hasn't been fully put back yet.",
-  "Ça n'a pas marché. Réessaie dans un moment.": "That didn't work. Try again in a moment.",
-  "Abandonner la remise en place ? Ce que tu avais supprimé sera perdu.": "Stop putting it back? What you deleted will be lost.",
-  "Supprimer cet exercice et ses séries déjà faites ?": "Remove this exercise and the sets you've already done?",
-  "Supprimer cette séance terminée et tout ce qu'elle contient (exercices, séries faites) ? Les réactions et commentaires de tes amis seront perdus, même si tu annules ensuite.": "Delete this finished workout and everything in it (exercises, completed sets)? Your friends' reactions and comments will be lost, even if you undo afterwards.",
 });
 
 /* chantier 54 : bloquer une personne (schema_v75) */
@@ -2134,4 +2119,22 @@ i18nAdd({
   "Sans charge, descends lentement comme pour t'asseoir, puis remonte. Va seulement aussi bas que c'est confortable.": "With no weight, lower slowly as if to sit down, then stand back up. Only go as low as is comfortable.",
   "Genou vers le mur": "Knee to wall",
   "Un pied devant un mur, avance le genou vers le mur puis reviens. Le talon reste au sol.": "One foot in front of a wall, move your knee toward the wall then back. Keep the heel down.",
+});
+
+i18nAdd({
+  // chantier 52 : annuler une suppression (undo.js)
+  "Réessayer": "Try again",
+  "Abandonner": "Give up",
+  "Aliment supprimé": "Food deleted",
+  "Exercice supprimé": "Exercise deleted",
+  "Séance supprimée": "Workout deleted",
+  "C'est remis en place.": "It's back.",
+  "C'est noté : remise en place dès le retour du réseau.": "Got it: it will be put back when you're online again.",
+  "Trop tard : la suppression est déjà partie.": "Too late: it has already been deleted.",
+  "La remise en place a échoué.": "Couldn't put it back.",
+  "La remise en place n'est pas terminée.": "It hasn't been fully put back yet.",
+  "Ça n'a pas marché. Réessaie dans un moment.": "That didn't work. Try again in a moment.",
+  "Abandonner la remise en place ? Ce que tu avais supprimé sera perdu.": "Stop putting it back? What you deleted will be lost.",
+  "Supprimer cet exercice et ses séries déjà faites ?": "Remove this exercise and the sets you've already done?",
+  "Supprimer cette séance terminée et tout ce qu'elle contient (exercices, séries faites) ? Les réactions et commentaires de tes amis seront perdus, même si tu annules ensuite.": "Delete this finished workout and everything in it (exercises, completed sets)? Your friends' reactions and comments will be lost, even if you undo afterwards.",
 });
