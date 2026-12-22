@@ -158,10 +158,11 @@ async function viewWorkoutDetail(workoutId){
     .from("exercises").select("*").eq("workout_id", workoutId).order("position", { ascending: true });
 
   const redoBtn = `<button type="button" class="share-workout-btn" onclick="rdOpen('${workoutId}')">🔁 Refaire cette séance</button>`; // redo-workout.js
+  const hideBtn = workout && workout.completed && typeof fvButton === "function" ? fvButton(workout, "share-workout-btn") : ""; // friend-view.js
   if (!workout || !exercises || !exercises.length){
     document.getElementById("detail-title").textContent = workout ? workout.name : "Séance";
     body.innerHTML = (workout && workout.notes ? `<div class="detail-notes"><span>📝 Note</span>${escHtml(workout.notes)}</div>` : "")
-      + `<div class="detail-empty">Aucun exercice enregistré pour cette séance.</div>` + (workout ? redoBtn : "");
+      + `<div class="detail-empty">Aucun exercice enregistré pour cette séance.</div>` + (workout ? redoBtn + hideBtn : "");
     return;
   }
 
@@ -236,7 +237,7 @@ async function viewWorkoutDetail(workoutId){
     html += `<button type="button" class="share-workout-btn sw-share-btn" onclick="swShareDetail()">👥 Envoyer à un ami</button>`;
   }
 
-  body.innerHTML = html;
+  body.innerHTML = html + hideBtn;
   const volEl = document.getElementById("detail-volume");
   if (volEl) volEl.textContent = totalSets ? Math.round(kgToDisplayWeight(totalVolume)).toLocaleString("fr-FR") : "—";
 }

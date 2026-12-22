@@ -114,7 +114,8 @@ function rdPlan(src, hist, deload){
 function rdSteps(src, plan, when, deload){
   const w = src.workout, uid = offlineUndo.uuid, wid = uid();
   const workout = { id: wid, user_id: currentUser.id, name: w.name, workout_type: w.workout_type, duration_min: w.duration_min,
-    calories_burned: w.calories_burned, scheduled_at: when.toISOString(), created_at: new Date().toISOString(), completed: false, is_deload: deload };
+    calories_burned: w.calories_burned, scheduled_at: when.toISOString(), created_at: new Date().toISOString(), completed: false, is_deload: deload,
+    ...(w.friends_hidden ? { friends_hidden: true } : {}) }; // séance cachée à mes amis : la nouvelle l'est aussi
   const count = o => o.sets.filter(rdMain).length || 1;
   const blockId = {};
   const blocks = src.blocks.map((b, i) => {

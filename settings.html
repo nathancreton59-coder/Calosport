@@ -383,6 +383,27 @@
     <!-- ===== CONFIDENTIALITE ===== -->
     <div class="settings-group">
       <div class="settings-group-header">🔒 Confidentialité</div>
+      <!-- Ce que mes amis voient (chantier 79, friend-view.js) : affiché seulement si la base connaît ces réglages -->
+      <div class="settings-card" id="friend-view" style="display:none; margin-bottom:12px;">
+        <div class="settings-row"><div class="settings-row-body"><div class="settings-row-label">👀 Mes amis voient :</div></div></div>
+        <div id="friend-view-rows"></div>
+        <div class="settings-note" id="friend-view-note" translate="no"></div>
+        <div class="save-msg" id="friend-view-msg" style="display:none;" role="status" translate="no"></div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="friend-view-preview" onclick="fvPreview()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Aperçu : ce que voit un ami</div>
+          </div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="friend-view-past" onclick="fvPast()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Cacher mes séances passées</div>
+            <div class="settings-row-sub">Toutes celles d'avant une date, séances importées comprises</div>
+          </div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="settings-note">Pour une seule séance : ouvre-la dans Sport ou dans le Calendrier, puis « Cacher cette séance à mes amis ». Une séance cachée compte toujours pour tes points et dans tes défis : tes amis voient alors un nombre, jamais la séance. Ce que tu envoies toi-même à un ami n'est pas concerné.</div>
+      </div>
       <div class="settings-card">
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPrivacyInfoModal()">
           <div class="settings-row-body"><div class="settings-row-label">Gestion des données personnelles</div></div>
@@ -641,6 +662,7 @@
 <script src="legal-texts.js?v=20261222h"></script>
 <script src="legal-texts-en.js?v=20261222h"></script>
 <script src="auth-guard.js?v=20261222h"></script>
+<script src="friend-view.js?v=20261222h"></script>
 <script src="search-index.js?v=20261222h"></script>
 <script src="search.js?v=20261222h"></script>
 <script src="tuto.js?v=20261222h"></script>
@@ -1359,6 +1381,7 @@
       document.getElementById("app-mode-pref").value = appMode();   // déjà recopié du compte par requireAuth
       dietPrefs = Array.isArray(profile.diet_prefs) ? profile.diet_prefs : [];
     }
+    fvSettings(profile);   // friend-view.js
     renderDietRows();
     await loadPausePeriods(user.id, profile);
     renderPauseBox();
