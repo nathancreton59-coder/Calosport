@@ -2308,3 +2308,26 @@ i18nAdd({
   "Hors ligne : ce que tu avais déjà noté ce jour-là n'est pas affiché. Vérifie pour ne pas noter deux fois.": "Offline: what you had already logged that day isn't shown. Check so you don't log things twice.",
   "{n} aliment recopié": "{n} food copied", "{n} aliments recopiés": "{n} foods copied", "C'est annulé.": "Undone.",
 });
+
+/* chantier 70 : portions pour plusieurs */
+i18nAdd({
+  "Je cuisine pour": "I'm cooking for", "Je prépare": "I'm making", "Nombre de personnes": "Number of people",
+  "Une personne de moins": "One person less", "Une personne de plus": "One person more",
+  "{n} personne": "{n} person", "{n} personnes": "{n} people", "{n} part": "{n} serving",
+  "Revenir à la recette de base ({x})": "Back to the original recipe ({x})",
+  "Toujours cuisiner pour {n} personne": "Always cook for {n} person", "Toujours cuisiner pour {n} personnes": "Always cook for {n} people",
+  "(arrondi, calcul exact : {x})": "(rounded, exact amount: {x})",
+  "Quantités arrondies pour être faciles à cuisiner. Les calories en tiennent compte.": "Amounts rounded to be easy to cook with. The calories take this into account.",
+  "Les quantités et les temps cités dans les étapes sont ceux de la recette de base ({x}).": "The amounts and times mentioned in the steps are those of the original recipe ({x}).",
+  "Ma part": "My share", "{n} g de protéines": "{n} g of protein",
+  "C'est plus que ce que tu cuisines : augmente le nombre de personnes si besoin.": "That's more than you're cooking: increase the number of people if needed.",
+  "🍱 Garder les restes ({n} part au plus)": "🍱 Save the leftovers (up to {n} serving)",
+  "🍱 Garder les restes ({n} parts au plus)": "🍱 Save the leftovers (up to {n} servings)",
+  "Combien de parts reste-t-il à garder ? (sans celles des autres)": "How many servings are left to save? (not counting other people's)",
+  "Indique un nombre de portions entre {a} et {b}.": "Enter a number of servings between {a} and {b}.",
+  "✓ {n} portion rangée dans tes plats préparés.": "✓ {n} serving saved in your prepared meals.",
+  "✓ Ingrédients ajoutés à ta liste de courses (pour {n} part).": "✓ Ingredients added to your shopping list (for {n} serving).",
+  "✓ Ingrédients ajoutés à ta liste de courses (pour {n} parts).": "✓ Ingredients added to your shopping list (for {n} servings).",
+  "Ta part sera notée le": "Your share will be logged on",
+  "✓ Ajouté à ton {x} du {y}.": "✓ Added to your {x} on {y}.",
+});
