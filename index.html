@@ -300,6 +300,7 @@
 <script src="offline.js?v=20261221s6"></script>
 <script src="config.js?v=20261221s6"></script>
 <script src="pwa.js?v=20261221s6"></script>
+<script src="undo.js?v=20261221s6"></script>
 <script src="auth-guard.js?v=20261221s6"></script>
 <script src="day-goal.js?v=20261221s6"></script>
 <script src="nutrition-calc.js?v=20261221s6"></script>
@@ -945,11 +946,10 @@
 
   async function deleteNextWorkout(){
     if (!window.nextWorkoutId) return;
-    if (!await appConfirm("Supprimer cette séance ?", { ok: "Supprimer", danger: true })) return;
-    const { error } = await supabaseClient.from("workouts").delete().eq("id", window.nextWorkoutId);
-    if (error){ alert("Erreur : " + error.message); return; }
-    loadHome();
+    await undoableDelete({ table: "workouts", id: window.nextWorkoutId, label: "Séance supprimée",
+      confirm: { always: true, text: workoutDeleteText(false) }, refresh: loadHome });
   }
+  window.addEventListener("calosport-restored", () => { loadHome(); }); // undo.js
 
   // Après l'affichage : ajustement automatique de l'objectif (au plus toutes les 2 semaines)
   loadHome().then(async () => {

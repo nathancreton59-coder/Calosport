@@ -205,6 +205,7 @@
 <script src="offline.js?v=20261221s6"></script>
 <script src="config.js?v=20261221s6"></script>
 <script src="pwa.js?v=20261221s6"></script>
+<script src="undo.js?v=20261221s6"></script>
 <script src="auth-guard.js?v=20261221s6"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
@@ -376,15 +377,19 @@
   }
 
   async function deleteWorkoutFromCalendar(workoutId){
-    if (!await appConfirm("Supprimer cette séance et tout ce qu'elle contient ?", { ok: "Supprimer", danger: true })) return;
-    const { error } = await supabaseClient.from("workouts").delete().eq("id", workoutId);
-    if (error){ alert("Erreur : " + error.message); return; }
+    const w = monthWorkouts.find(x => x.id === workoutId);
+    await undoableDelete({ table: "workouts", id: workoutId, label: "Séance supprimée",
+      confirm: { always: true, text: workoutDeleteText(!w || w.completed) }, refresh: refreshAfterDelete });
+  }
+  async function refreshAfterDelete(){
     await loadMonth();
-    if (selectedDateStr){
+    // Fenêtre du jour remise à jour seulement si elle est encore ouverte (« Annuler » arrive un peu plus tard)
+    if (selectedDateStr && document.getElementById("day-overlay").classList.contains("open")){
       const [y,m,d] = selectedDateStr.split("-").map(Number);
       openDayModal(selectedDateStr, y, m - 1, d);
     }
   }
+  window.addEventListener("calosport-restored", refreshAfterDelete); // undo.js
 
   function openQuickAdd(){
     const [y,m,d] = selectedDateStr.split("-").map(Number);

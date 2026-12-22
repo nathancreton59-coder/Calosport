@@ -599,6 +599,7 @@
 <script src="offline.js?v=20261221s6"></script>
 <script src="config.js?v=20261221s6"></script>
 <script src="pwa.js?v=20261221s6"></script>
+<script src="undo.js?v=20261221s6"></script>
 <script src="auth-guard.js?v=20261221s6"></script>
 <script src="day-goal.js?v=20261221s6"></script>
 <script src="protein-gap.js?v=20261221s6"></script>
@@ -1084,10 +1085,8 @@
   }
 
   async function deleteMeal(mealId){
-    if (!await appConfirm("Supprimer cet aliment ?", { ok: "Supprimer", danger: true })) return;
-    const { error } = await supabaseClient.from("meals").delete().eq("id", mealId);
-    if (error){ alert("Erreur : " + error.message); return; }
-    loadCalories();
+    await undoableDelete({ table: "meals", id: mealId, label: "Aliment supprimé",
+      confirm: { text: "Supprimer cet aliment ?" }, refresh: loadCalories });
   }
 
   function renderMeals(meals){
@@ -1215,6 +1214,7 @@
 
   // Retour du réseau : les repas gardés sur le téléphone viennent d'être envoyés, on relit la page (offline.js)
   window.addEventListener("calosport-synced", () => { loadCalories(); });
+  window.addEventListener("calosport-restored", () => { loadCalories(); }); // undo.js
 
   // ---------- semaine en cours + repas d'hier ----------
   let YESTERDAY_MEALS = [];

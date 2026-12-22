@@ -13,18 +13,16 @@ let currentWorkoutExercises = [];
 let currentWorkoutBlocks = {}; // { blockId: { type, rounds, rest, letter } }
 
 async function deleteWorkout(workoutId){
-  if (!await appConfirm("Supprimer cette séance et tout ce qu'elle contient (exercices, séries loggées) ?", { ok: "Supprimer", danger: true })) return;
-  const { error } = await supabaseClient.from("workouts").delete().eq("id", workoutId);
-  if (error){ alert("Erreur : " + error.message); return; }
-  loadSport();
+  const completed = !(currentWorkout && currentWorkout.id === workoutId); // la séance du jour n'est pas terminée, celles de l'historique oui
+  await undoableDelete({ table: "workouts", id: workoutId, label: "Séance supprimée",
+    confirm: { always: true, text: workoutDeleteText(completed) }, refresh: loadSport });
 }
 
 async function deleteExercise(exerciseId){
-  if (!await appConfirm("Supprimer cet exercice de la séance ?", { ok: "Supprimer", danger: true })) return;
-  const { error } = await supabaseClient.from("exercises").delete().eq("id", exerciseId);
-  if (error){ alert("Erreur : " + error.message); return; }
-  loadSport();
+  await undoableDelete({ table: "exercises", id: exerciseId, label: "Exercice supprimé",
+    confirm: { text: "Supprimer cet exercice de la séance ?", setsText: "Supprimer cet exercice et ses séries déjà faites ?" }, refresh: loadSport });
 }
+window.addEventListener("calosport-restored", () => { loadSport(); }); // undo.js
 
 async function renderTodayWorkout(user){
   const { data: todays } = await supabaseClient
