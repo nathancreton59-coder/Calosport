@@ -198,3 +198,4 @@ const ING_NAME_EN = {
     if (unite && r.unite) r.unite = unite;
   });
 })();
+window.CALO_RECIPES_EN = RECIPES_EN; // recherche partout (search.js) : noms anglais, quelle que soit la langue

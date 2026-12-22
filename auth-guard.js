@@ -71,6 +71,7 @@ async function requireAuth(opts = {}) {
     return null;
   }
 
+  document.dispatchEvent(new Event("calosport-auth-ready")); // search.js : compte et unités connus, la page peut ouvrir la cible demandée
   return session.user;
 }
 

@@ -307,6 +307,14 @@ body{ display:flex; min-height:100vh; }
 .bn-item.active{ color: var(--lime); }
 .bn-item svg{ flex-shrink:0; }
 
+/* Barre « Rechercher dans Calosport » (ouvre search.js) */
+.home-search{
+  display:flex; align-items:center; gap:12px; width:100%; min-height:48px; margin:0 0 24px; padding:0 18px;
+  background: var(--surface); color: var(--text-muted); border:1px solid var(--line); border-radius:999px;
+  font-family:'Work Sans'; font-size:15px; font-weight:500; text-align:left; cursor:pointer;
+}
+.home-search svg{ flex-shrink:0; color: var(--lime); }
+
 .more-overlay{
   position:fixed; top:0; left:0; right:0; bottom:0; background:var(--overlay); z-index:50;
   display:none; align-items:flex-end; justify-content:center;
