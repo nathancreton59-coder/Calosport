@@ -143,7 +143,7 @@ async function chToggleScores(id, metric, state){
   if (state === "ended"){
     const winners = rows.filter(r => r.score === best && best > 0);
     html += `<div class="ch-winner">${winners.length
-      ? "🏆 " + (winners.length > 1 ? "Gagnants ex æquo : " : "Gagnant : ") + winners.map(w => escHtml(w.full_name || w.username || "?")).join(", ")
+      ? "🏆 " + (winners.length > 1 ? "Gagnants ex æquo : " : "Gagnant : ") + winners.map(chName).join(", ")
       : "Défi terminé sans gagnant (aucun point marqué)."}</div>`;
   }
   html += rows.map((r, i) => {
@@ -152,9 +152,9 @@ async function chToggleScores(id, metric, state){
     return `
       <div class="rank-row ${isMe ? "me" : ""}">
         <div class="rank-pos">${pos}</div>
-        <div class="rank-avatar">${escHtml(initial(r.full_name || r.username))}</div>
+        <div class="rank-avatar">${escHtml(initial(r.full_name || r.username || "•"))}</div>
         <div class="rank-body">
-          <div class="rank-name">${escHtml(r.full_name || r.username || "?")} ${isMe ? '<span class="rank-me-tag">Toi</span>' : ""}</div>
+          <div class="rank-name">${chName(r)} ${isMe ? '<span class="rank-me-tag">Toi</span>' : ""}</div>
         </div>
         <div class="rank-xp">${chFormatScore(metric, r.score)}</div>
       </div>`;
@@ -209,6 +209,9 @@ function chCard(c){
       <div class="ch-scores" id="ch-scores-${c.id}" style="display:none;"></div>
     </div>`;
 }
+
+// Nom d'un participant ; absent (personne bloquée, compte sans nom) : « Participant »
+function chName(r){ return escHtml(r.full_name || r.username || t("Participant")); }
 
 async function loadChallenges(){
   const listEl = document.getElementById("ch-list");

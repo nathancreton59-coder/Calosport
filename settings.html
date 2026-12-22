@@ -1026,6 +1026,11 @@
       out.workout_sets = await byIds("workout_sets", "exercise_id", out.exercises.map(e => e.id));
       out.friendships = await all("friendships", () => supabaseClient.from("friendships").select("*").or(`user_a.eq.${uid},user_b.eq.${uid}`));
 
+      // Personnes que tu as bloquées (table fermée, lue par sa fonction)
+      const blocked = await supabaseClient.rpc("get_blocked_users");
+      if (blocked.error) errors.push("user_blocks : " + blocked.error.message);
+      out.user_blocks = blocked.data || [];
+
       out.challenges = await own("challenges", "creator_id");
       out.shopping_shares = await own("shopping_shares", "owner_id");
       const pair = (t, a, b) => all(t, () => supabaseClient.from(t).select("*").or(`${a}.eq.${uid},${b}.eq.${uid}`));

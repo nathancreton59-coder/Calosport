@@ -147,6 +147,10 @@
     get_friends_weekly_xp: () => (load().__friends || []).filter(f => f.status === "accepted").map(f => ({ user_id: f.friend_id, weekly_xp: f.weekly_xp || 0 })),
     get_feed: () => (load().__feed || []),
     search_users_by_username: (a) => (load().__friends || []).filter(f => (f.username || "").includes(a.p_query || "")).map(f => ({ id: f.friend_id, username: f.username, full_name: f.full_name })),
+    // chantier 54 : blocages gardés dans __blocked ; la personne bloquée disparaît des amis, du fil et des envois reçus
+    get_blocked_users: () => (load().__blocked || []),
+    block_user: (a) => { const db = load(); const f = (db.__friends || []).find(x => x.friend_id === a.p_user_id); if (!f) return { ok: false, error: "Utilisateur introuvable." }; const nom = f.full_name || f.username; db.__friends = db.__friends.filter(x => x !== f); db.__feed = (db.__feed || []).filter(x => x.user_id !== a.p_user_id); db.__shared = (db.__shared || []).filter(x => x.sender_name !== nom); db.__sharedRec = (db.__sharedRec || []).filter(x => x.sender_name !== nom); db.__blocked = [{ user_id: a.p_user_id, name: f.full_name, username: f.username, blocked_at: new Date().toISOString() }].concat(db.__blocked || []); save(db); return { ok: true }; },
+    unblock_user: (a) => { const db = load(); const n = (db.__blocked || []).length; db.__blocked = (db.__blocked || []).filter(x => x.user_id !== a.p_user_id); save(db); return db.__blocked.length < n; },
     send_friend_request: () => ({ ok: true }), accept_friend_request: () => true, delete_friendship: () => true,
     add_workout_comment: () => ({ ok: true }), get_workout_comments: () => [], toggle_workout_reaction: () => true,
     // défis entre amis (schema_v37) : stockés dans db.__challenges

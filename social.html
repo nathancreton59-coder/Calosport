@@ -179,6 +179,12 @@
       <div class="card-list" id="friends-list">
         <div class="empty-state">Chargement…</div>
       </div>
+
+      <details class="blocked-box" id="blocked-box" style="display:none;">
+        <summary id="blocked-title">Personnes bloquées</summary>
+        <div class="blocked-help">Elles ne peuvent plus te trouver ni rien voir de toi, et tu ne vois plus rien d'elles.</div>
+        <div class="card-list" id="blocked-list"></div>
+      </details>
     </div>
 
     <!-- ===== PANNEAU DÉFIS (challenges.js) ===== -->
@@ -465,6 +471,7 @@
         </div>
         <div class="person-actions">
           <button class="pbtn add" data-u="${escapeHtml(q)}" onclick="sendRequest(this.dataset.u, this)">Ajouter</button>
+          ${blockBtn(u.id, u.full_name || u.username, q)}
         </div>
       </div>`).join("") + `</div>`;
   }
@@ -495,6 +502,66 @@
     await loadLeaderboardData();
   }
 
+  // ---------- bloquer une personne (schema_v75) ----------
+  // query : code ou pseudo tapé, demandé par le serveur pour bloquer quelqu'un trouvé par la recherche
+  function blockBtn(id, name, query){
+    return `<button type="button" class="pbtn block" data-id="${escapeHtml(id)}" data-name="${escapeHtml(name || "")}"${query ? ` data-q="${escapeHtml(query)}"` : ""} onclick="blockUser(this)">Bloquer</button>`;
+  }
+
+  async function blockUser(btnEl){
+    const { id, name, q } = btnEl.dataset;
+    const who = name || t("cette personne");
+    if (!await appConfirm(t("Bloquer {x} ? Cette personne ne pourra plus te trouver, t'envoyer de demande ni rien voir de toi. Si vous êtes amis, vous ne le serez plus, et ce que vous partagez s'arrête : défis lancés entre vous, séance à deux, liste de courses, séances et recettes envoyées. Elle ne sera pas prévenue.", { x: who }), { ok: "Bloquer", danger: true })) return;
+    btnEl.disabled = true;
+    const { data, error } = await supabaseClient.rpc("block_user", { p_user_id: id, p_query: q || null });
+    if (error || !data || !data.ok){
+      alert((data && data.error) || (error && error.message) || "Cette personne n'a pas pu être bloquée. Réessaie.");
+      btnEl.disabled = false;
+      return;
+    }
+    document.getElementById("search-results").innerHTML = "";
+    await refreshAfterBlock();
+  }
+
+  async function unblockUser(btnEl){
+    const { id, name } = btnEl.dataset;
+    const who = name || t("cette personne");
+    if (!await appConfirm(t("Débloquer {x} ? Vous pourrez de nouveau vous trouver et vous envoyer une demande d'ami. Vous ne redevenez pas amis automatiquement.", { x: who }), { ok: "Débloquer" })) return;
+    btnEl.disabled = true;
+    const { data, error } = await supabaseClient.rpc("unblock_user", { p_user_id: id });
+    if (error || !data){ alert("Cette personne n'a pas pu être débloquée. Réessaie."); btnEl.disabled = false; return; }
+    await refreshAfterBlock();
+  }
+
+  // Tout ce qui peut montrer cette personne est relu
+  async function refreshAfterBlock(){
+    Object.keys(loadedComments).forEach(k => { delete loadedComments[k]; });
+    await Promise.all([loadBlocked(), loadFriends(), loadFeed(), loadLeaderboardData(), swLoadReceived(), srLoadReceived()]);
+    CH_FRIENDS = CH_FRIENDS.filter(f => LB_FRIENDS_ACCEPTED.some(a => a.id === f.id));
+    if (document.getElementById("ch-form").style.display !== "none") chToggleForm(false);
+    await loadChallenges();
+  }
+
+  async function loadBlocked(){
+    const { data, error } = await supabaseClient.rpc("get_blocked_users");
+    const list = error ? [] : (data || []);
+    const box = document.getElementById("blocked-box");
+    box.style.display = list.length ? "" : "none";
+    if (!list.length) box.open = false;
+    document.getElementById("blocked-title").textContent = t("Personnes bloquées ({n})", { n: list.length });
+    document.getElementById("blocked-list").innerHTML = list.map(b => `
+      <div class="person-row">
+        <div class="person-avatar">${initial(b.name || b.username)}</div>
+        <div class="person-body">
+          <div class="person-name">${escapeHtml(b.name || b.username || t("Sans nom"))}</div>
+          ${b.username ? `<div class="person-sub">@${escapeHtml(b.username)}</div>` : ""}
+        </div>
+        <div class="person-actions">
+          <button type="button" class="pbtn decline" data-id="${escapeHtml(b.user_id)}" data-name="${escapeHtml(b.name || b.username || "")}" onclick="unblockUser(this)">Débloquer</button>
+        </div>
+      </div>`).join("");
+  }
+
   async function loadFriends(){
     const { data, error } = await supabaseClient.rpc("get_friends_list");
     if (error){
@@ -523,6 +590,7 @@
           <div class="person-actions">
             <button class="pbtn accept" onclick="acceptRequest('${f.friendship_id}')">Accepter</button>
             <button class="pbtn decline" onclick="removeFriendship('${f.friendship_id}')">Refuser</button>
+            ${blockBtn(f.friend_id, f.full_name || f.username)}
           </div>
         </div>`).join("");
     } else {
@@ -554,6 +622,7 @@
           ${rowBase(f)}
           <div class="person-actions">
             <button class="pbtn remove" onclick="removeFriendship('${f.friendship_id}')">Retirer</button>
+            ${blockBtn(f.friend_id, f.full_name || f.username)}
           </div>
         </div>`).join("");
     }
@@ -641,6 +710,7 @@
     loadFriendCode();
     await loadFeed();
     await loadFriends();
+    loadBlocked();
     await loadLeaderboardData();
     await initChallenges(user.id);
     renderMonthlyChallenge();
