@@ -26,10 +26,10 @@ function rpForHabit(r){ return rpScale(r, rpDefault(r)); }
 // ---------- arrondis et libellés ----------
 // Poids ou volume facile à mesurer
 function rpNice(x){
-  const s = x >= 1000 ? 50 : x >= 500 ? 10 : x >= 50 ? 5 : x >= 10 ? 1 : 0.5;
+  const s = x >= 1000 ? 50 : x >= 500 ? 10 : x >= 50 ? 5 : x >= 5 ? 1 : 0.5;
   return Math.max(s, Math.round(x / s) * s);
 }
-// Ce qui se compte : [singulier, pluriel, plus petite quantité]. 1 = jamais coupé (œuf, tranche…), 0.5 = une moitié est possible.
+// Ce qui se compte : [singulier, pluriel, plus petite quantité]. 1 = jamais coupé (œuf, tranche…), 0.5 = une moitié est possible (0.25 : un quart).
 const RP_WORDS = {
   fr: [["c. à soupe", "c. à soupe", 0.5], ["c. à café", "c. à café", 0.5], ["œuf dur", "œufs durs", 1], ["œuf", "œufs", 1],
     ["petite banane", "petites bananes", 0.5], ["banane bien mûre", "bananes bien mûres", 0.5], ["banane", "bananes", 0.5],
@@ -37,8 +37,8 @@ const RP_WORDS = {
     ["courgette", "courgettes", 0.5], ["gros oignon", "gros oignons", 0.5], ["petit oignon", "petits oignons", 0.5],
     ["oignon rouge", "oignons rouges", 0.5], ["oignon", "oignons", 0.5], ["poivron", "poivrons", 0.5], ["pomme", "pommes", 0.5],
     ["patate douce moyenne", "patates douces moyennes", 0.5], ["tomate cerise", "tomates cerises", 1], ["tomate", "tomates", 0.5],
-    ["mozzarella allégée", "mozzarellas allégées", 0.5], ["boîte", "boîtes", 0.5], ["poignée", "poignées", 0.5],
-    ["petite tranche", "petites tranches", 1], ["tranche", "tranches", 1], ["carré", "carrés", 1], ["cube", "cubes", 0.5],
+    ["mozzarella allégée", "mozzarellas allégées", 0.5], ["boîte", "boîtes", 0.25], ["poignée", "poignées", 0.5],
+    ["petite tranche", "petites tranches", 1], ["tranche de pain d'épices", "tranches de pain d'épices", 0.5], ["tranche", "tranches", 1], ["carré", "carrés", 1], ["cube", "cubes", 0.5],
     ["biscuit boudoir", "biscuits boudoirs", 1], ["endive", "endives", 1], ["galette de riz", "galettes de riz", 1],
     ["pain burger", "pains burger", 1], ["grande tortilla", "grandes tortillas", 1], ["petite tortilla", "petites tortillas", 1],
     ["pavé", "pavés", 1], ["dos", "dos", 1], ["steak haché", "steaks hachés", 1], ["steak", "steaks", 1], ["blanc", "blancs", 1]],
@@ -48,16 +48,16 @@ const RP_WORDS = {
     ["courgette", "courgettes", 0.5], ["large onion", "large onions", 0.5], ["small onion", "small onions", 0.5],
     ["red onion", "red onions", 0.5], ["onion", "onions", 0.5], ["pepper", "peppers", 0.5], ["apple", "apples", 0.5],
     ["medium sweet potato", "medium sweet potatoes", 0.5], ["cherry tomato", "cherry tomatoes", 1], ["tomato", "tomatoes", 0.5],
-    ["light mozzarella", "light mozzarellas", 0.5], ["tin", "tins", 0.5], ["handful", "handfuls", 0.5],
-    ["small slice", "small slices", 1], ["slice", "slices", 1], ["square", "squares", 1], ["stock cube", "stock cubes", 0.5],
+    ["light mozzarella", "light mozzarellas", 0.5], ["tin", "tins", 0.25], ["handful", "handfuls", 0.5],
+    ["small slice", "small slices", 1], ["slice of gingerbread", "slices of gingerbread", 0.5], ["slice", "slices", 1], ["square", "squares", 1], ["stock cube", "stock cubes", 0.5],
     ["sponge finger", "sponge fingers", 1], ["head of chicory", "heads of chicory", 1], ["rice cake", "rice cakes", 1],
     ["burger bun", "burger buns", 1], ["large tortilla", "large tortillas", 1], ["small tortilla", "small tortillas", 1],
     ["salmon fillet", "salmon fillets", 1], ["cod loin", "cod loins", 1], ["beef patty", "beef patties", 1], ["white", "whites", 1]],
 };
 const rpEn = () => window.i18nLang === "en";
 const rpDec = (n, d) => fmtDec(Math.round(n * 10 ** d) / 10 ** d);
-// 0.5 → « ½ », 1.5 → « 1½ »
-const rpCount = n => n % 1 === 0.5 ? (n > 1 ? Math.floor(n) : "") + "½" : fmtDec(n);
+// 0.5 → « ½ », 1.5 → « 1½ », 2.25 → « 2¼ »
+const rpCount = n => { const c = { 0.25: "¼", 0.5: "½", 0.75: "¾" }[n % 1]; return c ? (n > 1 ? Math.floor(n) : "") + c : fmtDec(n); };
 
 // Une quantité du type « 250 g de … », « 1/2 avocat », « 2 pavés de saumon (300 g) » multipliée par f.
 // Rend { text, k (facteur réellement appliqué), exact (quantité exacte si l'arrondi change quelque chose) } ou null si non reconnu.
@@ -112,7 +112,7 @@ function rpScale(r, n){
     const w = +i.weight_g || 0, w2 = w ? rpNice(w * f) : 0, k = w ? w2 / w : f;
     return { ...i, weight_g: w2, calories: (+i.calories || 0) * k, protein_g: (+i.protein_g || 0) * k, carbs_g: (+i.carbs_g || 0) * k, fat_g: (+i.fat_g || 0) * k };
   });
-  return { ...r, parts: n, items, ing: items.map(i => [null, i.weight_g, `${fmtDec(i.weight_g)} g de ${nameEn(i.name)}`]) };
+  return { ...r, parts: n, items, ing: items.map(i => [null, i.weight_g, `${fmtDec(i.weight_g)} g ${rpEn() ? "" : "de "}${nameEn(i.name)}`]) };
 }
 
 // ---------- fiche recette ----------

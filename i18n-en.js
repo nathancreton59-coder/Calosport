@@ -2183,6 +2183,8 @@ i18nAdd({
   "Combien de parts reste-t-il à garder ? (sans celles des autres)": "How many servings are left to save? (not counting other people's)",
   "Indique un nombre de portions entre {a} et {b}.": "Enter a number of servings between {a} and {b}.",
   "✓ {n} portion rangée dans tes plats préparés.": "✓ {n} serving saved in your prepared meals.",
+  "✓ Ingrédients ajoutés à ta liste de courses (pour {n} part).": "✓ Ingredients added to your shopping list (for {n} serving).",
+  "✓ Ingrédients ajoutés à ta liste de courses (pour {n} parts).": "✓ Ingredients added to your shopping list (for {n} servings).",
   "Ta part sera notée le": "Your share will be logged on",
   "✓ Ajouté à ton {x} du {y}.": "✓ Added to your {x} on {y}.",
 });

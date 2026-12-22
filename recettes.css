@@ -412,8 +412,8 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
 .rp-cook{ background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:12px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
 .rp-row{ width:100%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 .rp-label{ font-weight:700; font-size:14px; }
-.rp-step{ display:flex; align-items:center; gap:8px; }
-.rp-step b{ font-size:14px; min-width:96px; text-align:center; }
+.rp-step{ display:flex; align-items:center; gap:4px; }
+.rp-step b{ font-size:14px; min-width:92px; text-align:center; }
 .rp-step button{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background: var(--bg); color: var(--text); font-size:20px; cursor:pointer; }
 .rp-step button:disabled{ opacity:.4; cursor:default; }
 .rp-link{ border:none; background:none; padding:8px 0; min-height:36px; color: var(--lime); font:600 13px 'Work Sans'; text-decoration:underline; cursor:pointer; text-align:left; }

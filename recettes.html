@@ -441,7 +441,7 @@
         nomFr: r.name, nomEn: nameEnTxt, etapesFr: splitSteps(r.steps), etapesEn: stepsEn, emoji: CAT_EMOJI[r.category] || "⭐", cat: r.category || "plat",
         temps: r.prep_min || 0, parts: r.parts || 1, tags: [], items: its,
         etapes: en && stepsEn.length ? stepsEn : splitSteps(r.steps),
-        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g de ${nameEn(i.name)}`]) };
+        ing: its.map(i => [null, +i.weight_g, `${Math.round(+i.weight_g)} g ${en ? "" : "de "}${nameEn(i.name)}`]) };
     });
   }
 
