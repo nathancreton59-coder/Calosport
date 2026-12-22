@@ -13,6 +13,8 @@
 //    renouvelée au retour du réseau. Si le serveur la refuse vraiment (fermée depuis un autre appareil, chantier 83),
 //    les copies locales sont effacées et on revient à la connexion ; les saisies pas encore envoyées restent en file.
 // 5. Déconnexion (offlineClearAll) : file et copies effacées. Autre compte sur le même appareil : idem.
+// 6. Annuler une suppression (undo.js, chantier 52) : une suppression peut être retenue quelques secondes dans la file
+//    (offlineHoldDelete / offlineCancelHold) ; une remise en place part en un seul bloc (offlineRestore).
 
 (function(){
   const DB_NAME = "calosport-offline";
@@ -28,6 +30,7 @@
 
   let client = null, origGetSession = null;
   let flushing = null, authBlocked = false, failedCount = 0, lastSentCount = 0;
+  let copiesServed = 0;           // copies locales rendues à la page (undo.js : une copie peut être ancienne)
 
   // ---------- IndexedDB ----------
   let dbp = null;
@@ -261,8 +264,10 @@
       // Jamais lu avec du réseau (nouveau jour, nouvelle semaine) : on montre au moins ce qui vient d'être noté
       if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
         || !queue.some(q => !q.rpc && q.table === info.name)) return null;
+      copiesServed++;
       return jsonResponse(overlay(info.name, info.u.searchParams, [], queue), 200, accept);
     }
+    copiesServed++;
     let text = rec.text;
     if (queue.length && !info.rpc && text){
       try {
@@ -353,10 +358,13 @@
       const items = await queueAll();
       if (!items.length){ authBlocked = false; return; }
       const uid = currentUserId();
-      let token = await freshToken(false), retried = false, sent = 0;
+      let token = await freshToken(false), retried = false, sent = 0, announced = 0;
+      const refused = new Set(); // remises en place refusées par le serveur
       for (const it of items){
+        if (it.batch && refused.has(it.batch)) continue;
         if (it.uid && uid && it.uid !== uid){ await tx("queue", "readwrite", s => { s.delete(it.seq); }); continue; }
         if (!token){ authBlocked = true; break; }
+        if (it.hold){ const st = await claimHeld(it.seq); if (st === "wait"){ setTimeout(flushQueue, Math.max(0, it.hold - Date.now()) + 200); break; } if (st === "gone") continue; }
         let res;
         try {
           const h = Object.assign({}, it.headers, { authorization: "Bearer " + token });
@@ -370,15 +378,23 @@
         }
         if (res.status === 401){ authBlocked = true; break; }
         if (res.status >= 500 || res.status === 408 || res.status === 429) break; // serveur indisponible : plus tard
+        if (!res.ok && it.batch){ // remise en place refusée : rien n'est perdu, undo.js propose de réessayer
+          refused.add(it.batch);
+          try { console.warn("Annulation : remise en place refusée", it.table, res.status, await res.text()); } catch (e){}
+          await stashBatch(it.batch);
+          window.dispatchEvent(new CustomEvent("calosport-restore-failed", { detail: { batch: it.batch } }));
+          continue;
+        }
         if (!res.ok && res.status !== 409){
           failedCount++;
           try { console.error("Hors ligne : envoi refusé", it.method, it.table, res.status, await res.text()); } catch (e){}
         }
         await tx("queue", "readwrite", s => { s.delete(it.seq); });
         sent++; authBlocked = false;
+        if (!it.quiet || Date.now() - it.at > 15000) announced++;
       }
       if (sent){
-        lastSentCount += sent;
+        lastSentCount += announced;
         try { await tx("reads", "readwrite", s => { s.clear(); }); } catch (e){} // copies périmées
         window.dispatchEvent(new CustomEvent("calosport-synced", { detail: { sent } }));
       }
@@ -386,6 +402,129 @@
     const locked = navigator.locks && navigator.locks.request ? () => navigator.locks.request("calosport-offline-flush", run) : run;
     flushing = Promise.resolve().then(locked).catch(e => console.error("Hors ligne : envoi", e)).finally(() => { flushing = null; updateBanner(); });
     return flushing;
+  }
+
+  // ---------- annuler une suppression (undo.js) ----------
+  const HOLD_MAX = 30000;
+  const isHeld = (it) => !!it.hold && it.hold > Date.now() && it.hold - Date.now() <= HOLD_MAX;
+  // Juste avant l'envoi : la suppression est-elle encore là ? Lecture et marquage dans la même transaction,
+  // pour qu'un « Annuler » et un envoi au même instant ne puissent pas réussir tous les deux.
+  function claimHeld(seq){
+    return tx("queue", "readwrite", async s => {
+      const it = await req2p(s.get(seq));
+      if (!it) return "gone";
+      if (isHeld(it)) return "wait";
+      if (!it.claimed){ it.claimed = true; s.put(it); }
+      return "send";
+    });
+  }
+  function rawItem(table, method, query, rows, patch){
+    const url = SUPABASE_URL + "/rest/v1/" + table + query;
+    const body = rows ? JSON.stringify(rows) : patch ? JSON.stringify(patch) : undefined;
+    return { uid: currentUserId(), at: Date.now(), method, url, table, rpc: false, query, body, rows: rows || null, patch: patch || null, quiet: true,
+      headers: { apikey: SUPABASE_ANON_KEY, "content-type": "application/json", prefer: "return=minimal" + (rows ? ",resolution=ignore-duplicates" : "") } };
+  }
+  // Suppression gardée sur l'appareil pendant ms, puis envoyée comme les autres. Rend son numéro (null si impossible).
+  async function holdDelete(table, id, ms){
+    try {
+      const it = rawItem(table, "DELETE", "?id=eq." + encodeURIComponent(id), null, null);
+      it.hold = Date.now() + Math.min(ms, HOLD_MAX);
+      const seq = await tx("queue", "readwrite", s => req2p(s.add(it)));
+      updateBanner();
+      return seq;
+    } catch (e){ return null; }
+  }
+  // true : la suppression n'est jamais partie, tout est resté comme avant
+  async function cancelHold(seq){
+    const done = await tx("queue", "readwrite", async s => {
+      const it = await req2p(s.get(seq));
+      if (!it || it.claimed) return false;
+      s.delete(seq);
+      return true;
+    });
+    updateBanner();
+    if (done && !isOffline()) flushQueue();
+    return done;
+  }
+  async function releaseHold(seq){
+    try { await tx("queue", "readwrite", async s => { const it = await req2p(s.get(seq)); if (it && it.hold && !it.claimed){ it.hold = 1; s.put(it); } }); } catch (e){}
+    if (!isOffline()) flushQueue();
+  }
+  // Page rechargée ou changée : son bandeau n'existe plus, les suppressions encore retenues partent
+  async function releaseAllHolds(){
+    try { await tx("queue", "readwrite", async s => { (await req2p(s.getAll())).forEach(it => { if (it.hold > 1 && !it.claimed){ it.hold = 1; s.put(it); } }); }); } catch (e){}
+  }
+  // Deux tables d'un coup : une remise en place n'est jamais rangée à moitié
+  async function tx2(fn){
+    const d = await db();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction(["queue", "meta"], "readwrite");
+      let out;
+      Promise.resolve(fn(t.objectStore("queue"), t.objectStore("meta"))).then(v => { out = v; }, () => { try { t.abort(); } catch (e){} });
+      t.oncomplete = () => resolve(out);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error("annulé"));
+    });
+  }
+  const STASH = "undo-failed:";
+  // Remise en place refusée : tout ce qui reste est mis de côté (gardé même si la page est fermée)
+  function stashBatch(batch){
+    return tx2(async (q, meta) => {
+      const mine = (await req2p(q.getAll())).filter(x => x.batch === batch);
+      if (!mine.length) return;
+      meta.put({ k: STASH + batch, batch, uid: mine[0].uid, at: Date.now(), info: mine[0].info || null, items: mine });
+      mine.forEach(x => q.delete(x.seq));
+    });
+  }
+  async function stashedRestores(){
+    try {
+      const uid = currentUserId();
+      return (await tx("meta", "readonly", s => req2p(s.getAll()))).filter(x => String(x.k).startsWith(STASH) && (!x.uid || x.uid === uid));
+    } catch (e){ return []; }
+  }
+  async function batchState(batch){
+    if ((await stashedRestores()).some(x => x.batch === batch)) return "failed";
+    return (await queueAll()).some(x => x.batch === batch) ? "pending" : "ok";
+  }
+  async function sendBatch(batch){
+    // Un envoi déjà en cours ne connaît pas encore ces lignes : on repasse
+    for (let i = 0; i < 3 && !isOffline() && !authBlocked && (await batchState(batch)) === "pending"; i++) await flushQueue();
+    const st = await batchState(batch);
+    if (st === "pending") updateBanner();
+    return st;
+  }
+  // steps = [{ table, rows } | { table, query, patch }], dans l'ordre des dépendances. Rend { batch, state: "ok" | "pending" | "failed" }.
+  // Tout est écrit d'un coup dans la file : si la page se ferme, l'envoi reprend à la prochaine ouverture.
+  async function restoreRows(steps, info){
+    const batch = uuid();
+    const items = steps.filter(s => s.patch || (s.rows && s.rows.length))
+      .map(s => Object.assign(rawItem(s.table, s.patch ? "PATCH" : "POST", s.query || "", s.patch ? null : s.rows, s.patch || null), { batch, info }));
+    await tx("queue", "readwrite", s => { items.forEach(it => s.add(it)); });
+    return { batch, state: await sendBatch(batch) };
+  }
+  async function retryRestore(batch){
+    await tx2(async (q, meta) => {
+      const st = await req2p(meta.get(STASH + batch));
+      if (!st) return;
+      st.items.forEach(it => { delete it.seq; it.at = Date.now(); q.add(it); });
+      meta.delete(STASH + batch);
+    });
+    return sendBatch(batch);
+  }
+  async function dropRestore(batch){ await tx("meta", "readwrite", s => { s.delete(STASH + batch); }); }
+  async function undoReady(){ try { await db(); return !!currentUserId(); } catch (e){ return false; } }
+  // Le serveur ne connaît pas encore une suppression retenue : on la retire de ce qu'il vient de renvoyer
+  async function hideHeld(res, info, method){
+    if (method !== "GET" || !res.ok || info.rpc) return res;
+    const held = (await queueAll()).filter(q => q.hold && q.table === info.name);
+    if (!held.length) return res;
+    try {
+      const data = await res.clone().json();
+      if (!Array.isArray(data)) return res;
+      const h = { "content-type": res.headers.get("content-type") || "application/json" };
+      if (res.headers.get("content-range")) h["content-range"] = res.headers.get("content-range");
+      return new Response(JSON.stringify(overlay(info.name, info.u.searchParams, data, held)), { status: res.status, headers: h });
+    } catch (e){ return res; }
   }
 
   // ---------- fetch utilisé par Supabase ----------
@@ -404,7 +543,8 @@
     if (method === "GET" || method === "HEAD"){
       const key = method + " " + accept + " " + url;
       // Écritures en attente : on les envoie d'abord pour lire des données à jour
-      if (!isOffline() && (await queueCount())) await flushQueue();
+      let waiting = 0;
+      if (!isOffline() && (await queueCount())){ await flushQueue(); waiting = await queueCount(); }
       if (isOffline()){
         const c = await cachedRead(key, info, accept);
         if (c) return c;
@@ -415,7 +555,7 @@
       const slow = new Promise(resolve => { timer = setTimeout(resolve, SLOW_MS, "slow"); });
       try {
         const first = await Promise.race([net, slow]);
-        if (first !== "slow") return first;
+        if (first !== "slow") return waiting ? await hideHeld(first, info, method) : first;
         const c = await cachedRead(key, info, accept);
         if (c) return c;
         return await net;
@@ -654,4 +794,6 @@
   window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;
   window.offlineFlush = flushQueue;
+  window.offlineUndo = { ready: undoReady, copiesServed: () => copiesServed, holdDelete, cancelHold, releaseHold, releaseAllHolds,
+    restore: restoreRows, retry: retryRestore, drop: dropRestore, stashed: stashedRestores };
 })();
