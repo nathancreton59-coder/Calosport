@@ -1273,3 +1273,17 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
   .rz-times{ gap:6px; }
   .rz-time input{ width:44px; }
 }
+/* ---------- « Machine occupée ? » (machine-busy.js) ---------- */
+.busy-btn{ display:inline-flex; align-items:center; border:1px solid var(--line); background: var(--surface-2); color: var(--text);
+  border-radius:999px; padding:8px 14px; min-height:36px; margin:2px 0 10px; font-family:'Work Sans'; font-weight:600; font-size:12.5px; cursor:pointer; }
+.rest-card + .busy-btn{ display:flex; margin:14px auto 0; }
+.busy-card{ background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:13px; line-height:1.45; }
+.busy-txt{ overflow-wrap:anywhere; }
+.busy-n{ display:block; color: var(--text-muted); font-size:12px; }
+.busy-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.busy-act{ border:1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius:999px; padding:8px 12px;
+  min-height:36px; font-family:'Work Sans'; font-weight:600; font-size:12.5px; cursor:pointer; }
+.busy-back{ background: var(--volt-dim); border-color: var(--volt); color: var(--volt); }
+@media (pointer: coarse){
+  .busy-btn, .busy-act{ min-height:44px; }
+}

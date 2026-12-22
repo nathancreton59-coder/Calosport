@@ -2239,4 +2239,12 @@ i18nAdd({
   "Date dépassée ({x})": "Date passed ({x})",
   "(date dépassée)": "(date passed)",
   "À utiliser vite : {x}": "Use soon: {x}",
+i18nAdd({
+  // chantier 58 : machine occupée (machine-busy.js)
+  "Machine occupée": "Machine taken",
+  "À faire plus tard :": "For later:",
+  "Y revenir": "Go back to it",
+  "Le mettre à la fin": "Move to the end",
+  "Exercice équivalent": "Similar exercise",
+  "1 série déjà faite": "1 set already done",
 });
