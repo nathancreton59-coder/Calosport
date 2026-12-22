@@ -1,0 +1,126 @@
+// « Recherche partout » (chantier 80) : liste des pages et des réglages proposés par la barre de recherche (search.js).
+//
+// AJOUTER UNE PAGE OU UN RÉGLAGE = UNE LIGNE ICI. Champs :
+//   id     nom court unique (lettres, chiffres, tirets)
+//   name   nom affiché en français ; en : nom affiché en anglais
+//   words  autres mots qui doivent la trouver, français et anglais (sans se soucier des accents ni des majuscules)
+//   icon   emoji affiché devant
+//   kind   "page" (page, onglet, outil) ou "setting" (réglage)
+//   page   fichier de la page
+//   mode   "nutrition" ou "sport" si la ligne ne sert qu'à cette partie (choix de l'usage, app-mode.js) ; rien = tout le monde
+//   click  (facultatif) élément de la page à toucher à l'arrivée : onglet, bouton qui ouvre une fenêtre
+//   opens  (facultatif) fenêtre qui doit alors être ouverte
+//   wait   (facultatif) attendre des données avant de toucher « click » : voir WAITS dans search.js
+//   show   (facultatif) élément à montrer : la page défile jusqu'à lui et il est mis en valeur
+//   top    (facultatif) true = proposé avant de taper quoi que ce soit
+// Ne jamais mettre dans « click » une action qui modifie, envoie ou supprime quelque chose (déconnexion, export,
+// suppression…) : utiliser « show », la personne appuie elle-même.
+// Chaque ligne est vérifiée par tests/simulation/recherche-check.js (la cible existe et s'affiche).
+window.SEARCH_INDEX = [
+  // ---------- Accueil ----------
+  { id: "accueil", name: "Accueil", en: "Home", words: "debut tableau de bord aujourd'hui start dashboard today", icon: "🏠", kind: "page", page: "index.html" },
+  { id: "eau", name: "Hydratation : noter de l'eau", en: "Hydration: log water", words: "boire verre bouteille litre ml drink glass bottle", icon: "💧", kind: "page", page: "index.html", mode: "nutrition", show: "#block-water", top: true },
+  { id: "sommeil", name: "Sommeil : noter ma nuit", en: "Sleep: log my night", words: "dormir nuit coucher reveil fatigue bedtime wake", icon: "😴", kind: "page", page: "index.html", show: "#block-sleep" },
+  { id: "semaine-bilan", name: "Bilan de ma semaine", en: "My weekly summary", words: "recap resume hebdo 30 secondes week recap", icon: "🗓️", kind: "page", page: "index.html", show: "#week-recap" },
+  { id: "prochaine-seance", name: "Prochaine séance", en: "Next workout", words: "entrainement prevu reporter planned training", icon: "⏭️", kind: "page", page: "index.html", mode: "sport", show: "#block-workout" },
+
+  // ---------- Nutrition ----------
+  { id: "nutrition", name: "Nutrition", en: "Nutrition", words: "calories repas journal macros manger meals food diary", icon: "🍽️", kind: "page", page: "calories.html", mode: "nutrition", top: true },
+  { id: "ajouter-aliment", name: "Ajouter un aliment", en: "Add a food", words: "repas noter manger scanner scan code barres barcode log meal ajout rapide quick", icon: "➕", kind: "page", page: "calories.html", mode: "nutrition", click: "#add-meal-header-btn", opens: "#modal-overlay", wait: "foods", top: true },
+  { id: "boissons", name: "Boissons", en: "Drinks", words: "alcool cafe the soda jus biere vin alcohol coffee tea juice beer wine", icon: "🥤", kind: "page", page: "calories.html", mode: "nutrition", show: "#drinks-card" },
+  { id: "suggestions", name: "Suggestion de repas", en: "Meal suggestions", words: "que manger idee what to eat idea", icon: "💡", kind: "page", page: "calories.html", mode: "nutrition", show: ".suggest-card" },
+  { id: "plats-prepares", name: "Mes plats préparés", en: "My prepared meals", words: "batch cooking portions boite frigo congelateur leftovers meal prep", icon: "🍱", kind: "page", page: "calories.html", mode: "nutrition", show: "#prepared-section" },
+  { id: "mes-repas", name: "Mes repas enregistrés", en: "My saved meals", words: "favoris repas types saved favourites", icon: "🥗", kind: "page", page: "calories.html", mode: "nutrition", show: "#recipes-list" },
+  { id: "repas-habituels", name: "Repas habituels", en: "Usual meals", words: "recurrent tous les jours habitude recurring every day", icon: "🔁", kind: "page", page: "calories.html", mode: "nutrition", show: "#recurring-list" },
+  { id: "complements", name: "Compléments", en: "Supplements", words: "proteine whey creatine vitamine omega magnesium gelule stock pot vitamins pills", icon: "💊", kind: "page", page: "calories.html", mode: "nutrition", click: "#tab-supplements-btn", show: "#tab-panel-supplements" },
+
+  // ---------- Recettes ----------
+  { id: "recettes", name: "Recettes", en: "Recipes", words: "cuisine cuisiner plat dessert petit dejeuner cook cooking", icon: "🍳", kind: "page", page: "recettes.html", mode: "nutrition", top: true },
+  { id: "creer-recette", name: "Créer ma recette", en: "Create my recipe", words: "nouvelle ajouter new add", icon: "📝", kind: "page", page: "recettes.html", mode: "nutrition", click: "[onclick=\"openRecipeForm()\"]", opens: "#rf-overlay" },
+  { id: "frigo", name: "Mon frigo", en: "My fridge", words: "ingredients restes que cuisiner avec ce que j'ai leftovers", icon: "🧊", kind: "page", page: "recettes.html", mode: "nutrition", click: "#tabbtn-frigo", show: "#tab-frigo" },
+  { id: "plan-repas", name: "Ma semaine de repas", en: "My meal plan", words: "plan menu planning organiser weekly", icon: "📅", kind: "page", page: "recettes.html", mode: "nutrition", click: "#tabbtn-plan", show: "#tab-plan" },
+  { id: "courses", name: "Liste de courses", en: "Shopping list", words: "acheter magasin supermarche partager groceries buy store", icon: "🛒", kind: "page", page: "recettes.html", mode: "nutrition", click: "#tabbtn-courses", show: "#tab-courses", top: true },
+
+  // ---------- Sport ----------
+  { id: "sport", name: "Sport", en: "Training", words: "seance entrainement musculation salle workout gym exercise", icon: "🏋️", kind: "page", page: "sport.html", mode: "sport", top: true },
+  { id: "nouvelle-seance", name: "Nouvelle séance", en: "New workout", words: "creer ajouter entrainement create add training", icon: "➕", kind: "page", page: "sport.html", mode: "sport", click: ".goal-btn", opens: "#workout-modal-overlay", top: true },
+  { id: "creer-programme", name: "Créer mon programme", en: "Build my program", words: "generateur sur mesure plan generator custom programme", icon: "✨", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openProgramGenerator()\"]", opens: "#programs-overlay" },
+  { id: "programmes", name: "Programmes préconstruits", en: "Ready-made programs", words: "ppl push pull legs 5x5 full body upper lower split programme", icon: "📋", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openProgramsOverlay()\"]", opens: "#programs-overlay" },
+  { id: "chrono", name: "Chrono d'intervalles", en: "Interval timer", words: "tabata emom hiit minuteur cardio stopwatch", icon: "⏱", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openIntervalTimer()\"]", opens: "#it-overlay" },
+  { id: "etirements", name: "Étirements et mobilité", en: "Stretching and mobility", words: "souplesse routine recuperation yoga stretch flexibility", icon: "🧘", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openMobility()\"]", opens: "#mob-overlay" },
+  { id: "records", name: "Mes records", en: "My records", words: "charge max 1rm pr performance best personal", icon: "🏆", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openRecords()\"]", opens: "#records-overlay", top: true },
+  { id: "objectifs-force", name: "Objectifs de force", en: "Strength goals", words: "1rm charge but target lift", icon: "🎯", kind: "page", page: "sport.html", mode: "sport", show: "#strength-goals-card" },
+  { id: "carte-corps", name: "Carte du corps et récupération", en: "Body map and recovery", words: "muscles travailles courbatures trained sore", icon: "🫀", kind: "page", page: "sport.html", mode: "sport", show: "#recovery-card" },
+  { id: "douleur", name: "Signaler une douleur", en: "Report pain", words: "blessure mal dos epaule genou injury hurt", icon: "🩹", kind: "page", page: "sport.html", mode: "sport", click: ".pain-add-btn", opens: "#pain-overlay" },
+  { id: "historique", name: "Historique des séances", en: "Workout history", words: "anciennes passees dernieres past previous", icon: "🕘", kind: "page", page: "sport.html", mode: "sport", show: "#history-list" },
+  { id: "calendrier", name: "Calendrier", en: "Calendar", words: "planning mois date seances month schedule", icon: "📅", kind: "page", page: "calendar.html", mode: "sport" },
+
+  // ---------- Progression ----------
+  { id: "progression", name: "Progression", en: "Progress", words: "statistiques graphiques niveau evolution stats charts level", icon: "📈", kind: "page", page: "progress.html", top: true },
+  { id: "poids", name: "Mon poids : noter une pesée", en: "My weight: log a weigh-in", words: "balance kg peser courbe scale weigh", icon: "⚖️", kind: "page", page: "progress.html", show: "#weight-input", top: true },
+  { id: "mesures", name: "Mesures corporelles", en: "Body measurements", words: "tour de taille bras hanches cou mensurations waist arm hips", icon: "📏", kind: "page", page: "progress.html", show: "#measure-chips" },
+  { id: "masse-grasse", name: "Masse grasse estimée", en: "Estimated body fat", words: "graisse pourcentage img percentage", icon: "📐", kind: "page", page: "progress.html", show: "#bf-card" },
+  { id: "photos", name: "Photos de progression", en: "Progress photos", words: "avant apres image before after picture", icon: "📸", kind: "page", page: "progress.html", show: "#photos" },
+  { id: "succes", name: "Succès", en: "Achievements", words: "badges trophees medailles trophies", icon: "🏅", kind: "page", page: "progress.html", show: "#badge-grid" },
+  { id: "quetes", name: "Quêtes", en: "Quests", words: "xp defis du jour experience daily", icon: "⚔️", kind: "page", page: "progress.html", show: "#quests-daily" },
+  { id: "regularite", name: "Calendrier de régularité", en: "Consistency calendar", words: "assiduite annee serie streak year", icon: "🟩", kind: "page", page: "progress.html", show: "#reg-card" },
+  { id: "tendances", name: "Tendances", en: "Trends", words: "7 jours 30 jours duree volume", icon: "📊", kind: "page", page: "progress.html", mode: "sport", show: "#trend-7d" },
+  { id: "calories-graphique", name: "Calories consommées (graphique)", en: "Calories eaten (chart)", words: "courbe moyenne kcal average", icon: "🔥", kind: "page", page: "progress.html", mode: "nutrition", show: "#cal-chart" },
+  { id: "charge-exercice", name: "Charge par exercice (graphique)", en: "Load per exercise (chart)", words: "courbe progres poids souleve lifted", icon: "📉", kind: "page", page: "progress.html", mode: "sport", show: "#exo-chart" },
+  { id: "volume-muscle", name: "Volume par muscle (graphique)", en: "Volume per muscle (chart)", words: "courbe series sets", icon: "💪", kind: "page", page: "progress.html", mode: "sport", show: "#muscle-chart" },
+  { id: "forme-seance", name: "Forme avant la séance", en: "Readiness before workouts", words: "energie courbatures sommeil energy soreness", icon: "🌡️", kind: "page", page: "progress.html", mode: "sport", show: "#readiness-history" },
+  { id: "bilan-mensuel", name: "Bilan mensuel", en: "Monthly report", words: "mois resume month summary", icon: "🗒️", kind: "page", page: "monthly-report.html" },
+  { id: "bilan-pdf", name: "Bilan en PDF à partager", en: "PDF report to share", words: "medecin coach imprimer telecharger doctor print download", icon: "📄", kind: "page", page: "monthly-report.html", click: "[onclick=\"openPdfDialog()\"]", opens: "#pdf-overlay" },
+
+  // ---------- Objectifs ----------
+  { id: "objectifs", name: "Mes objectifs", en: "My goals", words: "seche maintien prise de masse maigrir grossir perdre du poids calories cut bulk lose weight gain", icon: "🎯", kind: "setting", page: "objectifs.html", top: true },
+  { id: "activite", name: "Niveau d'activité", en: "Activity level", words: "metier sedentaire actif job sedentary active", icon: "🚶", kind: "setting", page: "objectifs.html", show: "#activity-level" },
+  { id: "macros", name: "Répartition des macros", en: "Macro split", words: "proteines glucides lipides protein carbs fat", icon: "🥩", kind: "setting", page: "objectifs.html", mode: "nutrition", show: "#protein-range" },
+  { id: "calories-jour", name: "Calories selon le jour", en: "Calories by day type", words: "seance repos cycle training rest cycling", icon: "🔀", kind: "setting", page: "objectifs.html", mode: "nutrition", show: "#pill-cycle-on" },
+  { id: "objectif-eau", name: "Objectif d'hydratation", en: "Hydration goal", words: "eau litres boire water drink", icon: "💧", kind: "setting", page: "objectifs.html", mode: "nutrition", show: "#water-goal" },
+  { id: "objectif-seances", name: "Objectif de séances par semaine", en: "Weekly workout goal", words: "sport nombre entrainements training number", icon: "🗓️", kind: "setting", page: "objectifs.html", mode: "sport", show: "#weekly-goal" },
+  { id: "objectif-sommeil", name: "Objectif de sommeil", en: "Sleep goal", words: "heures dormir nuit hours night", icon: "🛌", kind: "setting", page: "objectifs.html", show: "#sleep-goal" },
+  { id: "prevision-poids", name: "Prévision de poids", en: "Weight forecast", words: "date objectif estimation prediction", icon: "🔮", kind: "page", page: "objectifs.html", show: "#wf-main" },
+
+  // ---------- Social ----------
+  { id: "social", name: "Social : flux des amis", en: "Social: friends' feed", words: "actualite commentaires reactions recus news received", icon: "👥", kind: "page", page: "social.html" },
+  { id: "amis", name: "Mes amis", en: "My friends", words: "ajouter inviter pseudo code ami bloquer demande add invite block request", icon: "🤝", kind: "page", page: "social.html", click: "#social-tab-amis", show: "#social-panel-amis" },
+  { id: "defis", name: "Défis entre amis", en: "Challenges with friends", words: "competition defi du mois monthly contest", icon: "🏁", kind: "page", page: "social.html", click: "#social-tab-defis", show: "#social-panel-defis" },
+  { id: "classement", name: "Classement", en: "Leaderboard", words: "xp rang podium ranking", icon: "🥇", kind: "page", page: "social.html", click: "#social-tab-classement", show: "#social-panel-classement" },
+
+  // ---------- Bibliothèques ----------
+  { id: "mes-aliments", name: "Mes aliments créés", en: "Foods I created", words: "bibliotheque modifier supprimer library edit", icon: "📚", kind: "page", page: "library.html", mode: "nutrition", click: "#tab-food", show: "#lib-list" },
+  { id: "mes-exercices", name: "Mes exercices créés", en: "Exercises I created", words: "bibliotheque modifier supprimer library edit", icon: "📚", kind: "page", page: "library.html", mode: "sport", click: "#tab-exo", show: "#lib-list" },
+
+  // ---------- Réglages ----------
+  { id: "reglages", name: "Réglages", en: "Settings", words: "parametres options preferences compte account", icon: "⚙️", kind: "page", page: "settings.html", top: true },
+  { id: "profil", name: "Modifier mon profil", en: "Edit my profile", words: "nom prenom pseudo compte name username account", icon: "👤", kind: "setting", page: "settings.html", click: "[onclick=\"openEditProfileModal()\"]", opens: "#edit-profile-overlay", wait: "settings" },
+  { id: "mot-de-passe", name: "Modifier mon mot de passe", en: "Change my password", words: "mdp securite connexion security login", icon: "🔑", kind: "setting", page: "settings.html", click: "[onclick=\"openPasswordModal()\"]", opens: "#password-overlay", wait: "settings" },
+  { id: "deconnexion", name: "Déconnexion", en: "Log out", words: "se deconnecter quitter sortir compte sign out logout", icon: "🚪", kind: "setting", page: "settings.html", show: ".settings-row[onclick=\"logout()\"]" },
+  { id: "deconnexion-partout", name: "Me déconnecter partout", en: "Log out everywhere", words: "appareils telephone perdu vole devices lost stolen", icon: "📵", kind: "setting", page: "settings.html", show: "#signout-all-row" },
+  { id: "supprimer-compte", name: "Supprimer mon compte", en: "Delete my account", words: "effacer desinscrire fermer remove close", icon: "🗑️", kind: "setting", page: "settings.html", show: "[onclick=\"openDeleteAccountModal()\"]" },
+  { id: "usage", name: "Mon usage : calories, sport ou les deux", en: "How I use it: calories, training or both", words: "mode masquer nutrition carnet hide", icon: "🧭", kind: "setting", page: "settings.html", show: "#usage" },
+  { id: "allergies", name: "Allergies et régimes", en: "Allergies and diets", words: "gluten lactose porc oeuf poisson noix vegetarien pork egg fish nuts vegetarian intolerance", icon: "🛡️", kind: "setting", page: "settings.html", mode: "nutrition", show: "#diet" },
+  { id: "notifications", name: "Notifications sur cet appareil", en: "Notifications on this device", words: "alertes push activer couper alerts enable disable", icon: "🔔", kind: "setting", page: "settings.html", show: "#push-device" },
+  { id: "rappels", name: "Rappels : heures et choix", en: "Reminders: times and choices", words: "eau repas petit dejeuner diner seance pesee photo bilan complements proteines intelligents water meals weigh smart", icon: "⏰", kind: "setting", page: "settings.html", show: "#notif-reminders" },
+  { id: "pause", name: "Mode pause / vacances", en: "Pause / holiday mode", words: "conges malade arret vacation sick break", icon: "⏸️", kind: "setting", page: "settings.html", show: "#pause" },
+  { id: "son-repos", name: "Son de fin de repos", en: "End-of-rest sound", words: "sonnerie bip minuteur alarme muet ringtone beep timer mute", icon: "🔊", kind: "setting", page: "settings.html", mode: "sport", show: "#rest-sound-select" },
+  { id: "alerte-ecran", name: "Alerte écran éteint", en: "Alert with the screen off", words: "repos notification minuteur rest timer", icon: "📳", kind: "setting", page: "settings.html", mode: "sport", show: "#rest-notif-sub" },
+  { id: "coach-vocal", name: "Coach vocal", en: "Voice coach", words: "voix parler annonce speak talk", icon: "🗣️", kind: "setting", page: "settings.html", mode: "sport", show: "#voice-coach" },
+  { id: "ma-salle", name: "Ma salle : barre, disques, haltères", en: "My gym: bar, plates, dumbbells", words: "materiel equipement poids machines equipment weights", icon: "🏋️", kind: "setting", page: "settings.html", mode: "sport", show: "#gym" },
+  { id: "unite-poids", name: "Unité de poids (kg ou lb)", en: "Weight unit (kg or lb)", words: "livres kilos pounds", icon: "⚖️", kind: "setting", page: "settings.html", show: "#unit-weight" },
+  { id: "unite-distance", name: "Unité de distance (km ou mi)", en: "Distance unit (km or mi)", words: "kilometres miles", icon: "📍", kind: "setting", page: "settings.html", show: "#unit-distance" },
+  { id: "unite-energie", name: "Unité d'énergie (kcal ou kJ)", en: "Energy unit (kcal or kJ)", words: "calories kilojoules", icon: "⚡", kind: "setting", page: "settings.html", show: "#unit-energy" },
+  { id: "langue", name: "Langue", en: "Language", words: "francais anglais traduire french english translate", icon: "🌍", kind: "setting", page: "settings.html", show: "#lang-pref" },
+  { id: "theme", name: "Thème clair ou sombre", en: "Light or dark theme", words: "mode nuit couleur apparence noir blanc night color appearance", icon: "🌙", kind: "setting", page: "settings.html", show: "#theme-dark" },
+  { id: "tuto", name: "Revoir le tuto", en: "Replay the tour", words: "aide presentation comment ca marche help tutorial how", icon: "🎓", kind: "setting", page: "settings.html", show: "[onclick=\"restartTuto()\"]" },
+  { id: "affichage", name: "Affichage sur cet appareil", en: "Layout on this device", words: "version mobile ordinateur telephone desktop phone", icon: "📱", kind: "setting", page: "settings.html", show: "#layout-pref" },
+  { id: "blocs-accueil", name: "Blocs de l'accueil", en: "Home screen blocks", words: "ordre masquer afficher personnaliser order hide customize", icon: "🏠", kind: "setting", page: "settings.html", show: "#home-blocks-list" },
+  { id: "donnees", name: "Gestion des données personnelles", en: "Managing my personal data", words: "confidentialite rgpd vie privee privacy gdpr", icon: "🔒", kind: "setting", page: "settings.html", click: "[onclick=\"openPrivacyInfoModal()\"]", opens: "#privacy-info-overlay" },
+  { id: "exporter", name: "Exporter mes données", en: "Export my data", words: "telecharger sauvegarde fichier json csv download backup file", icon: "📤", kind: "setting", page: "settings.html", show: "[onclick=\"exportAllData()\"]" },
+  { id: "importer", name: "Importer mes données", en: "Import my data", words: "csv fichier autre application transferer file other app transfer", icon: "📥", kind: "setting", page: "settings.html", click: "[onclick=\"openImportModal()\"]", opens: "#import-overlay", wait: "settings" },
+  { id: "accord-sante", name: "Accord sur mes données de santé", en: "Consent for my health data", words: "consentement retirer rgpd withdraw gdpr", icon: "🩺", kind: "setting", page: "settings.html", show: "[onclick=\"openModal('withdraw-consent-overlay')\"]" },
+  { id: "confidentialite", name: "Politique de confidentialité", en: "Privacy policy", words: "legal rgpd donnees gdpr data", icon: "📜", kind: "setting", page: "settings.html", click: "[onclick=\"openPolicyModal()\"]", opens: "#policy-overlay" },
+  { id: "conditions", name: "Conditions d'utilisation", en: "Terms of use", words: "cgu legal", icon: "📜", kind: "setting", page: "settings.html", click: "[onclick=\"openTermsModal()\"]", opens: "#terms-overlay" },
+  { id: "contact", name: "Nous contacter ou signaler un problème", en: "Contact us or report a problem", words: "aide bug mail email support help", icon: "✉️", kind: "setting", page: "settings.html", show: "[onclick*=\"mailto:\"]" },
+];
