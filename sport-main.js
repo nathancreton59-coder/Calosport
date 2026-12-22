@@ -228,7 +228,7 @@ async function viewWorkoutDetail(workoutId){
     })),
     records: [...recordNames]
   };
-  html += redoBtn + `<button type="button" class="share-workout-btn sw-share-btn" onclick="shareDetailWorkout()">📸 Partager en image</button>`;
+  html += redoBtn + `<button type="button" class="share-workout-btn rd-next" onclick="shareDetailWorkout()">📸 Partager en image</button>`;
   // Envoyer la séance à un ami (shared-workouts.js, chantier 29)
   if (typeof swWorkoutPayload === "function"){
     const sw = swWorkoutPayload(workout, exercises, sets);

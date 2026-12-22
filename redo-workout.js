@@ -319,6 +319,7 @@ async function rdCreate(d, src, plan, day, time, deload){
     .rd-when .rs-date{ flex:1 1 0; min-width:0; }
     :root[data-theme="dark"] .rd-when input{ color-scheme:dark; }
     .rd-go{ position:sticky; bottom:-18px; margin:0 -20px -18px; padding:12px 20px 18px; background:var(--surface); }
+    .share-workout-btn.rd-next{ margin-top:0; }
     .rd-title{ font-weight:700; font-size:13px; margin:4px 0 2px; }
     .rd-list{ list-style:none; margin:0 0 12px; padding:0; }
     .rd-list li{ padding:8px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
