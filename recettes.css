@@ -303,6 +303,38 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
 .sh-name{ flex:1; min-width:0; font-size:14.5px; font-weight:600; overflow-wrap:anywhere; }
 .sh-qty{ font-size:13px; color: var(--text-muted); white-space:nowrap; }
 .sh-item.done .sh-name, .sh-item.done .sh-qty{ text-decoration: line-through; opacity:.55; }
+/* prix notés et total estimé (shopping-prices.js, chantier 69) */
+.sp-btn{ flex:none; min-width:58px; min-height:44px; padding:0 8px; border-radius:10px; text-align:right; font-size:13.5px; font-weight:700; color: var(--text); white-space:nowrap; cursor:pointer; }
+.sp-btn.none{ font-weight:600; font-size:13px; color: var(--lime); }
+.sh-item.done .sp-btn{ color: var(--text-muted); }
+.sp-total{ max-width:640px; background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+.sp-total[hidden], .sp-units[hidden]{ display:none; }
+.sp-hint{ font-size:13px; line-height:1.45; color: var(--text-muted); }
+.sp-line{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; }
+.sp-line b{ text-align:right; }
+.sp-line.big{ font-size:16px; font-weight:600; }
+.sp-line small{ display:block; font-size:12.5px; font-weight:400; color: var(--text-muted); margin-top:2px; }
+.sp-dialog{ border:1px solid var(--line); border-radius:20px; padding:20px; width:100%; max-width:min(420px, calc(100vw - 32px)); background: var(--bg); color: var(--text); font-family:'Work Sans',sans-serif; }
+.sp-dialog::backdrop{ background: var(--overlay); }
+.sp-dialog .shs-title{ overflow-wrap:anywhere; }
+.sp-fields{ display:flex; gap:8px; }
+.sp-fields .search-input{ font-size:16px; margin-bottom:12px; min-width:0; flex:1; }
+.sp-units{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.sp-units label{ display:flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background: var(--surface); font-size:14px; font-weight:600; cursor:pointer; }
+.sp-units label:has(input:checked){ border-color: var(--lime); }
+.sp-units input{ width:18px; height:18px; accent-color: var(--lime); margin:0; }
+.sp-msg{ font-size:13.5px; line-height:1.45; min-height:20px; }
+.sp-msg.bad{ color: var(--flame); font-weight:600; }
+.sp-dialog .shs-actions{ flex-wrap:wrap; }
+.sp-dialog .shs-actions .mp-mini{ min-height:44px; }
+#sp-clear{ margin-right:auto; }
+@media (max-width: 480px){
+  /* la quantité passe sous le nom pour laisser la place au prix */
+  .sh-check{ flex-wrap:wrap; row-gap:2px; }
+  .sh-check .sh-name{ flex-basis:calc(100% - 34px); }
+  .sh-check .sh-qty{ flex-basis:100%; padding-left:34px; }
+  .sh-check .sh-qty:empty{ display:none; }
+}
 .sh-remove{ width:40px; height:40px; flex:none; border-radius:10px; color: var(--text-muted); display:grid; place-items:center; }
 
 @media (max-width: 600px){

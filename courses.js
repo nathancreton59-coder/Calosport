@@ -275,6 +275,9 @@ function renderShopping(){
   if (tabCount) tabCount.textContent = left ? ` (${left})` : "";
   if (typeof shsRender === "function") shsRender();
   document.getElementById("sh-tools").hidden = !MP.shopping.length;
+  // Prix notés sur cet appareil et total estimé (shopping-prices.js, chantier 69)
+  const prices = typeof spLoad === "function" ? spLoad() : null;
+  if (prices) spRenderTotal(prices);
   if (!mpLoaded){ el.innerHTML = `<div class="empty-state">Chargement…</div>`; return; }
   if (!MP.shopping.length){
     el.innerHTML = `<div class="empty-state">Ta liste est vide. Crée ton plan de la semaine puis « 🛒 Faire ma liste de courses », ou ouvre une recette et appuie sur « 🛒 Ajouter à ma liste ».</div>`;
@@ -287,6 +290,7 @@ function renderShopping(){
     return `<div class="sh-rayon">${r}</div>` + its.map(([x, i]) => `<div class="sh-item${x.c ? " done" : ""}">
         <label class="sh-check"><input type="checkbox" ${x.c ? "checked" : ""} onchange="toggleItem(${i})">
           <span class="sh-name">${escHtml(shName(x))}</span><span class="sh-qty">${fmtQty(x)}</span></label>
+        ${prices ? spButtonHtml(x, i, prices) : ""}
         <button type="button" class="sh-remove btn-reset" onclick="removeItem(${i})" aria-label="Retirer ${escHtml(shName(x))}">✕</button></div>`).join("");
   }).join("");
 }

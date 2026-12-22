@@ -656,6 +656,7 @@
     // Autre compte connecté sur cet appareil : on efface les copies et la file de l'ancien compte
     c.auth.onAuthStateChange((event, session) => {
       if (!session || !session.user) return;
+      dropPrices(session.user.id);
       setTimeout(async () => {
         try {
           const meta = await tx("meta", "readonly", s => req2p(s.get("owner")));
@@ -673,6 +674,14 @@
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
   const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule)-/;
+  // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
+  // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
+  function dropPrices(keepUid){
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith("calosport-prix-") && !(keepUid && k.endsWith(keepUid)))
+        .forEach(k => localStorage.removeItem(k));
+    } catch (e){}
+  }
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
@@ -719,6 +728,7 @@
   }
   // Efface les copies, mais garde les saisies pas encore envoyées (rendues à la reconnexion avec le même compte)
   async function wipeCopies(){
+    dropPrices();
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k)).forEach(k => {
         const keep = k.startsWith("calosport-shopshare-") ? shopPending(k) : null;
@@ -792,6 +802,7 @@
   window.offlineInstall = offlineInstall;
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
+  window.dropPrices = dropPrices;
   window.signOutDevice = signOutDevice;
   window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;

@@ -2165,3 +2165,22 @@ i18nAdd({
   "Réveil le": "Woke up on", "Nuit du {x} au {y}": "Night of {x} to {y}",
   "Nuit non enregistrée. Vérifie ta connexion puis réessaie.": "Night not saved. Check your connection, then try again.",
 });
+
+// chantier 69 : prix de la liste de courses (shopping-prices.js)
+i18nAdd({
+  "+ prix": "+ price", "Prix": "Price", "Monnaie": "Currency", "ex. 2,50": "e.g. 2.50", "Ce prix est": "This price is",
+  "Noter le prix de {x}": "Add the price of {x}", "Prix de {x} : {y}. Modifier": "Price of {x}: {y}. Edit",
+  "Touche « + prix » à côté d'un article : son prix est retenu pour les prochaines fois et le total s'affiche ici.": "Tap “+ price” next to an item: its price is remembered for next time and the total shows here.",
+  "Reste à acheter": "Left to buy", "Dans le panier": "In the basket", "Toute la liste": "Whole list",
+  "au moins {x}": "at least {x}", "environ {x}": "about {x}", "aucun prix noté": "no price added",
+  "{n} articles sans prix": "{n} items without a price", "1 article sans prix": "1 item without a price",
+  "au kilo": "per kilo", "au litre": "per litre", "à la pièce": "each", "le paquet": "per pack",
+  "Compté une seule fois, quelle que soit la quantité.": "Counted once, whatever the quantity.",
+  "Le prix de cet article tel que tu l'as écrit.": "The price of this item as you wrote it.",
+  "Pour {x} : environ {y}": "For {x}: about {y}",
+  "Écris un prix, par exemple 2,50.": "Enter a price, for example 2.50.",
+  "Effacer le prix": "Clear price",
+  "Tes prix restent sur cet appareil : tes amis ne les voient pas, même sur une liste partagée. Ils sont gardés si tu te déconnectes, et effacés si un autre compte se connecte ici.": "Your prices stay on this device: your friends can't see them, even on a shared list. They're kept if you log out, and erased if another account logs in here.",
+  "Prix non enregistré : ton navigateur n'a plus de place ou bloque le stockage.": "Price not saved: your browser is out of space or blocks storage.",
+  "€ (euro)": "€ (euro)", "CHF (franc suisse)": "CHF (Swiss franc)", "$ CA (dollar canadien)": "CA$ (Canadian dollar)", "£ (livre)": "£ (pound)", "$ US (dollar)": "US$ (dollar)",
+});
