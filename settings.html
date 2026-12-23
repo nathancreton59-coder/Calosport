@@ -376,6 +376,7 @@
       <div class="settings-group-header">🏠 Accueil</div>
       <div class="settings-card">
         <div id="home-blocks-list"></div>
+        <div class="save-msg" id="mood-settings-msg" role="status" style="display:none;"></div>
         <div class="settings-note">Choisis les blocs affichés sur l'accueil et leur ordre (flèches). Réglage propre à cet appareil.</div>
       </div>
     </div>
@@ -651,6 +652,7 @@
 <script src="voice-coach.js?v=20261223a"></script>
 <script src="gym-gear.js?v=20261223a"></script>
 <script src="pause.js?v=20261223a"></script>
+<script src="mood.js?v=20261223a"></script>
 <script src="signout-all.js?v=20261223a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
@@ -809,16 +811,20 @@
   // ---------- blocs de l'accueil ----------
   function renderHomeBlocksList(){
     const pref = homeBlocksPref();
+    // Humeur du jour (mood.js) : coupée par défaut, réglage gardé dans le compte ; absente tant que la base ne la connaît pas
+    if (!moodState.available) pref.order = pref.order.filter(k => k !== "mood");
+    const shown = (k) => k === "mood" ? moodOn() : !pref.hidden.includes(k);
+    const sub = { mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis." };
     const label = (k) => HOME_BLOCKS.find(b => b.key === k).label;
     const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
     const down = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     const only = { today: " only-nut", water: " only-nut", workout: " only-sport" }; // choix de l'usage (app-mode.js)
     document.getElementById("home-blocks-list").innerHTML = pref.order.map((k, i) => `
-      <div class="settings-row home-block-row${only[k] || ""}">
-        <div class="settings-row-body"><div class="settings-row-label">${label(k)}</div></div>
+      <div class="settings-row home-block-row${only[k] || ""}" data-key="${k}">
+        <div class="settings-row-body"><div class="settings-row-label">${label(k)}</div>${sub[k] ? `<div class="settings-row-sub">${sub[k]}</div>` : ""}</div>
         <button type="button" class="order-btn" onclick="moveHomeBlock('${k}', -1)" ${i === 0 ? "disabled" : ""} aria-label="Monter « ${label(k)} »">${up}</button>
         <button type="button" class="order-btn" onclick="moveHomeBlock('${k}', 1)" ${i === pref.order.length - 1 ? "disabled" : ""} aria-label="Descendre « ${label(k)} »">${down}</button>
-        <label class="switch"><input type="checkbox" ${pref.hidden.includes(k) ? "" : "checked"} onchange="toggleHomeBlock('${k}', this.checked)" aria-label="Afficher « ${label(k)} »"><span class="slider"></span></label>
+        <label class="switch"><input type="checkbox" ${shown(k) ? "checked" : ""} onchange="toggleHomeBlock('${k}', this.checked)" aria-label="Afficher « ${label(k)} »"><span class="slider"></span></label>
       </div>`).join("");
   }
   function moveHomeBlock(key, dir){
@@ -830,6 +836,7 @@
     renderHomeBlocksList();
   }
   function toggleHomeBlock(key, shown){
+    if (key === "mood"){ moodSetFromSettings(shown); return; }
     const pref = homeBlocksPref();
     pref.hidden = pref.hidden.filter(k => k !== key);
     if (!shown) pref.hidden.push(key);
@@ -1031,7 +1038,7 @@
       const rows = [];
       for (let from = 0; ; from += 1000){            // la base renvoie 1 000 lignes au maximum par appel
         const { data, error } = await query().range(from, from + 999);
-        if (error && label === "fitness_tests" && ["PGRST205", "42P01"].includes(error.code)) break; // table pas encore créée (schema_v78)
+        if (error && ["fitness_tests", "mood_logs"].includes(label) && ["PGRST205", "42P01"].includes(error.code)) break; // table pas encore créée (schema_v78, schema_v84)
         if (error){ errors.push(`${label} : ${error.message}`); break; }
         rows.push(...(data || []));
         if (!data || data.length < 1000) break;
@@ -1056,7 +1063,7 @@
       out.profil = (await own("profiles", "id"))[0] || null;
       for (const t of ["meals", "favorite_meals", "food_library", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
-                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "fitness_tests", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
+                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "fitness_tests", "mood_logs", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
                        "meal_plans", "prepared_meals", "recurring_meals", "challenge_participants"]){
         out[t] = await own(t);
       }
@@ -1361,6 +1368,8 @@
       document.getElementById("app-mode-pref").value = appMode();   // déjà recopié du compte par requireAuth
       dietPrefs = Array.isArray(profile.diet_prefs) ? profile.diet_prefs : [];
     }
+    moodFromProfile(profile);
+    renderHomeBlocksList();
     renderDietRows();
     await loadPausePeriods(user.id, profile);
     renderPauseBox();

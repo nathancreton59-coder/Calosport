@@ -2550,3 +2550,26 @@ i18nAdd({
   "C'est fini, bravo ! Marche quelques minutes, puis note ta distance.": "Time's up, well done! Walk for a few minutes, then log your distance.",
   "Les 12 minutes sont finies depuis {x} : note la distance à 12 minutes, pas celle de maintenant.": "The 12 minutes ended {x} ago: log your distance at 12 minutes, not where you are now.",
 });
+
+/* ---------- Humeur du jour (chantier 72, mood.js) ---------- */
+i18nAdd({
+  "Humeur du jour": "Mood of the day", "Mon humeur": "My mood",
+  "Afficher « Humeur du jour »": "Show “Mood of the day”", "Monter « Humeur du jour »": "Move “Mood of the day” up", "Descendre « Humeur du jour »": "Move “Mood of the day” down",
+  "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis.": "One tap on a face, only if you feel like it. Visible only to you, never to your friends.",
+  "Comment te sens-tu aujourd'hui ?": "How are you feeling today?",
+  "Très bas": "Very low", "Bas": "Low", "Moyen": "Okay", "Bien": "Good", "Très bien": "Great", "rien de noté": "nothing logged",
+  "Mes 30 derniers jours": "My last 30 days", "1 jour noté": "1 day logged", "{n} jours notés": "{n} days logged", "Voir ou noter un autre jour": "See or log another day",
+  "C'est noté ✓": "Logged ✓", "Modifié ✓": "Updated ✓", "Déjà noté ✓": "Already logged ✓", "Humeur effacée.": "Mood cleared.",
+  "Effacer cette humeur": "Clear this mood", "Masquer la carte": "Hide this card", "Besoin de parler à quelqu'un ?": "Need to talk to someone?",
+  "Masquer la carte de l'humeur ? Ce que tu as déjà noté est gardé. Tu peux la remettre dans Réglages → Accueil.": "Hide the mood card? What you've logged is kept. You can bring it back in Settings → Home.",
+  "Choisis un jour passé ou aujourd'hui.": "Choose today or a past day.",
+  "Impossible de lire tes humeurs pour le moment. Tu peux quand même noter la tienne.": "Your moods can't be loaded right now. You can still log yours.",
+  "Ce jour ne peut pas être lu sans réseau : ton choix remplacera celui déjà noté, s'il y en a un.": "This day can't be loaded offline: your choice will replace the one already logged, if there is one.",
+  "Humeur non enregistrée. Vérifie ta connexion puis réessaie.": "Mood not saved. Check your connection and try again.",
+  "Impossible d'effacer. Vérifie ta connexion puis réessaie.": "Couldn't clear it. Check your connection and try again.",
+  "Ces derniers jours ont l'air difficiles.": "The last few days seem to have been hard.",
+  "Tu n'as pas à garder ça pour toi. Si tu en as envie, parles-en à un proche, à ton médecin ou à un autre professionnel de santé.": "You don't have to keep this to yourself. If you feel like it, talk to someone close to you, your doctor or another health professional.",
+  "Si tu penses au suicide, tu peux appeler le 3114, le numéro national de prévention du suicide : gratuit, 24 h/24 et 7 j/7. En cas de danger immédiat, appelle le 15 ou le 112. Hors de France, appelle les secours ou une ligne d'écoute de ton pays.": "If you are thinking about suicide, contact a crisis line in your country. If you are in immediate danger, call your local emergency number (112 in the European Union). In France, call 3114, the national suicide prevention line: free, 24 hours a day, 7 days a week.",
+  "📞 Appeler le 3114": "📞 Call 3114 (France)",
+  "Calosport ne pose aucun diagnostic et ne prévient personne : ce que tu notes reste visible par toi seul.": "Calosport makes no diagnosis and alerts no one: what you log stays visible only to you.",
+});

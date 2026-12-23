@@ -410,6 +410,7 @@ const HOME_BLOCKS = [
   { key: "workout",   label: "Prochaine séance" },
   { key: "water",     label: "Hydratation" },
   { key: "sleep",     label: "Sommeil" },
+  { key: "mood",      label: "Humeur du jour" },   // affiché seulement si la personne l'a choisi (mood.js)
 ];
 const HOME_BLOCKS_KEY = "calosport-home-blocks";
 function homeBlocksPref(){

@@ -123,6 +123,7 @@
       <a class="quick-item" href="progress.html"><span class="qi">⚖️</span>Ma pesée</a>
       <a class="quick-item only-sport" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
       <button type="button" class="quick-item" onclick="quickSleep()"><span class="qi">😴</span>Ma nuit</button>
+      <button type="button" class="quick-item" id="quick-mood" style="display:none" onclick="quickMood()"><span class="qi">🙂</span>Mon humeur</button>
     </div>
     <button type="button" class="more-close" onclick="closeQuickAdd()">Fermer</button>
   </div>
@@ -306,6 +307,26 @@
           <button class="sleep-save-btn" onclick="logSleep()">Enregistrer ma nuit</button>
         </div>
       </section>
+      <!-- Humeur du jour (mood.js) : masquée tant que la personne ne l'a pas choisie -->
+      <section class="home-block" data-block="mood" id="block-mood" hidden>
+        <div class="section-title">Humeur du jour</div>
+        <div class="mood-card">
+          <div class="mood-title" id="mood-title"></div>
+          <div class="mood-faces" id="mood-faces" role="group" aria-labelledby="mood-title" translate="no"></div>
+          <div class="mood-msg" id="mood-msg" role="status"></div>
+          <div id="mood-help" translate="no"></div>
+          <details class="mood-more">
+            <summary><span>Mes 30 derniers jours</span><span class="c" id="mood-count"></span></summary>
+            <div class="mood-month" id="mood-month" translate="no"></div>
+            <div class="mood-other"><label for="mood-day">Voir ou noter un autre jour</label><input type="date" id="mood-day" onchange="moodPick(this.value)"></div>
+          </details>
+          <div class="mood-links">
+            <button type="button" id="mood-clear" onclick="moodClear()" hidden>Effacer cette humeur</button>
+            <button type="button" id="mood-help-link" aria-controls="mood-help" onclick="moodHelpToggle()">Besoin de parler à quelqu'un ?</button>
+            <button type="button" onclick="moodHide()">Masquer la carte</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -327,6 +348,7 @@
 <script src="monthly-challenge.js?v=20261223a"></script>
 <script src="souvenir.js?v=20261223a"></script>
 <script src="protein-gap.js?v=20261223a"></script>
+<script src="mood.js?v=20261223a"></script>
 <script src="reschedule.js?v=20261223a"></script>
 <script src="tuto.js?v=20261223a"></script>
 <script>
@@ -340,7 +362,7 @@
       const el = box.querySelector(`[data-block="${key}"]`);
       if (!el) continue;
       box.appendChild(el);
-      el.hidden = pref.hidden.includes(key);
+      el.hidden = key === "mood" ? !moodOn() : pref.hidden.includes(key);
     }
   }
   applyHomeBlocks();
@@ -473,6 +495,7 @@
     maybeShowYearRecap();
     renderMonthlyChallengeHome();
     maybeShowSouvenir(profile);
+    moodHome(profile);
   }
 
   // ---------- séries (streaks.js) : pastilles sous « Bonjour » + paliers fêtés ----------
