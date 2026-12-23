@@ -195,8 +195,13 @@
       <button class="search-btn ch-new-btn" id="ch-new-btn" onclick="chToggleForm(true)">+ Nouveau défi</button>
       <div class="ch-form" id="ch-form" style="display:none;">
         <div class="ch-form-title">Nouveau défi</div>
-        <label class="ch-label" for="ch-metric">Le gagnant est celui qui a…</label>
-        <select id="ch-metric" class="ch-input">
+        <div class="tc-modes" id="tc-modes" role="group" aria-label="Forme du défi" style="display:none;">
+          <button type="button" class="tab-btn active" data-mode="solo" aria-pressed="true" onclick="tcSetMode('solo')">Chacun pour soi</button>
+          <button type="button" class="tab-btn" data-mode="duo" aria-pressed="false" onclick="tcSetMode('duo')">2 contre 2</button>
+          <button type="button" class="tab-btn" data-mode="group" aria-pressed="false" onclick="tcSetMode('group')">Objectif commun</button>
+        </div>
+        <label class="ch-label" id="ch-metric-label" for="ch-metric">Le gagnant est celui qui a…</label>
+        <select id="ch-metric" class="ch-input" onchange="TC_GOAL_TOUCHED=false;tcUpdateForm()">
           <option value="workouts">🏋️ Fait le plus de séances</option>
           <option value="meal_days">🍽️ Noté ses repas le plus de jours</option>
           <option value="water_ml">💧 Bu le plus d'eau</option>
@@ -205,7 +210,7 @@
         <div class="ch-row">
           <div>
             <label class="ch-label" for="ch-duration">Durée</label>
-            <select id="ch-duration" class="ch-input">
+            <select id="ch-duration" class="ch-input" onchange="tcUpdateForm()">
               <option value="7">1 semaine</option>
               <option value="14">2 semaines</option>
               <option value="30">30 jours</option>
@@ -221,9 +226,19 @@
         </div>
         <label class="ch-label" for="ch-title">Nom du défi (facultatif)</label>
         <input type="text" id="ch-title" class="ch-input" maxlength="60" placeholder="Ex. : Défi de janvier">
-        <div class="ch-label">Amis à défier</div>
-        <div class="ch-friends" id="ch-friends"></div>
-        <div class="ch-note">Tes amis ne verront que ton score (nombre de séances, de jours, de litres ou d'XP), jamais le détail.</div>
+        <div class="ch-label" id="ch-friends-label">Amis à défier</div>
+        <div class="ch-friends" id="ch-friends" onchange="tcUpdateForm()"></div>
+        <div id="tc-teams" style="display:none;"></div>
+        <div id="tc-goal-box" style="display:none;">
+          <label class="ch-label" for="tc-goal">Objectif à atteindre ensemble</label>
+          <div class="tc-goal-row"><input type="number" id="tc-goal" class="ch-input" min="1" step="any" inputmode="decimal" oninput="TC_GOAL_TOUCHED=true;tcUpdateForm()"><span id="tc-goal-unit"></span></div>
+          <div class="ch-note" id="tc-goal-each"></div>
+        </div>
+        <div id="tc-notes" style="display:none;">
+          <div class="ch-note">Tous les participants verront le prénom ou le pseudo et la part de chacun (un simple nombre), même s'ils ne sont pas amis entre eux. Jamais le détail.</div>
+          <div class="ch-note" id="tc-rules"></div>
+        </div>
+        <div class="ch-note" id="ch-solo-note">Tes amis ne verront que ton score (nombre de séances, de jours, de litres ou d'XP), jamais le détail.</div>
         <div class="ch-form-actions">
           <button class="pbtn decline" onclick="chToggleForm(false)">Annuler</button>
           <button class="pbtn accept" onclick="chCreate(this)">Lancer le défi</button>
@@ -252,7 +267,9 @@
 <script src="search-index.js?v=20261222h"></script>
 <script src="search.js?v=20261222h"></script>
 <script src="tuto.js?v=20261222h"></script>
+<script src="pause.js?v=20261222h"></script>
 <script src="challenges.js?v=20261222h"></script>
+<script src="team-challenges.js?v=20261222h"></script>
 <script src="monthly-challenge.js?v=20261222h"></script>
 <script src="shared-workouts.js?v=20261222h"></script>
 <script src="shared-recipes.js?v=20261222h"></script>

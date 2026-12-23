@@ -89,7 +89,7 @@ window.SEARCH_INDEX = [
   // ---------- Social ----------
   { id: "social", name: "Social : flux des amis", en: "Social: friends' feed", words: "actualite commentaires reactions recus news received", icon: "👥", kind: "page", page: "social.html" },
   { id: "amis", name: "Mes amis", en: "My friends", words: "ajouter inviter pseudo code ami bloquer demande add invite block request", icon: "🤝", kind: "page", page: "social.html", click: "#social-tab-amis", show: "#social-panel-amis" },
-  { id: "defis", name: "Défis entre amis", en: "Challenges with friends", words: "competition defi du mois monthly contest", icon: "🏁", kind: "page", page: "social.html", click: "#social-tab-defis", show: "#social-panel-defis" },
+  { id: "defis", name: "Défis entre amis", en: "Challenges with friends", words: "competition defi du mois monthly contest equipe 2 contre 2 objectif commun groupe team goal", icon: "🏁", kind: "page", page: "social.html", click: "#social-tab-defis", show: "#social-panel-defis" },
   { id: "classement", name: "Classement", en: "Leaderboard", words: "xp rang podium ranking", icon: "🥇", kind: "page", page: "social.html", click: "#social-tab-classement", show: "#social-panel-classement" },
 
   // ---------- Bibliothèques ----------
