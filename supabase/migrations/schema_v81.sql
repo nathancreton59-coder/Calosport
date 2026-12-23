@@ -137,7 +137,7 @@ language sql security definer set search_path to '' as $$
     update public.cheers c set push_at = now() where c.push_at is null
     returning c.sender_id, c.recipient_id, c.phrase, c.created_at, c.seen_at
   ), par_personne as (
-    select x.recipient_id, count(*)::int as n,
+    select x.recipient_id, count(distinct x.sender_id)::int as n,
            (array_agg(x.sender_id order by x.created_at desc))[1] as sender_id,
            (array_agg(x.phrase order by x.created_at desc))[1] as phrase
     from pris x where x.seen_at is null and x.created_at > now() - interval '14 hours'

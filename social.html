@@ -135,6 +135,7 @@
 
     <!-- ===== PANNEAU FLUX ===== -->
     <div id="social-panel-flux">
+      <div id="cheers-received" style="display:none;"></div>
       <div id="sw-received" style="display:none;"></div>
       <div id="sr-received" style="display:none;"></div>
       <div class="tab-row">
@@ -257,6 +258,7 @@
 <script src="shared-workouts.js?v=20261222h"></script>
 <script src="shared-recipes.js?v=20261222h"></script>
 <script src="friend-qr.js?v=20261222h"></script>
+<script src="cheers.js?v=20261222h"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -576,6 +578,7 @@
     CH_FRIENDS = CH_FRIENDS.filter(f => LB_FRIENDS_ACCEPTED.some(a => a.id === f.id));
     if (document.getElementById("ch-form").style.display !== "none") chToggleForm(false);
     await loadChallenges();
+    await cheersLoad();
   }
 
   async function loadBlocked(){
@@ -657,6 +660,7 @@
         <div class="person-row">
           ${rowBase(f)}
           <div class="person-actions">
+            ${cheerBtn(f.friend_id, f.full_name || f.username)}
             <button class="pbtn remove" onclick="removeFriendship('${f.friendship_id}')">Retirer</button>
             ${blockBtn(f.friend_id, f.full_name || f.username)}
           </div>
@@ -755,6 +759,7 @@
     renderMonthlyChallenge();
     await swInit(user.id);
     await srInit(user.id);
+    await cheersInit();
   })();
 </script>
 </body>

@@ -343,6 +343,17 @@ body{ display:flex; min-height:100vh; }
 .qr-dialog .search-btn{ width:100%; min-height:44px; }
 .comment-del{ border:none; background:none; color: var(--text-muted); cursor:pointer; font-size:13px; min-width:44px; min-height:32px; padding:4px 8px; }
 
+/* ---------- encourager un ami (cheers.js, chantier 77) ---------- */
+#cheers-received{ margin-bottom:22px; }
+#cheers-received .section-title{ margin-top:4px; }
+.cheer-text{ font-size:14px; line-height:1.4; margin-top:3px; overflow-wrap:anywhere; }
+.cheer-new{ font-size:10.5px; font-weight:700; color: var(--on-accent); background: var(--lime); padding:2px 7px; border-radius:999px; }
+.cheer-more summary{ cursor:pointer; color: var(--lime); font-weight:700; font-size:13px; min-height:44px; display:flex; align-items:center; padding:0 18px; }
+.cheer-choices{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.cheer-choices button{ font:inherit; font-weight:600; font-size:14.5px; min-height:46px; padding:10px 14px; border-radius:14px; border:1px solid var(--line); background: var(--lime-dim); color: var(--text); cursor:pointer; }
+.cheer-choices button:disabled{ opacity:.5; cursor:default; }
+.cheer-cancel{ width:100%; min-height:44px; }
+
 /* ---------- bloquer une personne ---------- */
 .pbtn.block{ background: transparent; color: var(--text-muted); border:1px solid var(--line); }
 .blocked-box{ margin-top:26px; }

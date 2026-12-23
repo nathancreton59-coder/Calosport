@@ -88,7 +88,7 @@ window.SEARCH_INDEX = [
 
   // ---------- Social ----------
   { id: "social", name: "Social : flux des amis", en: "Social: friends' feed", words: "actualite commentaires reactions recus news received", icon: "👥", kind: "page", page: "social.html" },
-  { id: "amis", name: "Mes amis", en: "My friends", words: "ajouter inviter pseudo code ami bloquer demande add invite block request", icon: "🤝", kind: "page", page: "social.html", click: "#social-tab-amis", show: "#social-panel-amis" },
+  { id: "amis", name: "Mes amis", en: "My friends", words: "ajouter inviter pseudo code ami bloquer demande encourager add invite block request cheer", icon: "🤝", kind: "page", page: "social.html", click: "#social-tab-amis", show: "#social-panel-amis" },
   { id: "defis", name: "Défis entre amis", en: "Challenges with friends", words: "competition defi du mois monthly contest", icon: "🏁", kind: "page", page: "social.html", click: "#social-tab-defis", show: "#social-panel-defis" },
   { id: "classement", name: "Classement", en: "Leaderboard", words: "xp rang podium ranking", icon: "🥇", kind: "page", page: "social.html", click: "#social-tab-classement", show: "#social-panel-classement" },
 
@@ -107,6 +107,7 @@ window.SEARCH_INDEX = [
   { id: "allergies", name: "Allergies et régimes", en: "Allergies and diets", words: "gluten lactose porc oeuf poisson noix vegetarien pork egg fish nuts vegetarian intolerance", icon: "🛡️", kind: "setting", page: "settings.html", mode: "nutrition", show: "#diet" },
   { id: "notifications", name: "Notifications sur cet appareil", en: "Notifications on this device", words: "alertes push activer couper alerts enable disable", icon: "🔔", kind: "setting", page: "settings.html", show: "#push-device" },
   { id: "rappels", name: "Rappels : heures et choix", en: "Reminders: times and choices", words: "eau repas petit dejeuner diner seance pesee photo bilan complements proteines intelligents water meals weigh smart", icon: "⏰", kind: "setting", page: "settings.html", show: "#notif-reminders" },
+  { id: "encouragements", name: "Encouragements d'amis : notifications", en: "Cheers from friends: notifications", words: "encourager motivation soutien couper cheer support mute", icon: "💪", kind: "setting", page: "settings.html", show: "#notif-row-cheers" },
   { id: "pause", name: "Mode pause / vacances", en: "Pause / holiday mode", words: "conges malade arret vacation sick break", icon: "⏸️", kind: "setting", page: "settings.html", show: "#pause" },
   { id: "son-repos", name: "Son de fin de repos", en: "End-of-rest sound", words: "sonnerie bip minuteur alarme muet ringtone beep timer mute", icon: "🔊", kind: "setting", page: "settings.html", mode: "sport", show: "#rest-sound-select" },
   { id: "alerte-ecran", name: "Alerte écran éteint", en: "Alert with the screen off", words: "repos notification minuteur rest timer", icon: "📳", kind: "setting", page: "settings.html", mode: "sport", show: "#rest-notif-sub" },
