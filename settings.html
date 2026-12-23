@@ -886,6 +886,8 @@
     { key: "photo",     label: "📸 Photo du mois", def: 11, smart: "le premier dimanche du mois à 11 h, si tu prends des photos de progression et pas depuis 25 jours" },
     // Compléments : pas d'heure à choisir, le rappel suit les horaires de prise (Nutrition → Compléments)
     { key: "supplements", label: "💊 Compléments", def: 1, onOff: true, smart: "à chaque horaire de prise, si elle n'est pas cochée" },
+    // Encouragements d'amis (chantier 77) : null = pas de notification, ils restent visibles dans Social
+    { key: "cheers",    label: "💪 Encouragements d'amis", def: 1, onOff: true, smart: "entre 8 h et 21 h quand un ami t'encourage. Coupé : tu les vois quand même dans Social, et ton ami n'en sait rien" },
   ];
   let notifSettings = null;
   function notifSettingsFromProfile(p){
@@ -909,7 +911,7 @@
       const opts = (smart || r.onOff)
         ? `<option value="auto" ${h != null ? "selected" : ""}>Activé</option>`
         : hourOpts(h);
-      return `<div class="settings-row${r.only ? " only-" + r.only : ""}">
+      return `<div class="settings-row${r.only ? " only-" + r.only : ""}" id="notif-row-${r.key}">
         <div class="settings-row-body">
           <div class="settings-row-label">${r.label}</div>
           ${(smart || r.onOff) ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
@@ -920,7 +922,7 @@
       </div>`;
     }).join("");
     document.getElementById("notif-note").textContent = smart
-      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments)."
+      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements)."
       : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.";
   }
   async function saveNotifSettings(){
@@ -1077,6 +1079,11 @@
       const blocked = await supabaseClient.rpc("get_blocked_users");
       if (blocked.error) errors.push("user_blocks : " + blocked.error.message);
       out.user_blocks = blocked.data || [];
+
+      // Encouragements reçus et envoyés, 7 derniers jours (table fermée, lue par sa fonction)
+      const cheers = await supabaseClient.rpc("get_cheers");
+      if (cheers.error) errors.push("cheers : " + cheers.error.message);
+      out.cheers = { received: (cheers.data && cheers.data.received) || [], sent: (cheers.data && cheers.data.sent) || [] };
 
       out.challenges = await own("challenges", "creator_id");
       out.shopping_shares = await own("shopping_shares", "owner_id");

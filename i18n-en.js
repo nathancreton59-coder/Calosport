@@ -313,7 +313,7 @@ i18nAdd({
   "Activé": "On",
   "Coupé": "Off",
   "Rappel {x}": "Reminder {x}",
-  "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap and supplements).",
+  "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap, supplements and cheers).",
   "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged, protein reached). The recap is sent on Sundays only, the photo on the first Sunday of the month (unless you've taken one in the last 25 days). Supplements follow their intake times.",
   "Photo du mois": "Monthly photo",
   "le premier dimanche du mois à 11 h, si tu prends des photos de progression et pas depuis 25 jours": "first Sunday of the month at 11 am, if you take progress photos and haven't for 25 days",
@@ -2616,4 +2616,18 @@ i18nAdd({
   "Utiliser ma version": "Use my version", "Créer ma version": "Create my version",
   "Il faut une connexion pour créer ta version. Reviens ici quand le réseau est là.": "You need a connection to create your version. Come back here once you're online.",
   "Vérifie les valeurs, puis enregistre ta version.": "Check the values, then save your version.",
+/* ---------- Encourager un ami (chantier 77, cheers.js) ---------- */
+i18nAdd({
+  "Encourager": "Cheer on", "Un ami": "A friend", "Encouragé ✓": "Cheered ✓", "Encourager {x}": "Cheer {x} on",
+  "Choisis un message, il part tout de suite. Une fois par jour et par ami.": "Pick a message, it's sent right away. Once a day per friend.",
+  "Ton ami le verra dans Social, et par notification s'il les a activées (jamais entre 21 h et 8 h).": "Your friend will see it in Social, and as a notification if they've turned them on (never between 9 pm and 8 am, Paris time).",
+  "Bravo, continue comme ça !": "Well done, keep it up!", "Courage, tu vas y arriver !": "Hang in there, you'll make it!",
+  "Je suis avec toi !": "I'm with you!", "Un petit pas chaque jour, ça paie !": "One small step a day pays off!",
+  "Je t'envoie plein d'énergie !": "Sending you lots of energy!", "Prends soin de toi, le repos compte aussi !": "Take care of yourself, rest counts too!",
+  "Tes amis t'encouragent": "Your friends are cheering you on", "Voir les précédents ({n})": "Show earlier ones ({n})",
+  "Ton encouragement n'est pas parti. Réessaie.": "Your cheer wasn't sent. Try again.",
+  "Cette personne n'est plus dans tes amis.": "This person is no longer one of your friends.",
+  "Tu as déjà envoyé 10 encouragements aujourd'hui : reviens demain.": "You've already sent 10 cheers today: come back tomorrow.",
+  "Encouragements d'amis": "Cheers from friends",
+  "entre 8 h et 21 h quand un ami t'encourage. Coupé : tu les vois quand même dans Social, et ton ami n'en sait rien": "between 8 am and 9 pm when a friend cheers you on. Off: you still see them in Social, and your friend isn't told",
 });
