@@ -73,16 +73,17 @@
   }
 
   // ---------- application ----------
+  function setView(){   // zoom total : texte agrandi × version mobile forcée
+    const v = String(viewportUnitsZoomed() ? +(zoom * (parseFloat(html.style.zoom) || 1)).toFixed(4) : 1);
+    if (html.style.getPropertyValue("--dp-view") !== v) html.style.setProperty("--dp-view", v);
+  }
   function apply(){
     const size = window.textSizePref();
     zoom = ZOOMS[size];
     html.classList.toggle("text-large", size === "large");
     html.classList.toggle("text-xlarge", size === "xlarge");
     html.classList.toggle("contrast-more", window.contrastOn());
-    if (zoom !== 1){
-      html.style.setProperty("--dp-view", viewportUnitsZoomed() ? zoom : 1);
-      readSheets();
-    }
+    if (zoom !== 1){ setView(); readSheets(); }
     for (const m of medias) scaleMedia(m);
   }
 
@@ -138,6 +139,7 @@
     html.contrast-more .cal-badge.more{ background: var(--surface-2); }
     html.contrast-more .switch .slider:before{ background: var(--bg); }
     html.contrast-more .cal-day.other-month{ opacity: .8; border-style: dashed; }
+    html.contrast-more :is(.sh-item.done .sh-name, .sh-item.done .sh-qty, .it-run.paused .it-time, .cd-meal.full, .drink-size .ds-kcal){ opacity: 1; }
     html.contrast-more .level-chip{ background: transparent !important; color: var(--text); border: 1px solid var(--line); }
     html.contrast-more .google-btn{ border-color: #747775; }
     /* Sur le bandeau vert et l'écran « Ton année », le doré doit rester clair dans les deux thèmes */
@@ -161,6 +163,15 @@
     BIG :is(.pill, .modal-btn){ padding-left: 8px; padding-right: 8px; flex-basis: auto; }
     BIG .modal-overlay{ padding: 12px; }
     BIG .modal-sheet{ padding: 18px 16px; }
+    BIG .settings-row:has(> select, > .theme-pill, > .order-btn, > .pause-date){ flex-wrap: wrap; }
+    BIG .settings-row:has(> select, > .theme-pill, > .order-btn, > .pause-date) > .settings-row-body{ flex: 1 1 100%; }
+    BIG .workout-cta{ flex: 1 1 100%; justify-content: center; }
+    BIG :is(.water-top, .water-head, .sleep-top, .sleep-head){ gap: 10px; }
+    BIG .reminder-row{ flex-wrap: wrap; justify-content: flex-end; }
+    BIG .reminder-row .rt{ flex: 1 1 calc(100% - 40px); }
+    BIG .sh-item{ flex-wrap: wrap; justify-content: flex-end; }
+    BIG .sh-item .sh-check{ flex: 1 1 100%; }
+    BIG .rec-d-title{ padding-right: 30px; }
     BIG .settings-row select{ max-width: 100%; }
     BIG :is(.stat-row, .macro-row, .month-bar){ gap: 8px; }
     BIG :is(.stat-card, .macro-card){ min-width: 0; padding: 14px 8px; }
@@ -169,7 +180,7 @@
     BIG .sleep-quality-btn{ min-width: 0; }
     BIG .month-label{ min-width: 0; flex: 1 1 0; font-size: 15px; }
     BIG .month-nav{ flex: 1 1 100%; flex-wrap: wrap; }
-    BIG .month-nav .month-label{ flex-basis: 100px; }
+    BIG .month-nav .month-label{ order: -1; flex-basis: 100%; }
     BIG :is(.month-bar, .month-nav){ min-width: 0; }
     BIG .month-btn{ flex-shrink: 0; }
     BIG .today-btn{ flex: 1 0 auto; }
@@ -200,6 +211,8 @@
   apply();
   // Styles ajoutés plus tard par le JS (bandeaux, fenêtres) : mêmes corrections, avant qu'ils ne s'affichent
   new MutationObserver(() => { if (zoom !== 1) readSheets(); }).observe(document.head, { childList: true });
+  // La version mobile forcée (pwa.js) pose ou change son zoom plus tard, sur <html>
+  new MutationObserver(() => { if (zoom !== 1) setView(); }).observe(html, { attributes: true, attributeFilter: ["style"] });
   if (moreContrast && moreContrast.addEventListener) moreContrast.addEventListener("change", apply);
   window.addEventListener("storage", (e) => { if (e.key === SIZE_KEY || e.key === CONTRAST_KEY) apply(); });
   window.addEventListener("pageshow", (e) => { if (e.persisted) apply(); });   // retour en arrière depuis les Réglages

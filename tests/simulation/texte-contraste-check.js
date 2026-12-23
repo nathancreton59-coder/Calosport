@@ -24,6 +24,8 @@ function buildDb(){
   db.workouts.push({ id: "w-new", user_id: uid, name: "Haut du corps (force)", workout_type: "musculation", scheduled_at: iso, created_at: iso, completed: false, is_deload: false });
   db.exercises.push({ id: "e-1", workout_id: "w-new", name: "Développé couché haltères incliné", sets: 4, reps: 8, weight_kg: 100, position: 0, rest_seconds: 90 },
     { id: "e-2", workout_id: "w-new", name: "Course à pied", sets: 1, reps: 1, position: 1, rest_seconds: 0, muscle_group: "Cardio" });
+  db.meal_plans = [{ user_id: uid, plan: {}, updated_at: iso, shopping: [{ k: "n:riz", n: "Riz basmati", g: 500, r: "🥫 Épicerie", c: false },
+    { k: "n:oeuf", n: "Œufs", g: 330, r: "🥩 Viandes, poissons, œufs", pc: 55, c: true }, { k: "m:1", n: "Papier cuisson", g: null, r: "📝 Autres", m: true, c: false }] }];
   db.__friends = [{ friendship_id: "f1", friend_id: "ami-1", username: "lea", full_name: "Léa", status: "accepted", xp_total: 10 }];
   return db;
 }
@@ -49,6 +51,9 @@ const VIEWS = [
   ["etirements", "sport.html", "openMobility()", "#mob-overlay"], ["etirements-lance", "sport.html", "openMobility(); document.querySelector('.mob-routine').click()", "#mob-overlay"],
   ["seance", LIVE, "", "#live-overlay.open"], ["seance-repos", LIVE, "document.querySelector('.set-row.current .set-validate').click()", "#live-overlay.open"],
   ["tempo", LIVE, "document.querySelector('[onclick^=\"openTempo\"], [onclick^=\"tempoOpen\"]').click()", "#tempo-overlay"],
+  ["tests-forme", "sport.html", "openFitnessTests()", "#ft-overlay"], ["test-forme", "sport.html", "openFitnessTests(); document.querySelector('[data-test]').click()", "#ft-overlay"],
+  ["test-forme-noter", "sport.html", "openFitnessTests(); document.querySelector('[data-test]').click(); ftForm()", "#ft-overlay"],
+  ["prix", "recettes.html?tab=courses", "document.querySelector('.sp-btn').click()", "#sp-dialog[open]"],
   ["progression", "progress.html"], ["objectifs", "objectifs.html"], ["calendrier", "calendar.html"], ["calendrier-jour", "calendar.html", "{ const d = new Date(); openDayModal(d.toLocaleDateString('sv'), d.getFullYear(), d.getMonth(), d.getDate()); }", "#day-overlay.open"],
   ["bibliotheque", "library.html"], ["flux", "social.html"], ["amis", "social.html?tab=amis", "document.querySelector('#social-tab-amis').click()"], ["defis", "social.html?tab=defis"],
   ["bilan-mensuel", "monthly-report.html"], ["bilan-pdf", "monthly-report.html", "openPdfDialog()", "#pdf-overlay.open"],
@@ -78,6 +83,12 @@ function measure(W){   // W = vraie largeur de l'écran : en mode téléphone, i
     for (const t of texts){ r.selectNodeContents(t); for (const b of r.getClientRects()) if (b.width){ R = Math.max(R, b.right); L = Math.min(L, b.left); T = Math.min(T, b.top); B = Math.max(B, b.bottom); } }
     if (R < 0) continue;
     if (R > W + 1 || L < -1) add("sort de l'écran", e);
+    // recouvert par un bouton ou un champ voisin (même ligne, deux niveaux au plus)
+    for (let p = e, i = 0; i < 3 && p.parentElement && p !== document.body; p = p.parentElement, i++) for (const c of p.parentElement.children){
+      if (c === p || !/^(BUTTON|SELECT|INPUT|A)$/.test(c.tagName) || !vis(c) || /absolute|fixed|sticky/.test(getComputedStyle(c).position)) continue;
+      const b = c.getBoundingClientRect();
+      if (Math.min(R, b.right) - Math.max(L, b.left) > 4 && Math.min(B, b.bottom) - Math.max(T, b.top) > 4) add("recouvert par " + c.tagName.toLowerCase(), e);
+    }
     for (let p = e; p && p !== document.body; p = p.parentElement){
       const ps = getComputedStyle(p), b = p.getBoundingClientRect();
       const boxed = ps.borderRightWidth !== "0px" || ps.backgroundColor !== "rgba(0, 0, 0, 0)" || ps.overflowX !== "visible";
@@ -258,8 +269,11 @@ function contrast(){
       ok(Math.abs(h - 800) < 2, `menu latéral à la hauteur de la fenêtre (${Math.round(h)} px)`);
       await ctx.close();
       ({ ctx, page } = await open(home, { w: 980, h: 2120, size: "large", media: { screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true } }));
-      const f = await page.evaluate(() => ({ force: document.documentElement.classList.contains("force-mobile"), nav: document.querySelector(".bottom-nav").getBoundingClientRect(), text: document.querySelector(".bn-item").getBoundingClientRect().height, over: document.documentElement.scrollWidth - innerWidth }));
+      const f = await page.evaluate(() => ({ force: document.documentElement.classList.contains("force-mobile"), nav: document.querySelector(".bottom-nav").getBoundingClientRect(), over: document.documentElement.scrollWidth - innerWidth }));
       ok(f.force && f.over <= 1 && Math.abs(f.nav.right - 980) < 2, "version mobile forcée + « Grand » : les deux agrandissements se combinent, rien ne déborde");
+      await page.evaluate(() => { appAlert("Une phrase assez longue pour remplir toute la largeur de la fenêtre."); }); await page.waitForTimeout(200);
+      const d = await page.evaluate(() => { const b = document.querySelector(".app-dialog[open]").getBoundingClientRect(); return [b.left, b.right]; });
+      ok(d[0] >= 0 && d[1] <= 981 && d[1] - d[0] > 600, `une fenêtre y tient en largeur (${d.map(Math.round).join(" → ")})`);
       await ctx.close();
     }
     // ---------- impression et image partagée inchangées ----------
