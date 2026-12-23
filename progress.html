@@ -23,6 +23,7 @@
 <script src="app-mode.js?v=20261222h"></script>
 <script src="names-en.js?v=20261222h"></script>
 <link rel="stylesheet" href="progress.css?v=20261222h">
+<script src="display-prefs.js?v=20261222h"></script>
 </head>
 <body>
 
@@ -1601,6 +1602,7 @@
   }
 
   async function shareProgressImage(){
+    const themeColor = window.plainThemeColor;   // l'image partagée garde les couleurs normales (display-prefs.js)
     if (!badgeStats){ alert("Tes statistiques sont encore en cours de chargement, réessaie dans un instant."); return; }
     try { await document.fonts.ready; } catch (e) {}
     const W = 1080, H = 1350;

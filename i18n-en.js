@@ -2448,4 +2448,11 @@ i18nAdd({
   "C'est un constat sur tes chiffres, pas une preuve de cause : d'autres choses ont pu changer ces semaines-là.": "This is an observation about your numbers, not proof of a cause: other things may have changed in those weeks.",
   "Inutile d'aller plus vite ou de manger moins : un rythme doux se tient mieux.": "No need to go faster or eat less: a gentle pace is easier to keep up.",
   "Impossible de lire toutes tes données pour le moment. Vérifie ta connexion puis réessaie.": "Your data can't be fully read right now. Check your connection and try again.",
+
+  // ---------- chantier 82 : taille du texte et contrastes ----------
+  "Taille du texte": "Text size",
+  "Agrandit toute l'appli, sur cet appareil seulement.": "Enlarges the whole app, on this device only.",
+  "Grand": "Large", "Très grand": "Extra large",
+  "Contrastes renforcés": "Higher contrast",
+  "Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.": "Stronger grey text and crisper borders, in light and dark themes. On this device only.",
 });
