@@ -2448,6 +2448,7 @@ i18nAdd({
   "C'est un constat sur tes chiffres, pas une preuve de cause : d'autres choses ont pu changer ces semaines-là.": "This is an observation about your numbers, not proof of a cause: other things may have changed in those weeks.",
   "Inutile d'aller plus vite ou de manger moins : un rythme doux se tient mieux.": "No need to go faster or eat less: a gentle pace is easier to keep up.",
   "Impossible de lire toutes tes données pour le moment. Vérifie ta connexion puis réessaie.": "Your data can't be fully read right now. Check your connection and try again.",
+});
 
 /* ---------- Encourager un ami (chantier 77, cheers.js) ---------- */
 i18nAdd({
