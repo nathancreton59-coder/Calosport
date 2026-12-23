@@ -28,7 +28,7 @@ window.SEARCH_INDEX = [
   { id: "nutrition", name: "Nutrition", en: "Nutrition", words: "calories repas journal macros manger meals food diary", icon: "🍽️", kind: "page", page: "calories.html", mode: "nutrition", top: true },
   { id: "ajouter-aliment", name: "Ajouter un aliment", en: "Add a food", words: "repas noter manger scanner scan code barres barcode log meal ajout rapide quick", icon: "➕", kind: "page", page: "calories.html", mode: "nutrition", click: "#add-meal-header-btn", opens: "#modal-overlay", wait: "foods", top: true },
   { id: "jour-passe", name: "Compléter un jour passé", en: "Fill in a past day", words: "hier oublie date ancien repas yesterday forgot previous", icon: "⏪", kind: "page", page: "calories.html", mode: "nutrition", show: "#day-prev" },
-  { id: "boissons", name: "Boissons", en: "Drinks", words: "alcool cafe the soda jus biere vin alcohol coffee tea juice beer wine", icon: "🥤", kind: "page", page: "calories.html", mode: "nutrition", show: "#drinks-card" },
+  { id: "boissons", name: "Boissons", en: "Drinks", words: "alcool cafe the soda jus biere vin cafeine expresso cola alcohol caffeine coffee tea juice beer wine", icon: "🥤", kind: "page", page: "calories.html", mode: "nutrition", show: "#drinks-card" },
   { id: "suggestions", name: "Suggestion de repas", en: "Meal suggestions", words: "que manger idee what to eat idea", icon: "💡", kind: "page", page: "calories.html", mode: "nutrition", show: ".suggest-card" },
   { id: "plats-prepares", name: "Mes plats préparés", en: "My prepared meals", words: "batch cooking portions boite frigo congelateur leftovers meal prep", icon: "🍱", kind: "page", page: "calories.html", mode: "nutrition", show: "#prepared-section" },
   { id: "mes-repas", name: "Mes repas enregistrés", en: "My saved meals", words: "favoris repas types saved favourites", icon: "🥗", kind: "page", page: "calories.html", mode: "nutrition", show: "#recipes-list" },
@@ -61,6 +61,7 @@ window.SEARCH_INDEX = [
   // ---------- Progression ----------
   { id: "progression", name: "Progression", en: "Progress", words: "statistiques graphiques niveau evolution stats charts level", icon: "📈", kind: "page", page: "progress.html", top: true },
   { id: "poids", name: "Mon poids : noter une pesée", en: "My weight: log a weigh-in", words: "balance kg peser courbe scale weigh", icon: "⚖️", kind: "page", page: "progress.html", show: "#weight-input", top: true },
+  { id: "poids-habitudes", name: "Ton poids et tes habitudes", en: "Your weight and your habits", words: "lien comparer semaines constat analyse compare weeks insight", icon: "🔎", kind: "page", page: "progress.html", show: "#habit-card" },
   { id: "mesures", name: "Mesures corporelles", en: "Body measurements", words: "tour de taille bras hanches cou mensurations waist arm hips", icon: "📏", kind: "page", page: "progress.html", show: "#measure-chips" },
   { id: "masse-grasse", name: "Masse grasse estimée", en: "Estimated body fat", words: "graisse pourcentage img percentage", icon: "📐", kind: "page", page: "progress.html", show: "#bf-card" },
   { id: "photos", name: "Photos de progression", en: "Progress photos", words: "avant apres image before after picture", icon: "📸", kind: "page", page: "progress.html", show: "#photos" },

@@ -106,7 +106,7 @@ const freshDb = () => {
       const tag = `[${lang} ${width}]`;
       await page.goto(BASE + "calories.html"); await page.waitForTimeout(2500);
       ok(await page.locator("#drinks-card").isVisible(), `${tag} carte Boissons visible`);
-      ok((await page.locator(".drink-chip").count()) === 14, `${tag} 14 boissons`);
+      ok((await page.locator(".drink-chip").count()) === 20, `${tag} 20 boissons`);
       const week0 = await page.locator("#drinks-week").innerText();
       ok(week0 === (lang === "fr" ? "Aucune boisson notée cette semaine." : "No drinks logged this week."), `${tag} semaine vide (boisson de la semaine dernière ignorée) : ${week0}`);
       // Bière → pinte
