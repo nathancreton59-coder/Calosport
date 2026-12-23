@@ -27,7 +27,27 @@ function buildDb(){
   db.meal_plans = [{ user_id: uid, plan: {}, updated_at: iso, shopping: [{ k: "n:riz", n: "Riz basmati", g: 500, r: "🥫 Épicerie", c: false },
     { k: "n:oeuf", n: "Œufs", g: 330, r: "🥩 Viandes, poissons, œufs", pc: 55, c: true }, { k: "m:1", n: "Papier cuisson", g: null, r: "📝 Autres", m: true, c: false }] }];
   db.__friends = [{ friendship_id: "f1", friend_id: "ami-1", username: "lea", full_name: "Léa", status: "accepted", xp_total: 10 }];
+  // réglages et données des chantiers 64, 71 à 73, 75, 77 à 79
+  const day = (n) => { const d = new Date(now); d.setDate(d.getDate() - n); return d; };
+  db.profiles.forEach(x => Object.assign(x, { steps_enabled: true, steps_goal: 12000, mood_enabled: true, mood_consent_at: iso, friend_sees: ["workouts", "loads", "records", "level"] }));
+  db.workouts.forEach(w => { w.friends_hidden = false; });
+  db.step_logs = [0, 1, 2, 3].map(n => ({ id: "st-" + n, user_id: uid, step_date: key(day(n)), steps: 11200 - n * 900, updated_at: iso }));
+  db.mood_logs = [0, 1, 2].map(n => ({ id: "mo-" + n, user_id: uid, mood_date: key(day(n)), mood: 1, updated_at: iso }));   // trois « Très bas » : message de soutien affiché
+  db.self_letters = [{ id: "33333333-0000-4000-8000-000000000001", user_id: uid, body: "Tiens bon, tu le fais pour toi.\nEt sois fier de ce que tu as déjà fait.", kind: "date", open_on: key(day(1)), target_kg: null, goal_dir: null, goal_since: null, created_at: day(60).toISOString(), opened_at: null },
+    { id: "33333333-0000-4000-8000-000000000002", user_id: uid, body: "Plus tard.", kind: "date", open_on: key(day(-90)), target_kg: null, goal_dir: null, goal_since: null, created_at: day(30).toISOString(), opened_at: null }];
+  db.food_reports = [];
+  db.__cheers = { received: ["courage", "repos", "bravo"].map((phrase, n) => ({ id: "c" + n, friend_id: "ami-1", name: "Léa Martin-Dubois", phrase, created_at: day(n).toISOString(), seen: n > 0 })), sent: [] };
+  db.__teams = teams(key(day(3)), key(day(-3)));
   return db;
+}
+function teams(start_date, end_date){
+  const base = { start_date, end_date, metric: "workouts", planned: 4, is_creator: false, creator_name: "Léa Martin-Dubois", my_status: "accepted", my_team: null, accepted_count: 4, invited_count: 0, strangers: 1, final: false, goal: null };
+  const p = (name, score, team = null, is_me = false) => ({ is_me, team, status: "accepted", name, score });
+  return [
+    { ...base, id: "g-run", mode: "group", title: "Objectif commun", metric: "water_ml", goal: 60000, summary: { n: 4, total: 41500, goal: 60000, valid: true, reached: false }, people: [p("Léa Martin-Dubois", 18000), p("Moi", 12500, null, true), p("Tom", 11000), p(null, 0)] },
+    { ...base, id: "g-inv", mode: "group", title: "Janvier à nous", goal: 24, my_status: "invited", accepted_count: 2, invited_count: 2, summary: null, people: null },
+    { ...base, id: "d-run", mode: "duo", title: "2 contre 2", my_team: 2, summary: { n1: 2, n2: 2, total1: 5, total2: 7, value1: 5, value2: 7, average: false, valid: true, winner: 2 }, people: [p("Léa Martin-Dubois", 5, 1), p("Tom", 0, 1), p("Moi", 4, 2, true), p("Eva", 3, 2)] },
+  ];
 }
 const DB = JSON.stringify(buildDb()), UID = JSON.parse(DB).profiles[0].id;
 const LIVE = "sport.html?start=1";
@@ -60,6 +80,13 @@ const VIEWS = [
   ["reglages", "settings.html"], ["profil", "settings.html", "openEditProfileModal()", "#edit-profile-overlay.open"], ["importer", "settings.html", "openImportModal()", "#import-overlay.open"],
   ["confidentialite", "settings.html", "openPolicyModal()", "#policy-overlay.open"], ["message", "settings.html", "appConfirm('Supprimer cette séance ? Cette action est définitive.', { ok: 'Supprimer', danger: true }); 0", ".app-dialog[open]"],
   ["connexion", "login.html"], ["legal", "legal.html"], ["accord", "consent.html"], ["inscription", "onboarding.html"],
+  // chantiers 64, 71 à 73, 75, 77 à 79
+  ["pas-humeur", "index.html", "document.querySelector('#block-mood').scrollIntoView(); moodHelpToggle()", "#block-mood"], ["pas-objectif", "index.html", "stepsChangeGoal()", ".app-dialog[open]"],
+  ["signaler", "calories.html", "openModal(); selectFood(FOOD_LIBRARY.find(f => !f.user_id && f.id)); setTimeout(() => document.querySelector('#food-report-row button').click(), 300)", "#food-report-overlay"],
+  ["cycle", "progress.html#cycle-card", "document.getElementById('cycle-details').open = true; cyForm('')", "#cycle-card #cy-s"], ["lettre", "progress.html", "document.querySelector('#letter-card').scrollIntoView()", "#letter-card"],
+  ["lettre-ecrire", "progress.html", "ltLetters.length = 0; letterWrite()", ".lt-dialog[open]"], ["lettre-ouverte", "progress.html", "letterOpen('33333333-0000-4000-8000-000000000001')", ".lt-dialog[open]"],
+  ["encourager", "social.html?tab=amis", "document.querySelector('#social-tab-amis').click(); cheerOpen(document.querySelector('#friends-list button[onclick^=\"cheerOpen\"], button[onclick^=\"cheerOpen\"]'))", ".cheer-dialog[open]"],
+  ["defi-equipe", "social.html?tab=defis", "chToggleForm(true); tcSetMode('duo')", "#ch-form"], ["amis-voient", "settings.html", "fvPreview()", "dialog[open]"], ["seances-cachees", "settings.html", "fvPast()", "dialog[open]"],
 ].filter(v => !VIEW || VIEW.split(",").includes(v[0]));
 
 // ---------- contrôles faits dans la page ----------
@@ -173,6 +200,8 @@ function contrast(){
       if (localStorage.getItem("simdb")) return;
       localStorage.setItem("simdb", s); localStorage.setItem("calosport-theme-pref", theme); localStorage.setItem("calosport-theme-resolved", theme);
       localStorage.setItem("calosport-readiness-skip-w-new", "1"); localStorage.setItem("calosport-rest-notif-asked", "1");
+      const d = new Date(), k = (n) => { const x = new Date(d); x.setDate(x.getDate() - n); return x.toLocaleDateString("sv"); };
+      localStorage.setItem("calosport-cycle-" + JSON.parse(s).profiles[0].id, JSON.stringify({ on: true, est: true, p: [90, 61, 33, 4].map(n => ({ s: k(n), e: k(n - 4) })) }));
       if (size) localStorage.setItem("calosport-text-size", size); if (ctr) localStorage.setItem("calosport-contrast", ctr); if (lang) localStorage.setItem("calosport-lang", lang);
     }, { s: JSON.stringify(db), size, ctr, theme, lang });
     await ctx.route(/vendor\/supabase\.js/, r => r.fulfill({ contentType: "application/javascript", body: MOCK }));

@@ -197,7 +197,7 @@
     BIG .it-field{ flex-wrap: wrap; gap: 6px; }
     BIG .it-stepper{ margin-left: auto; }
     BIG .add-meal-header-btn{ padding-left: 14px; padding-right: 14px; }
-    BIG :is(.quick-log, .forecast-goal-row, .mob-li-top, .modal-row, .field-row){ flex-wrap: wrap; }
+    BIG :is(.quick-log, .forecast-goal-row, .mob-li-top, .modal-row, .field-row, .selected-food-box){ flex-wrap: wrap; }
     BIG :is(.modal-field, .modal-field input){ min-width: 0; }
     BIG .fr-results{ grid-template-columns: minmax(0, 1fr); }
     .page-head:has(.pdf-btn){ flex-wrap: wrap; }   /* débordait déjà en taille normale à 320 px */
