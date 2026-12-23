@@ -8,22 +8,22 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Social — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261223b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=VER">
+<link rel="alternate icon" href="calosport-icon-32.png?v=VER">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=VER">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="friend-link.js?v=20261223b"></script>
+<script src="friend-link.js?v=VER"></script>
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261223b"></script>
-<script src="i18n-en.js?v=20261223b"></script>
-<script src="app-mode.js?v=20261223b"></script>
-<script src="names-en.js?v=20261223b"></script>
-<link rel="stylesheet" href="social.css?v=20261223b">
+<script src="i18n.js?v=VER"></script>
+<script src="i18n-en.js?v=VER"></script>
+<script src="app-mode.js?v=VER"></script>
+<script src="names-en.js?v=VER"></script>
+<link rel="stylesheet" href="social.css?v=VER">
 </head>
 <body>
 
@@ -196,8 +196,13 @@
       <button class="search-btn ch-new-btn" id="ch-new-btn" onclick="chToggleForm(true)">+ Nouveau défi</button>
       <div class="ch-form" id="ch-form" style="display:none;">
         <div class="ch-form-title">Nouveau défi</div>
-        <label class="ch-label" for="ch-metric">Le gagnant est celui qui a…</label>
-        <select id="ch-metric" class="ch-input">
+        <div class="tc-modes" id="tc-modes" role="group" aria-label="Forme du défi" style="display:none;">
+          <button type="button" class="tab-btn active" data-mode="solo" aria-pressed="true" onclick="tcSetMode('solo')">Chacun pour soi</button>
+          <button type="button" class="tab-btn" data-mode="duo" aria-pressed="false" onclick="tcSetMode('duo')">2 contre 2</button>
+          <button type="button" class="tab-btn" data-mode="group" aria-pressed="false" onclick="tcSetMode('group')">Objectif commun</button>
+        </div>
+        <label class="ch-label" id="ch-metric-label" for="ch-metric">Le gagnant est celui qui a…</label>
+        <select id="ch-metric" class="ch-input" onchange="TC_GOAL_TOUCHED=false;tcUpdateForm()">
           <option value="workouts">🏋️ Fait le plus de séances</option>
           <option value="meal_days">🍽️ Noté ses repas le plus de jours</option>
           <option value="water_ml">💧 Bu le plus d'eau</option>
@@ -206,7 +211,7 @@
         <div class="ch-row">
           <div>
             <label class="ch-label" for="ch-duration">Durée</label>
-            <select id="ch-duration" class="ch-input">
+            <select id="ch-duration" class="ch-input" onchange="tcUpdateForm()">
               <option value="7">1 semaine</option>
               <option value="14">2 semaines</option>
               <option value="30">30 jours</option>
@@ -222,9 +227,19 @@
         </div>
         <label class="ch-label" for="ch-title">Nom du défi (facultatif)</label>
         <input type="text" id="ch-title" class="ch-input" maxlength="60" placeholder="Ex. : Défi de janvier">
-        <div class="ch-label">Amis à défier</div>
-        <div class="ch-friends" id="ch-friends"></div>
-        <div class="ch-note">Tes amis ne verront que ton score (nombre de séances, de jours, de litres ou d'XP), jamais le détail.</div>
+        <div class="ch-label" id="ch-friends-label">Amis à défier</div>
+        <div class="ch-friends" id="ch-friends" onchange="tcUpdateForm()"></div>
+        <div id="tc-teams" style="display:none;"></div>
+        <div id="tc-goal-box" style="display:none;">
+          <label class="ch-label" for="tc-goal">Objectif à atteindre ensemble</label>
+          <div class="tc-goal-row"><input type="number" id="tc-goal" class="ch-input" min="1" step="any" inputmode="decimal" oninput="TC_GOAL_TOUCHED=true;tcUpdateForm()"><span id="tc-goal-unit"></span></div>
+          <div class="ch-note" id="tc-goal-each"></div>
+        </div>
+        <div id="tc-notes" style="display:none;">
+          <div class="ch-note">Tous les participants verront le prénom ou le pseudo et la part de chacun (un simple nombre), même s'ils ne sont pas amis entre eux. Jamais le détail.</div>
+          <div class="ch-note" id="tc-rules"></div>
+        </div>
+        <div class="ch-note" id="ch-solo-note">Tes amis ne verront que ton score (nombre de séances, de jours, de litres ou d'XP), jamais le détail.</div>
         <div class="ch-form-actions">
           <button class="pbtn decline" onclick="chToggleForm(false)">Annuler</button>
           <button class="pbtn accept" onclick="chCreate(this)">Lancer le défi</button>
@@ -246,20 +261,22 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261223b"></script>
-<script src="config.js?v=20261223b"></script>
-<script src="pwa.js?v=20261223b"></script>
-<script src="auth-guard.js?v=20261223b"></script>
-<script src="friend-view.js?v=20261223b"></script>
-<script src="search-index.js?v=20261223b"></script>
-<script src="search.js?v=20261223b"></script>
-<script src="tuto.js?v=20261223b"></script>
-<script src="challenges.js?v=20261223b"></script>
-<script src="monthly-challenge.js?v=20261223b"></script>
-<script src="shared-workouts.js?v=20261223b"></script>
-<script src="shared-recipes.js?v=20261223b"></script>
-<script src="friend-qr.js?v=20261223b"></script>
-<script src="cheers.js?v=20261223b"></script>
+<script src="offline.js?v=VER"></script>
+<script src="config.js?v=VER"></script>
+<script src="pwa.js?v=VER"></script>
+<script src="auth-guard.js?v=VER"></script>
+<script src="friend-view.js?v=VER"></script>
+<script src="search-index.js?v=VER"></script>
+<script src="search.js?v=VER"></script>
+<script src="tuto.js?v=VER"></script>
+<script src="pause.js?v=VER"></script>
+<script src="challenges.js?v=VER"></script>
+<script src="team-challenges.js?v=VER"></script>
+<script src="monthly-challenge.js?v=VER"></script>
+<script src="shared-workouts.js?v=VER"></script>
+<script src="shared-recipes.js?v=VER"></script>
+<script src="friend-qr.js?v=VER"></script>
+<script src="cheers.js?v=VER"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
