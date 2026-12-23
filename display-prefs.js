@@ -137,7 +137,64 @@
       background-color: var(--dp-track); box-shadow: inset 0 0 0 1px var(--line); }
     html.contrast-more .cal-badge.more{ background: var(--surface-2); }
     html.contrast-more .switch .slider:before{ background: var(--bg); }
-  }`;
+    html.contrast-more .cal-day.other-month{ opacity: .8; border-style: dashed; }
+    html.contrast-more .level-chip{ background: transparent !important; color: var(--text); border: 1px solid var(--line); }
+    html.contrast-more .google-btn{ border-color: #747775; }
+    /* Sur le bandeau vert et l'écran « Ton année », le doré doit rester clair dans les deux thèmes */
+    html.contrast-more :is(.greeting, .streak-chip, .bilan-ready-btn){ --gold: #F2D285; }
+    html.contrast-more :is(.yr-eyebrow, .yr-list small){ color: #FFE9B8; }
+    html.contrast-more :is(.yr-sub, .yr-hint, .yr-loading){ color: #EAF1E4; }
+  }
+
+  /* Texte agrandi sur petit écran : lignes trop serrées, on passe à la ligne et on réduit les marges (presque jamais le texte).
+     Largeur = celle qui reste à la page une fois agrandie (390 px en « Très grand » → 300 px). */
+  @media (max-width: 440px){
+    BIG .settings-row:has(.theme-pill-group){ flex-wrap: wrap; }
+    BIG .page-head:has(.pdf-btn){ flex-wrap: wrap; }
+    BIG .theme-pill-group{ flex-wrap: wrap; flex-shrink: 1; }
+  }
+  @media (max-width: 340px){
+    BIG .bottom-nav{ padding-left: 0; padding-right: 0; }
+    BIG .bn-item{ flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
+    BIG :is(.pill-group, .modal-actions, .page-header, .history-item, .workout-actions, .sleep-inputs, .dw-actions, .live-exo-head, .stat-row, .settings-row:has(select)){ flex-wrap: wrap; }
+    BIG .page-header{ gap: 14px; }
+    BIG :is(.pill, .modal-btn){ padding-left: 8px; padding-right: 8px; flex-basis: auto; }
+    BIG .modal-overlay{ padding: 12px; }
+    BIG .modal-sheet{ padding: 18px 16px; }
+    BIG .settings-row select{ max-width: 100%; }
+    BIG :is(.stat-row, .macro-row, .month-bar){ gap: 8px; }
+    BIG :is(.stat-card, .macro-card){ min-width: 0; padding: 14px 8px; }
+    BIG .history-actions{ margin-left: auto; }
+    BIG :is(.home-blocks, .dashboard-grid) > *, BIG :is(.col-stack, .home-block) > *{ min-width: 0; }
+    BIG .sleep-quality-btn{ min-width: 0; }
+    BIG .month-label{ min-width: 0; flex: 1 1 0; font-size: 15px; }
+    BIG .month-nav{ flex: 1 1 100%; flex-wrap: wrap; }
+    BIG .month-nav .month-label{ flex-basis: 100px; }
+    BIG :is(.month-bar, .month-nav){ min-width: 0; }
+    BIG .month-btn{ flex-shrink: 0; }
+    BIG .today-btn{ flex: 1 0 auto; }
+    BIG .cal-card{ padding: 12px 8px; }
+    BIG :is(.cal-grid, .cal-weekdays){ gap: 3px; }
+    BIG .cal-day{ padding: 4px 2px; border-radius: 9px; }
+    BIG .cal-weekdays div{ font-size: 9px; letter-spacing: 0; }
+    BIG .today-stats{ grid-template-columns: 1fr; }
+    BIG .month-bar{ padding-left: 10px; padding-right: 10px; }
+    BIG .food-item{ flex-wrap: wrap; }
+    BIG .trends-grid{ grid-template-columns: minmax(0, 1fr); }
+    BIG .rpe-row{ gap: 4px; }
+    BIG .rpe-btn{ min-width: 0; flex: 1 1 0; }
+    BIG .it-field{ flex-wrap: wrap; gap: 6px; }
+    BIG .it-stepper{ margin-left: auto; }
+    BIG .add-meal-header-btn{ padding-left: 14px; padding-right: 14px; }
+    BIG :is(.quick-log, .forecast-goal-row, .mob-li-top, .modal-row, .field-row){ flex-wrap: wrap; }
+    BIG :is(.modal-field, .modal-field input){ min-width: 0; }
+    BIG .fr-results{ grid-template-columns: minmax(0, 1fr); }
+    .page-head:has(.pdf-btn){ flex-wrap: wrap; }   /* débordait déjà en taille normale à 320 px */
+    BIG .exo-row .exo-pick{ flex: 1 1 100%; order: -1; }
+    BIG .tab{ padding-left: 2px; padding-right: 2px; font-size: 12.5px; }
+    BIG :is(.quick-log button, .forecast-goal-row button){ margin-left: auto; }
+    BIG .quick-log input{ min-width: 0; flex-basis: 100%; }
+  }`.replaceAll("BIG", "html:is(.text-large, .text-xlarge)");
   document.head.appendChild(st);
 
   apply();
