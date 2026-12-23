@@ -5,8 +5,8 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "22 décembre 2026";
-const LEGAL_EN_DATE = "December 22, 2026"; // date de LEGAL_EN_FOR, en anglais
+const LEGAL_EN_FOR = "23 décembre 2026";
+const LEGAL_EN_DATE = "December 23, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
@@ -23,14 +23,14 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Profile</b>: sex, age, height, weight, activity level, goal, unit, language, theme and reminder preferences.</li>
     <li><b>Notifications</b>: if you turn them on, the technical subscription address of each device (provided by your browser) and the history of reminders sent over the last 7 days.</li>
     <li><b>Nutrition</b>: meals, foods and recipes you create, favourite meals, water intake, supplements and, if you enter them, your allergies, intolerances or diet (gluten-free, lactose-free, no pork, no tree nuts or peanuts, no eggs, no fish or seafood, vegetarian).</li>
-    <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises and, if you choose to rate it when starting a workout, your <b>readiness</b> (sleep, energy and soreness, each from 1 to 5) with any lightening you chose and, if you report them, your <b>pains or injuries</b> (body area, intensity, period).</li>
+    <li><b>Training</b>: workouts, exercises, sets, loads, repetitions, perceived effort (RPE), favourite exercises and, if you choose to rate it when starting a workout, your <b>readiness</b> (sleep, energy and soreness, each from 1 to 5) with any lightening you chose and, if you report them, your <b>pains or injuries</b> (body area, intensity, period). If you do the fitness tests: their date and result (number of push-ups, on your feet or on your knees, plank time, distance run in 12 minutes).</li>
     <li><b>Progress</b>: weigh-ins, body measurements, progress photos, sleep, experience points and achievements.</li>
     <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants), live workouts together (invited friend, sets completed during the shared workout, erased at the end), workouts and programs sent to or received from a friend (name, exercises, sets, repetitions, weights if you choose to include them), recipes sent to or received from a friend (name, servings, time, ingredients with their quantities and nutritional values, steps), shopping list shared with friends (list items: name, quantity, aisle, ticked or not), people you have blocked (their name and username at the time of blocking, and the date; visible only to you, kept until you unblock them or either account is deleted; the person is not notified).</li>
   </ul>
   <p>Calosport only stores what you enter yourself. There is no advertising, no advertising tracker and no audience measurement, and your data is never sold or transferred.</p>
 
   <h4>3. Health data</h4>
-  <p>Your weight, measurements, photos, sleep, pre-workout readiness, food allergies or intolerances and pains or injuries, combined with your diet and activity, reveal information about your health: the law considers them sensitive data. Calosport only processes them with your explicit consent, asked separately on first use. You can withdraw this consent at any time in Settings → Privacy.</p>
+  <p>Your weight, measurements, photos, sleep, pre-workout readiness, fitness test results, food allergies or intolerances and pains or injuries, combined with your diet and activity, reveal information about your health: the law considers them sensitive data. Calosport only processes them with your explicit consent, asked separately on first use. You can withdraw this consent at any time in Settings → Privacy.</p>
 
   <h4>4. Why this data is used</h4>
   <ul>
@@ -42,7 +42,7 @@ const LEGAL_POLICY_HTML_EN = `
 
   <h4>5. Who can see your data</h4>
   <ul>
-    <li><b>Only you</b>, for your meals, weight, measurements, sleep, readiness, pains or injuries and photos.</li>
+    <li><b>Only you</b>, for your meals, weight, measurements, sleep, readiness, fitness test results, pains or injuries and photos.</li>
     <li><b>Other users</b> who search for your username see your username and first name. <b>Your friends</b> also see your completed workouts (exercises, volume, duration, calories burned, records), your level and your points.</li>
     <li><b>Friend code:</b> a random code is created for you. The person you give it to can send you a friend request and sees your first name and username. You can change it at any time.</li>
     <li><b>Against abuse:</b> we keep declined friend requests (31 days at most) and the date of your friend searches (2 days at most), without what you typed.</li>
@@ -63,6 +63,7 @@ const LEGAL_POLICY_HTML_EN = `
   <h4>6. What is stored on your device</h4>
   <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language, rest timer sound, this month's stretching counter, and your reference running time if you enter one; these last two are erased when you sign out) and, so that the app opens even without a network, a copy of the site's pages.</p>
   <p><b>Offline mode</b>: so that you can use Calosport without a network (for example at the gym), your browser also keeps on your device a copy of the latest data you viewed (meals, workouts, weigh-ins…) as well as the meals, workouts, weigh-ins and glasses of water logged without a network (and, if you share a shopping list, a copy of that list and the changes made without a network), until they can be sent once the connection is back. This copy stays on your device, is not shared with anyone and is erased when you log out (Calosport warns you if some entries have not been sent yet) or when another account logs in on the same device.</p>
+  <p><b>Shopping list prices</b>: if you add the price of an item, it is stored only on your device, with the item's name. It is not sent to Calosport or to your friends. It stays on the device when you log out; it is erased if another account logs in on it, if you close the session remotely, or if you delete your account from that device.</p>
 
   <h4>7. How long it is kept</h4>
   <p>Your data is kept as long as your account exists. When you delete your account, it is permanently erased, photos included. A pain or injury you report is automatically erased after the end date you chose (at the latest two days later), or as soon as you tap “It's gone”. A shared shopping list is erased from the server as soon as sharing stops; the person who shared it keeps it in their own list. An account inactive for two years may be deleted by the publisher.</p>
@@ -100,6 +101,7 @@ const LEGAL_TERMS_HTML_EN = `
   <h4>3. Calosport is not medical advice</h4>
   <p>Calorie goals, expenditure estimates, load suggestions, programs and weight forecasts are automatic calculations for information only. They do not replace the advice of a doctor, dietitian or sports professional. Seek medical advice before starting a diet or training program, especially if you have a health problem, are pregnant or are a minor. You exercise at your own risk. The suggestion to lighten a workout when your readiness is low is only an aid: if pain is strong or lasts, see a health professional.</p>
   <p>The warnings shown when you report a pain or injury (Training page) are a simple reminder based on the muscles each exercise works: they are neither a diagnosis nor a treatment. If the pain is severe, unusual or lasting, stop the exercise and see a health professional.</p>
+  <p>The fitness tests (Training page) are only meant to compare you with yourself: they are not medical examinations. They require significant effort: seek medical advice before doing them if you have a heart condition or high blood pressure, if you are pregnant or have recently given birth, or if you are returning after a long break, surgery or an injury, and stop if you feel pain or unwell.</p>
   <p>The "Allergies and diets" filters and the "Contains" note on recipes are based on the recipes' ingredients: they are an aid, not a guarantee. Shop-bought products may contain other allergens or traces. If you have an allergy, always check the labels and follow your doctor's advice.</p>
 
   <h4>4. What you may and may not do</h4>

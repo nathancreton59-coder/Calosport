@@ -18,7 +18,7 @@
 
 (function(){
   const DB_NAME = "calosport-offline";
-  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "self_letters"];
+  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "fitness_tests", "self_letters"];
   // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
   // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
   const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
@@ -671,6 +671,7 @@
     // Autre compte connecté sur cet appareil : on efface les copies et la file de l'ancien compte
     c.auth.onAuthStateChange((event, session) => {
       if (!session || !session.user) return;
+      dropPrices(session.user.id);
       setTimeout(async () => {
         try {
           const meta = await tx("meta", "readonly", s => req2p(s.get("owner")));
@@ -687,7 +688,15 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|letter)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|letter)-/;
+  // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
+  // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
+  function dropPrices(keepUid){
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith("calosport-prix-") && !(keepUid && k.endsWith(keepUid)))
+        .forEach(k => localStorage.removeItem(k));
+    } catch (e){}
+  }
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
@@ -734,6 +743,7 @@
   }
   // Efface les copies, mais garde les saisies pas encore envoyées (rendues à la reconnexion avec le même compte)
   async function wipeCopies(){
+    dropPrices();
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k)).forEach(k => {
         const keep = k.startsWith("calosport-shopshare-") ? shopPending(k) : null;
@@ -808,6 +818,7 @@
   window.offlineInstall = offlineInstall;
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
+  window.dropPrices = dropPrices;
   window.signOutDevice = signOutDevice;
   window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;
