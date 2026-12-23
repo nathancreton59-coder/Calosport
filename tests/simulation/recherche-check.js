@@ -13,6 +13,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const { chromium } = require("playwright");
 const { BASE, SB, UID, db, writes, api, session } = require("./fake-api");
 const ROOT = path.join(__dirname, "../..");
+Object.assign(db.profiles[0], { mood_enabled: true }); // carte de l'humeur (chantier 72) activée
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) fails++; };
 const load = (f) => { const w = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, f), "utf8"), w); return w.window; };
 const INDEX = load("search-index.js").SEARCH_INDEX, NAMES = load("names-en.js").NAMES_EN;

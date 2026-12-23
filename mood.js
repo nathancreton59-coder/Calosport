@@ -42,7 +42,9 @@ function moodFromProfile(profile){
     if (known) moodLocalSave({ known: true, enabled: moodState.enabled });
   }
 }
-async function moodSendSetting(){
+let moodSetting = Promise.resolve();   // un envoi à la fois : le dernier choix gagne
+function moodSendSetting(){ return moodSetting = moodSetting.then(moodSendSettingNow); }
+async function moodSendSettingNow(){
   const sent = moodState.enabled;
   try {
     const { error } = await supabaseClient.from("profiles").update({ mood_enabled: sent }).eq("id", currentUser.id);
@@ -186,14 +188,15 @@ function moodRender(){
   moodRenderHelp(today);
 }
 function moodRenderHelp(today){
+  const say = text => t(text).replace(/ (?=[:;?!]|h\/)/g, "\u00a0").replace(/7 j\//, "7\u00a0j/");   // pas de « : » ni de « h/24 » seul en début de ligne
   const auto = moodHelpAuto(today), show = auto || moodHelpAsked;
   moodEl("mood-help-link").setAttribute("aria-expanded", String(show));
   moodFill(moodEl("mood-help"), !show ? "" : `<div class="mood-help" role="note">
-      ${auto ? `<p><b>${t("Ces derniers jours ont l'air difficiles.")}</b></p>` : ""}
-      <p>${t("Tu n'as pas à garder ça pour toi. Si tu en as envie, parles-en à un proche, à ton médecin ou à un autre professionnel de santé.")}</p>
-      <p>${t("Si tu penses au suicide, tu peux appeler le 3114, le numéro national de prévention du suicide : gratuit, 24 h/24 et 7 j/7. En cas de danger immédiat, appelle le 15 ou le 112. Hors de France, appelle les secours ou une ligne d'écoute de ton pays.")}</p>
-      <div class="mood-help-btns"><a href="tel:${MOOD_HELP_TEL}">${t("📞 Appeler le 3114")}</a><button type="button" data-k="close" onclick="moodHelpClose()">${t("Fermer")}</button></div>
-      <p class="small">${t("Calosport ne pose aucun diagnostic et ne prévient personne : ce que tu notes reste visible par toi seul.")}</p></div>`);
+      ${auto ? `<p><b>${say("Ces derniers jours ont l'air difficiles.")}</b></p>` : ""}
+      <p>${say("Tu n'as pas à garder ça pour toi. Si tu en as envie, parles-en à un proche, à ton médecin ou à un autre professionnel de santé.")}</p>
+      <p>${say("Si tu penses au suicide, tu peux appeler le 3114, le numéro national de prévention du suicide : gratuit, 24 h/24 et 7 j/7. En cas de danger immédiat, appelle le 15 ou le 112. Hors de France, appelle les secours ou une ligne d'écoute de ton pays.")}</p>
+      <div class="mood-help-btns"><a href="tel:${MOOD_HELP_TEL}">${say("📞 Appeler le 3114")}</a><button type="button" data-k="close" onclick="moodHelpClose()">${say("Fermer")}</button></div>
+      <p class="small">${say("Calosport ne pose aucun diagnostic et ne prévient personne : ce que tu notes reste visible par toi seul.")}</p></div>`);
 }
 function moodHelpToggle(){
   if (moodEl("mood-help").firstChild){ moodHelpClose(); return; }

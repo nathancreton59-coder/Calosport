@@ -710,3 +710,12 @@ body{ display:flex; min-height:100vh; }
 .mood-links{ display:flex; flex-wrap:wrap; gap:0 14px; padding-right:48px; } /* place du bouton « + » */
 .mood-links button{ background:none; border:none; padding:0; min-height:40px; color: var(--text-muted); font-family:'Work Sans'; font-size:12px; font-weight:600; text-decoration:underline; text-align:left; cursor:pointer; }
 .mood-links button[hidden]{ display:none; }
+#block-mood{ container-type:inline-size; }
+@container (max-width: 279px){ /* carte étroite : petit téléphone plié, ou deux colonnes sur tablette */
+  .mood-card{ padding:18px 12px; }
+  .mood-faces{ gap:3px; }
+  .mood-face{ padding:8px 0; border-width:1px; font-size:10px; letter-spacing:-0.02em; }
+  .mood-face[aria-pressed="true"]{ outline:1px solid var(--text); }
+  .mood-face .f{ font-size:21px; }
+  .mood-month{ gap:2px; }
+}
