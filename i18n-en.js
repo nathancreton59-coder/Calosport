@@ -2448,6 +2448,8 @@ i18nAdd({
   "C'est un constat sur tes chiffres, pas une preuve de cause : d'autres choses ont pu changer ces semaines-là.": "This is an observation about your numbers, not proof of a cause: other things may have changed in those weeks.",
   "Inutile d'aller plus vite ou de manger moins : un rythme doux se tient mieux.": "No need to go faster or eat less: a gentle pace is easier to keep up.",
   "Impossible de lire toutes tes données pour le moment. Vérifie ta connexion puis réessaie.": "Your data can't be fully read right now. Check your connection and try again.",
+});
+
 // chantier 69 : prix de la liste de courses (shopping-prices.js)
 i18nAdd({
   "+ prix": "+ price", "Prix": "Price", "Monnaie": "Currency", "ex. 2,50": "e.g. 2.50", "Ce prix est": "This price is",
@@ -2465,6 +2467,8 @@ i18nAdd({
   "Tes prix restent sur cet appareil : tes amis ne les voient pas, même sur une liste partagée. Ils sont gardés si tu te déconnectes, et effacés si un autre compte se connecte ici.": "Your prices stay on this device: your friends can't see them, even on a shared list. They're kept if you log out, and erased if another account logs in here.",
   "Prix non enregistré : ton navigateur n'a plus de place ou bloque le stockage.": "Price not saved: your browser is out of space or blocks storage.",
   "€ (euro)": "€ (euro)", "CHF (franc suisse)": "CHF (Swiss franc)", "$ CA (dollar canadien)": "CA$ (Canadian dollar)", "£ (livre)": "£ (pound)", "$ US (dollar)": "US$ (dollar)",
+});
+
 /* Tests de forme (chantier 60, fitness-tests.js) */
 i18nAdd({
   "Tests de forme": "Fitness tests",
