@@ -49,7 +49,7 @@
   async function readCopy(table, id){
     const root = await readAll(table, "id", [id]);
     if (!root.length) return { gone: true };
-    if (table === "meals") return { steps: [{ table, rows: root }], sets: 0 };
+    if (table === "meals" || table === "fitness_tests") return { steps: [{ table, rows: root }], sets: 0 };
     if (table === "exercises"){
       const sets = await readAll("workout_sets", "exercise_id", [id]);
       return { steps: [{ table, rows: root }, { table: "workout_sets", rows: sets }], sets: sets.length };

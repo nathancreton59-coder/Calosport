@@ -179,6 +179,7 @@ async function painRemove(id){
 async function painRefresh(){
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session && typeof renderRecovery === "function") renderRecovery(session.user);
+  if (typeof ftRefresh === "function") ftRefresh(); // tests de forme : zone douloureuse = pas proposé
   if (typeof live !== "undefined" && live && live.exercises && typeof renderLiveBody === "function"
       && document.getElementById("live-overlay")?.classList.contains("open")) renderLiveBody();
 }

@@ -323,6 +323,7 @@ async function loadSport(){
   if (typeof painLoad === "function") await painLoad(user); // douleurs en cours (pain.js)
   if (typeof machineNotesLoad === "function") await machineNotesLoad(user); // réglages des machines (machine-notes.js)
   if (typeof strengthGoalsLoad === "function") strengthGoalsLoad(user); // objectifs de force (strength-goals.js)
+  if (typeof ftLoad === "function") ftLoad(user); // tests de forme (fitness-tests.js), après les douleurs
   renderRecovery(user);
   renderDeloadCard(user);
   rsRenderMissed(user); // séance manquée à reporter (reschedule.js)
