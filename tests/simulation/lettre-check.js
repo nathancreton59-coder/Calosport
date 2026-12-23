@@ -1,7 +1,16 @@
 // « Lettre à moi-même » (chantier 75) : vrai code, fausse API Supabase en mémoire (fake-api.js).
-// Lancer : python3 -m http.server 8765 (à la racine), puis node tests/simulation/lettre-check.js (SHOTS=dossier pour des captures)
+// Lancer : python3 -m http.server 8765 (à la racine), puis node tests/simulation/lettre-check.js (5 parties en parallèle ; PART=1 à 5 pour une seule ; SHOTS=dossier pour des captures)
 const { chromium } = require("playwright");
 const fs = require("fs");
+if (!process.env.PART){
+  const { spawn } = require("child_process");
+  Promise.all([1, 2, 3, 4, 5].map(n => new Promise(res => {
+    let out = ""; const c = spawn(process.execPath, [__filename], { env: { ...process.env, PART: String(n) } });
+    c.stdout.on("data", x => { out += x; }); c.stderr.on("data", x => { out += x; });
+    c.on("close", code => { console.log(out.trim()); res(code); });
+  }))).then(codes => { const bad = codes.filter(Boolean).length; console.log(bad ? `ÉCHEC dans ${bad} partie(s)` : "TOUT EST OK (5 parties)"); process.exit(bad ? 1 : 0); });
+  return;
+}
 const { BASE, SB, UID, db, writes, RPC, api, session } = require("./fake-api");
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK   " : "ÉCHEC ") + m); if (!c) fails++; };
 const H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
@@ -53,9 +62,11 @@ function reset(p = {}){
   }
   const L = () => db.self_letters;
 
+  let d, p, c;
+  if (process.env.PART === "1"){
   console.log("--- Écrire, attendre l'objectif, ouvrir");
   reset();
-  let d = await device(), p = d.page;
+  d = await device(); p = d.page;
   await d.prog();
   ok(/Écrire ma lettre/.test(await d.card()), "aucune lettre : invitation à écrire");
   await d.see(); await d.shot("1-vide");
@@ -108,8 +119,10 @@ function reset(p = {}){
   ok(L().length === 1, "supprimer puis Annuler : gardée");
   await p.click(".lt-row .lt-link >> nth=1"); await d.yes();
   ok(L().length === 0, "suppression confirmée : effacée");
-
+  }
+  if (process.env.PART === "2"){
   console.log("--- Objectif changé, supprimé, déjà atteint, maintien");
+  d = await device(); p = d.page;
   reset(); db.self_letters = [goalLetter()];
   await d.prog(); await d.target(72);
   ok(Number(L()[0].target_kg) === 72 && L()[0].goal_dir === "down" && !/t'attend/.test(await d.card()), "objectif changé (70 → 72) : la lettre suit");
@@ -135,8 +148,10 @@ function reset(p = {}){
       ok(L()[0].kind === "date" && L()[0].open_on > key(day(80)) && /Elle s'ouvrira le/.test(await d.card()), "« Dans 3 mois » enregistré");
     }
   }
-
+  }
+  if (process.env.PART === "3"){
   console.log("--- Date, plus tôt, plus tard, pause");
+  d = await device(); p = d.page;
   reset(); db.self_letters = [letter()]; await d.prog();
   ok(/Écrite il y a (3|4) mois/.test(await d.card()), "« Écrite il y a … mois »");
   await p.getByRole("button", { name: "Ouvrir plus tôt" }).click(); await d.yes("no");
@@ -161,8 +176,10 @@ function reset(p = {}){
   ok(!out.export.erreurs && Array.isArray(out.self_letters), "table absente : export complet, sans erreur");
   missing = false; db.self_letters = [letter()]; out = await exp();
   ok(out.self_letters.length === 1 && out.self_letters[0].body === SECRET, "export : lettres comprises");
-
+  }
+  if (process.env.PART === "4"){
   console.log("--- Hors ligne");
+  d = await device(); p = d.page;
   reset(); await d.prog();
   down = true; await d.ctx.setOffline(true);
   await p.click("#letter-write"); await p.fill(".lt-write textarea", SECRET); await p.click(".lt-write button[type=submit]"); await p.waitForTimeout(1000);
@@ -180,7 +197,8 @@ function reset(p = {}){
   await p.evaluate(() => clearDeviceData());
   ok(await p.evaluate(u => localStorage.getItem("calosport-letter-" + u) === null, UID), "déconnexion : repère effacé");
   await d.ctx.close();
-
+  }
+  if (process.env.PART === "5"){
   console.log("--- Anglais, livres, thème sombre, ordinateur");
   reset({ weight_unit: "lb", theme_preference: "dark" }); db.self_letters = [goalLetter(), letter({ opened_at: day(-3).toISOString(), created_at: day(-400).toISOString(), body: "Bonjour" })];
   d = await device({ lang: "en", theme: "dark" }); p = d.page; await d.prog();
@@ -196,7 +214,8 @@ function reset(p = {}){
   await d.ctx.close();
   reset(); db.self_letters = [letter({ open_on: key(day(-2)) })];
   d = await device({ width: 1280, theme: "dark" }); P.theme_preference = "dark"; await d.prog(); await d.see(); await d.shot("14-ordinateur"); await d.ctx.close();
+  }
   ok(!errs.length, "aucune erreur JavaScript " + errs.join(" | "));
   await browser.close();
-  console.log(fails ? `${fails} ÉCHEC(S)` : "TOUT EST OK"); process.exit(fails ? 1 : 0);
+  console.log(fails ? `${fails} ÉCHEC(S)` : "partie OK"); process.exit(fails ? 1 : 0);
 })();

@@ -77,7 +77,8 @@ function ltUuid(){
 async function ltWeighIns(){
   const { data } = await supabaseClient.from("weight_logs").select("*").eq("user_id", currentUser.id)
     .order("logged_at", { ascending: false }).limit(180);
-  return data || [];
+  // Une pesée faite hors ligne arrive en fin de copie : on remet la plus récente en premier
+  return (data || []).slice().sort((a, b) => new Date(b.logged_at) - new Date(a.logged_at));
 }
 // Lettres fermées liées à l'objectif : prêtes, ou mises à jour si l'objectif a changé
 async function ltCheckGoals(letters, profile){
