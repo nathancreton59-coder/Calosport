@@ -137,7 +137,22 @@ begin
   return json_build_object('ok', true);
 end; $$;
 
---@@REACTIONS@@
+-- § 5. Garde posé sur les tables elles-mêmes : vaut pour toggle_workout_reaction comme pour tout autre chemin
+create function private.refuse_hidden_workout() returns trigger
+language plpgsql security definer set search_path to '' as $$
+begin
+  if not private.workout_open_to(new.user_id, new.workout_id) then raise exception 'Non autorisé.'; end if;
+  return new;
+end; $$;
+create trigger workout_reactions_open before insert on public.workout_reactions
+  for each row execute function private.refuse_hidden_workout();
+create trigger workout_comments_open before insert on public.workout_comments
+  for each row execute function private.refuse_hidden_workout();
+-- « restrictive » : s'ajoute aux règles de lecture existantes sans jamais rien ouvrir de plus
+create policy workout_reactions_hidden on public.workout_reactions as restrictive for select to authenticated
+  using (user_id = (select auth.uid()) or private.workout_open_to((select auth.uid()), workout_id));
+create policy workout_comments_hidden on public.workout_comments as restrictive for select to authenticated
+  using (user_id = (select auth.uid()) or private.workout_open_to((select auth.uid()), workout_id));
 
 -- § 6. Liste d'amis et classement (repris de schema_v74) : points vides si l'ami cache son niveau
 create or replace function public.get_friends_list()
@@ -271,9 +286,9 @@ alter policy "duo_sets_select_members" on public.duo_sets
     and (user_id = (select auth.uid()) or weight_kg is null or private.friend_sees(user_id, 'loads')));
 
 -- § 9. Droits
-revoke all on function private.friend_sees(uuid, text), private.workout_open_to(uuid, uuid), private.week_streak(uuid)
-  from public, anon, authenticated;
--- utilisée par la règle de lecture de duo_sets ; le schéma reste fermé, donc pas d'appel direct
-grant execute on function private.friend_sees(uuid, text) to authenticated;
+revoke all on function private.friend_sees(uuid, text), private.workout_open_to(uuid, uuid), private.week_streak(uuid),
+  private.refuse_hidden_workout() from public, anon, authenticated;
+-- utilisées par des règles de lecture ; le schéma reste fermé, donc pas d'appel direct
+grant execute on function private.friend_sees(uuid, text), private.workout_open_to(uuid, uuid) to authenticated;
 revoke all on function public.get_friends_streaks(), public.get_friend_preview(), public.set_past_workouts_hidden(timestamptz, boolean) from public, anon;
 grant execute on function public.get_friends_streaks(), public.get_friend_preview(), public.set_past_workouts_hidden(timestamptz, boolean) to authenticated;

@@ -228,6 +228,9 @@ function fvStyle(){
     .fv-btn:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
     .fv-off{ opacity:.5; }
     .fv-bad{ color:var(--flame); }
+    #friend-view-note:empty{ display:none; }
+    #fv-past-msg{ margin:12px 0 0; }
+    .fv-day-btn{ width:100%; } .day-workout .fv-one{ margin:8px 0; }
     .fv-one{ margin-top:10px; } .fv-one small{ display:block; margin-top:4px; line-height:1.4; } .fv-one small:empty{ display:none; }
     .fv-check{ display:flex; gap:10px; align-items:center; min-height:44px; margin:10px 0; font-size:14px; text-align:left; cursor:pointer; color:var(--text); }
     .fv-check input{ width:20px; height:20px; flex-shrink:0; accent-color:var(--lime); }`;

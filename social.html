@@ -617,7 +617,7 @@
       <div class="person-avatar">${initial(f.full_name || f.username)}</div>
       <div class="person-body">
         <div class="person-name" translate="no">${escapeHtml(f.full_name || f.username)}</div>
-        <div class="person-sub">${f.username ? "@" + escapeHtml(f.username) : ""} ${f.status === "accepted" && f.xp_total != null ? levelChip(f.xp_total) : ""}</div>
+        <div class="person-sub">${f.username ? "@" + escapeHtml(f.username) : ""} ${f.status === "accepted" && f.xp_total !== null ? levelChip(f.xp_total) : ""}</div>
         ${f.status === "accepted" ? `<div class="person-sub" data-streak="${escapeHtml(f.friend_id)}"></div>` : ""}
       </div>`;
 
@@ -684,6 +684,11 @@
   async function renderRanking(){
     const listEl = document.getElementById("rank-list");
 
+    const shown = LB_FRIENDS_ACCEPTED.filter(f => f.xp_total !== null); // null : cet ami cache son niveau (friend-view.js)
+    if (LB_FRIENDS_ACCEPTED.length && !shown.length){
+      listEl.innerHTML = `<div class="empty-state">Aucun ami de ton classement ne montre son niveau.</div>`;
+      return;
+    }
     if (!LB_FRIENDS_ACCEPTED.length){
       listEl.innerHTML = `<div class="empty-state">Ajoute des amis pour démarrer un classement.<br><button type="button" class="link-btn btn-reset" onclick="switchSocialTab('amis')">Aller dans Amis →</button></div>`;
       return;
@@ -691,7 +696,7 @@
 
     let rows;
     if (lbCurrentTab === "total"){
-      rows = [LB_ME, ...LB_FRIENDS_ACCEPTED].map(p => ({ ...p, value: p.xp_total || 0 }));
+      rows = [LB_ME, ...shown].map(p => ({ ...p, value: p.xp_total || 0 }));
     } else {
       const weekStart = getWeekKey() + "T00:00:00";
       const { data, error } = await supabaseClient.rpc("get_friends_weekly_xp", { p_since: weekStart });
@@ -701,7 +706,7 @@
       }
       const xpByUser = {};
       (data || []).forEach(r => { xpByUser[r.user_id] = r.weekly_xp; });
-      rows = [LB_ME, ...LB_FRIENDS_ACCEPTED].map(p => ({ ...p, value: xpByUser[p.id] || 0 }));
+      rows = [LB_ME, ...shown].map(p => ({ ...p, value: xpByUser[p.id] || 0 }));
     }
 
     rows.sort((a, b) => b.value - a.value);
@@ -730,7 +735,7 @@
       return;
     }
     LB_FRIENDS_ACCEPTED = (friendsData || [])
-      .filter(f => f.status === "accepted" && f.xp_total != null)   // null : cet ami ne montre pas son niveau
+      .filter(f => f.status === "accepted")
       .map(f => ({ id: f.friend_id, username: f.username, full_name: f.full_name, xp_total: f.xp_total }));
     await renderRanking();
   }
