@@ -96,3 +96,4 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/recherche-check.js` : recherche partout (chantier 80).
 - `node tests/simulation/tempo-check.js` : tempo des répétitions (chantier 62).
 - `node tests/simulation/cafeine-check.js` : caféine du jour (chantier 67).
+- `node tests/simulation/poids-habitudes-check.js` : lien poids / habitudes (chantier 74).

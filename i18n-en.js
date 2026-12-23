@@ -2404,6 +2404,8 @@ i18nAdd({
   "Comptés : café, décaféiné, thé, cola et boissons énergisantes notés dans ta journée. Pas comptés : « Soda » sans précision, thé glacé, chocolat, compléments et aliments que tu as créés.": "Counted: coffee, decaf, tea, cola and energy drinks logged for the day. Not counted: generic “Soda”, iced tea, chocolate, supplements and foods you created.",
   "Repères de l'EFSA (autorité européenne de sécurité des aliments) : jusqu'à 400 mg par jour et 200 mg en une fois pour un adulte en bonne santé, 200 mg par jour pendant la grossesse, environ 3 mg par kilo et par jour avant 18 ans.": "Guide figures from EFSA (European Food Safety Authority): up to 400 mg a day and 200 mg at once for a healthy adult, 200 mg a day during pregnancy, about 3 mg per kilo a day under 18.",
   "Chacun réagit différemment. En cas de question sur ta santé, parles-en à un professionnel.": "Everyone reacts differently. If you have a question about your health, talk to a professional.",
+});
+
 /* ---------- Ton poids et tes habitudes (chantier 74, habit-link.js) ---------- */
 i18nAdd({
   "Ton poids et tes habitudes": "Your weight and your habits",
