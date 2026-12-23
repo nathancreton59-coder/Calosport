@@ -24,6 +24,7 @@
 <script src="app-mode.js?v=20261222g"></script>
 <script src="names-en.js?v=20261222g"></script>
 <link rel="stylesheet" href="index.css?v=20261222g">
+<link rel="stylesheet" href="self-letter.css?v=20261222g">
 </head>
 <body>
 
@@ -151,6 +152,7 @@
         <div id="pause-banner"></div>
         <div id="bilan-ready"></div>
         <div id="year-recap-ready"></div>
+        <div id="letter-home"></div>
         <div id="mc-home"></div>
         <div id="souvenir-home"></div>
       </div>
@@ -326,6 +328,7 @@
 <script src="year-recap.js?v=20261222g"></script>
 <script src="monthly-challenge.js?v=20261222g"></script>
 <script src="souvenir.js?v=20261222g"></script>
+<script src="self-letter.js?v=20261222g"></script>
 <script src="protein-gap.js?v=20261222g"></script>
 <script src="reschedule.js?v=20261222g"></script>
 <script src="tuto.js?v=20261222g"></script>
@@ -473,6 +476,7 @@
     maybeShowYearRecap();
     renderMonthlyChallengeHome();
     maybeShowSouvenir(profile);
+    letterHome(profile);
   }
 
   // ---------- séries (streaks.js) : pastilles sous « Bonjour » + paliers fêtés ----------

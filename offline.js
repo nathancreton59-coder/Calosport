@@ -18,7 +18,7 @@
 
 (function(){
   const DB_NAME = "calosport-offline";
-  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals"];
+  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "self_letters"];
   // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
   // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
   const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
@@ -687,7 +687,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|letter)-/;
   async function clearDeviceData(keepUid){
     try {
       Object.keys(localStorage).filter(k => PRIVATE_KEYS.test(k) && !(keepUid && k.endsWith(keepUid)))
