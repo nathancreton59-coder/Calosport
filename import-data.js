@@ -484,7 +484,7 @@
     st.busy = true;
     var btn = $("import-go"); if (btn) btn.disabled = true;
     var done = 0, wkRes = null, inWk = false;
-    var lock = function (on) { document.querySelectorAll("#import-preview select").forEach(function (s) { s.disabled = on; }); };
+    var lock = function (on) { document.querySelectorAll("#import-preview select, #import-preview input").forEach(function (s) { s.disabled = on; }); };
     lock(true);
     try {
       var jobs = [["meals", mealRows], ["weight_logs", wRows]];

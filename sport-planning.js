@@ -126,6 +126,7 @@ function openWorkoutModal(){
   // Semaine de décharge acceptée (deload.js) : nouvelle séance cochée « décharge »
   document.getElementById("w-deload").checked = typeof deloadActive === "function" && !!deloadActive();
   setWorkoutNotes("");
+  if (typeof fvForm === "function") fvForm(false); // friend-view.js
   document.getElementById("workout-modal-overlay").classList.add("open");
   const today = new Date();
   document.getElementById("w-date").value = localDateKey(today);
@@ -231,6 +232,7 @@ async function editWorkout(workoutId){
   document.getElementById("w-completed").checked = !!workout.completed;
   document.getElementById("w-deload").checked = !!workout.is_deload;
   setWorkoutNotes(workout.notes || "");
+  if (typeof fvForm === "function"){ fvNote(workout, "friends_hidden"); fvForm(!!workout.friends_hidden); }
   if (workout.scheduled_at){
     const d = new Date(workout.scheduled_at);
     document.getElementById("w-date").value = localISODate(d);
@@ -665,6 +667,7 @@ async function saveWorkoutForm(){
   const notes = notesEl.value.trim().slice(0, 1000);
   // La note n'est envoyée que si elle existe ou existait (séance modifiée) : rien ne change pour les autres
   const notesField = (notes || notesEl.dataset.had === "1") ? { notes: notes || null } : {};
+  if (typeof fvField === "function") Object.assign(notesField, fvField("w-hidden")); // cachée à mes amis (friend-view.js)
 
   let workout;
   let oldExerciseIds = [], oldBlockIds = [];

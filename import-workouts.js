@@ -528,6 +528,8 @@
       option("kg", "kg", wk.weightUnit === "kg") + option("lb", T("livres (lb)"), wk.weightUnit === "lb"));
     if (wk.needDistUnit) h += selectRow("imw-dist", T("Unité des distances dans le fichier"), "distUnit",
       option("km", "km", wk.distUnit === "km") + option("mi", T("miles"), wk.distUnit === "mi") + option("m", T("mètres"), wk.distUnit === "m"));
+    if (typeof fvReady === "function" && fvReady()) // friend-view.js
+      h += '<label class="fv-check"><input type="checkbox" id="imw-hidden"' + (wk.hidden ? " checked" : "") + ' onchange="importWkSet(\'hidden\', this.checked)"><span>' + esc(T("🙈 Cacher ces séances à mes amis")) + "</span></label>";
     var news = wk.exos.filter(function (x) { return !x.match; }).length;
     h += '<div class="import-table-title">' + esc(T("Exercices du fichier")) + '</div><div class="import-hint" id="imw-count">' + countText(wk.exos.length, news) + "</div>";
     h += '<div class="imw-list">' + wk.exos.map(function (x, i) { return exoHtml(wk, i); }).join("") + "</div>";
@@ -558,6 +560,7 @@
   window.importWkSet = async function (field, value) {
     var wk = CUR; if (!wk || wk.busy) return;
     if (field === "weightUnit") { wk.weightUnit = value === "lb" ? "lb" : "kg"; wk.exos.forEach(function (x) { setBodyweight(wk, x); }); }
+    if (field === "hidden") { wk.hidden = !!value; return; }
     if (field === "distUnit") wk.distUnit = ["km", "mi", "m"].indexOf(value) >= 0 ? value : "km";
     if (field === "order") {
       wk.order = value === "mdy" ? "mdy" : "dmy"; wk.busy = true;
@@ -593,8 +596,9 @@
       exRows.push({ id: eid, workout_id: wid, exercise_library_id: l.id, name: l.name, sets: work.length || rows.length,
         reps: (work[0] || rows[0]).reps, position: pos++, done: false });
     });
-    return { workout: { id: wid, user_id: wk.userId, name: s.name || "Séance importée", workout_type: allCardio ? "Cardio" : "Force",
-      duration_min: s.sec ? Math.max(1, Math.round(s.sec / 60)) : null, calories_burned: s.kcal, scheduled_at: iso, completed: true, notes: s.note },
+    var hidden = typeof fvReady === "function" && fvReady() ? { friends_hidden: !!wk.hidden } : {};
+    return { workout: Object.assign(hidden, { id: wid, user_id: wk.userId, name: s.name || "Séance importée", workout_type: allCardio ? "Cardio" : "Force",
+      duration_min: s.sec ? Math.max(1, Math.round(s.sec / 60)) : null, calories_burned: s.kcal, scheduled_at: iso, completed: true, notes: s.note }),
       exercises: exRows, sets: sets };
   }
   function check(r) { if (r.error) throw new Error(r.error.message); }

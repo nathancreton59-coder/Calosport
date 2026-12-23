@@ -250,6 +250,7 @@
 <script src="config.js?v=VER"></script>
 <script src="pwa.js?v=VER"></script>
 <script src="auth-guard.js?v=VER"></script>
+<script src="friend-view.js?v=VER"></script>
 <script src="search-index.js?v=VER"></script>
 <script src="search.js?v=VER"></script>
 <script src="tuto.js?v=VER"></script>
@@ -313,6 +314,7 @@
       return;
     }
 
+    const mine = feedScope === "self" ? await fvMine(data.map(i => i.workout_id)) : {};
     listEl.innerHTML = data.map(item => {
       const displayName = item.full_name || item.username || "Quelqu'un";
       return `
@@ -329,8 +331,8 @@
         <div class="feed-stats">
           <div class="feed-stat"><div class="k">Durée</div><div class="v">${item.duration_min ? item.duration_min + " min" : "—"}</div></div>
           <div class="feed-stat"><div class="k">${energyUnitLabel()}</div><div class="v">${item.calories_burned ? Math.round(kcalToDisplayEnergy(item.calories_burned)) : "—"}</div></div>
-          <div class="feed-stat"><div class="k">Volume</div><div class="v">${Math.round(kgToDisplayWeight(item.volume_kg)).toLocaleString("fr-FR")} ${weightUnitLabel()}</div></div>
-          <div class="feed-stat"><div class="k">Records</div><div class="v">${item.records_count || 0}</div></div>
+          ${item.volume_kg == null ? "" : `<div class="feed-stat"><div class="k">Volume</div><div class="v">${Math.round(kgToDisplayWeight(item.volume_kg)).toLocaleString("fr-FR")} ${weightUnitLabel()}</div></div>`}
+          ${item.records_count == null ? "" : `<div class="feed-stat"><div class="k">Records</div><div class="v">${item.records_count}</div></div>`}
         </div>
         <div class="feed-actions">
           <button class="feed-action ${item.my_reaction ? "reacted" : ""}" id="react-btn-${item.workout_id}" onclick="reactTo('${item.workout_id}')">
@@ -342,6 +344,7 @@
             <span id="comment-count-${item.workout_id}">${item.comments_count || 0}</span>
           </button>
         </div>
+        ${mine[item.workout_id] ? fvButton(mine[item.workout_id], "pbtn decline") : ""}
         <div class="comments-box" id="comments-${item.workout_id}">
           <div id="comments-list-${item.workout_id}"></div>
           <div class="comment-input-row">
@@ -617,7 +620,8 @@
       <div class="person-avatar">${initial(f.full_name || f.username)}</div>
       <div class="person-body">
         <div class="person-name" translate="no">${escapeHtml(f.full_name || f.username)}</div>
-        <div class="person-sub">${f.username ? "@" + escapeHtml(f.username) : ""} ${f.status === "accepted" ? levelChip(f.xp_total) : ""}</div>
+        <div class="person-sub">${f.username ? "@" + escapeHtml(f.username) : ""} ${f.status === "accepted" && f.xp_total !== null ? levelChip(f.xp_total) : ""}</div>
+        ${f.status === "accepted" ? `<div class="person-sub" data-streak="${escapeHtml(f.friend_id)}"></div>` : ""}
       </div>`;
 
     if (incoming.length){
@@ -665,6 +669,7 @@
             ${blockBtn(f.friend_id, f.full_name || f.username)}
           </div>
         </div>`).join("");
+      fvStreaks();
     }
   }
 
@@ -683,6 +688,11 @@
   async function renderRanking(){
     const listEl = document.getElementById("rank-list");
 
+    const shown = LB_FRIENDS_ACCEPTED.filter(f => f.xp_total !== null); // null : cet ami cache son niveau (friend-view.js)
+    if (LB_FRIENDS_ACCEPTED.length && !shown.length){
+      listEl.innerHTML = `<div class="empty-state">Aucun ami de ton classement ne montre son niveau.</div>`;
+      return;
+    }
     if (!LB_FRIENDS_ACCEPTED.length){
       listEl.innerHTML = `<div class="empty-state">Ajoute des amis pour démarrer un classement.<br><button type="button" class="link-btn btn-reset" onclick="switchSocialTab('amis')">Aller dans Amis →</button></div>`;
       return;
@@ -690,7 +700,7 @@
 
     let rows;
     if (lbCurrentTab === "total"){
-      rows = [LB_ME, ...LB_FRIENDS_ACCEPTED].map(p => ({ ...p, value: p.xp_total || 0 }));
+      rows = [LB_ME, ...shown].map(p => ({ ...p, value: p.xp_total || 0 }));
     } else {
       const weekStart = getWeekKey() + "T00:00:00";
       const { data, error } = await supabaseClient.rpc("get_friends_weekly_xp", { p_since: weekStart });
@@ -700,7 +710,7 @@
       }
       const xpByUser = {};
       (data || []).forEach(r => { xpByUser[r.user_id] = r.weekly_xp; });
-      rows = [LB_ME, ...LB_FRIENDS_ACCEPTED].map(p => ({ ...p, value: xpByUser[p.id] || 0 }));
+      rows = [LB_ME, ...shown].map(p => ({ ...p, value: xpByUser[p.id] || 0 }));
     }
 
     rows.sort((a, b) => b.value - a.value);

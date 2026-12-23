@@ -145,7 +145,12 @@
     get_friends_list: () => (load().__friends || []),
     my_friend_code: (a) => { const db = load(); if (!db.__code || a.p_renew){ db.__code = db.__code ? "N3WC-0DE2".replace("0", "K") : "K7P4-X92M"; save(db); } return db.__code; }, delete_workout_comment: () => true,
     get_friends_weekly_xp: () => (load().__friends || []).filter(f => f.status === "accepted").map(f => ({ user_id: f.friend_id, weekly_xp: f.weekly_xp || 0 })),
-    get_feed: () => (load().__feed || []),
+    // chantier 79 : réglages dans profiles.friend_sees, séances cachées dans workouts.friends_hidden
+    get_feed: (a) => { const db = load(); if (!a || !["self", "preview"].includes(a.p_scope)) return db.__feed || []; const me = db.profiles[0], own = a.p_scope === "self", sees = me.friend_sees || ["workouts", "loads", "records", "level"];
+      return (db.workouts || []).filter(w => w.completed && (own || (!w.friends_hidden && sees.includes("workouts")))).sort((x, y) => x.scheduled_at < y.scheduled_at ? 1 : -1).slice(0, a.p_limit).map(w => ({ workout_id: w.id, user_id: me.id, full_name: me.full_name, username: me.username, scheduled_at: w.scheduled_at, duration_min: w.duration_min, calories_burned: w.calories_burned, muscle_groups: "Dos", exercise_names: (db.exercises || []).filter(e => e.workout_id === w.id).map(e => e.name).join(", "), volume_kg: own || sees.includes("loads") ? 1200 : null, records_count: own || sees.includes("records") ? 1 : null, reactions_count: 0, my_reaction: false, comments_count: 0 })); },
+    get_friend_preview: () => { const p = load().profiles[0], s = p.friend_sees || []; return { username: p.username, full_name: p.full_name, xp_total: s.includes("level") ? p.xp_total || 0 : null, week_streak: s.includes("streak") ? 4 : null }; },
+    get_friends_streaks: () => (load().__friends || []).filter(f => f.weeks).map(f => ({ user_id: f.friend_id, weeks: f.weeks })),
+    set_past_workouts_hidden: (a) => { const db = load(); const l = db.workouts.filter(w => new Date(w.scheduled_at) < new Date(a.p_before) && !!w.friends_hidden !== a.p_hidden); l.forEach(w => { w.friends_hidden = a.p_hidden; }); save(db); return l.length; },
     search_users_by_username: (a) => (load().__friends || []).filter(f => (f.username || "").includes(a.p_query || "")).map(f => ({ id: f.friend_id, username: f.username, full_name: f.full_name })),
     // chantier 54 : blocages gardés dans __blocked ; la personne bloquée disparaît des amis, du fil et des envois reçus
     get_blocked_users: () => (load().__blocked || []),
