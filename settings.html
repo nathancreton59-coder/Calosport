@@ -1239,6 +1239,7 @@
       btn.textContent = "Supprimer définitivement";
       return;
     }
+    dropPrices();   // prix de la liste de courses, gardés seulement sur l'appareil
     await signOutDevice();
     window.location.href = "login.html";
   }
