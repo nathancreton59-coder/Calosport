@@ -2764,6 +2764,8 @@ i18nAdd({
   "Supprimer cette lettre ? Son texte sera effacé pour toujours.": "Delete this letter? Its text will be erased for good.",
   "Supprimer cette lettre sans l'avoir ouverte ? Son texte sera effacé pour toujours.": "Delete this letter without opening it? Its text will be erased for good.",
   "La lettre n'a pas pu être supprimée. Réessaie.": "The letter couldn't be deleted. Try again.",
+});
+
 /* Suivi du cycle (chantier 73, cycle.js) */
 i18nAdd({
   "Suivi du cycle": "Cycle tracking",
