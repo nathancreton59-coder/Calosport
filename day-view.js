@@ -7,7 +7,7 @@
 
 const DAY_MIN = "2015-01-01";
 const DAY_AWAY_MS = 30 * 60 * 1000;
-const DAY_MEAL_TIME = { "petit-dejeuner": [8, 0], dejeuner: [12, 30], collation: [16, 0], diner: [20, 0] };
+const DAY_MEAL_TIME = { "petit-dejeuner": [8, 0], dejeuner: [12, 30], gouter: [16, 30], collation: [16, 0], diner: [20, 0] };
 let DAY_KEY = null;                  // jour passé affiché, null = aujourd'hui
 let DAY_SHOWN_ON = localISODate();   // date du jour au dernier affichage (pour repérer minuit)
 let DAY_MEAL = "diner";              // repas des ajouts en un appui (boisson, plat préparé, repas enregistré)
@@ -76,7 +76,7 @@ function dayRender(){
   box.hidden = !past;
   if (!past){ box.innerHTML = ""; return; }
   const onSuivi = document.getElementById("tab-panel-suivi").style.display !== "none";
-  const opts = [["petit-dejeuner", "Petit-déjeuner"], ["dejeuner", "Déjeuner"], ["collation", "Collation"], ["diner", "Dîner"]];
+  const opts = [["petit-dejeuner", "Petit-déjeuner"], ["dejeuner", "Déjeuner"], ["gouter", "Goûter"], ["diner", "Dîner"], ["collation", "Collation"]];
   box.innerHTML = `
     <div class="db-row">
       <div class="db-text">📅 <b class="notranslate">${escHtml(dayLabel(key, true))}</b><span>${t("Tes ajouts vont sur ce jour-là.")}</span></div>

@@ -18,7 +18,7 @@
 
 (function(){
   const DB_NAME = "calosport-offline";
-  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "fitness_tests", "mood_logs"];
+  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "self_letters", "food_reports", "step_logs", "fitness_tests", "mood_logs"];
   // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
   // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
   const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
@@ -277,7 +277,7 @@
     }
     if (!rec){
       // Jamais lu avec du réseau (nouveau jour, nouvelle semaine) : on montre au moins ce qui vient d'être noté
-      if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs", "mood_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
+      if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs", "step_logs", "mood_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
         || !queue.some(q => !q.rpc && q.table === info.name)) return null;
       copiesServed++;
       window.dispatchEvent(new CustomEvent("calosport-partial-read", { detail: { table: info.name, params: info.u.searchParams } })); // jours passés (day-view.js)
@@ -384,12 +384,12 @@
         let res;
         try {
           const h = Object.assign({}, it.headers, { authorization: "Bearer " + token });
-          res = await realFetch(it.url, { method: it.method, headers: h, body: it.method === "DELETE" ? undefined : it.body });
+          res = await sendWrite(it.url, { method: it.method, headers: h, body: it.method === "DELETE" ? undefined : it.body });
         } catch (e){ break; } // toujours pas de réseau : on réessaiera
         if (res.status === 401 && !retried){
           retried = true; token = await freshToken(true);
           if (!token){ authBlocked = true; break; }
-          try { res = await realFetch(it.url, { method: it.method, headers: Object.assign({}, it.headers, { authorization: "Bearer " + token }), body: it.method === "DELETE" ? undefined : it.body }); }
+          try { res = await sendWrite(it.url, { method: it.method, headers: Object.assign({}, it.headers, { authorization: "Bearer " + token }), body: it.method === "DELETE" ? undefined : it.body }); }
           catch (e){ break; }
         }
         if (res.status === 401){ authBlocked = true; break; }
@@ -544,6 +544,23 @@
   }
 
   // ---------- fetch utilisé par Supabase ----------
+  // Goûter (chantier 84) : si la base n'accepte pas encore ce repas (schema_v76 pas exécutée), la même écriture
+  // repart en Collation au lieu d'être perdue. Sans effet une fois la migration faite.
+  async function sendWrite(url, init, input){
+    const res = await realFetch(input || url, init);
+    if (res.status !== 400 || typeof init.body !== "string" || !init.body.includes('"gouter"')
+      || !/\/rest\/v1\/(meals|recurring_meals|favorite_meals)(\?|$)/.test(url)) return res;
+    let body;
+    try {
+      const err = await res.clone().json();
+      if (err.code !== "23514" && err.code !== "22P02") return res;
+      const fix = r => r && r.meal_type === "gouter" ? Object.assign({}, r, { meal_type: "collation" }) : r;
+      body = JSON.parse(init.body);
+      body = JSON.stringify(Array.isArray(body) ? body.map(fix) : fix(body));
+    } catch (e){ return res; }
+    return realFetch(url, Object.assign({}, init, { body }));
+  }
+
   async function offlineFetch(input, init){
     init = init || {};
     const url = typeof input === "string" ? input : input.url;
@@ -582,7 +599,7 @@
       } finally { clearTimeout(timer); }
     }
 
-    if (!queueable(info, method)) return realFetch(input, init);
+    if (!queueable(info, method)) return sendWrite(url, init, input);
     const prep = prepare(info, method, init, url);
     // Ordre respecté : tant que des écritures attendent, les nouvelles passent derrière
     if (isOffline() || (await queueCount())){
@@ -591,7 +608,7 @@
       return fakeWriteResponse(info, method, prep, accept);
     }
     try {
-      return await realFetch(prep.url, Object.assign({}, init, { method, headers: prep.headers, body: prep.body }));
+      return await sendWrite(prep.url, Object.assign({}, init, { method, headers: prep.headers, body: prep.body }));
     } catch (e){
       // Coupure pendant l'envoi : la demande est gardée et renvoyée plus tard (sans doublon grâce à l'identifiant)
       await enqueue(info, method, prep.url, prep);
@@ -632,14 +649,14 @@
       html = "🔑 " + escText(tr("Session expirée : {n} enregistrement(s) en attente.", { n })) + ` <a href="login.html">${escText(tr("Se reconnecter"))}</a>`;
     } else if (n){
       html = "⏳ " + tr("Envoi de {n} enregistrement(s)…", { n });
-    } else if (lastSentCount){
+    } else if (lastSentCount && !failedCount){
       html = "✅ " + tr("De retour en ligne : tout est envoyé.");
       lastSentCount = 0;
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => { const b = document.getElementById("offline-banner"); if (b) b.hidden = true; }, 4000);
     } else if (failedCount){
       html = "⚠️ " + tr("{n} enregistrement(s) n'ont pas pu être envoyés.", { n: failedCount });
-      failedCount = 0;
+      failedCount = 0; lastSentCount = 0;   // un envoi refusé : ne pas annoncer « tout est envoyé »
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => { const b = document.getElementById("offline-banner"); if (b) b.hidden = true; }, 8000);
     }
@@ -688,14 +705,27 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|mood)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps|letter|cycle|mood)-/;
   // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
   // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
+  // Suivi du cycle (cycle.js) : lui aussi seul exemplaire, mais trop sensible pour rester après une déconnexion :
+  // il est donc aussi dans PRIVATE_KEYS, et confirmCycleLoss() prévient avant.
   function dropPrices(keepUid){
     try {
-      Object.keys(localStorage).filter(k => k.startsWith("calosport-prix-") && !(keepUid && k.endsWith(keepUid)))
+      Object.keys(localStorage).filter(k => /^calosport-(prix|cycle)-/.test(k) && !(keepUid && k.endsWith(keepUid)))
         .forEach(k => localStorage.removeItem(k));
     } catch (e){}
+  }
+  // Avant une déconnexion : prévient si des dates du suivi du cycle vont être effacées (true = on continue)
+  async function confirmCycleLoss(){
+    let found = false;
+    try {
+      found = Object.keys(localStorage).some(k => {
+        if (!k.startsWith("calosport-cycle-")) return false;
+        try { return JSON.parse(localStorage.getItem(k)).p.length > 0; } catch (e){ return false; }
+      });
+    } catch (e){}
+    return !found || appConfirm("Tes dates du suivi du cycle sont gardées seulement sur cet appareil : la déconnexion les efface. Pour les garder, annule et enregistre-les d'abord dans un fichier (Réglages → Suivi du cycle).", { ok: "Me déconnecter et effacer", danger: true });
   }
   async function clearDeviceData(keepUid){
     try {
@@ -819,6 +849,7 @@
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
   window.dropPrices = dropPrices;
+  window.confirmCycleLoss = confirmCycleLoss;
   window.signOutDevice = signOutDevice;
   window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;

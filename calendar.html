@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calendrier — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261223a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261223b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,11 +18,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261223a"></script>
-<script src="i18n-en.js?v=20261223a"></script>
-<script src="app-mode.js?v=20261223a"></script>
-<script src="names-en.js?v=20261223a"></script>
-<link rel="stylesheet" href="calendar.css?v=20261223a">
+<script src="i18n.js?v=20261223b"></script>
+<script src="i18n-en.js?v=20261223b"></script>
+<script src="app-mode.js?v=20261223b"></script>
+<script src="names-en.js?v=20261223b"></script>
+<link rel="stylesheet" href="calendar.css?v=20261223b">
 </head>
 <body>
 
@@ -204,14 +204,15 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261223a"></script>
-<script src="config.js?v=20261223a"></script>
-<script src="pwa.js?v=20261223a"></script>
-<script src="undo.js?v=20261223a"></script>
-<script src="auth-guard.js?v=20261223a"></script>
-<script src="search-index.js?v=20261223a"></script>
-<script src="search.js?v=20261223a"></script>
-<script src="reschedule.js?v=20261223a"></script>
+<script src="offline.js?v=20261223b"></script>
+<script src="config.js?v=20261223b"></script>
+<script src="pwa.js?v=20261223b"></script>
+<script src="undo.js?v=20261223b"></script>
+<script src="auth-guard.js?v=20261223b"></script>
+<script src="friend-view.js?v=20261223b"></script>
+<script src="search-index.js?v=20261223b"></script>
+<script src="search.js?v=20261223b"></script>
+<script src="reschedule.js?v=20261223b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -251,7 +252,7 @@
 
     const { data, error } = await supabaseClient
       .from("workouts")
-      .select("id, name, workout_type, scheduled_at, completed, duration_min, calories_burned")
+      .select("*")
       .eq("user_id", currentUser.id)
       .gte("scheduled_at", rangeStart.toISOString())
       .lt("scheduled_at", rangeEnd.toISOString())
@@ -359,6 +360,7 @@
           </div>
           <div class="day-workout-meta">${time}${w.workout_type ? " · " + escapeHtml(w.workout_type) : ""}${w.duration_min ? " · " + w.duration_min + " min" : ""}${w.completed && w.calories_burned ? " · " + formatEnergy(w.calories_burned) : ""}</div>
           ${w.completed ? `<button type="button" class="dw-btn rd-day-btn" onclick="location.href='sport.html?refaire=${w.id}'">🔁 Refaire cette séance</button>` : `<button type="button" class="dw-btn rs-day-btn" onclick="rsOpen('${w.id}')">📅 Reporter</button>`}
+          ${w.completed && typeof fvButton === "function" ? fvButton(w, "dw-btn fv-day-btn") : ""}
           <div class="day-workout-actions">
             <button type="button" class="dw-btn" onclick="goToSport('${w.id}')">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
@@ -410,6 +412,7 @@
     }
   }
   window.addEventListener("calosport-restored", refreshAfterDelete); // undo.js
+  window.addEventListener("calosport-friend-view", e => { const w = monthWorkouts.find(x => x.id === e.detail.id); if (w) w.friends_hidden = e.detail.hidden; });
 
   function openQuickAdd(){
     const [y,m,d] = selectedDateStr.split("-").map(Number);

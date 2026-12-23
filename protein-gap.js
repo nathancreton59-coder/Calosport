@@ -23,12 +23,6 @@ function proteinGapStartHour(profile){
   return PROTEIN_GAP_HOUR;
 }
 
-// Repas de l'heure (mêmes tranches que les suggestions de Nutrition)
-function proteinGapMealType(){
-  const h = new Date().getHours();
-  return h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
-}
-
 // Riche en protéines : au moins 8 g / 100 g et au moins 30 % des calories venant des protéines
 function proteinGapRich(f){
   const p = Number(f.protein_per_100g) || 0, k = Number(f.calories_per_100g) || 0;
@@ -146,7 +140,7 @@ async function proteinGapAdd(i, btn){
     food_library_id: f.id,
     name: f.name,
     weight_g: it.grams,
-    meal_type: proteinGapMealType(),
+    meal_type: mealTypeNow(),
     calories: Math.round((Number(f.calories_per_100g) || 0) * r),
     protein_g: Math.round((Number(f.protein_per_100g) || 0) * r * 10) / 10,
     carbs_g: Math.round((Number(f.carbs_per_100g) || 0) * r * 10) / 10,

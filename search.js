@@ -346,6 +346,7 @@
   }
   // Données à attendre avant d'appuyer (champ « wait » de search-index.js)
   const WAITS = {
+    steps: () => typeof stepsReady !== "undefined" && stepsReady, // carte affichée seulement une fois le compte lu (steps.js)
     mood: () => typeof moodReady !== "undefined" && moodReady, // carte affichée seulement une fois le compte lu (mood.js)
     foods: () => typeof FOOD_LIBRARY !== "undefined" && FOOD_LIBRARY.length > 0,
     settings: () => document.getElementById("profile-name-preview").textContent.trim() !== "—",
@@ -392,8 +393,7 @@
       await until(WAITS.foods, 8000);
       const f = FOOD_LIBRARY.find(x => x.id === id);
       if (!f) return false;
-      const h = new Date().getHours();
-      openModal(h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner");
+      openModal(mealTypeNow());
       selectFood(f);
     },
     async exo(id){

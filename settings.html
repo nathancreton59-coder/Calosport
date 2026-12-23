@@ -9,9 +9,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261223a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261223b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,11 +19,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261223a"></script>
-<script src="i18n-en.js?v=20261223a"></script>
-<script src="app-mode.js?v=20261223a"></script>
-<script src="names-en.js?v=20261223a"></script>
-<link rel="stylesheet" href="settings.css?v=20261223a">
+<script src="i18n.js?v=20261223b"></script>
+<script src="i18n-en.js?v=20261223b"></script>
+<script src="app-mode.js?v=20261223b"></script>
+<script src="names-en.js?v=20261223b"></script>
+<link rel="stylesheet" href="settings.css?v=20261223b">
 </head>
 <body>
 
@@ -255,6 +255,15 @@
       </div>
     </div>
 
+    <!-- ===== SUIVI DU CYCLE (cycle.js) : facultatif, coupé au départ, gardé sur l'appareil ===== -->
+    <div class="settings-group" id="cycle">
+      <div class="settings-group-header">🗓️ Suivi du cycle</div>
+      <div class="settings-card">
+        <div id="cycle-box"></div>
+        <input type="file" id="cycle-file" hidden accept=".json,application/json" aria-label="Reprendre mes dates depuis un fichier" onchange="cyImport(this)">
+      </div>
+    </div>
+
     <!-- ===== SÉANCE ===== -->
     <div class="settings-group">
       <div class="settings-group-header">🏋️ Séance</div>
@@ -376,14 +385,36 @@
       <div class="settings-group-header">🏠 Accueil</div>
       <div class="settings-card">
         <div id="home-blocks-list"></div>
+        <div id="steps-settings" hidden></div>
         <div class="save-msg" id="mood-settings-msg" role="status" style="display:none;"></div>
         <div class="settings-note">Choisis les blocs affichés sur l'accueil et leur ordre (flèches). Réglage propre à cet appareil.</div>
       </div>
     </div>
 
     <!-- ===== CONFIDENTIALITE ===== -->
-    <div class="settings-group">
+    <div class="settings-group" id="privacy-group">
       <div class="settings-group-header">🔒 Confidentialité</div>
+      <!-- Ce que mes amis voient (chantier 79, friend-view.js) : affiché seulement si la base connaît ces réglages -->
+      <div class="settings-card" id="friend-view" style="display:none; margin-bottom:12px;">
+        <div class="settings-row"><div class="settings-row-body"><div class="settings-row-label">👀 Mes amis voient :</div></div></div>
+        <div id="friend-view-rows"></div>
+        <div class="settings-note" id="friend-view-note" translate="no"></div>
+        <div class="save-msg" id="friend-view-msg" style="display:none;" role="status" translate="no"></div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="friend-view-preview" onclick="fvPreview()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Aperçu : ce que voit un ami</div>
+          </div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="friend-view-past" onclick="fvPast()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Cacher mes séances passées</div>
+            <div class="settings-row-sub">Toutes celles d'avant une date, séances importées comprises</div>
+          </div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="settings-note">Pour une seule séance : ouvre-la dans Sport ou dans le Calendrier, puis « Cacher cette séance à mes amis ». Une séance cachée compte toujours pour tes points et dans tes défis : tes amis voient alors un nombre, jamais la séance. Ce que tu envoies toi-même à un ami n'est pas concerné.</div>
+      </div>
       <div class="settings-card">
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPrivacyInfoModal()">
           <div class="settings-row-body"><div class="settings-row-label">Gestion des données personnelles</div></div>
@@ -636,24 +667,27 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261223a"></script>
-<script src="config.js?v=20261223a"></script>
-<script src="pwa.js?v=20261223a"></script>
-<script src="legal-texts.js?v=20261223a"></script>
-<script src="legal-texts-en.js?v=20261223a"></script>
-<script src="auth-guard.js?v=20261223a"></script>
-<script src="search-index.js?v=20261223a"></script>
-<script src="search.js?v=20261223a"></script>
-<script src="tuto.js?v=20261223a"></script>
-<script src="streaks.js?v=20261223a"></script>
-<script src="import-workouts.js?v=20261223a"></script>
-<script src="import-data.js?v=20261223a"></script>
-<script src="rest-sounds.js?v=20261223a"></script>
-<script src="voice-coach.js?v=20261223a"></script>
-<script src="gym-gear.js?v=20261223a"></script>
-<script src="pause.js?v=20261223a"></script>
-<script src="mood.js?v=20261223a"></script>
-<script src="signout-all.js?v=20261223a"></script>
+<script src="offline.js?v=20261223b"></script>
+<script src="config.js?v=20261223b"></script>
+<script src="pwa.js?v=20261223b"></script>
+<script src="legal-texts.js?v=20261223b"></script>
+<script src="legal-texts-en.js?v=20261223b"></script>
+<script src="auth-guard.js?v=20261223b"></script>
+<script src="friend-view.js?v=20261223b"></script>
+<script src="search-index.js?v=20261223b"></script>
+<script src="search.js?v=20261223b"></script>
+<script src="tuto.js?v=20261223b"></script>
+<script src="streaks.js?v=20261223b"></script>
+<script src="import-workouts.js?v=20261223b"></script>
+<script src="import-data.js?v=20261223b"></script>
+<script src="rest-sounds.js?v=20261223b"></script>
+<script src="voice-coach.js?v=20261223b"></script>
+<script src="gym-gear.js?v=20261223b"></script>
+<script src="pause.js?v=20261223b"></script>
+<script src="steps.js?v=20261223b"></script>
+<script src="mood.js?v=20261223b"></script>
+<script src="signout-all.js?v=20261223b"></script>
+<script src="cycle.js?v=20261223b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -811,10 +845,12 @@
   // ---------- blocs de l'accueil ----------
   function renderHomeBlocksList(){
     const pref = homeBlocksPref();
-    // Humeur du jour (mood.js) : coupée par défaut, réglage gardé dans le compte ; absente tant que la base ne la connaît pas
+    // Nombre de pas (steps.js) et humeur (mood.js) : coupés par défaut, réglage gardé dans le compte ; absents tant que la base ne les connaît pas
+    if (!stepsState.available) pref.order = pref.order.filter(k => k !== "steps");
     if (!moodState.available) pref.order = pref.order.filter(k => k !== "mood");
-    const shown = (k) => k === "mood" ? moodOn() : !pref.hidden.includes(k);
-    const sub = { mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis." };
+    const shown = (k) => k === "steps" ? stepsOn() : k === "mood" ? moodOn() : !pref.hidden.includes(k);
+    const sub = { steps: "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif calorique.",
+      mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis." };
     const label = (k) => HOME_BLOCKS.find(b => b.key === k).label;
     const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
     const down = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -836,6 +872,7 @@
     renderHomeBlocksList();
   }
   function toggleHomeBlock(key, shown){
+    if (key === "steps"){ stepsSetFromSettings(shown); return; }
     if (key === "mood"){ moodSetFromSettings(shown); return; }
     const pref = homeBlocksPref();
     pref.hidden = pref.hidden.filter(k => k !== key);
@@ -886,6 +923,8 @@
     { key: "photo",     label: "📸 Photo du mois", def: 11, smart: "le premier dimanche du mois à 11 h, si tu prends des photos de progression et pas depuis 25 jours" },
     // Compléments : pas d'heure à choisir, le rappel suit les horaires de prise (Nutrition → Compléments)
     { key: "supplements", label: "💊 Compléments", def: 1, onOff: true, smart: "à chaque horaire de prise, si elle n'est pas cochée" },
+    // Encouragements d'amis (chantier 77) : null = pas de notification, ils restent visibles dans Social
+    { key: "cheers",    label: "💪 Encouragements d'amis", def: 1, onOff: true, smart: "entre 8 h et 21 h quand un ami t'encourage. Coupé : tu les vois quand même dans Social, et ton ami n'en sait rien" },
   ];
   let notifSettings = null;
   function notifSettingsFromProfile(p){
@@ -909,7 +948,7 @@
       const opts = (smart || r.onOff)
         ? `<option value="auto" ${h != null ? "selected" : ""}>Activé</option>`
         : hourOpts(h);
-      return `<div class="settings-row${r.only ? " only-" + r.only : ""}">
+      return `<div class="settings-row${r.only ? " only-" + r.only : ""}" id="notif-row-${r.key}">
         <div class="settings-row-body">
           <div class="settings-row-label">${r.label}</div>
           ${(smart || r.onOff) ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
@@ -920,7 +959,7 @@
       </div>`;
     }).join("");
     document.getElementById("notif-note").textContent = smart
-      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments)."
+      ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements)."
       : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.";
   }
   async function saveNotifSettings(){
@@ -1023,6 +1062,7 @@
   async function withdrawHealthConsent(){
     const { error } = await supabaseClient.from("profiles").update({ health_consent_at: null }).eq("id", currentUser.id);
     if (error){ alert("Erreur : " + error.message); return; }
+    if (moodState.available) moodForget();   // la base efface aussi l'accord propre à l'humeur (schema_v84)
     window.location.href = "consent.html";
   }
 
@@ -1038,7 +1078,7 @@
       const rows = [];
       for (let from = 0; ; from += 1000){            // la base renvoie 1 000 lignes au maximum par appel
         const { data, error } = await query().range(from, from + 999);
-        if (error && ["fitness_tests", "mood_logs"].includes(label) && ["PGRST205", "42P01"].includes(error.code)) break; // table pas encore créée (schema_v78, schema_v84)
+        if (error && ["self_letters", "fitness_tests", "mood_logs"].includes(label) && ["PGRST205", "42P01"].includes(error.code)) break; // table pas encore créée (schema_v80, schema_v78, schema_v84)
         if (error){ errors.push(`${label} : ${error.message}`); break; }
         rows.push(...(data || []));
         if (!data || data.length < 1000) break;
@@ -1061,9 +1101,9 @@
         compte: { id: uid, email: currentUser.email, cree_le: currentUser.created_at },
       };
       out.profil = (await own("profiles", "id"))[0] || null;
-      for (const t of ["meals", "favorite_meals", "food_library", "recipes", "water_logs", "user_supplements", "supplement_logs",
+      for (const t of ["meals", "favorite_meals", "food_library", "food_reports", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
-                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "fitness_tests", "mood_logs", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
+                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "self_letters", ...(!out.profil || "steps_enabled" in out.profil ? ["step_logs"] : []), "fitness_tests", "mood_logs", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
                        "meal_plans", "prepared_meals", "recurring_meals", "challenge_participants"]){
         out[t] = await own(t);
       }
@@ -1077,6 +1117,11 @@
       const blocked = await supabaseClient.rpc("get_blocked_users");
       if (blocked.error) errors.push("user_blocks : " + blocked.error.message);
       out.user_blocks = blocked.data || [];
+
+      // Encouragements reçus et envoyés, 7 derniers jours (table fermée, lue par sa fonction)
+      const cheers = await supabaseClient.rpc("get_cheers");
+      if (cheers.error) errors.push("cheers : " + cheers.error.message);
+      out.cheers = { received: (cheers.data && cheers.data.received) || [], sent: (cheers.data && cheers.data.sent) || [] };
 
       out.challenges = await own("challenges", "creator_id");
       out.shopping_shares = await own("shopping_shares", "owner_id");
@@ -1368,11 +1413,16 @@
       document.getElementById("app-mode-pref").value = appMode();   // déjà recopié du compte par requireAuth
       dietPrefs = Array.isArray(profile.diet_prefs) ? profile.diet_prefs : [];
     }
+    stepsFromProfile(profile);
+    renderStepsSettings();
     moodFromProfile(profile);
     renderHomeBlocksList();
+    fvSettings(profile);   // friend-view.js
     renderDietRows();
     await loadPausePeriods(user.id, profile);
     renderPauseBox();
+    renderCycleSettings();   // cycle.js
+    if (location.hash === "#cycle") document.getElementById("cycle").scrollIntoView();
     if (location.hash === "#pause") document.getElementById("pause").scrollIntoView();
     if (location.hash === "#diet") document.getElementById("diet").scrollIntoView();
     refreshInstallRow();

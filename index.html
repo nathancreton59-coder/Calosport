@@ -9,9 +9,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Accueil — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261223a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261223b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,11 +19,12 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261223a"></script>
-<script src="i18n-en.js?v=20261223a"></script>
-<script src="app-mode.js?v=20261223a"></script>
-<script src="names-en.js?v=20261223a"></script>
-<link rel="stylesheet" href="index.css?v=20261223a">
+<script src="i18n.js?v=20261223b"></script>
+<script src="i18n-en.js?v=20261223b"></script>
+<script src="app-mode.js?v=20261223b"></script>
+<script src="names-en.js?v=20261223b"></script>
+<link rel="stylesheet" href="index.css?v=20261223b">
+<link rel="stylesheet" href="self-letter.css?v=20261223b">
 </head>
 <body>
 
@@ -123,6 +124,7 @@
       <a class="quick-item" href="progress.html"><span class="qi">⚖️</span>Ma pesée</a>
       <a class="quick-item only-sport" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
       <button type="button" class="quick-item" onclick="quickSleep()"><span class="qi">😴</span>Ma nuit</button>
+      <button type="button" class="quick-item" id="quick-steps" style="display:none" onclick="quickSteps()"><span class="qi">👟</span>Mes pas</button>
       <button type="button" class="quick-item" id="quick-mood" style="display:none" onclick="quickMood()"><span class="qi">🙂</span>Mon humeur</button>
     </div>
     <button type="button" class="more-close" onclick="closeQuickAdd()">Fermer</button>
@@ -152,8 +154,10 @@
         <div id="pause-banner"></div>
         <div id="bilan-ready"></div>
         <div id="year-recap-ready"></div>
+        <div id="letter-home"></div>
         <div id="mc-home"></div>
         <div id="souvenir-home"></div>
+        <div id="steps-offer"></div>
       </div>
     </div>
 
@@ -307,6 +311,37 @@
           <button class="sleep-save-btn" onclick="logSleep()">Enregistrer ma nuit</button>
         </div>
       </section>
+      <!-- Nombre de pas (steps.js) : masqué tant que la personne ne l'a pas choisi -->
+      <section class="home-block" data-block="steps" id="block-steps" hidden>
+        <div class="section-title">Nombre de pas</div>
+        <div class="steps-card">
+          <div class="steps-top">
+            <div class="t" id="steps-title">Aujourd'hui</div>
+            <div class="v" id="steps-total">—</div>
+          </div>
+          <div class="steps-track" role="progressbar" aria-label="Nombre de pas" aria-valuemin="0" aria-valuemax="100"><div id="steps-bar" style="width:0%"></div></div>
+          <div class="steps-state" id="steps-state"></div>
+          <form class="steps-form" novalidate onsubmit="event.preventDefault(); stepsSave();">
+            <div class="steps-field">
+              <label for="steps-day">Jour</label>
+              <input type="date" id="steps-day" onchange="stepsPick(this.value)">
+            </div>
+            <div class="steps-field">
+              <label for="steps-input">Pas</label>
+              <input type="text" inputmode="numeric" autocomplete="off" maxlength="16" id="steps-input" placeholder="ex. 8500">
+            </div>
+            <button type="submit" id="steps-save">Noter</button>
+          </form>
+          <div class="steps-msg" id="steps-msg" role="status"></div>
+          <div class="steps-week" id="steps-week" translate="no"></div>
+          <div class="steps-avg" id="steps-avg"></div>
+          <div class="steps-links">
+            <button type="button" onclick="stepsChangeGoal()">Changer l'objectif</button>
+            <button type="button" id="steps-clear" onclick="stepsClear()" hidden>Effacer ce jour</button>
+            <button type="button" onclick="stepsHide()">Masquer la carte</button>
+          </div>
+        </div>
+      </section>
       <!-- Humeur du jour (mood.js) : masquée tant que la personne ne l'a pas choisie -->
       <section class="home-block" data-block="mood" id="block-mood" hidden>
         <div class="section-title">Humeur du jour</div>
@@ -331,26 +366,29 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261223a"></script>
-<script src="config.js?v=20261223a"></script>
-<script src="pwa.js?v=20261223a"></script>
-<script src="undo.js?v=20261223a"></script>
-<script src="auth-guard.js?v=20261223a"></script>
-<script src="search-index.js?v=20261223a"></script>
-<script src="search.js?v=20261223a"></script>
-<script src="day-goal.js?v=20261223a"></script>
-<script src="nutrition-calc.js?v=20261223a"></script>
-<script src="pause.js?v=20261223a"></script>
-<script src="goal-auto.js?v=20261223a"></script>
-<script src="streaks.js?v=20261223a"></script>
-<script src="weekly-bilan.js?v=20261223a"></script>
-<script src="year-recap.js?v=20261223a"></script>
-<script src="monthly-challenge.js?v=20261223a"></script>
-<script src="souvenir.js?v=20261223a"></script>
-<script src="protein-gap.js?v=20261223a"></script>
-<script src="mood.js?v=20261223a"></script>
-<script src="reschedule.js?v=20261223a"></script>
-<script src="tuto.js?v=20261223a"></script>
+<script src="offline.js?v=20261223b"></script>
+<script src="config.js?v=20261223b"></script>
+<script src="pwa.js?v=20261223b"></script>
+<script src="undo.js?v=20261223b"></script>
+<script src="auth-guard.js?v=20261223b"></script>
+<script src="meal-types.js?v=20261223b"></script>
+<script src="search-index.js?v=20261223b"></script>
+<script src="search.js?v=20261223b"></script>
+<script src="day-goal.js?v=20261223b"></script>
+<script src="nutrition-calc.js?v=20261223b"></script>
+<script src="pause.js?v=20261223b"></script>
+<script src="goal-auto.js?v=20261223b"></script>
+<script src="streaks.js?v=20261223b"></script>
+<script src="weekly-bilan.js?v=20261223b"></script>
+<script src="year-recap.js?v=20261223b"></script>
+<script src="monthly-challenge.js?v=20261223b"></script>
+<script src="souvenir.js?v=20261223b"></script>
+<script src="self-letter.js?v=20261223b"></script>
+<script src="protein-gap.js?v=20261223b"></script>
+<script src="steps.js?v=20261223b"></script>
+<script src="mood.js?v=20261223b"></script>
+<script src="reschedule.js?v=20261223b"></script>
+<script src="tuto.js?v=20261223b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -362,7 +400,7 @@
       const el = box.querySelector(`[data-block="${key}"]`);
       if (!el) continue;
       box.appendChild(el);
-      el.hidden = key === "mood" ? !moodOn() : pref.hidden.includes(key);
+      el.hidden = key === "steps" ? !stepsOn() : key === "mood" ? !moodOn() : pref.hidden.includes(key);
     }
   }
   applyHomeBlocks();
@@ -495,7 +533,9 @@
     maybeShowYearRecap();
     renderMonthlyChallengeHome();
     maybeShowSouvenir(profile);
+    stepsHome(profile);
     moodHome(profile);
+    letterHome(profile);
   }
 
   // ---------- séries (streaks.js) : pastilles sous « Bonjour » + paliers fêtés ----------

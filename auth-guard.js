@@ -137,7 +137,7 @@ async function confirmPendingLoss() {
       if (left && !(await appConfirm(`${left} enregistrement(s) fait(s) hors ligne ne sont pas encore envoyés. Si tu te déconnectes maintenant, ils seront perdus.`, { ok: "Me déconnecter quand même", danger: true }))) return false;
     }
   } catch (e) {}
-  return true;
+  return confirmCycleLoss();   // dates gardées seulement ici (offline.js)
 }
 
 async function logout() {
@@ -410,6 +410,7 @@ const HOME_BLOCKS = [
   { key: "workout",   label: "Prochaine séance" },
   { key: "water",     label: "Hydratation" },
   { key: "sleep",     label: "Sommeil" },
+  { key: "steps",     label: "Nombre de pas" },   // affiché seulement si la personne l'a choisi (steps.js)
   { key: "mood",      label: "Humeur du jour" },   // affiché seulement si la personne l'a choisi (mood.js)
 ];
 const HOME_BLOCKS_KEY = "calosport-home-blocks";

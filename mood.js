@@ -2,6 +2,8 @@
 // Un appui sur un visage = l'humeur du jour. Facultatif, coupé au départ, activé dans Réglages → Accueil.
 // Donnée de santé : visible par la personne seule, jamais montrée aux amis, aucun texte libre, aucun score ni diagnostic.
 // Table mood_logs (schema_v84) : une ligne par jour, noter à nouveau remplace ; hors ligne : QUEUE_TABLES d'offline.js.
+// Accord exprès demandé à la première activation : profiles.mood_consent_at (daté par la base). Sans lui, la carte reste
+// coupée et la base refuse toute humeur. Couper la carte garde l'accord ; retirer l'accord santé l'efface (déclencheur).
 // Réglage dans profiles.mood_enabled (null ou false = coupé), copie localStorage « calosport-mood-<id> »
 // (hors ligne ; pending = pas encore envoyé ; helpClosed = jour où le message de soutien a été fermé).
 // Colonne absente du profil (migration pas encore passée) : rien n'est affiché.
@@ -18,7 +20,7 @@ const MOOD_LOW_COUNT = 3, MOOD_LOW_WINDOW = 7, MOOD_HELP_QUIET = 7;
 // https://sante.gouv.fr/que-faire-et-qui-sadresser-face-une-crise-suicidaire (danger immédiat : 15 ou 112).
 const MOOD_HELP_TEL = "3114";
 
-let moodState = { available: false, enabled: null };
+let moodState = { available: false, enabled: null, consent: false };
 let moodRows = null;             // { "AAAA-MM-JJ": { mood, updated_at } }, null = pas lu
 let moodDay = null;              // jour choisi, null = aujourd'hui
 let moodShown = null, moodShownToday = null;   // jour affiché à l'écran : un appui compte pour lui, même si minuit vient de passer
@@ -27,20 +29,27 @@ let moodHelpAsked = false;
 let moodSeq = 0, moodWaiting = 0, moodChain = Promise.resolve();   // envois l'un après l'autre, dans l'ordre des appuis
 
 const moodKey = () => "calosport-mood-" + currentUser.id;
-const moodOn = () => moodState.available && moodState.enabled === true;
+const moodOn = () => moodState.available && moodState.consent && moodState.enabled === true;
 function moodLocal(){ try { return JSON.parse(localStorage.getItem(moodKey()) || "null") || {}; } catch (e){ return {}; } }
 function moodLocalSave(v){ try { localStorage.setItem(moodKey(), JSON.stringify(Object.assign(moodLocal(), v))); } catch (e){} }
 
 // ---------- réglage (compte + copie locale) ----------
 function moodFromProfile(profile){
   const loc = moodLocal(), known = !!profile && "mood_enabled" in profile;
-  if (!profile || (known && loc.pending)){
-    moodState = { available: known || !!loc.known, enabled: loc.enabled ?? null };
-    if (known) moodSendSetting();
+  if (!profile){ moodState = { available: !!loc.known, enabled: loc.enabled ?? null, consent: !!loc.consent }; return; }
+  const consent = known && !!profile.mood_consent_at;
+  if (consent && loc.pending){
+    moodState = { available: true, enabled: loc.enabled ?? null, consent };
+    moodSendSetting();
   } else {
-    moodState = { available: known, enabled: known ? profile.mood_enabled : null };
-    if (known) moodLocalSave({ known: true, enabled: moodState.enabled });
+    moodState = { available: known, enabled: consent ? profile.mood_enabled : null, consent };
+    if (known) moodLocalSave({ known: true, enabled: moodState.enabled, consent, pending: false });
   }
+}
+// Accord santé retiré : plus rien d'actif sur cet appareil non plus
+function moodForget(){
+  moodState.enabled = false; moodState.consent = false;
+  moodLocalSave({ enabled: false, consent: false, pending: false });
 }
 let moodSetting = Promise.resolve();   // un envoi à la fois : le dernier choix gagne
 function moodSendSetting(){ return moodSetting = moodSetting.then(moodSendSettingNow); }
@@ -270,10 +279,30 @@ if (document.getElementById("block-mood")){
 }
 
 // ---------- Réglages → Accueil : interrupteur dans la liste des blocs (renderHomeBlocksList) ----------
-async function moodSetFromSettings(on){
-  const sending = moodSaveSetting(on);
-  const ok = await sending, m = document.getElementById("mood-settings-msg");
-  m.textContent = ok ? t("Enregistré ✓") : t("Enregistré sur cet appareil, le compte sera mis à jour plus tard.");
+function moodSettingsMsg(text){
+  const m = document.getElementById("mood-settings-msg");
+  m.textContent = t(text);
   m.style.display = "block";
-  clearTimeout(window._moodT); window._moodT = setTimeout(() => { m.style.display = "none"; }, 4000);
+  clearTimeout(window._moodT); window._moodT = setTimeout(() => { m.style.display = "none"; }, 5000);
+}
+// Première activation : accord exprès, enregistré dans le compte avant toute humeur (donc réseau obligatoire). Rend true s'il existe.
+async function moodAskConsent(){
+  if (!await appConfirm(t("Ton humeur est une donnée de santé. J'accepte que Calosport l'enregistre pour me l'afficher. Elle n'est visible que par moi et je peux l'effacer à tout moment."), { ok: t("J'accepte"), cancel: t("Refuser") })) return false;
+  let failed = false;
+  try { failed = !!(await supabaseClient.from("profiles").update({ mood_consent_at: new Date().toISOString(), mood_enabled: true }).eq("id", currentUser.id)).error; }
+  catch (e){ failed = true; }
+  if (failed){ moodSettingsMsg("Ton accord n'a pas pu être enregistré, la carte reste coupée. Vérifie ta connexion puis réessaie."); return false; }
+  moodState.consent = true;
+  moodLocalSave({ consent: true });
+  return true;
+}
+async function moodSetFromSettings(on){
+  if (on && !moodState.consent && !await moodAskConsent()){ moodSyncSwitch(); return; }
+  const ok = await moodSaveSetting(on);
+  moodSyncSwitch();
+  moodSettingsMsg(ok ? "Enregistré ✓" : "Enregistré sur cet appareil, le compte sera mis à jour plus tard.");
+}
+function moodSyncSwitch(){
+  const sw = document.querySelector('.home-block-row[data-key="mood"] input');
+  if (sw) sw.checked = moodOn();
 }

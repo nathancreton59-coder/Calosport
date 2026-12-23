@@ -19,18 +19,24 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
 const keyOf = d => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, dateStyle: "short" }).format(d);
 const shift = (key, n) => { const d = new Date(key + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const TODAY = keyOf(new Date()), YEST = shift(TODAY, -1), OLD = shift(TODAY, -200);
-const profile0 = { ...db.profiles[0], calorie_goal: 2200, water_goal_ml: 2000, pause_periods: [], mood_enabled: null };
+const profile0 = { ...db.profiles[0], calorie_goal: 2200, water_goal_ml: 2000, pause_periods: [], mood_enabled: null, mood_consent_at: null };
 const of = day => (db.mood_logs || []).filter(r => r.mood_date === day);
 let refuse = false, cut = false, slow = 0, uidN = 0;
 function reset(p = {}){ db.profiles = [{ ...profile0, ...p }]; db.mood_logs = []; writes.length = 0; refuse = false; slow = 0; }
 const put = (day, mood, at = "2026-01-02T00:00:00Z") => db.mood_logs.push({ id: `77777777-0000-4000-8000-${String(++uidN).padStart(12, "0")}`, user_id: UID, mood_date: day, mood, updated_at: at });
 
-// Comme la base (schema_v84) : une humeur par jour, bornes, une saisie plus ancienne ne remplace pas une plus récente
+// Comme la base (schema_v84) : accord obligatoire, une humeur par jour, bornes, une saisie plus ancienne ne remplace pas une plus récente
 async function route(r){
   const q = r.request(), u = new URL(q.url()), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
   if (cut) return r.abort("internetdisconnected"); // les demandes interceptées ignorent setOffline
   const mine = u.pathname === "/rest/v1/mood_logs";
   if (refuse && mine && q.method() !== "OPTIONS") return r.fulfill({ status: 403, headers: cors, contentType: "application/json", body: '{"code":"42501","message":"refus"}' });
+  if (u.pathname === "/rest/v1/profiles" && q.method() === "PATCH" && "mood_enabled" in db.profiles[0]){
+    const had = db.profiles[0].mood_consent_at; await api(r); const p = db.profiles[0];
+    p.mood_consent_at = p.health_consent_at && p.mood_consent_at ? had || new Date().toISOString() : null;
+    if (!p.mood_consent_at && p.mood_enabled) p.mood_enabled = false;
+    return;
+  }
   if (!mine || q.method() !== "POST"){
     if (mine && q.method() === "GET") db.mood_logs.sort((a, b) => a.mood_date < b.mood_date ? 1 : -1);
     return api(r);
@@ -39,6 +45,7 @@ async function route(r){
   const b = JSON.parse(q.postData());
   if (u.searchParams.get("on_conflict") !== "user_id,mood_date" || !/merge-duplicates/.test(q.headers().prefer || "") || !Number.isInteger(b.mood) || b.mood < 1 || b.mood > 5 || !b.id)
     return r.fulfill({ status: 400, headers: cors, contentType: "application/json", body: '{"code":"23514","message":"check"}' });
+  if (!db.profiles[0].mood_consent_at) return r.fulfill({ status: 403, headers: cors, contentType: "application/json", body: '{"code":"42501","message":"Accord manquant"}' });
   writes.push({ method: "UPSERT", table: "mood_logs", ...b });
   const at = new Date(Math.min(Date.parse(b.updated_at), Date.now())).toISOString(), had = of(b.mood_date)[0];
   if (!had) db.mood_logs.push({ ...b, updated_at: at });
@@ -72,7 +79,7 @@ async function route(r){
   const dlg = page => page.locator("dialog.app-dialog[open]");
   const month = page => page.locator(".mood-more summary").click();
   const helped = page => page.locator(".mood-help").count();
-  const ON = { mood_enabled: true }, SW = '.home-block-row[data-key="mood"]';
+  const ON = { mood_enabled: true, mood_consent_at: "2026-12-01T00:00:00Z" }, SW = '.home-block-row[data-key="mood"]';
   let ctx, page;
 
   if (PART === "saisie"){
@@ -144,7 +151,17 @@ async function route(r){
     ok(await page.locator("#block-mood").isHidden() && await page.locator("#quick-mood").isHidden() && !asked.some(u => u.includes("mood_logs")), "coupée au départ : rien d'affiché ni de lu"); 
     await page.goto(BASE + "settings.html"); await wait(page, 2200);
     ok(await page.locator(SW).count() === 1 && !(await page.locator(SW + " input").isChecked()), "Réglages : coupé");
-    await page.locator(SW + " .switch").click(); await wait(page);
+    const sw = async () => { await page.locator(SW + " .switch").click(); await wait(page, 500); }, on = () => page.locator(SW + " input").isChecked();
+    await sw(); ok(/donnée de santé/.test(await txt(page, "dialog.app-dialog[open] p")) && db.profiles[0].mood_consent_at === null, "première activation : accord demandé d'abord"); await shot(page, "accord");
+    await dlg(page).locator("button", { hasText: "Refuser" }).click(); await wait(page);
+    ok(!(await on()) && !db.profiles[0].mood_consent_at && !db.profiles[0].mood_enabled, "refus : carte coupée, rien d'enregistré");
+    await sw(); await page.keyboard.press("Escape"); await wait(page); ok(!(await on()) && !db.profiles[0].mood_consent_at, "fenêtre fermée au clavier = refus");
+    await ctx.offline(true); await sw(); await dlg(page).locator(".ok").click(); await wait(page);
+    ok(!(await on()) && /accord n'a pas pu/.test(await txt(page, "#mood-settings-msg")), "sans réseau : accord non enregistré, carte coupée, dit"); await ctx.offline(false); await wait(page, 600);
+    await sw(); await dlg(page).locator(".ok").click(); await wait(page);
+    ok(!!db.profiles[0].mood_consent_at, "accord accepté : daté dans le compte");
+    const given = db.profiles[0].mood_consent_at; await sw(); ok(db.profiles[0].mood_enabled === false && db.profiles[0].mood_consent_at === given, "coupée : l'accord est gardé");
+    await sw(); ok(await dlg(page).count() === 0 && db.profiles[0].mood_enabled === true && db.profiles[0].mood_consent_at === given, "réactivée : pas redemandé");
     ok(db.profiles[0].mood_enabled === true && await page.locator(SW + " input").isChecked() && /Enregistré/.test(await txt(page, "#mood-settings-msg")), "activé dans Réglages");
     ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), "Réglages : pas de débordement");
     await page.locator(SW).scrollIntoViewIfNeeded(); await shot(page, "reglages");
@@ -156,11 +173,20 @@ async function route(r){
     let out = await exp(); ok(out.mood_logs.length === 1 && out.mood_logs[0].mood === 2 && !out.export.erreurs, "export : humeurs comprises");
     ok(await page.evaluate(async id => { const k = "calosport-mood-" + id, had = !!localStorage.getItem(k); await clearDeviceData(); return had && !localStorage.getItem(k); }, UID), "copie de l'appareil effacée à la déconnexion");
     await page.evaluate(() => Promise.all([moodSetFromSettings(false), moodSetFromSettings(true), moodSetFromSettings(false)])); ok(db.profiles[0].mood_enabled === false && await page.evaluate(() => !moodLocal().pending), "interrupteur appuyé vite : le dernier choix gagne"); await ctx.close();
+    // accord santé retiré
+    reset(ON); put(YEST, 3); ({ ctx, page } = await open("settings.html")); await page.evaluate(() => withdrawHealthConsent()); await wait(page, 1500);
+    ok(/consent\.html/.test(page.url()) && !db.profiles[0].mood_consent_at && db.profiles[0].mood_enabled === false && of(YEST).length === 1, "accord santé retiré : carte coupée, accord humeur effacé, humeurs gardées");
+    ok(await page.evaluate(id => { const l = JSON.parse(localStorage.getItem("calosport-mood-" + id)); return l.enabled === false && l.consent === false; }, UID), "copie de l'appareil coupée aussi");
+    db.profiles[0].health_consent_at = new Date().toISOString(); await page.goto(BASE + "index.html"); await wait(page, 2200); ok(await page.locator("#block-mood").isHidden(), "accord santé redonné : la carte reste coupée");
+    await page.goto(BASE + "settings.html"); await wait(page, 2200); await page.locator(SW + " .switch").click(); await wait(page, 500); ok(await dlg(page).count() === 1, "accord humeur redemandé"); await ctx.close();
+    // carte activée sans accord en base, réglage en attente sur l'appareil : jamais affichée
+    reset({ mood_enabled: true }); ({ ctx, page } = await open("index.html")); await page.evaluate(() => moodLocalSave({ enabled: true, pending: true })); await page.reload(); await wait(page, 2200);
+    ok(await page.locator("#block-mood").isHidden() && await page.evaluate(async () => { moodShown = localISODate(); return !!(await supabaseClient.from("mood_logs").upsert({ user_id: currentUser.id, mood_date: moodShown, mood: 3 }, { onConflict: "user_id,mood_date" })).error; }) && !db.mood_logs.length, "sans accord : carte masquée, humeur refusée"); await ctx.close();
     // jamais montrée aux amis
     const src = f => require("fs").readFileSync(require("path").join(__dirname, "../..", f), "utf8");
     ok(!["social.html", "challenges.js", "share-card.js", "year-recap.js", "bilan-pdf.js", "duo.js"].some(f => /mood/i.test(src(f))), "absente des pages et images partagées");
     // migration pas passée
-    reset(); delete db.profiles[0].mood_enabled; delete db.mood_logs;
+    reset(); delete db.profiles[0].mood_enabled; delete db.profiles[0].mood_consent_at; delete db.mood_logs;
     const missing = async r => /\/mood_logs/.test(r.request().url()) && r.request().method() !== "OPTIONS" ? r.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: '{"code":"PGRST205","message":"Could not find the table"}' }) : route(r);
     ({ ctx, page } = await open("index.html")); asked.length = 0; page.on("request", r => asked.push(r.url())); await page.reload(); await wait(page, 2200);
     ok(await page.locator("#block-mood").isHidden() && !asked.some(u => u.includes("mood_logs")), "avant la migration : accueil inchangé");
@@ -213,7 +239,8 @@ async function route(r){
     ({ ctx, page } = await open("index.html", { lang: "en", dark: true, scale: 2 })); await month(page); await tap(page, 1);
     const FR = /[àâçéèêîôû]|\b(jours?|noter|humeur|masquer|effacer|bas|bien|moyen|aujourd|lun|mer|jeu|ven|sam|dim|appeler)\b/i, all = async s => page.locator(s).evaluate(e => [e.innerText, ...[...e.querySelectorAll("[aria-label],[title]")].flatMap(x => [x.getAttribute("aria-label"), x.title])].filter(Boolean).join("\n"));
     let s = await all("#block-mood"); ok(!FR.test(s) && /crisis line in your country/.test(s) && /In France, call 3114/.test(s) && /3 days logged/.test(s), "anglais : carte et message " + (s.match(FR) || "")); await shot(page, "anglais-sombre", "#block-mood");
-    await page.goto(BASE + "settings.html"); await wait(page, 2200); s = await all(SW); ok(!FR.test(s) && /Mood of the day/.test(s), "anglais : Réglages " + (s.match(FR) || "")); await ctx.close();
+    await page.goto(BASE + "settings.html"); await wait(page, 2200); s = await all(SW); ok(!FR.test(s) && /Mood of the day/.test(s), "anglais : Réglages " + (s.match(FR) || ""));
+    db.profiles[0].mood_consent_at = null; await page.reload(); await wait(page, 2200); await page.locator(SW + " .switch").click(); await wait(page, 500); s = await txt(page, "dialog.app-dialog[open]"); ok(!FR.test(s) && /Your mood is health data/.test(s) && /I agree/.test(s) && /Decline/.test(s), "anglais : accord"); await ctx.close();
     reset(ON); db.profiles[0].weekly_workout_goal = 3; refuse = true; ({ ctx, page } = await open("index.html")); ok(/Impossible de lire/.test(await txt(page, "#mood-msg")), "lecture impossible : dit"); refuse = false; await ctx.close();
   }
   ok(!errors.length, "aucune erreur dans la page " + errors.slice(0, 5).join(" | "));
