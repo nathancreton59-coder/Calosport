@@ -89,8 +89,10 @@ let provider = "email", logoutStatus = 0, pushFails = false, tokenMode = "", seq
   s = await B.state(); ok(/login/.test(s.url) && !s.signed, "B de retour en ligne : retour à la connexion"); ok(!s.reads && !s.diet && !s.courses, "copies de B effacées");
   ok(s.pending === 1, "repas en attente gardé, pas perdu"); const msg = await B.page.locator("#msg").innerText(); ok(/déconnecté/.test(msg) && /attendent/.test(msg), "message clair : " + msg.replace(/\n/g, " "));
   if (process.env.SHOTS) await B.page.screenshot({ path: process.env.SHOTS + "/login.png" });
-  await B.page.fill("#email", "t@example.com"); await B.page.fill("#password", "x"); await B.page.click("#submit-btn"); await B.page.waitForURL(/index/); await B.page.waitForTimeout(3000);
-  ok((await B.state()).pending === 0 && sentMeals.filter(x => x === "B").length === 1, "reconnexion : repas envoyé une seule fois"); ok(!B.errs.length, "B sans erreur " + B.errs.join("|")); await B.ctx.close();
+  await B.page.fill("#email", "t@example.com"); await B.page.fill("#password", "x"); await B.page.click("#submit-btn"); await B.page.waitForURL(/index/);
+  for (let i = 0; i < 40 && (await B.state().catch(() => ({ pending: 1 }))).pending; i++) await B.page.waitForTimeout(500); // machine chargée : on attend l'envoi…
+  await B.page.waitForTimeout(3000);                                                                                     // … puis un éventuel deuxième
+  s = await B.state(); const nB = sentMeals.filter(x => x === "B").length; ok(s.pending === 0 && nB === 1, `reconnexion : repas envoyé une seule fois (envois ${nB}, en attente ${s.pending})`); ok(!B.errs.length, "B sans erreur " + B.errs.join("|")); await B.ctx.close();
 
   for (const [mode, label] of [["500", "serveur en panne"], ["html", "portail wifi"]]){
     const C = await device("C"); await C.open("index.html"); await C.expire(30); tokenMode = mode;

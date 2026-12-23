@@ -99,3 +99,12 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/poids-habitudes-check.js` : lien poids / habitudes (chantier 74).
 - `node tests/simulation/tests-forme-check.js` : tests de forme (chantier 60).
 - `node tests/simulation/prix-check.js` : prix de la liste de courses (chantier 69).
+- `node tests/simulation/signaler-aliment-check.js` : signaler un aliment faux (chantier 71).
+- `node tests/simulation/pas-check.js` : nombre de pas (chantier 64).
+- `node tests/simulation/humeur-check.js` : humeur du jour (chantier 72).
+- `node tests/simulation/cycle-check.js` : suivi du cycle (chantier 73).
+- `node tests/simulation/lettre-check.js` : lettre à moi-même (chantier 75).
+- `node tests/simulation/encourager-check.js` : encourager un ami (chantier 77).
+- `node tests/simulation/defi-equipe-check.js` : défi d'équipe (chantier 78).
+- `node tests/simulation/amis-voient-check.js` : ce que mes amis voient (chantier 79).
+- `node tests/simulation/gouter-check.js` : section Goûter (chantier 84).
