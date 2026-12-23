@@ -313,7 +313,7 @@ i18nAdd({
   "Activé": "On",
   "Coupé": "Off",
   "Rappel {x}": "Reminder {x}",
-  "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap, supplements and cheers).",
+  "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap and supplements).",
   "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged, protein reached). The recap is sent on Sundays only, the photo on the first Sunday of the month (unless you've taken one in the last 25 days). Supplements follow their intake times.",
   "Photo du mois": "Monthly photo",
   "le premier dimanche du mois à 11 h, si tu prends des photos de progression et pas depuis 25 jours": "first Sunday of the month at 11 am, if you take progress photos and haven't for 25 days",
@@ -2549,10 +2549,14 @@ i18nAdd({
   "Dernière minute": "Last minute",
   "C'est fini, bravo ! Marche quelques minutes, puis note ta distance.": "Time's up, well done! Walk for a few minutes, then log your distance.",
   "Les 12 minutes sont finies depuis {x} : note la distance à 12 minutes, pas celle de maintenant.": "The 12 minutes ended {x} ago: log your distance at 12 minutes, not where you are now.",
+});
+
 i18nAdd({
   // chantier 84 : section Goûter
   "Goûter": "Afternoon snack",
   "goûter": "afternoon snack",
+});
+
 /* ---------- Nombre de pas du jour (chantier 64, steps.js) ---------- */
 i18nAdd({
   "Nombre de pas": "Step count", "Mes pas": "My steps", "Pas": "Steps", "ex. 8500": "e.g. 8500",
@@ -2582,6 +2586,8 @@ i18nAdd({
   "D'accord. Tu peux l'ajouter plus tard dans Réglages → Accueil.": "OK. You can add it later in Settings → Home.",
   "Masquer la carte des pas ? Tes nombres déjà notés sont gardés. Tu peux la remettre dans Réglages → Accueil.": "Hide the step card? The numbers you've logged are kept. You can bring it back in Settings → Home.",
   "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif calorique.": "You enter the number shown on your phone or watch. Your steps change neither your calories nor your calorie goal.",
+});
+
 /* ---------- Signaler un aliment faux (chantier 71, food-report.js) ---------- */
 i18nAdd({
   "Signaler une erreur": "Report a mistake",
@@ -2616,6 +2622,8 @@ i18nAdd({
   "Utiliser ma version": "Use my version", "Créer ma version": "Create my version",
   "Il faut une connexion pour créer ta version. Reviens ici quand le réseau est là.": "You need a connection to create your version. Come back here once you're online.",
   "Vérifie les valeurs, puis enregistre ta version.": "Check the values, then save your version.",
+});
+
 /* ---------- Encourager un ami (chantier 77, cheers.js) ---------- */
 i18nAdd({
   "Encourager": "Cheer on", "Un ami": "A friend", "Encouragé ✓": "Cheered ✓", "Encourager {x}": "Cheer {x} on",
@@ -2630,6 +2638,8 @@ i18nAdd({
   "Tu as déjà envoyé 10 encouragements aujourd'hui : reviens demain.": "You've already sent 10 cheers today: come back tomorrow.",
   "Encouragements d'amis": "Cheers from friends",
   "entre 8 h et 21 h quand un ami t'encourage. Coupé : tu les vois quand même dans Social, et ton ami n'en sait rien": "between 8 am and 9 pm when a friend cheers you on. Off: you still see them in Social, and your friend isn't told",
+});
+
 /* chantier 79 : ce que mes amis voient (friend-view.js) */
 i18nAdd({
   "Mes amis voient :": "My friends see:", "Mes amis voient": "My friends see",
