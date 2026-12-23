@@ -16,7 +16,7 @@ function recDayNames(){
     : ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 }
 function recToday(){ return localISODate(new Date()); }
-function recGroupLabel(key){ return (MEAL_GROUPS.find(g => g.key === key) || MEAL_GROUPS[3]).label; }
+function recGroupLabel(key){ return (MEAL_GROUPS.find(g => g.key === key) || MEAL_GROUPS.find(g => g.key === "collation")).label; }
 
 async function loadRecurring(){
   const { data, error } = await supabaseClient.from("recurring_meals").select("*")
@@ -135,10 +135,6 @@ function renderRecurringList(){
 
 // ---------- fenêtre d'ajout / modification ----------
 function recValidType(k){ return MEAL_GROUPS.some(g => g.key === k) ? k : null; }
-function recMealTypeNow(){
-  const h = new Date().getHours();
-  return h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
-}
 
 function renderRecDays(){
   const names = recDayNames();
@@ -192,7 +188,7 @@ function openRecurringModal(opts = {}){
     if (pre) sel.value = pre.key;
     sel.onchange = () => { const s = REC_SOURCES.find(x => x.key === sel.value); if (s && recValidType(s.meal_type)) document.getElementById("rec-type").value = s.meal_type; };
     const first = REC_SOURCES.find(x => x.key === sel.value);
-    document.getElementById("rec-type").value = (first && recValidType(first.meal_type)) || recMealTypeNow();
+    document.getElementById("rec-type").value = (first && recValidType(first.meal_type)) || mealTypeNow();
     REC_DAYS = new Set([0, 1, 2, 3, 4, 5, 6]);
   }
   renderRecDays();
@@ -205,7 +201,7 @@ async function saveRecurring(){
   const msg = document.getElementById("rec-msg");
   const days = [...REC_DAYS].sort();
   if (!days.length){ msg.textContent = t("Choisis au moins un jour."); return; }
-  const meal_type = recValidType(document.getElementById("rec-type").value) || recMealTypeNow();
+  const meal_type = recValidType(document.getElementById("rec-type").value) || mealTypeNow();
   const btn = document.getElementById("rec-save-btn");
   btn.disabled = true;
   let error;

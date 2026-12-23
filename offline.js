@@ -384,12 +384,12 @@
         let res;
         try {
           const h = Object.assign({}, it.headers, { authorization: "Bearer " + token });
-          res = await realFetch(it.url, { method: it.method, headers: h, body: it.method === "DELETE" ? undefined : it.body });
+          res = await sendWrite(it.url, { method: it.method, headers: h, body: it.method === "DELETE" ? undefined : it.body });
         } catch (e){ break; } // toujours pas de réseau : on réessaiera
         if (res.status === 401 && !retried){
           retried = true; token = await freshToken(true);
           if (!token){ authBlocked = true; break; }
-          try { res = await realFetch(it.url, { method: it.method, headers: Object.assign({}, it.headers, { authorization: "Bearer " + token }), body: it.method === "DELETE" ? undefined : it.body }); }
+          try { res = await sendWrite(it.url, { method: it.method, headers: Object.assign({}, it.headers, { authorization: "Bearer " + token }), body: it.method === "DELETE" ? undefined : it.body }); }
           catch (e){ break; }
         }
         if (res.status === 401){ authBlocked = true; break; }
@@ -544,6 +544,23 @@
   }
 
   // ---------- fetch utilisé par Supabase ----------
+  // Goûter (chantier 84) : si la base n'accepte pas encore ce repas (schema_v76 pas exécutée), la même écriture
+  // repart en Collation au lieu d'être perdue. Sans effet une fois la migration faite.
+  async function sendWrite(url, init, input){
+    const res = await realFetch(input || url, init);
+    if (res.status !== 400 || typeof init.body !== "string" || !init.body.includes('"gouter"')
+      || !/\/rest\/v1\/(meals|recurring_meals|favorite_meals)(\?|$)/.test(url)) return res;
+    let body;
+    try {
+      const err = await res.clone().json();
+      if (err.code !== "23514" && err.code !== "22P02") return res;
+      const fix = r => r && r.meal_type === "gouter" ? Object.assign({}, r, { meal_type: "collation" }) : r;
+      body = JSON.parse(init.body);
+      body = JSON.stringify(Array.isArray(body) ? body.map(fix) : fix(body));
+    } catch (e){ return res; }
+    return realFetch(url, Object.assign({}, init, { body }));
+  }
+
   async function offlineFetch(input, init){
     init = init || {};
     const url = typeof input === "string" ? input : input.url;
@@ -582,7 +599,7 @@
       } finally { clearTimeout(timer); }
     }
 
-    if (!queueable(info, method)) return realFetch(input, init);
+    if (!queueable(info, method)) return sendWrite(url, init, input);
     const prep = prepare(info, method, init, url);
     // Ordre respecté : tant que des écritures attendent, les nouvelles passent derrière
     if (isOffline() || (await queueCount())){
@@ -591,7 +608,7 @@
       return fakeWriteResponse(info, method, prep, accept);
     }
     try {
-      return await realFetch(prep.url, Object.assign({}, init, { method, headers: prep.headers, body: prep.body }));
+      return await sendWrite(prep.url, Object.assign({}, init, { method, headers: prep.headers, body: prep.body }));
     } catch (e){
       // Coupure pendant l'envoi : la demande est gardée et renvoyée plus tard (sans doublon grâce à l'identifiant)
       await enqueue(info, method, prep.url, prep);

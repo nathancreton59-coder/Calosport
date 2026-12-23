@@ -2549,4 +2549,8 @@ i18nAdd({
   "Dernière minute": "Last minute",
   "C'est fini, bravo ! Marche quelques minutes, puis note ta distance.": "Time's up, well done! Walk for a few minutes, then log your distance.",
   "Les 12 minutes sont finies depuis {x} : note la distance à 12 minutes, pas celle de maintenant.": "The 12 minutes ended {x} ago: log your distance at 12 minutes, not where you are now.",
+i18nAdd({
+  // chantier 84 : section Goûter
+  "Goûter": "Afternoon snack",
+  "goûter": "afternoon snack",
 });

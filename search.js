@@ -391,8 +391,7 @@
       await until(WAITS.foods, 8000);
       const f = FOOD_LIBRARY.find(x => x.id === id);
       if (!f) return false;
-      const h = new Date().getHours();
-      openModal(h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner");
+      openModal(mealTypeNow());
       selectFood(f);
     },
     async exo(id){
