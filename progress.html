@@ -23,6 +23,7 @@
 <script src="app-mode.js?v=20261222h"></script>
 <script src="names-en.js?v=20261222h"></script>
 <link rel="stylesheet" href="progress.css?v=20261222h">
+<link rel="stylesheet" href="self-letter.css?v=20261222h">
 </head>
 <body>
 
@@ -328,6 +329,9 @@
       </div>
     </div>
 
+    <!-- Lettre à moi-même (self-letter.js) -->
+    <div class="card" id="letter-card" hidden></div>
+
     <div class="card" id="habit-card">
       <div class="card-title">Ton poids et tes habitudes</div>
       <div class="card-sub">Tes propres semaines comparées entre elles.</div>
@@ -478,6 +482,7 @@
 <script src="readiness.js?v=20261222h"></script>
 <script src="consistency-calendar.js?v=20261222h"></script>
 <script src="body-fat.js?v=20261222h"></script>
+<script src="self-letter.js?v=20261222h"></script>
 <script src="habit-link.js?v=20261222h"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
@@ -619,6 +624,7 @@
     targetWeightAvailable = true;
     renderForecast();
     habitLinkRefresh(); // habit-link.js
+    letterRefresh(); // la lettre à moi-même suit le nouvel objectif
   }
 
   function renderForecast(){
@@ -962,6 +968,7 @@
     resetLogDay("weight-date");
     await loadWeightChart();
     habitLinkRefresh(); // habit-link.js
+    letterRefresh(); // objectif atteint : la lettre à moi-même est prête
     if (older) return;
     // Nouveau poids : l'objectif calorique est recalculé automatiquement
     const change = await recalcGoalsAfterWeighIn(kg);
@@ -1687,6 +1694,7 @@
     await renderStreak();
     await loadTargetWeight();
     await loadWeightChart();
+    await letterRefresh();
     await loadMeasures();
     await loadProgressPhotos(false);
     // Arrivée par le rappel « Photo du mois » (progress.html?photo=1#photos) : aller aux photos,
