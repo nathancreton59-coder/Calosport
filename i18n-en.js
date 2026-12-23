@@ -2448,13 +2448,6 @@ i18nAdd({
   "C'est un constat sur tes chiffres, pas une preuve de cause : d'autres choses ont pu changer ces semaines-là.": "This is an observation about your numbers, not proof of a cause: other things may have changed in those weeks.",
   "Inutile d'aller plus vite ou de manger moins : un rythme doux se tient mieux.": "No need to go faster or eat less: a gentle pace is easier to keep up.",
   "Impossible de lire toutes tes données pour le moment. Vérifie ta connexion puis réessaie.": "Your data can't be fully read right now. Check your connection and try again.",
-
-  // ---------- chantier 82 : taille du texte et contrastes ----------
-  "Taille du texte": "Text size",
-  "Agrandit toute l'appli, sur cet appareil seulement.": "Enlarges the whole app, on this device only.",
-  "Grand": "Large", "Très grand": "Extra large",
-  "Contrastes renforcés": "Higher contrast",
-  "Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.": "Stronger grey text and crisper borders, in light and dark themes. On this device only.",
 });
 
 // chantier 69 : prix de la liste de courses (shopping-prices.js)
@@ -2867,4 +2860,13 @@ i18nAdd({
   "Si tu penses au suicide, tu peux appeler le 3114, le numéro national de prévention du suicide : gratuit, 24 h/24 et 7 j/7. En cas de danger immédiat, appelle le 15 ou le 112. Hors de France, appelle les secours ou une ligne d'écoute de ton pays.": "If you are thinking about suicide, contact a crisis line in your country. If you are in immediate danger, call your local emergency number (112 in the European Union). In France, call 3114, the national suicide prevention line: free, 24 hours a day, 7 days a week.",
   "📞 Appeler le 3114": "📞 Call 3114 (France)",
   "Calosport ne pose aucun diagnostic et ne prévient personne : ce que tu notes reste visible par toi seul.": "Calosport makes no diagnosis and alerts no one: what you log stays visible only to you.",
+});
+
+i18nAdd({
+  // ---------- chantier 82 : taille du texte et contrastes ----------
+  "Taille du texte": "Text size",
+  "Agrandit toute l'appli, sur cet appareil seulement.": "Enlarges the whole app, on this device only.",
+  "Grand": "Large", "Très grand": "Extra large",
+  "Contrastes renforcés": "Higher contrast",
+  "Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.": "Stronger grey text and crisper borders, in light and dark themes. On this device only.",
 });
