@@ -22,12 +22,12 @@ Numéro du chantier = numéro de l'idée + 51. `schema_v75` = chantier 54 ; les 
 - **67. EN LIGNE** (idée 16) **Caféine du jour** : café, thé, boissons énergisantes, avec l'heure du dernier café (lien avec le sommeil). — *après le 57 ; vérifier les textes légaux*
 - **70. EN LIGNE** (idée 19) **Portions pour plusieurs** : une recette pour 4, chacun note sa part.
 - **71.** (idée 20) **Signaler un aliment faux** : bouton qui envoie la correction à vérifier.
-- **69.** (idée 18) **Prix de la liste de courses** : prix notés une fois, total estimé avant d'aller au magasin.
+- **69. EN LIGNE** (idée 18) **Prix de la liste de courses** : prix notés une fois, total estimé avant d'aller au magasin.
 - **65. EN LIGNE** (idée 14) **Copier une journée d'entraînement passée** vers une date au choix, avec les charges d'aujourd'hui.
 
 ## Vague 4
 - **62. EN LIGNE** (idée 11) **Tempo des répétitions** : par exemple 3 s en descendant, avec un bip.
-- **60.** (idée 9) **Tests de forme** : pompes max, gainage, course de 12 min ; à refaire tous les 2 mois avec la courbe. — *vérifier les textes légaux*
+- **60. EN LIGNE** (idée 9) **Tests de forme** : pompes max, gainage, course de 12 min ; à refaire tous les 2 mois avec la courbe. — *vérifier les textes légaux*
 - **64.** (idée 13) **Nombre de pas du jour**, noté à la main, avec un objectif. — *vérifier les textes légaux*
 - **74. EN LIGNE** (idée 23) **Lien poids / habitudes** : « les semaines où tu notes 6 jours, ton poids avance mieux ».
 - **75.** (idée 24) **Lettre à moi-même** : un message écrit aujourd'hui, montré quand l'objectif est atteint.
