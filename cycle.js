@@ -104,7 +104,7 @@ function cycleWeightNote(logs){
   const today = localISODate(), w = v.on ? cyWeight(v.p, logs, today) : null;
   let html = v.on && cyBands(v.p, logs, today).length ? `<div class="cy-legend"><i aria-hidden="true"></i><span>Dates notées dans le suivi du cycle</span></div>` : "";
   if (w){
-    const x = kgToDisplayWeight(w.up).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " " + weightUnitLabel();
+    const x = kgToDisplayWeight(w.up).toLocaleString(window.i18nLang === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 1 }) + " " + weightUnitLabel();
     html += `<div class="cy-note" id="cycle-weight-note"><p>${escHtml(t("Ton poids est monté d'environ {x} autour de ces dates.", { x }))}</p>`
       + `<p>Une hausse temporaire est fréquente à cette période : le corps peut retenir plus d'eau. Ce n'est pas forcément de la graisse.</p>`
       + (w.down ? `<p>Depuis, ton poids est redescendu.</p>` : "") + `</div>`;
@@ -127,14 +127,14 @@ function cyRenderCard(){
   card.hidden = !v.on;
   if (!v.on){ document.getElementById("cycle-body").innerHTML = ""; return; }
   const last = v.p[v.p.length - 1], open = last && !last.e ? last : null;
-  let html = "";
+  let html = `<p class="cy-head">Dates de tes règles</p>`;
   if (open){
     html += `<p class="cy-state">${escHtml(t("Début noté le {x}. Fin pas encore notée.", { x: cyDate(open.s) }))}</p>
       <div class="cy-actions">${cyDays(open.s, today) < CY_LONG ? `<button type="button" class="cy-btn main" onclick="cyEndToday()">Fin aujourd'hui</button>` : ""}
       <button type="button" class="cy-btn" onclick="cyForm('${open.s}')">Autre date de fin</button></div>`;
   } else {
     html += `${v.p.length ? "" : `<p class="cy-state">Aucune date notée pour l'instant.</p>`}<div class="cy-actions">
-      ${last && last.e === today ? "" : `<button type="button" class="cy-btn main" onclick="cyStartToday()">Début des règles aujourd'hui</button>`}
+      ${last && last.e === today ? "" : `<button type="button" class="cy-btn main" onclick="cyStartToday()">Début aujourd'hui</button>`}
       <button type="button" class="cy-btn" onclick="cyForm('')">Autres dates</button></div>`;
   }
   html += `<div id="cy-form"></div>`;
@@ -159,8 +159,8 @@ function cyRenderCard(){
     html += `<p class="cy-est">${escHtml(txt)}</p>`;
   }
   html += `<p class="cy-warn"><b>Ce suivi n'est pas un moyen de contraception</b> <span>et ne dit rien de ta fertilité.</span></p>
-    <p class="cy-small">Ton énergie et ta forme peuvent aussi varier pendant le cycle, différemment selon les personnes : adapte ta séance à ce que tu ressens.</p>
-    <p class="cy-small">Cycle irrégulier, contraception, grossesse, allaitement, ménopause : note seulement ce qui t'est utile, ou rien du tout pendant un moment.</p>
+    <details class="hl-how"><summary>À savoir</summary><p>Ton énergie et ta forme peuvent aussi varier pendant le cycle, différemment selon les personnes : adapte ta séance à ce que tu ressens.</p>
+    <p>Cycle irrégulier, contraception, grossesse, allaitement, ménopause : note seulement ce qui t'est utile, ou rien du tout pendant un moment.</p></details>
     <p class="cy-small">Calosport ne donne pas d'avis médical. Si quelque chose t'inquiète ou change par rapport à d'habitude, parles-en à un médecin, une sage-femme ou un pharmacien.</p>
     <p class="cy-small">${CY_LOCAL}</p>
     <a class="cy-link" href="settings.html#cycle">Fichier, estimation et effacement dans les Réglages</a>`;

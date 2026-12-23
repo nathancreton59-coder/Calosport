@@ -522,7 +522,7 @@
     const firstLbl = coords[0].label, lastLbl = coords[coords.length-1].label;
     const bandRects = bands.map(([a, b]) => {
       const bw = Math.max((b - a) * stepX, 6), x = Math.max(padX, Math.min(padX + a * stepX, w - padX - bw));
-      return `<rect class="cy-band" x="${x.toFixed(1)}" y="8" width="${bw.toFixed(1)}" height="${h - padY - 8}" rx="3" fill="${themeColor('grape')}" fill-opacity="0.22"/>`;
+      return `<rect class="cy-band" x="${x.toFixed(1)}" y="8" width="${bw.toFixed(1)}" height="${h - padY - 8}" rx="3" fill="${themeColor('grape')}" fill-opacity="0.3"/>`;
     }).join("");
 
     return `

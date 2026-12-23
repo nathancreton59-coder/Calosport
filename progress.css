@@ -464,6 +464,8 @@ body{ display:flex; min-height:100vh; }
 .cy-legend i{ width:14px; height:12px; border-radius:3px; background: color-mix(in srgb, var(--grape) 30%, transparent); flex-shrink:0; }
 .cy-note{ background: var(--surface-2); border-radius:14px; padding:12px 14px; margin-bottom:12px; font-size:13px; line-height:1.5; }
 .cy-note p{ margin:0; } .cy-note p + p{ margin-top:6px; color: var(--text-muted); }
+html[data-theme="dark"] .cy-form input{ color-scheme:dark; }
+.cy-head{ margin:2px 0 6px; font-size:13px; font-weight:600; color: var(--text-muted); }
 .cy-state{ margin:6px 0 10px; font-size:14px; }
 .cy-actions{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
 .cy-btn{ min-height:44px; padding:0 18px; border:1px solid var(--line); border-radius:999px; background: var(--surface-2); color: var(--text); font:600 13.5px 'Work Sans',sans-serif; cursor:pointer; }
