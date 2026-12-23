@@ -91,6 +91,7 @@
   }
 
   async function refuseConsent(){
+    if (!await confirmCycleLoss()) return;
     await signOutDevice();
     window.location.href = "login.html";
   }

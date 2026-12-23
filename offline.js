@@ -705,14 +705,27 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps|letter)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps|letter|cycle)-/;
   // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
   // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
+  // Suivi du cycle (cycle.js) : lui aussi seul exemplaire, mais trop sensible pour rester après une déconnexion :
+  // il est donc aussi dans PRIVATE_KEYS, et confirmCycleLoss() prévient avant.
   function dropPrices(keepUid){
     try {
-      Object.keys(localStorage).filter(k => k.startsWith("calosport-prix-") && !(keepUid && k.endsWith(keepUid)))
+      Object.keys(localStorage).filter(k => /^calosport-(prix|cycle)-/.test(k) && !(keepUid && k.endsWith(keepUid)))
         .forEach(k => localStorage.removeItem(k));
     } catch (e){}
+  }
+  // Avant une déconnexion : prévient si des dates du suivi du cycle vont être effacées (true = on continue)
+  async function confirmCycleLoss(){
+    let found = false;
+    try {
+      found = Object.keys(localStorage).some(k => {
+        if (!k.startsWith("calosport-cycle-")) return false;
+        try { return JSON.parse(localStorage.getItem(k)).p.length > 0; } catch (e){ return false; }
+      });
+    } catch (e){}
+    return !found || appConfirm("Tes dates du suivi du cycle sont gardées seulement sur cet appareil : la déconnexion les efface. Pour les garder, annule et enregistre-les d'abord dans un fichier (Réglages → Suivi du cycle).", { ok: "Me déconnecter et effacer", danger: true });
   }
   async function clearDeviceData(keepUid){
     try {
@@ -836,6 +849,7 @@
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
   window.dropPrices = dropPrices;
+  window.confirmCycleLoss = confirmCycleLoss;
   window.signOutDevice = signOutDevice;
   window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;
