@@ -103,6 +103,12 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   ok(db.meals.length === 3 && db.meals[2].meal_type === "gouter", "recette → goûter"); ok(/goûter/.test(await page.locator("#rec-msg").innerText()), "recette : message « " + await page.locator("#rec-msg").innerText() + " »");
   await ctx.close();
 
+  // recette ouverte pour un jour passé (recipe-portions.js)
+  reset(); ({ ctx, page } = await open("recettes.html?jour=2026-12-14"));
+  await page.evaluate(() => { openRecipe(RECIPES[0].id); }); await wait(page, 300); await page.locator("#rp-meal").selectOption("gouter"); await page.evaluate(() => logRecipeMeal()); await wait(page);
+  ok(db.meals.length === 3 && db.meals[2].meal_type === "gouter" && db.meals[2].logged_at.startsWith("2026-12-14T15:31"), "recette, jour passé → goûter : " + (db.meals[2] || {}).logged_at);
+  await ctx.close();
+
   // ---- accueil : carte protéines ----
   reset(); ({ ctx, page } = await open("index.html")); ok(await page.evaluate(() => mealTypeNow()) === "gouter", "accueil : repas de l'heure disponible"); await ctx.close();
 
