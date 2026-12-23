@@ -18,7 +18,7 @@
 
 (function(){
   const DB_NAME = "calosport-offline";
-  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "fitness_tests"];
+  const QUEUE_TABLES = ["meals", "recurring_meals", "prepared_meals", "workouts", "workout_blocks", "exercises", "workout_sets", "water_logs", "weight_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "step_logs", "fitness_tests"];
   // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
   // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
   const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
@@ -277,7 +277,7 @@
     }
     if (!rec){
       // Jamais lu avec du réseau (nouveau jour, nouvelle semaine) : on montre au moins ce qui vient d'être noté
-      if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
+      if (!key.startsWith("GET ") || info.rpc || !["meals", "water_logs", "step_logs"].includes(info.name) || /vnd\.pgrst\.object/.test(accept || "")
         || !queue.some(q => !q.rpc && q.table === info.name)) return null;
       copiesServed++;
       window.dispatchEvent(new CustomEvent("calosport-partial-read", { detail: { table: info.name, params: info.u.searchParams } })); // jours passés (day-view.js)
@@ -705,7 +705,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps)-/;
   // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
   // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
   function dropPrices(keepUid){

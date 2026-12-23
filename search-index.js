@@ -21,6 +21,7 @@ window.SEARCH_INDEX = [
   { id: "accueil", name: "Accueil", en: "Home", words: "debut tableau de bord aujourd'hui start dashboard today", icon: "🏠", kind: "page", page: "index.html" },
   { id: "eau", name: "Hydratation : noter de l'eau", en: "Hydration: log water", words: "boire verre bouteille litre ml drink glass bottle", icon: "💧", kind: "page", page: "index.html", mode: "nutrition", show: "#block-water", top: true },
   { id: "sommeil", name: "Sommeil : noter ma nuit", en: "Sleep: log my night", words: "dormir nuit coucher reveil fatigue bedtime wake", icon: "😴", kind: "page", page: "index.html", show: "#block-sleep" },
+  { id: "pas", name: "Nombre de pas du jour", en: "Daily step count", words: "marche marcher podometre montre compteur walk walking pedometer watch", icon: "👟", kind: "page", page: "index.html", wait: "steps", show: "#block-steps" },
   { id: "semaine-bilan", name: "Bilan de ma semaine", en: "My weekly summary", words: "recap resume hebdo 30 secondes week recap", icon: "🗓️", kind: "page", page: "index.html", show: "#week-recap" },
   { id: "prochaine-seance", name: "Prochaine séance", en: "Next workout", words: "entrainement prevu reporter planned training", icon: "⏭️", kind: "page", page: "index.html", mode: "sport", show: "#block-workout" },
 
@@ -121,6 +122,7 @@ window.SEARCH_INDEX = [
   { id: "tuto", name: "Revoir le tuto", en: "Replay the tour", words: "aide presentation comment ca marche help tutorial how", icon: "🎓", kind: "setting", page: "settings.html", show: "[onclick=\"restartTuto()\"]" },
   { id: "affichage", name: "Affichage sur cet appareil", en: "Layout on this device", words: "version mobile ordinateur telephone desktop phone", icon: "📱", kind: "setting", page: "settings.html", show: "#layout-pref" },
   { id: "blocs-accueil", name: "Blocs de l'accueil", en: "Home screen blocks", words: "ordre masquer afficher personnaliser order hide customize", icon: "🏠", kind: "setting", page: "settings.html", show: "#home-blocks-list" },
+  { id: "reglage-pas", name: "Nombre de pas : activer, objectif", en: "Step count: turn on, goal", words: "marche podometre carte accueil masquer walk pedometer card hide", icon: "👟", kind: "setting", page: "settings.html", show: '.home-block-row[data-key="steps"]' },
   { id: "donnees", name: "Gestion des données personnelles", en: "Managing my personal data", words: "confidentialite rgpd vie privee privacy gdpr", icon: "🔒", kind: "setting", page: "settings.html", click: "[onclick=\"openPrivacyInfoModal()\"]", opens: "#privacy-info-overlay" },
   { id: "exporter", name: "Exporter mes données", en: "Export my data", words: "telecharger sauvegarde fichier json csv download backup file", icon: "📤", kind: "setting", page: "settings.html", show: "[onclick=\"exportAllData()\"]" },
   { id: "importer", name: "Importer mes données", en: "Import my data", words: "csv fichier autre application transferer file other app transfer", icon: "📥", kind: "setting", page: "settings.html", click: "[onclick=\"openImportModal()\"]", opens: "#import-overlay", wait: "settings" },
