@@ -2450,6 +2450,40 @@ i18nAdd({
   "Impossible de lire toutes tes données pour le moment. Vérifie ta connexion puis réessaie.": "Your data can't be fully read right now. Check your connection and try again.",
 });
 
+/* ---------- chantier 75 : lettre à moi-même (self-letter.js) ---------- */
+i18nAdd({
+  "Lettre à moi-même": "Letter to myself", "Ma lettre": "My letter", "Plus tard": "Later", "Écrire ma lettre": "Write my letter", "Ouvrir ma lettre": "Open my letter",
+  "Écrite aujourd'hui": "Written today", "Écrite hier": "Written yesterday", "Écrite il y a {n} jours": "Written {n} days ago",
+  "Écrite il y a un mois": "Written a month ago", "Écrite il y a {n} mois": "Written {n} months ago", "Écrite il y a {n} an": "Written {n} year ago", "Écrite il y a {n} ans": "Written {n} years ago",
+  "Elle s'ouvrira le {x}.": "It will open on {x}.", "Elle s'ouvrira quand tu atteindras {x}.": "It will open when you reach {x}.",
+  "Tu n'as plus d'objectif de poids : si tu préfères, choisis une date.": "You no longer have a weight goal: if you prefer, pick a date.",
+  "Ton nouvel objectif est déjà atteint : choisis une date, ou ouvre-la quand tu veux.": "You've already reached your new goal: pick a date, or open it whenever you like.",
+  "Si tu préfères, choisis une date.": "If you prefer, pick a date.",
+  "Tes lettres ne sont pas disponibles sans connexion.": "Your letters aren't available offline.",
+  "Ta lettre t'attend": "Your letter is waiting", "Une lettre est fermée": "A letter is sealed",
+  "Ton objectif est atteint, bravo !": "You've reached your goal, well done!", "C'est le jour que tu avais choisi.": "This is the day you chose.",
+  "Ouvrir plus tôt": "Open early",
+  "Écris aujourd'hui un message à la personne que tu seras. L'enveloppe reste fermée jusqu'au bon moment.": "Write a message today to the person you'll become. The envelope stays sealed until the right moment.",
+  "Mes lettres ouvertes ({n})": "My opened letters ({n})", "Lettre du {x}": "Letter from {x}", "Ouverte le {x}": "Opened on {x}", "Relire": "Read again",
+  "Jour d'ouverture": "Opening day", "Dans 3 mois": "In 3 months", "Dans 6 mois": "In 6 months", "Dans 1 an": "In 1 year",
+  "Pourquoi tu t'y mets, ce qui compte pour toi, ce que tu aimerais te rappeler ce jour-là… Écris-toi avec gentillesse.": "Why you're starting, what matters to you, what you'd like to remember that day… Be kind to yourself.",
+  "Salut moi,": "Dear me,", "Quand l'ouvrir ?": "When should it open?",
+  "Quand j'atteindrai mon objectif de poids ({x})": "When I reach my weight goal ({x})", "Un jour que je choisis": "On a day I choose",
+  "Tes amis ne la voient jamais. Elle est enregistrée avec ton compte : tu la retrouveras si tu changes de téléphone.": "Your friends never see it. It's saved with your account: you'll find it again if you change phones.",
+  "Fermer l'enveloppe": "Seal the envelope", "Continuer à écrire": "Keep writing",
+  "Quitter sans garder cette lettre ? Le texte sera perdu.": "Leave without keeping this letter? The text will be lost.",
+  "Écris d'abord quelques mots.": "Write a few words first.", "Choisis un jour entre demain et dans {n} ans.": "Choose a day between tomorrow and {n} years from now.",
+  "La lettre n'a pas pu être enregistrée. Ton texte est toujours là : réessaie.": "The letter couldn't be saved. Your text is still here: try again.",
+  "La date n'a pas pu être enregistrée. Réessaie.": "The date couldn't be saved. Try again.",
+  "Ouvrir ta lettre maintenant ? Une fois ouverte, elle ne se referme pas. Tu peux aussi la laisser attendre.": "Open your letter now? Once opened, it can't be sealed again. You can also let it wait.",
+  "Ouvrir maintenant": "Open now", "La laisser fermée": "Keep it sealed",
+  "De moi, pour moi": "From me, to me", "Touche l'enveloppe pour l'ouvrir": "Tap the envelope to open it",
+  "La lettre n'a pas pu être ouverte. Réessaie.": "The letter couldn't be opened. Try again.",
+  "Supprimer cette lettre ? Son texte sera effacé pour toujours.": "Delete this letter? Its text will be erased for good.",
+  "Supprimer cette lettre sans l'avoir ouverte ? Son texte sera effacé pour toujours.": "Delete this letter without opening it? Its text will be erased for good.",
+  "La lettre n'a pas pu être supprimée. Réessaie.": "The letter couldn't be deleted. Try again.",
+});
+
 // chantier 69 : prix de la liste de courses (shopping-prices.js)
 i18nAdd({
   "+ prix": "+ price", "Prix": "Price", "Monnaie": "Currency", "ex. 2,50": "e.g. 2.50", "Ce prix est": "This price is",

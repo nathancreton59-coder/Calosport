@@ -66,6 +66,7 @@ window.SEARCH_INDEX = [
   { id: "poids-habitudes", name: "Ton poids et tes habitudes", en: "Your weight and your habits", words: "lien comparer semaines constat analyse compare weeks insight", icon: "🔎", kind: "page", page: "progress.html", show: "#habit-card" },
   { id: "mesures", name: "Mesures corporelles", en: "Body measurements", words: "tour de taille bras hanches cou mensurations waist arm hips", icon: "📏", kind: "page", page: "progress.html", show: "#measure-chips" },
   { id: "masse-grasse", name: "Masse grasse estimée", en: "Estimated body fat", words: "graisse pourcentage img percentage", icon: "📐", kind: "page", page: "progress.html", show: "#bf-card" },
+  { id: "lettre", name: "Lettre à moi-même", en: "Letter to myself", words: "message ecrire courrier enveloppe motivation futur write envelope future mail", icon: "💌", kind: "page", page: "progress.html", show: "#letter-card" },
   { id: "photos", name: "Photos de progression", en: "Progress photos", words: "avant apres image before after picture", icon: "📸", kind: "page", page: "progress.html", show: "#photos" },
   { id: "succes", name: "Succès", en: "Achievements", words: "badges trophees medailles trophies", icon: "🏅", kind: "page", page: "progress.html", show: "#badge-grid" },
   { id: "quetes", name: "Quêtes", en: "Quests", words: "xp defis du jour experience daily", icon: "⚔️", kind: "page", page: "progress.html", show: "#quests-daily" },

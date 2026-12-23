@@ -9,9 +9,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261223b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=VER">
+<link rel="alternate icon" href="calosport-icon-32.png?v=VER">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=VER">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,11 +19,11 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261223b"></script>
-<script src="i18n-en.js?v=20261223b"></script>
-<script src="app-mode.js?v=20261223b"></script>
-<script src="names-en.js?v=20261223b"></script>
-<link rel="stylesheet" href="settings.css?v=20261223b">
+<script src="i18n.js?v=VER"></script>
+<script src="i18n-en.js?v=VER"></script>
+<script src="app-mode.js?v=VER"></script>
+<script src="names-en.js?v=VER"></script>
+<link rel="stylesheet" href="settings.css?v=VER">
 </head>
 <body>
 
@@ -657,25 +657,25 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261223b"></script>
-<script src="config.js?v=20261223b"></script>
-<script src="pwa.js?v=20261223b"></script>
-<script src="legal-texts.js?v=20261223b"></script>
-<script src="legal-texts-en.js?v=20261223b"></script>
-<script src="auth-guard.js?v=20261223b"></script>
-<script src="friend-view.js?v=20261223b"></script>
-<script src="search-index.js?v=20261223b"></script>
-<script src="search.js?v=20261223b"></script>
-<script src="tuto.js?v=20261223b"></script>
-<script src="streaks.js?v=20261223b"></script>
-<script src="import-workouts.js?v=20261223b"></script>
-<script src="import-data.js?v=20261223b"></script>
-<script src="rest-sounds.js?v=20261223b"></script>
-<script src="voice-coach.js?v=20261223b"></script>
-<script src="gym-gear.js?v=20261223b"></script>
-<script src="pause.js?v=20261223b"></script>
-<script src="steps.js?v=20261223b"></script>
-<script src="signout-all.js?v=20261223b"></script>
+<script src="offline.js?v=VER"></script>
+<script src="config.js?v=VER"></script>
+<script src="pwa.js?v=VER"></script>
+<script src="legal-texts.js?v=VER"></script>
+<script src="legal-texts-en.js?v=VER"></script>
+<script src="auth-guard.js?v=VER"></script>
+<script src="friend-view.js?v=VER"></script>
+<script src="search-index.js?v=VER"></script>
+<script src="search.js?v=VER"></script>
+<script src="tuto.js?v=VER"></script>
+<script src="streaks.js?v=VER"></script>
+<script src="import-workouts.js?v=VER"></script>
+<script src="import-data.js?v=VER"></script>
+<script src="rest-sounds.js?v=VER"></script>
+<script src="voice-coach.js?v=VER"></script>
+<script src="gym-gear.js?v=VER"></script>
+<script src="pause.js?v=VER"></script>
+<script src="steps.js?v=VER"></script>
+<script src="signout-all.js?v=VER"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1062,7 +1062,7 @@
       const rows = [];
       for (let from = 0; ; from += 1000){            // la base renvoie 1 000 lignes au maximum par appel
         const { data, error } = await query().range(from, from + 999);
-        if (error && label === "fitness_tests" && ["PGRST205", "42P01"].includes(error.code)) break; // table pas encore créée (schema_v78)
+        if (error && ["self_letters", "fitness_tests"].includes(label) && ["PGRST205", "42P01"].includes(error.code)) break; // table pas encore créée (schema_v80, schema_v78)
         if (error){ errors.push(`${label} : ${error.message}`); break; }
         rows.push(...(data || []));
         if (!data || data.length < 1000) break;
@@ -1087,7 +1087,7 @@
       out.profil = (await own("profiles", "id"))[0] || null;
       for (const t of ["meals", "favorite_meals", "food_library", "food_reports", "recipes", "water_logs", "user_supplements", "supplement_logs",
                        "exercise_library", "favorite_exercises", "workouts", "weight_logs", "body_measurements", "progress_photos",
-                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", ...(!out.profil || "steps_enabled" in out.profil ? ["step_logs"] : []), "fitness_tests", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
+                       "sleep_logs", "readiness_logs", "pain_reports", "machine_notes", "strength_goals", "self_letters", ...(!out.profil || "steps_enabled" in out.profil ? ["step_logs"] : []), "fitness_tests", "xp_events", "workout_comments", "workout_reactions", "push_subscriptions",
                        "meal_plans", "prepared_meals", "recurring_meals", "challenge_participants"]){
         out[t] = await own(t);
       }

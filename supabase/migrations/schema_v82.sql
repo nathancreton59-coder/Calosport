@@ -276,7 +276,8 @@ begin
 end; $$;
 
 -- § 6. Les fonctions des défis actuels ne voient pas les défis d'équipe (une ancienne version de l'app en copie sur un
--- téléphone n'affiche donc pas une invitation sans dire ce qui sera montré). Une condition ajoutée à chacune, rien d'autre.
+-- téléphone n'affiche donc pas une invitation sans dire ce qui sera montré). Une condition ajoutée à chacune ; et le classement ne donne
+-- plus que le prénom des participants qui ne sont pas mes amis.
 create or replace function public.get_my_challenges()
 returns table (
   id uuid, title text, metric text, start_date date, end_date date,
@@ -328,7 +329,10 @@ begin
   return query
   select case when cp.user_id <> all(v_hidden) then cp.user_id end,
     case when cp.user_id <> all(v_hidden) and (cp.status = 'accepted' or c.creator_id = v_uid) then pr.username end,
-    case when cp.user_id <> all(v_hidden) and (cp.status = 'accepted' or c.creator_id = v_uid) then pr.full_name end,
+    -- nom complet entre amis seulement ; sinon le prénom, comme annoncé dans la politique de confidentialité
+    case when cp.user_id <> all(v_hidden) and (cp.status = 'accepted' or c.creator_id = v_uid) then
+      case when cp.user_id = v_uid or private.are_friends(v_uid, cp.user_id) then pr.full_name
+           else nullif(split_part(btrim(pr.full_name), ' ', 1), '') end end,
     cp.status,
     case
       when cp.status <> 'accepted' then null
