@@ -119,7 +119,7 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   await ctx.close();
 
   // ---- anglais, sombre, ordinateur ----
-  reset(); ({ ctx, page } = await open("calories.html", { lang: "en", dark: true }));
+  reset(); db.profiles[0].theme_preference = "dark"; ({ ctx, page } = await open("calories.html", { lang: "en", dark: true }));
   const en = await page.locator(".meal-group-title").allInnerTexts(); ok(en[2] === "🍪 Afternoon snack" && en[4] === "🍎 Snack", "anglais : " + en.join(" "));
   await drink(page); ok((await page.locator("body").innerText()).includes("(afternoon snack)"), "anglais : message de la boisson");
   await page.evaluate(() => openSuggestions()); await wait(page); console.log("     " + (await page.locator("#suggest-results").innerText()).split("\n")[0]);
