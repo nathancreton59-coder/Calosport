@@ -313,7 +313,7 @@ i18nAdd({
   "Activé": "On",
   "Coupé": "Off",
   "Rappel {x}": "Reminder {x}",
-  "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan et compléments).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap and supplements).",
+  "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap, supplements and cheers).",
   "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged, protein reached). The recap is sent on Sundays only, the photo on the first Sunday of the month (unless you've taken one in the last 25 days). Supplements follow their intake times.",
   "Photo du mois": "Monthly photo",
   "le premier dimanche du mois à 11 h, si tu prends des photos de progression et pas depuis 25 jours": "first Sunday of the month at 11 am, if you take progress photos and haven't for 25 days",
