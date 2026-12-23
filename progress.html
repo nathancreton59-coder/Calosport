@@ -312,6 +312,7 @@
         </div>
       </div>
       <div class="chart-wrap" id="weight-chart"></div>
+      <div id="cycle-weight"></div>
       <div class="quick-log">
         <input type="number" id="weight-input" step="0.1" placeholder="Ton poids aujourd'hui">
         <button onclick="logWeight()">Enregistrer</button>
@@ -326,6 +327,14 @@
           <button onclick="saveTargetWeight()">Enregistrer</button>
         </div>
       </div>
+    </div>
+
+    <!-- Suivi du cycle (cycle.js) : caché tant qu'il n'est pas activé dans les Réglages -->
+    <div class="card" id="cycle-card" hidden>
+      <details class="cy-details" id="cycle-details">
+        <summary><span class="card-title">Suivi du cycle</span></summary>
+        <div id="cycle-body"></div>
+      </details>
     </div>
 
     <div class="card" id="habit-card">
@@ -479,13 +488,15 @@
 <script src="consistency-calendar.js?v=20261223a"></script>
 <script src="body-fat.js?v=20261223a"></script>
 <script src="habit-link.js?v=20261223a"></script>
+<script src="cycle.js?v=20261223a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <script>
   // ---------- petites fonctions de graphique SVG (sans librairie) ----------
-  function lineChartSvg(points, color){
+  // bands (facultatif) : [[début, fin], …] en positions sur les points (0 → n-1), voir cycleBands() de cycle.js
+  function lineChartSvg(points, color, bands = []){
     if (!points.length) return '<div class="chart-empty">Pas encore de données.</div>';
     const w = 600, h = 200, padX = 10, padY = 24;
     const values = points.map(p => p.value);
@@ -509,9 +520,14 @@
     }).join("");
 
     const firstLbl = coords[0].label, lastLbl = coords[coords.length-1].label;
+    const bandRects = bands.map(([a, b]) => {
+      const bw = Math.max((b - a) * stepX, 6), x = Math.max(padX, Math.min(padX + a * stepX, w - padX - bw));
+      return `<rect class="cy-band" x="${x.toFixed(1)}" y="8" width="${bw.toFixed(1)}" height="${h - padY - 8}" rx="3" fill="${themeColor('grape')}" fill-opacity="0.22"/>`;
+    }).join("");
 
     return `
       <svg viewBox="0 0 ${w} ${h + 20}" style="width:100%; height:auto; display:block;">
+        ${bandRects}
         <path d="${areaPath}" fill="${color}" fill-opacity="0.12" stroke="none"/>
         <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
         ${dots}
@@ -565,15 +581,18 @@
   const shortDate = iso => new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
 
   // ---------- poids ----------
+  function drawWeightChart(){
+    const points = weightLogsCache.map(l => ({ label: shortDate(l.logged_at), value: kgToDisplayWeight(parseFloat(l.weight_kg)) }));
+    document.getElementById("weight-chart").innerHTML = lineChartSvg(points, themeColor("lime"), cycleBands(weightLogsCache));
+    cycleWeightNote(weightLogsCache);
+  }
   async function loadWeightChart(){
     const { data } = await supabaseClient
       .from("weight_logs").select("*").eq("user_id", currentUser.id)
       .order("logged_at", { ascending: false }).limit(180);
     const logs = (data || []).slice().reverse(); // les 180 pesées les plus récentes, de la plus ancienne à la plus récente
     weightLogsCache = logs;
-    const points = logs.map(l => ({ label: shortDate(l.logged_at), value: kgToDisplayWeight(parseFloat(l.weight_kg)) }));
-
-    document.getElementById("weight-chart").innerHTML = lineChartSvg(points, themeColor("lime"));
+    drawWeightChart();
     document.getElementById("weight-input").placeholder = `Ton poids aujourd'hui (${weightUnitLabel()})`;
 
     if (logs.length){
@@ -1677,6 +1696,7 @@
   (async function init(){
     const user = await requireAuth();
     if (!user) return;
+    cycleCardInit();   // cycle.js
     await loadWorkoutStatsData();
     renderBestWeek();
     renderHeatmap();
@@ -1694,6 +1714,8 @@
     const toPhotos = new URLSearchParams(location.search).get("photo") === "1" || location.hash === "#photos";
     const goPhotos = () => { const c = document.getElementById("photos"); if (toPhotos && c) c.scrollIntoView({ block: "start" }); };
     goPhotos();
+    const goCycle = () => { const c = document.getElementById("cycle-card"); if (location.hash === "#cycle-card" && !c.hidden) c.scrollIntoView({ block: "start" }); };
+    goCycle();
     await loadCalChart();
     await loadExerciseProgress();
     await loadMuscleProgress();

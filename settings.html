@@ -255,6 +255,15 @@
       </div>
     </div>
 
+    <!-- ===== SUIVI DU CYCLE (cycle.js) : facultatif, coupé au départ, gardé sur l'appareil ===== -->
+    <div class="settings-group" id="cycle">
+      <div class="settings-group-header">🗓️ Suivi du cycle</div>
+      <div class="settings-card">
+        <div id="cycle-box"></div>
+        <input type="file" id="cycle-file" hidden accept=".json,application/json" aria-label="Reprendre mes dates depuis un fichier" onchange="cyImport(this)">
+      </div>
+    </div>
+
     <!-- ===== SÉANCE ===== -->
     <div class="settings-group">
       <div class="settings-group-header">🏋️ Séance</div>
@@ -652,6 +661,7 @@
 <script src="gym-gear.js?v=20261223a"></script>
 <script src="pause.js?v=20261223a"></script>
 <script src="signout-all.js?v=20261223a"></script>
+<script src="cycle.js?v=20261223a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1364,6 +1374,8 @@
     renderDietRows();
     await loadPausePeriods(user.id, profile);
     renderPauseBox();
+    renderCycleSettings();   // cycle.js
+    if (location.hash === "#cycle") document.getElementById("cycle").scrollIntoView();
     if (location.hash === "#pause") document.getElementById("pause").scrollIntoView();
     if (location.hash === "#diet") document.getElementById("diet").scrollIntoView();
     refreshInstallRow();
