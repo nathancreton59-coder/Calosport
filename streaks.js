@@ -57,13 +57,13 @@ function streakRun(keys, currentKey, prevKey, isPaused){
 const streakPrevDay = k => { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() - 1); return localISODate(d); };
 const streakPrevWeek = k => { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() - 7); return localISODate(d); };
 
-async function computeStreaks(userId){
+async function computeStreaks(userId, profile){
   const [mealDates, workoutDates] = await Promise.all([
     streakFetchDates("meals", "logged_at", userId),
     streakFetchDates("workouts", "scheduled_at", userId, q => q.eq("completed", true)),
   ]);
   const hasPause = typeof loadPausePeriods === "function";
-  if (hasPause) await loadPausePeriods(userId);
+  if (hasPause) await loadPausePeriods(userId, profile || undefined);
   const days = new Set(mealDates.map(d => localISODate(new Date(d))));
   const weeks = new Set(workoutDates.map(d => streakWeekKey(d)));
   const meal = streakRun(days, localISODate(), streakPrevDay, hasPause ? pauseIsDay : null);

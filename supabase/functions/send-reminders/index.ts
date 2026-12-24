@@ -19,7 +19,10 @@
 // « sport » = pas de rappels de repas / eau / protéines, « nutrition » = pas de rappel de séance. Photo du mois (chantier 44,
 // notif_settings.hours.photo) : le premier dimanche du mois, seulement si aucune photo de progression depuis 25 jours (en mode
 // intelligent : seulement si la personne a déjà pris au moins une photo), pour tous les usages ; texte générique, compte dans
-// la limite de 3 par jour. Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
+// la limite de 3 par jour. Encouragements d'amis (schema_v81, chantier 77, notif_settings.hours.cheers, null = coupé) : à chaque
+// passage entre 8 h et 20 h, une seule notification par personne pour tous ceux reçus depuis le passage précédent, 3 par jour au
+// plus, hors limite des rappels ; la nuit ils attendent le matin ; en pause ou coupé : visibles dans l'appli seulement.
+// Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import webpush from "npm:web-push@3.6.7";
@@ -283,6 +286,61 @@ async function runSuppStock(profileRows: any[], byUser: Map<string, Sub[]>, toda
   return total;
 }
 
+// ---------- encouragements d'amis (chantier 77) ----------
+// Les textes sont choisis ici d'après une clé (mêmes textes dans cheers.js) : rien d'écrit par une personne, sauf son prénom.
+const CHEER_FROM = 8, CHEER_UNTIL = 21; // heures calmes : 21 h - 8 h
+const CHEER_MAX_PER_DAY = 3;            // notifications par personne
+const CHEER_TEXT: Record<"fr" | "en", { one: (x: string) => string; many: (x: string, n: number) => string; body: string; noName: string; phrases: Record<string, string> }> = {
+  fr: {
+    one: (x) => `${x} t'encourage 💪`, many: (x, n) => n === 1 ? `${x} et 1 autre ami t'encouragent 💪` : `${x} et ${n} autres amis t'encouragent 💪`,
+    body: "Leurs messages t'attendent dans Calosport.", noName: "Un ami",
+    phrases: {
+      bravo: "Bravo, continue comme ça !", courage: "Courage, tu vas y arriver !", ensemble: "Je suis avec toi !",
+      pas: "Un petit pas chaque jour, ça paie !", energie: "Je t'envoie plein d'énergie !", repos: "Prends soin de toi, le repos compte aussi !",
+    },
+  },
+  en: {
+    one: (x) => `${x} is cheering you on 💪`, many: (x, n) => n === 1 ? `${x} and 1 other friend are cheering you on 💪` : `${x} and ${n} other friends are cheering you on 💪`,
+    body: "Their messages are waiting for you in Calosport.", noName: "A friend",
+    phrases: {
+      bravo: "Well done, keep it up!", courage: "Hang in there, you'll make it!", ensemble: "I'm with you!",
+      pas: "One small step a day pays off!", energie: "Sending you lots of energy!", repos: "Take care of yourself, rest counts too!",
+    },
+  },
+};
+
+// deno-lint-ignore no-explicit-any
+async function runCheers(profileRows: any[], byUser: Map<string, Sub[]>, today: string, hour: number): Promise<number> {
+  if (hour < CHEER_FROM || hour >= CHEER_UNTIL) return 0; // la nuit : rien n'est pris, ils partiront le matin
+  // Pris une seule fois, notification ou non : rien ne ressort plus tard (fin de pause, réglage réactivé, nouvel appareil)
+  const { data, error } = await admin.rpc("claim_cheers");
+  if (error) throw error;
+  const cheers = (Array.isArray(data) ? data : []) as { recipient_id: string; n: number; phrase: string; name: string | null }[];
+  const profiles = new Map(profileRows.map((p) => [p.id, p]));
+  const todo = cheers.filter((c) => {
+    const p = profiles.get(c.recipient_id); // absent : aucun appareil abonné, ou en pause
+    if (!p || p.notifications_enabled === false || !p.health_consent_at) return false;
+    const s = notifOf(p);
+    return !("cheers" in s.hours && s.hours.cheers == null); // activé par défaut
+  });
+  if (!todo.length) return 0;
+  const { data: sent } = await admin.from("reminder_sends").select("user_id, code").eq("day", today)
+    .in("user_id", todo.map((c) => c.recipient_id)).like("code", "cheer:%");
+  let total = 0;
+  for (const c of todo) {
+    if ((sent || []).filter((r) => r.user_id === c.recipient_id).length >= CHEER_MAX_PER_DAY) continue;
+    const { error: dup } = await admin.from("reminder_sends").insert({ user_id: c.recipient_id, code: `cheer:${hour}`, day: today });
+    if (dup) continue;
+    const tx = CHEER_TEXT[langOf(profiles.get(c.recipient_id))];
+    const who = c.name || tx.noName;
+    total += await sendTo(byUser.get(c.recipient_id) || [], {
+      title: c.n > 1 ? tx.many(who, c.n - 1) : tx.one(who),
+      body: c.n > 1 ? tx.body : tx.phrases[c.phrase] || "", url: "social.html", tag: "cheer",
+    });
+  }
+  return total;
+}
+
 // ---------- rappels planifiés ----------
 async function runCron() {
   const now = new Date();
@@ -333,7 +391,9 @@ async function runCron() {
   }
   const suppSent = await runSupplements(suppRows, byUser, today, hour)
     + (hour === STOCK_HOUR ? await runSuppStock(suppRows, byUser, today) : 0);
-  if (!due.size) return { hour, sent: suppSent };
+  // Une panne ici (ou une base pas encore à jour) ne doit pas arrêter les rappels
+  const cheersSent = await runCheers(profileRows, byUser, today, hour).catch((e) => { console.error("cheers", e); return 0; });
+  if (!due.size) return { hour, sent: suppSent + cheersSent };
   const userIds = [...due.keys()];
   // deno-lint-ignore no-explicit-any
   const profiles = new Map<string, any>((profileRows || []).map((p: { id: string }) => [p.id, p]));
@@ -356,7 +416,7 @@ async function runCron() {
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();
-  for (const r of sent.data || []) if (r.code !== "weekly" && !r.code.startsWith("supp:") && !r.code.startsWith("stock:")) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
+  for (const r of sent.data || []) if (r.code !== "weekly" && !r.code.startsWith("supp:") && !r.code.startsWith("stock:") && !r.code.startsWith("cheer:")) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
 
   type Row = { user_id: string; logged_at: string };
   const mine = <T extends Row>(rows: T[] | null, uid: string) => (rows || []).filter((r) => r.user_id === uid);
@@ -364,7 +424,7 @@ async function runCron() {
   const isMeal = (m: Row & { meal_type?: string }, type: string, fromHour: number, toHour = 24) =>
     m.meal_type ? m.meal_type === type : parisHour(m.logged_at) >= fromHour && parisHour(m.logged_at) < toHour;
 
-  let total = suppSent;
+  let total = suppSent + cheersSent;
   for (const [uid, keys] of due) {
     const p = profiles.get(uid)!;
     const smart = settingsOf(p).mode === "smart";

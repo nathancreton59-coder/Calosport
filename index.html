@@ -9,9 +9,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Accueil — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261223a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261223a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261223a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224a">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261224a">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224a">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,11 +19,13 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261223a"></script>
-<script src="i18n-en.js?v=20261223a"></script>
-<script src="app-mode.js?v=20261223a"></script>
-<script src="names-en.js?v=20261223a"></script>
-<link rel="stylesheet" href="index.css?v=20261223a">
+<script src="i18n.js?v=20261224a"></script>
+<script src="i18n-en.js?v=20261224a"></script>
+<script src="app-mode.js?v=20261224a"></script>
+<script src="names-en.js?v=20261224a"></script>
+<link rel="stylesheet" href="index.css?v=20261224a">
+<link rel="stylesheet" href="self-letter.css?v=20261224a">
+<script src="display-prefs.js?v=20261224a"></script>
 </head>
 <body>
 
@@ -123,6 +125,8 @@
       <a class="quick-item" href="progress.html"><span class="qi">⚖️</span>Ma pesée</a>
       <a class="quick-item only-sport" href="sport.html"><span class="qi">🏋️</span>Une séance</a>
       <button type="button" class="quick-item" onclick="quickSleep()"><span class="qi">😴</span>Ma nuit</button>
+      <button type="button" class="quick-item" id="quick-steps" style="display:none" onclick="quickSteps()"><span class="qi">👟</span>Mes pas</button>
+      <button type="button" class="quick-item" id="quick-mood" style="display:none" onclick="quickMood()"><span class="qi">🙂</span>Mon humeur</button>
     </div>
     <button type="button" class="more-close" onclick="closeQuickAdd()">Fermer</button>
   </div>
@@ -151,8 +155,10 @@
         <div id="pause-banner"></div>
         <div id="bilan-ready"></div>
         <div id="year-recap-ready"></div>
+        <div id="letter-home"></div>
         <div id="mc-home"></div>
         <div id="souvenir-home"></div>
+        <div id="steps-offer"></div>
       </div>
     </div>
 
@@ -306,29 +312,84 @@
           <button class="sleep-save-btn" onclick="logSleep()">Enregistrer ma nuit</button>
         </div>
       </section>
+      <!-- Nombre de pas (steps.js) : masqué tant que la personne ne l'a pas choisi -->
+      <section class="home-block" data-block="steps" id="block-steps" hidden>
+        <div class="section-title">Nombre de pas</div>
+        <div class="steps-card">
+          <div class="steps-top">
+            <div class="t" id="steps-title">Aujourd'hui</div>
+            <div class="v" id="steps-total">—</div>
+          </div>
+          <div class="steps-track" role="progressbar" aria-label="Nombre de pas" aria-valuemin="0" aria-valuemax="100"><div id="steps-bar" style="width:0%"></div></div>
+          <div class="steps-state" id="steps-state"></div>
+          <form class="steps-form" novalidate onsubmit="event.preventDefault(); stepsSave();">
+            <div class="steps-field">
+              <label for="steps-day">Jour</label>
+              <input type="date" id="steps-day" onchange="stepsPick(this.value)">
+            </div>
+            <div class="steps-field">
+              <label for="steps-input">Pas</label>
+              <input type="text" inputmode="numeric" autocomplete="off" maxlength="16" id="steps-input" placeholder="ex. 8500">
+            </div>
+            <button type="submit" id="steps-save">Noter</button>
+          </form>
+          <div class="steps-msg" id="steps-msg" role="status"></div>
+          <div class="steps-week" id="steps-week" translate="no"></div>
+          <div class="steps-avg" id="steps-avg"></div>
+          <div class="steps-links">
+            <button type="button" onclick="stepsChangeGoal()">Changer l'objectif</button>
+            <button type="button" id="steps-clear" onclick="stepsClear()" hidden>Effacer ce jour</button>
+            <button type="button" onclick="stepsHide()">Masquer la carte</button>
+          </div>
+        </div>
+      </section>
+      <!-- Humeur du jour (mood.js) : masquée tant que la personne ne l'a pas choisie -->
+      <section class="home-block" data-block="mood" id="block-mood" hidden>
+        <div class="section-title">Humeur du jour</div>
+        <div class="mood-card">
+          <div class="mood-title" id="mood-title"></div>
+          <div class="mood-faces" id="mood-faces" role="group" aria-labelledby="mood-title" translate="no"></div>
+          <div class="mood-msg" id="mood-msg" role="status"></div>
+          <div id="mood-help" translate="no"></div>
+          <details class="mood-more">
+            <summary><span>Mes 30 derniers jours</span><span class="c" id="mood-count"></span></summary>
+            <div class="mood-month" id="mood-month" translate="no"></div>
+            <div class="mood-other"><label for="mood-day">Voir ou noter un autre jour</label><input type="date" id="mood-day" onchange="moodPick(this.value)"></div>
+          </details>
+          <div class="mood-links">
+            <button type="button" id="mood-clear" onclick="moodClear()" hidden>Effacer cette humeur</button>
+            <button type="button" id="mood-help-link" aria-controls="mood-help" onclick="moodHelpToggle()">Besoin de parler à quelqu'un ?</button>
+            <button type="button" onclick="moodHide()">Masquer la carte</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </div>
 
-<script src="offline.js?v=20261223a"></script>
-<script src="config.js?v=20261223a"></script>
-<script src="pwa.js?v=20261223a"></script>
-<script src="undo.js?v=20261223a"></script>
-<script src="auth-guard.js?v=20261223a"></script>
-<script src="search-index.js?v=20261223a"></script>
-<script src="search.js?v=20261223a"></script>
-<script src="day-goal.js?v=20261223a"></script>
-<script src="nutrition-calc.js?v=20261223a"></script>
-<script src="pause.js?v=20261223a"></script>
-<script src="goal-auto.js?v=20261223a"></script>
-<script src="streaks.js?v=20261223a"></script>
-<script src="weekly-bilan.js?v=20261223a"></script>
-<script src="year-recap.js?v=20261223a"></script>
-<script src="monthly-challenge.js?v=20261223a"></script>
-<script src="souvenir.js?v=20261223a"></script>
-<script src="protein-gap.js?v=20261223a"></script>
-<script src="reschedule.js?v=20261223a"></script>
-<script src="tuto.js?v=20261223a"></script>
+<script src="offline.js?v=20261224a"></script>
+<script src="config.js?v=20261224a"></script>
+<script src="pwa.js?v=20261224a"></script>
+<script src="undo.js?v=20261224a"></script>
+<script src="auth-guard.js?v=20261224a"></script>
+<script src="meal-types.js?v=20261224a"></script>
+<script src="search-index.js?v=20261224a"></script>
+<script src="search.js?v=20261224a"></script>
+<script src="day-goal.js?v=20261224a"></script>
+<script src="nutrition-calc.js?v=20261224a"></script>
+<script src="pause.js?v=20261224a"></script>
+<script src="goal-auto.js?v=20261224a"></script>
+<script src="streaks.js?v=20261224a"></script>
+<script src="weekly-bilan.js?v=20261224a"></script>
+<script src="year-recap.js?v=20261224a"></script>
+<script src="monthly-challenge.js?v=20261224a"></script>
+<script src="souvenir.js?v=20261224a"></script>
+<script src="self-letter.js?v=20261224a"></script>
+<script src="protein-gap.js?v=20261224a"></script>
+<script src="steps.js?v=20261224a"></script>
+<script src="mood.js?v=20261224a"></script>
+<script src="reschedule.js?v=20261224a"></script>
+<script src="tuto.js?v=20261224a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -340,7 +401,7 @@
       const el = box.querySelector(`[data-block="${key}"]`);
       if (!el) continue;
       box.appendChild(el);
-      el.hidden = pref.hidden.includes(key);
+      el.hidden = key === "steps" ? !stepsOn() : key === "mood" ? !moodOn() : pref.hidden.includes(key);
     }
   }
   applyHomeBlocks();
@@ -390,29 +451,62 @@
     document.getElementById("ring-pct").textContent = Math.round(clamped * 100) + "%";
   }
 
+  // ---------- lectures partagées de l'accueil ----------
+  // Une seule écriture de chaque demande : la même adresse sert partout, donc la même copie hors ligne aussi.
+  // .then(r => r) lance la demande tout de suite (Supabase attend sinon le premier « await »).
+  const readProfile = uid => supabaseClient.from("profiles").select("*").eq("id", uid).single().then(r => r);
+  const readTodayMeals = uid => supabaseClient.from("meals").select("calories").eq("user_id", uid)
+    .gte("logged_at", startOfToday().toISOString()).lte("logged_at", endOfToday().toISOString()).then(r => r);
+  const readTodayWater = uid => supabaseClient.from("water_logs").select("id, amount_ml, logged_at").eq("user_id", uid)
+    .gte("logged_at", startOfToday().toISOString()).lte("logged_at", endOfToday().toISOString())
+    .order("logged_at", { ascending: true }).then(r => r);
+  const readNight = (uid, day) => supabaseClient.from("sleep_logs").select("*").eq("user_id", uid).eq("sleep_date", day)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle().then(r => r);
+  // Eau, nuit, score : un résultat plus ancien que la dernière demande n'est plus affiché
+  let waterSeq = 0, sleepSeq = 0, scoreSeq = 0;
+
   async function loadHome(){
     const user = await requireAuth();
     if (!user) return;
 
+    // Tout part en même temps ; l'affichage, plus bas, garde son ordre
+    let waterAt = ++waterSeq, sleepAt = ++sleepSeq;
+    const nightDay = sleepDay || localISODate();
+    const reads = {
+      profile: readProfile(user.id), meals: readTodayMeals(user.id), water: readTodayWater(user.id),
+      night: readNight(user.id, nightDay), nightDay,
+      workouts: supabaseClient
+        .from("workouts").select("duration_min, completed")
+        .eq("user_id", user.id)
+        .gte("scheduled_at", startOfToday().toISOString())
+        .lte("scheduled_at", endOfToday().toISOString()).then(r => r),
+      // Plusieurs lignes lues : hors ligne, la bonne reste connue quand la première est reportée
+      next: supabaseClient
+        .from("workouts").select("*")
+        .eq("user_id", user.id)
+        .eq("completed", false)
+        .gte("scheduled_at", startOfToday().toISOString())
+        .order("scheduled_at", { ascending: true })
+        .limit(10).then(r => r),
+    };
+    // Eau ou nuit notée pendant le chargement : la première lecture est périmée, on relit
+    const freshen = () => {
+      if (waterAt !== waterSeq){ waterAt = ++waterSeq; reads.water = readTodayWater(user.id); }
+      if (sleepAt !== sleepSeq){ sleepAt = ++sleepSeq; reads.nightDay = sleepDay || localISODate(); reads.night = readNight(user.id, reads.nightDay); }
+    };
     document.getElementById("today-date").textContent =
       new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
     const firstName = (user.user_metadata && user.user_metadata.full_name) ? user.user_metadata.full_name.split(" ")[0] : "";
     document.getElementById("greet-name").textContent = (firstName ? firstName + " " : "") + "👋";
 
-    proteinGapRender(document.getElementById("protein-gap"), { user }); // « Il te manque des protéines » (le soir)
+    proteinGapRender(document.getElementById("protein-gap"), { user, profile: reads.profile }); // « Il te manque des protéines » (le soir)
 
-    const { data: profile } = await supabaseClient
-      .from("profiles").select("*").eq("id", user.id).single();
+    const { data: profile } = await reads.profile;
     const dayGoal = await loadDayGoal(profile); // objectif du jour (séance / repos si l'option est active)
     const calorieGoal = dayGoal.kcal;
 
-    const { data: meals } = await supabaseClient
-      .from("meals").select("calories")
-      .eq("user_id", user.id)
-      .gte("logged_at", startOfToday().toISOString())
-      .lte("logged_at", endOfToday().toISOString());
-
+    const { data: meals } = await reads.meals;
     const consumed = (meals || []).reduce((s, m) => s + (m.calories || 0), 0);
     const remaining = Math.max(0, calorieGoal - consumed);
     setRing(consumed / calorieGoal);
@@ -422,12 +516,7 @@
     document.getElementById("cal-value").textContent = formatEnergy(consumed);
     document.getElementById("cal-bar").style.width = Math.min(100, (consumed / calorieGoal) * 100) + "%";
 
-    const { data: todaysWorkouts } = await supabaseClient
-      .from("workouts").select("duration_min, completed")
-      .eq("user_id", user.id)
-      .gte("scheduled_at", startOfToday().toISOString())
-      .lte("scheduled_at", endOfToday().toISOString());
-
+    const { data: todaysWorkouts } = await reads.workouts;
     const activeMin = (todaysWorkouts || []).filter(w => w.completed).reduce((s, w) => s + (w.duration_min || 0), 0);
     document.getElementById("active-value").textContent = activeMin + " min";
     document.getElementById("active-bar").style.width = Math.min(100, (activeMin / 60) * 100) + "%";
@@ -435,17 +524,11 @@
     // Hydratation
     const waterGoalMl = profile?.water_goal_ml ?? 2000;
     window.waterGoalMl = waterGoalMl;
-    await refreshWater(user.id);
-    await loadSleep();
+    freshen();
+    await refreshWater(user.id, reads.water, waterAt);
 
-    // Plusieurs lignes lues : hors ligne, la bonne reste connue quand la première est reportée
-    const { data: nextList } = await supabaseClient
-      .from("workouts").select("*")
-      .eq("user_id", user.id)
-      .eq("completed", false)
-      .gte("scheduled_at", startOfToday().toISOString())
-      .order("scheduled_at", { ascending: true })
-      .limit(10);
+    await loadSleep(reads, sleepAt);
+    const { data: nextList } = await reads.next;
     const next = (nextList || [])[0] || null;
 
     document.getElementById("next-workout-move").style.display = next ? "" : "none";
@@ -464,21 +547,25 @@
       document.getElementById("next-workout-meta").textContent = "Ajoute-en une depuis l'onglet Sport";
     }
 
-    computeDailyScore();
-    renderReminders(user, profile, { consumed, calorieGoal, next });
+    if (waterAt !== waterSeq || sleepAt !== sleepSeq){ freshen(); refreshWater(user.id, reads.water, waterAt); loadSleep(reads, sleepAt); }
+    computeDailyScore({ ...reads, dayGoal });
+    renderReminders(user, profile, { consumed, calorieGoal, next, water: reads.water });
     weekRecapCtx = { user, profile };
     loadWeekRecap();
-    loadStreaks(user);
+    loadStreaks(user, profile);
     maybeAutoOpenWeekBilan();
     maybeShowYearRecap();
     renderMonthlyChallengeHome();
     maybeShowSouvenir(profile);
+    stepsHome(profile);
+    moodHome(profile);
+    letterHome(profile);
   }
 
   // ---------- séries (streaks.js) : pastilles sous « Bonjour » + paliers fêtés ----------
-  async function loadStreaks(user){
+  async function loadStreaks(user, profile){
     try {
-      const s = await computeStreaks(user.id);
+      const s = await computeStreaks(user.id, profile);
       document.getElementById("streak-chips").innerHTML = streakChipsHtml(s);
       document.getElementById("pause-banner").innerHTML = pauseBannerHtml();
       const won = await awardStreakSteps(s);
@@ -655,28 +742,36 @@
     const items = [];
     const plural = n => n > 1 ? "s" : "";
 
+    // Lectures lancées ensemble, seulement celles qui serviront
+    const plannedToday = ctx.next && ctx.next.scheduled_at && new Date(ctx.next.scheduled_at) <= endOfToday();
+    const goal = (profile && profile.weekly_workout_goal) || 0;
+    const dow = (now.getDay() + 6) % 7; // lundi = 0
+    const wantWorkouts = on("notif_workouts") && appModeHas("sport");
+    const lastDoneRead = wantWorkouts && !plannedToday && supabaseClient
+      .from("workouts").select("scheduled_at").eq("user_id", user.id).eq("completed", true)
+      .order("scheduled_at", { ascending: false }).limit(1).maybeSingle().then(r => r);
+    const weekDoneRead = wantWorkouts && goal && dow >= 2 && supabaseClient
+      .from("workouts").select("id").eq("user_id", user.id).eq("completed", true)
+      .gte("scheduled_at", startOfWeek().toISOString()).then(r => r);
+    const lastWeightRead = on("notif_weighin") && supabaseClient
+      .from("weight_logs").select("logged_at").eq("user_id", user.id)
+      .order("logged_at", { ascending: false }).limit(1).maybeSingle().then(r => r);
+
     try {
       // Séances
-      if (on("notif_workouts") && appModeHas("sport")){
-        const plannedToday = ctx.next && ctx.next.scheduled_at && new Date(ctx.next.scheduled_at) <= endOfToday();
+      if (wantWorkouts){
         if (plannedToday){
           items.push({ code: "workout_today", icon: "🏋️", text: `Séance prévue aujourd'hui : ${escapeReminderText(ctx.next.name)}`, href: "sport.html", cta: "Y aller" });
         } else {
-          const { data: lastDone } = await supabaseClient
-            .from("workouts").select("scheduled_at").eq("user_id", user.id).eq("completed", true)
-            .order("scheduled_at", { ascending: false }).limit(1).maybeSingle();
+          const { data: lastDone } = await lastDoneRead;
           if (lastDone && lastDone.scheduled_at){
             const days = Math.floor((now - new Date(lastDone.scheduled_at)) / 86400000);
             if (days >= 4) items.push({ code: "workout_gap", icon: "🏋️", text: `${days} jours sans séance. Une reprise aujourd'hui ?`, href: "sport.html", cta: "Planifier" });
           }
         }
 
-        const goal = (profile && profile.weekly_workout_goal) || 0;
-        const dow = (now.getDay() + 6) % 7; // lundi = 0
         if (goal && dow >= 2){
-          const { data: weekDone } = await supabaseClient
-            .from("workouts").select("id").eq("user_id", user.id).eq("completed", true)
-            .gte("scheduled_at", startOfWeek().toISOString());
+          const { data: weekDone } = await weekDoneRead;
           const left = goal - (weekDone || []).length;
           const daysLeft = 7 - dow; // aujourd'hui compris
           if (left > 0 && left >= daysLeft - 1){
@@ -698,9 +793,7 @@
       if (on("notif_water") && appModeHas("nutrition")){
         const expected = hour >= 20 ? 0.8 : hour >= 15 ? 0.5 : hour >= 11 ? 0.25 : 0;
         if (expected){
-          const { data: water } = await supabaseClient
-            .from("water_logs").select("amount_ml").eq("user_id", user.id)
-            .gte("logged_at", startOfToday().toISOString()).lte("logged_at", endOfToday().toISOString());
+          const { data: water } = await ctx.water;
           const total = (water || []).reduce((s, w) => s + (w.amount_ml || 0), 0);
           const goalMl = window.waterGoalMl || 2000;
           if (total < goalMl * expected){
@@ -711,9 +804,7 @@
 
       // Pesée
       if (on("notif_weighin")){
-        const { data: lastWeight } = await supabaseClient
-          .from("weight_logs").select("logged_at").eq("user_id", user.id)
-          .order("logged_at", { ascending: false }).limit(1).maybeSingle();
+        const { data: lastWeight } = await lastWeightRead;
         if (!lastWeight){
           items.push({ code: "weighin", icon: "⚖️", text: "Enregistre ta première pesée pour suivre ton évolution.", href: "progress.html", cta: "Me peser" });
         } else {
@@ -738,41 +829,40 @@
 
   const SCORE_RING_CIRC = 314; // 2 * PI * 50
 
-  async function computeDailyScore(){
+  // reads : lectures déjà lancées par loadHome ; sans lui (eau ou nuit notée), tout est relu
+  async function computeDailyScore(reads){
     const user = currentUser;
     if (!user) return;
+    const seq = ++scoreSeq, todayStr = localISODate();
+    const since = new Date(); since.setDate(since.getDate() - 13);
+    const got = reads || { profile: readProfile(user.id), meals: readTodayMeals(user.id), water: readTodayWater(user.id) };
+    const night = reads && reads.nightDay === todayStr ? reads.night : readNight(user.id, todayStr);
+    const weekRead = supabaseClient
+      .from("workouts").select("completed, scheduled_at")
+      .eq("user_id", user.id)
+      .gte("scheduled_at", startOfWeek().toISOString()).then(r => r);
+    const recentMealsRead = supabaseClient.from("meals").select("logged_at").eq("user_id", user.id).gte("logged_at", since.toISOString()).then(r => r);
+    const recentWorkoutsRead = supabaseClient.from("workouts").select("scheduled_at, completed").eq("user_id", user.id).gte("scheduled_at", since.toISOString()).then(r => r);
 
-    const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", user.id).single();
-    const calorieGoal = (await loadDayGoal(profile)).kcal;
+    const { data: profile } = await got.profile;
+    const calorieGoal = (got.dayGoal || await loadDayGoal(profile)).kcal;
     const waterGoal = profile?.water_goal_ml ?? 2000;
     const weeklyGoal = profile?.weekly_workout_goal ?? 4;
 
     // Nutrition : proximité par rapport à l'objectif calorique du jour
-    const { data: meals } = await supabaseClient
-      .from("meals").select("calories")
-      .eq("user_id", user.id)
-      .gte("logged_at", startOfToday().toISOString())
-      .lte("logged_at", endOfToday().toISOString());
+    const { data: meals } = await got.meals;
     const consumed = (meals || []).reduce((s, m) => s + (m.calories || 0), 0);
     const ratio = consumed / calorieGoal;
     const nutritionScore = consumed === 0 ? 0 : Math.max(0, Math.round(100 - Math.abs(1 - ratio) * 100));
 
     // Sport : séance faite aujourd'hui, sinon crédit partiel selon la progression hebdo
-    const { data: weekWorkouts } = await supabaseClient
-      .from("workouts").select("completed, scheduled_at")
-      .eq("user_id", user.id)
-      .gte("scheduled_at", startOfWeek().toISOString());
-    const todayStr = localISODate();
+    const { data: weekWorkouts } = await weekRead;
     const doneToday = (weekWorkouts || []).some(w => w.completed && w.scheduled_at && localISODate(w.scheduled_at) === todayStr);
     const completedThisWeek = (weekWorkouts || []).filter(w => w.completed).length;
     const sportScore = doneToday ? 100 : Math.round(Math.min(1, completedThisWeek / weeklyGoal) * 70);
 
     // Hydratation
-    const { data: waterLogs } = await supabaseClient
-      .from("water_logs").select("amount_ml")
-      .eq("user_id", user.id)
-      .gte("logged_at", startOfToday().toISOString())
-      .lte("logged_at", endOfToday().toISOString());
+    const { data: waterLogs } = await got.water;
     const waterMl = (waterLogs || []).reduce((s, w) => s + (w.amount_ml || 0), 0);
     const waterScore = Math.min(100, Math.round((waterMl / waterGoal) * 100));
 
@@ -780,9 +870,8 @@
     if (waterScore >= 100) awardXp("water_goal", todayStr, 20);
 
     // Régularité : jours consécutifs (jusqu'à aujourd'hui) avec au moins un repas ou une séance
-    const since = new Date(); since.setDate(since.getDate() - 13);
-    const { data: recentMeals } = await supabaseClient.from("meals").select("logged_at").eq("user_id", user.id).gte("logged_at", since.toISOString());
-    const { data: recentWorkouts } = await supabaseClient.from("workouts").select("scheduled_at, completed").eq("user_id", user.id).gte("scheduled_at", since.toISOString());
+    const { data: recentMeals } = await recentMealsRead;
+    const { data: recentWorkouts } = await recentWorkoutsRead;
     const activeDays = new Set();
     (recentMeals || []).forEach(m => activeDays.add(localISODate(m.logged_at)));
     (recentWorkouts || []).forEach(w => { if (w.completed && w.scheduled_at) activeDays.add(localISODate(w.scheduled_at)); });
@@ -796,9 +885,7 @@
 
     // Sommeil : proximité par rapport à l'objectif d'heures de sommeil
     const sleepGoalH = profile?.sleep_goal_hours || 8;
-    const { data: sleepLog } = await supabaseClient
-      .from("sleep_logs").select("duration_min")
-      .eq("user_id", user.id).eq("sleep_date", todayStr).maybeSingle();
+    const { data: sleepLog } = await night;
     const sleepHours = sleepLog ? sleepLog.duration_min / 60 : 0;
     const sleepScore = sleepLog ? Math.max(0, Math.round(100 - Math.abs(1 - sleepHours / sleepGoalH) * 100)) : 0;
 
@@ -806,6 +893,8 @@
     const useNut = appModeHas("nutrition"), useSport = appModeHas("sport");
     const parts = [useNut && nutritionScore, useSport && sportScore, useNut && waterScore, regularityScore, sleepScore].filter(v => v !== false);
     const global = Math.round(parts.reduce((a, b) => a + b, 0) / parts.length);
+
+    if (seq !== scoreSeq) return;   // un calcul plus récent a été lancé
 
     // Rendu
     const color = global >= 80 ? themeColor("lime") : global >= 50 ? themeColor("flame") : themeColor("flame");
@@ -881,22 +970,20 @@
     return { bed, wake };
   }
 
-  async function loadSleep(){
+  async function loadSleep(reads, seq){
+    seq = seq || ++sleepSeq;
     const today = localISODate(), day = sleepDay || today;
     const dayInput = document.getElementById("sleep-day");
     dayInput.max = today; dayInput.value = day;
     const short = d => d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
     const wake = new Date(day + "T12:00:00"), eve = new Date(wake); eve.setDate(eve.getDate() - 1);
     document.getElementById("sleep-title").textContent = sleepDay ? t("Nuit du {x} au {y}", { x: short(eve), y: short(wake) }) : t("Cette nuit");
-    const { data } = await supabaseClient
-      .from("sleep_logs").select("*")
-      .eq("user_id", currentUser.id)
-      .eq("sleep_date", day)
-      .order("created_at", { ascending: false }).limit(1).maybeSingle();
-
-    const { data: profile } = await supabaseClient.from("profiles").select("sleep_goal_hours").eq("id", currentUser.id).single();
+    const nightRead = reads && reads.nightDay === day ? reads.night : readNight(currentUser.id, day);
+    const profileRead = reads ? reads.profile : readProfile(currentUser.id);
+    const { data } = await nightRead;
+    const { data: profile } = await profileRead;
     const goalH = profile?.sleep_goal_hours || 8;
-    if (day !== (sleepDay || localISODate())) return; // on a changé de nuit entre-temps
+    if (seq !== sleepSeq || day !== (sleepDay || localISODate())) return; // on a changé de nuit entre-temps
 
     if (data){
       const hours = data.duration_min / 60;
@@ -929,16 +1016,12 @@
     computeDailyScore();
   }
 
-  async function refreshWater(userId){
-    const { data: waterLogs } = await supabaseClient
-      .from("water_logs").select("id, amount_ml, logged_at")
-      .eq("user_id", userId)
-      .gte("logged_at", startOfToday().toISOString())
-      .lte("logged_at", endOfToday().toISOString())
-      .order("logged_at", { ascending: true });
-
+  async function refreshWater(userId, read, seq){
+    seq = seq || ++waterSeq;
+    const { data: waterLogs } = await (read || readTodayWater(userId));
     const list = waterLogs || [];
     const totalMl = list.reduce((s, w) => s + (w.amount_ml || 0), 0);
+    if (seq !== waterSeq) return totalMl;   // de l'eau a été ajoutée entre-temps : une lecture plus récente s'affiche
     const goal = window.waterGoalMl || 2000;
     document.getElementById("water-total").textContent = (totalMl / 1000).toFixed(2) + " L / " + (goal / 1000).toFixed(1) + " L";
     document.getElementById("water-bar").style.width = Math.min(100, (totalMl / goal) * 100) + "%";

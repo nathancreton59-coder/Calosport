@@ -4,6 +4,7 @@
 //  - la bulle est entièrement visible à l'écran ;
 //  - la bulle ne cache pas l'élément expliqué.
 // Lancer : python3 -m http.server 8765 (à la racine), puis node tests/simulation/tuto-check.js
+// TEXT_SIZE=xlarge : même contrôle avec le texte agrandi (display-prefs.js).
 // Captures des cas en échec dans tests/simulation/resultats/tuto/.
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -35,6 +36,7 @@ const OUT = DIR + "/resultats/tuto";
       const db = P.buildDb(acc.p);
       (db.profiles || []).forEach(x => { x.tutorial_done_at = null; });
       await ctx.addInitScript(s => { if (!localStorage.getItem("simdb")) localStorage.setItem("simdb", s); }, JSON.stringify(db));
+      if (process.env.TEXT_SIZE) await ctx.addInitScript(s => localStorage.setItem("calosport-text-size", s), process.env.TEXT_SIZE);
       await ctx.route(/vendor\/supabase\.js/, r => r.fulfill({ contentType: "application/javascript", body: MOCK }));
       await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
       const page = await ctx.newPage();
@@ -66,7 +68,7 @@ const OUT = DIR + "/resultats/tuto";
             const t = document.querySelector(sel[n]).getBoundingClientRect();
             const s = document.querySelector(".tuto-spot").getBoundingClientRect();
             const b = document.querySelector(".tuto-bubble").getBoundingClientRect();
-            const z = parseFloat(document.documentElement.style.zoom) || 1, pad = 6 * z;
+            const z = (parseFloat(document.documentElement.style.zoom) || 1) * (+getComputedStyle(document.body).zoom || 1), pad = 6 * z;
             const gap = Math.max(Math.abs(t.left - (s.left + pad)), Math.abs(t.top - (s.top + pad)), Math.abs(t.width - (s.width - 2 * pad)), Math.abs(t.height - (s.height - 2 * pad)));
             const vw = innerWidth, vh = innerHeight;
             const inView = b.left >= -1 && b.top >= -1 && b.right <= vw + 1 && b.bottom <= vh + 1;

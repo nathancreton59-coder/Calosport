@@ -5,11 +5,6 @@
 
 const PREP_KEEP_DAYS = 3;   // au-delà : rappel doux (conservation au frigo 3-4 jours)
 
-function prepMealTypeNow(){
-  const h = new Date().getHours();
-  return h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
-}
-const PREP_MEAL_LABEL = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" };
 const prepFmt = n => { const s = String(Math.round(n * 10) / 10); return window.i18nLang === "en" ? s : s.replace(".", ","); };
 const prepNum = v => parseFloat(String(v || "").replace(",", ".")) || 0;
 const prepId = () => (crypto.randomUUID ? crypto.randomUUID()
@@ -103,7 +98,7 @@ async function eatPrepared(id){
   if (!p || prepBusy) return;
   prepBusy = true;
   const k = Math.min(1, +p.portions_left);
-  const mealType = dayMealType(prepMealTypeNow()); // jour passé : repas choisi (day-view.js)
+  const mealType = dayMealType(mealTypeNow()); // jour passé : repas choisi (day-view.js)
   const en = window.i18nLang === "en";
   const { error } = await supabaseClient.from("meals").insert(dayRow({
     user_id: currentUser.id,
@@ -121,7 +116,7 @@ async function eatPrepared(id){
     ? await supabaseClient.from("prepared_meals").delete().eq("id", id)
     : await supabaseClient.from("prepared_meals").update({ portions_left: left }).eq("id", id);
   prepBusy = false;
-  const label = t(PREP_MEAL_LABEL[mealType]);
+  const label = t(MEAL_TYPE_LABEL[mealType]);
   prepMsg(left <= 0 ? t("✓ Ajouté à ton {x}. Plat terminé !", { x: label })
     : t(left > 1 ? "✓ Ajouté à ton {x}. Il reste {n} portions." : "✓ Ajouté à ton {x}. Il reste {n} portion.", { x: label, n: prepFmt(left) }));
   if (res.error) appAlert(t("Erreur : {e}", { e: res.error.message }));

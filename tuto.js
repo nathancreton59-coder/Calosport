@@ -121,12 +121,12 @@
   let target = null, spot = null, bubble = null;
   function place(){
     if (!target || !spot || !bubble) return;
-    // « Version mobile forcée » (pwa.js) zoome toute la page : on ramène les mesures à l'échelle de la page
-    const z = parseFloat(document.documentElement.style.zoom) || 1;
+    // « Version mobile forcée » (pwa.js) et taille du texte (display-prefs.js) zooment la page : on ramène les mesures à son échelle
+    const { rect: z, view } = contentScale();
     const b = target.getBoundingClientRect(), pad = 6;
     const r = { left: b.left / z, top: b.top / z, width: b.width / z, height: b.height / z, bottom: b.bottom / z };
     Object.assign(spot.style, { left: (r.left - pad) + "px", top: (r.top - pad) + "px", width: (r.width + pad * 2) + "px", height: (r.height + pad * 2) + "px" });
-    const bw = bubble.offsetWidth, bh = bubble.offsetHeight, vw = innerWidth / z, vh = innerHeight / z;
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight, vw = innerWidth / view, vh = innerHeight / view;
     let top = r.bottom + 14;
     if (top + bh > vh - 8) top = Math.max(8, r.top - bh - 14);   // pas de place dessous : au-dessus
     let left = Math.min(Math.max(16, r.left + r.width / 2 - bw / 2), vw - bw - 16);

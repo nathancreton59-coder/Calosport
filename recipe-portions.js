@@ -178,7 +178,7 @@ function rpAte(n){
 // ---------- jour affiché dans Nutrition ----------
 // Venu de Nutrition sur un jour passé (recettes.html?jour=AAAA-MM-JJ) : « J'ai mangé ça » note ce jour-là, au repas choisi.
 // Même règle que day-view.js (jour jamais gardé, heure habituelle du repas), dont le reste est propre à Nutrition.
-const RP_TIME = { "petit-dejeuner": [8, 0], dejeuner: [12, 30], collation: [16, 0], diner: [20, 0] };
+const RP_TIME = { "petit-dejeuner": [8, 0], dejeuner: [12, 30], gouter: [16, 30], collation: [16, 0], diner: [20, 0] };
 let RP_DAY = null, RP_MEAL = "diner", rpDayAt = Date.now();
 (function(){
   const p = new URLSearchParams(location.search), k = p.get("jour") || "";
@@ -193,7 +193,7 @@ function rpDayText(){ return new Date(RP_DAY + "T12:00:00").toLocaleDateString("
 function rpDayHtml(){
   if (!RP_DAY) return "";
   return `<div class="rp-day"><span>📅 ${t("Ta part sera notée le")} <b class="notranslate">${escHtml(rpDayText())}</b></span>
-    <select id="rp-meal" aria-label="${t("Repas")}" onchange="RP_MEAL = this.value">${[["petit-dejeuner", "Petit-déjeuner"], ["dejeuner", "Déjeuner"], ["collation", "Collation"], ["diner", "Dîner"]]
+    <select id="rp-meal" aria-label="${t("Repas")}" onchange="RP_MEAL = this.value">${[["petit-dejeuner", "Petit-déjeuner"], ["dejeuner", "Déjeuner"], ["gouter", "Goûter"], ["diner", "Dîner"], ["collation", "Collation"]]
       .map(([k, l]) => `<option value="${k}" ${k === RP_MEAL ? "selected" : ""}>${t(l)}</option>`).join("")}</select>
     <button type="button" class="rp-link" onclick="RP_DAY = null; renderDetail()">${t("Revenir à aujourd'hui")}</button></div>`;
 }

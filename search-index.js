@@ -21,6 +21,8 @@ window.SEARCH_INDEX = [
   { id: "accueil", name: "Accueil", en: "Home", words: "debut tableau de bord aujourd'hui start dashboard today", icon: "🏠", kind: "page", page: "index.html" },
   { id: "eau", name: "Hydratation : noter de l'eau", en: "Hydration: log water", words: "boire verre bouteille litre ml drink glass bottle", icon: "💧", kind: "page", page: "index.html", mode: "nutrition", show: "#block-water", top: true },
   { id: "sommeil", name: "Sommeil : noter ma nuit", en: "Sleep: log my night", words: "dormir nuit coucher reveil fatigue bedtime wake", icon: "😴", kind: "page", page: "index.html", show: "#block-sleep" },
+  { id: "pas", name: "Nombre de pas du jour", en: "Daily step count", words: "marche marcher podometre montre compteur walk walking pedometer watch", icon: "👟", kind: "page", page: "index.html", wait: "steps", show: "#block-steps" },
+  { id: "humeur", name: "Humeur du jour", en: "Mood of the day", words: "moral emotion visage smiley sentiment 3114 mental feeling face emotions", icon: "🙂", kind: "page", page: "index.html", wait: "mood", show: "#block-mood" },
   { id: "semaine-bilan", name: "Bilan de ma semaine", en: "My weekly summary", words: "recap resume hebdo 30 secondes week recap", icon: "🗓️", kind: "page", page: "index.html", show: "#week-recap" },
   { id: "prochaine-seance", name: "Prochaine séance", en: "Next workout", words: "entrainement prevu reporter planned training", icon: "⏭️", kind: "page", page: "index.html", mode: "sport", show: "#block-workout" },
 
@@ -65,6 +67,7 @@ window.SEARCH_INDEX = [
   { id: "poids-habitudes", name: "Ton poids et tes habitudes", en: "Your weight and your habits", words: "lien comparer semaines constat analyse compare weeks insight", icon: "🔎", kind: "page", page: "progress.html", show: "#habit-card" },
   { id: "mesures", name: "Mesures corporelles", en: "Body measurements", words: "tour de taille bras hanches cou mensurations waist arm hips", icon: "📏", kind: "page", page: "progress.html", show: "#measure-chips" },
   { id: "masse-grasse", name: "Masse grasse estimée", en: "Estimated body fat", words: "graisse pourcentage img percentage", icon: "📐", kind: "page", page: "progress.html", show: "#bf-card" },
+  { id: "lettre", name: "Lettre à moi-même", en: "Letter to myself", words: "message ecrire courrier enveloppe motivation futur write envelope future mail", icon: "💌", kind: "page", page: "progress.html", show: "#letter-card" },
   { id: "photos", name: "Photos de progression", en: "Progress photos", words: "avant apres image before after picture", icon: "📸", kind: "page", page: "progress.html", show: "#photos" },
   { id: "succes", name: "Succès", en: "Achievements", words: "badges trophees medailles trophies", icon: "🏅", kind: "page", page: "progress.html", show: "#badge-grid" },
   { id: "quetes", name: "Quêtes", en: "Quests", words: "xp defis du jour experience daily", icon: "⚔️", kind: "page", page: "progress.html", show: "#quests-daily" },
@@ -89,8 +92,8 @@ window.SEARCH_INDEX = [
 
   // ---------- Social ----------
   { id: "social", name: "Social : flux des amis", en: "Social: friends' feed", words: "actualite commentaires reactions recus news received", icon: "👥", kind: "page", page: "social.html" },
-  { id: "amis", name: "Mes amis", en: "My friends", words: "ajouter inviter pseudo code ami bloquer demande add invite block request", icon: "🤝", kind: "page", page: "social.html", click: "#social-tab-amis", show: "#social-panel-amis" },
-  { id: "defis", name: "Défis entre amis", en: "Challenges with friends", words: "competition defi du mois monthly contest", icon: "🏁", kind: "page", page: "social.html", click: "#social-tab-defis", show: "#social-panel-defis" },
+  { id: "amis", name: "Mes amis", en: "My friends", words: "ajouter inviter pseudo code ami bloquer demande encourager add invite block request cheer", icon: "🤝", kind: "page", page: "social.html", click: "#social-tab-amis", show: "#social-panel-amis" },
+  { id: "defis", name: "Défis entre amis", en: "Challenges with friends", words: "competition defi du mois monthly contest equipe 2 contre 2 objectif commun groupe team goal", icon: "🏁", kind: "page", page: "social.html", click: "#social-tab-defis", show: "#social-panel-defis" },
   { id: "classement", name: "Classement", en: "Leaderboard", words: "xp rang podium ranking", icon: "🥇", kind: "page", page: "social.html", click: "#social-tab-classement", show: "#social-panel-classement" },
 
   // ---------- Bibliothèques ----------
@@ -108,7 +111,9 @@ window.SEARCH_INDEX = [
   { id: "allergies", name: "Allergies et régimes", en: "Allergies and diets", words: "gluten lactose porc oeuf poisson noix vegetarien pork egg fish nuts vegetarian intolerance", icon: "🛡️", kind: "setting", page: "settings.html", mode: "nutrition", show: "#diet" },
   { id: "notifications", name: "Notifications sur cet appareil", en: "Notifications on this device", words: "alertes push activer couper alerts enable disable", icon: "🔔", kind: "setting", page: "settings.html", show: "#push-device" },
   { id: "rappels", name: "Rappels : heures et choix", en: "Reminders: times and choices", words: "eau repas petit dejeuner diner seance pesee photo bilan complements proteines intelligents water meals weigh smart", icon: "⏰", kind: "setting", page: "settings.html", show: "#notif-reminders" },
+  { id: "encouragements", name: "Encouragements d'amis : notifications", en: "Cheers from friends: notifications", words: "encourager motivation soutien couper cheer support mute", icon: "💪", kind: "setting", page: "settings.html", show: "#notif-row-cheers" },
   { id: "pause", name: "Mode pause / vacances", en: "Pause / holiday mode", words: "conges malade arret vacation sick break", icon: "⏸️", kind: "setting", page: "settings.html", show: "#pause" },
+  { id: "cycle", name: "Suivi du cycle", en: "Cycle tracking", words: "regles menstruel menstruation retention periode period menstrual", icon: "🗓️", kind: "setting", page: "settings.html", show: "#cycle" },
   { id: "son-repos", name: "Son de fin de repos", en: "End-of-rest sound", words: "sonnerie bip minuteur alarme muet ringtone beep timer mute", icon: "🔊", kind: "setting", page: "settings.html", mode: "sport", show: "#rest-sound-select" },
   { id: "alerte-ecran", name: "Alerte écran éteint", en: "Alert with the screen off", words: "repos notification minuteur rest timer", icon: "📳", kind: "setting", page: "settings.html", mode: "sport", show: "#rest-notif-sub" },
   { id: "coach-vocal", name: "Coach vocal", en: "Voice coach", words: "voix parler annonce speak talk", icon: "🗣️", kind: "setting", page: "settings.html", mode: "sport", show: "#voice-coach" },
@@ -118,10 +123,15 @@ window.SEARCH_INDEX = [
   { id: "unite-energie", name: "Unité d'énergie (kcal ou kJ)", en: "Energy unit (kcal or kJ)", words: "calories kilojoules", icon: "⚡", kind: "setting", page: "settings.html", show: "#unit-energy" },
   { id: "langue", name: "Langue", en: "Language", words: "francais anglais traduire french english translate", icon: "🌍", kind: "setting", page: "settings.html", show: "#lang-pref" },
   { id: "theme", name: "Thème clair ou sombre", en: "Light or dark theme", words: "mode nuit couleur apparence noir blanc night color appearance", icon: "🌙", kind: "setting", page: "settings.html", show: "#theme-dark" },
+  { id: "taille-texte", name: "Taille du texte", en: "Text size", words: "grand gros agrandir lisible lire vue police zoom loupe large bigger font accessibility accessibilite", icon: "🔎", kind: "setting", page: "settings.html", show: "#text-size-row" },
+  { id: "contrastes", name: "Contrastes renforcés", en: "Higher contrast", words: "contraste gris fonce lisible vue bordures contrast readable accessibility accessibilite", icon: "🔲", kind: "setting", page: "settings.html", show: "#contrast-row" },
   { id: "tuto", name: "Revoir le tuto", en: "Replay the tour", words: "aide presentation comment ca marche help tutorial how", icon: "🎓", kind: "setting", page: "settings.html", show: "[onclick=\"restartTuto()\"]" },
   { id: "affichage", name: "Affichage sur cet appareil", en: "Layout on this device", words: "version mobile ordinateur telephone desktop phone", icon: "📱", kind: "setting", page: "settings.html", show: "#layout-pref" },
   { id: "blocs-accueil", name: "Blocs de l'accueil", en: "Home screen blocks", words: "ordre masquer afficher personnaliser order hide customize", icon: "🏠", kind: "setting", page: "settings.html", show: "#home-blocks-list" },
+  { id: "reglage-pas", name: "Nombre de pas : activer, objectif", en: "Step count: turn on, goal", words: "marche podometre carte accueil masquer walk pedometer card hide", icon: "👟", kind: "setting", page: "settings.html", show: '.home-block-row[data-key="steps"]' },
+  { id: "reglage-humeur", name: "Humeur du jour : activer ou masquer", en: "Mood of the day: turn on or off", words: "moral emotion carte accueil afficher couper card home hide feeling", icon: "🙂", kind: "setting", page: "settings.html", wait: "settings", show: '.home-block-row[data-key="mood"]' },
   { id: "donnees", name: "Gestion des données personnelles", en: "Managing my personal data", words: "confidentialite rgpd vie privee privacy gdpr", icon: "🔒", kind: "setting", page: "settings.html", click: "[onclick=\"openPrivacyInfoModal()\"]", opens: "#privacy-info-overlay" },
+  { id: "amis-voient", name: "Ce que mes amis voient", en: "What my friends see", words: "cacher masquer seances passees importees charges records niveau serie visible prive confidentialite apercu hide workout loads level streak private privacy preview", icon: "👀", kind: "setting", page: "settings.html", show: "#privacy-group", wait: "settings" },
   { id: "exporter", name: "Exporter mes données", en: "Export my data", words: "telecharger sauvegarde fichier json csv download backup file", icon: "📤", kind: "setting", page: "settings.html", show: "[onclick=\"exportAllData()\"]" },
   { id: "importer", name: "Importer mes données", en: "Import my data", words: "csv fichier autre application transferer file other app transfer", icon: "📥", kind: "setting", page: "settings.html", click: "[onclick=\"openImportModal()\"]", opens: "#import-overlay", wait: "settings" },
   { id: "accord-sante", name: "Accord sur mes données de santé", en: "Consent for my health data", words: "consentement retirer rgpd withdraw gdpr", icon: "🩺", kind: "setting", page: "settings.html", show: "[onclick=\"openModal('withdraw-consent-overlay')\"]" },

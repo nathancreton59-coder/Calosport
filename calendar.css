@@ -145,6 +145,14 @@ body{ display:flex; min-height:100vh; }
   .cal-badge{ font-size:9px; padding:2px 5px; }
   .month-stats{ display:none; }
 }
+/* Petits téléphones, ou texte agrandi : cases plus serrées pour que l'étiquette tienne dans son jour */
+@media (max-width: 360px){
+  .cal-card{ padding:12px 8px; }
+  .cal-grid, .cal-weekdays{ gap:3px; }
+  .cal-day{ padding:4px 3px; border-radius:10px; }
+  .cal-day-badges, .cal-badge{ min-width:0; max-width:100%; }
+  .cal-badge{ padding:2px 3px; gap:2px; }
+}
 
 /* ---------- modal jour ---------- */
 .modal-overlay{

@@ -659,3 +659,112 @@ body{ display:flex; min-height:100vh; }
   background:transparent; color: var(--on-hero); font-size:16px; cursor:pointer;
 }
 .sv-close:hover{ background: rgba(255,255,255,0.12); }
+
+/* Nombre de pas du jour (steps.js, chantier 64) */
+.steps-card{ container-type:inline-size; background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px; }
+.steps-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.steps-top .t{ font-weight:700; font-size:14.5px; }
+.steps-top .t::first-letter{ text-transform:uppercase; }
+.steps-top .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color: var(--lime); white-space:nowrap; }
+.steps-track{ height:10px; border-radius:6px; background: var(--line); overflow:hidden; }
+.steps-track div{ height:100%; background: var(--lime); border-radius:6px; transition: width .3s ease; }
+.steps-state{ font-size:12.5px; color: var(--text-muted); margin:8px 0 14px; min-height:17px; }
+.steps-form{ display:grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap:8px; }
+.steps-field{ min-width:0; }
+.steps-field label{ display:block; font-size:11px; font-weight:600; color: var(--text-muted); margin-bottom:5px; }
+.steps-field input{
+  width:100%; min-width:0; height:44px; box-sizing:border-box; background: var(--bg); border:1px solid var(--line); border-radius:12px;
+  padding:0 10px; font-size:14px; color: var(--text); font-family:'Work Sans';
+}
+[data-theme="dark"] #steps-day{ color-scheme:dark; } /* petit calendrier du navigateur visible en sombre */
+.steps-field input:focus{ outline:none; border-color: var(--lime); }
+.steps-form button{
+  grid-column: 1 / -1; height:44px; border:none; border-radius:999px; padding:0 14px; background: var(--lime); color: var(--on-accent);
+  font-family:'Work Sans'; font-weight:700; font-size:13px; cursor:pointer;
+}
+.steps-form button:disabled{ opacity:.5; }
+.steps-msg{ font-size:12px; line-height:1.4; color: var(--lime); min-height:17px; margin-top:6px; }
+.steps-msg.bad{ color: var(--flame); }
+.steps-week{ display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap:4px; margin-top:8px; }
+.steps-col{
+  display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; padding:6px 0; border:1px solid transparent; border-radius:12px;
+  background:none; color: var(--text-muted); font-family:'Work Sans'; font-size:10.5px; font-weight:600; cursor:pointer;
+}
+.steps-col.sel{ background: var(--surface-2); border-color: var(--line); color: var(--text); }
+.steps-col .n{ white-space:nowrap; letter-spacing:-0.02em; }
+.steps-col .b{ position:relative; width:60%; max-width:26px; height:56px; border-radius:6px; background: var(--line); overflow:hidden; display:flex; align-items:flex-end; }
+.steps-col .b i{ width:100%; background: var(--text-muted); border-radius:6px; }
+.steps-col.ok .b i{ background: var(--lime); }
+.steps-col .b em{ position:absolute; left:0; right:0; border-top:2px dashed var(--text); opacity:.45; transform: translateY(1px); }
+.steps-col.off .b{ background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px); }
+.steps-col.off .b em{ display:none; }
+@container (max-width: 279px){ .steps-col .n{ display:none; } .steps-week{ gap:2px; } } /* carte étroite : le nombre se lit en touchant le jour */
+.steps-avg{ font-size:12px; color: var(--text-muted); margin-top:8px; }
+.steps-avg:empty{ display:none; }
+.steps-links{ display:flex; flex-wrap:wrap; gap:0 14px; margin-top:6px; padding-right:48px; } /* place du bouton « + » */
+.steps-links button{ background:none; border:none; padding:0; min-height:40px; color: var(--text-muted); font-family:'Work Sans'; font-size:12px; font-weight:600; text-decoration:underline; cursor:pointer; }
+.steps-links button[hidden]{ display:none; }
+#steps-offer:empty{ display:none; }
+.steps-offer{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; padding:8px 12px; border-radius:14px; background: rgba(255,255,255,0.12); color: var(--on-hero); font-size:13px; }
+.steps-offer span{ flex:1 1 220px; }
+.steps-offer button{ min-height:44px; padding:0 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.4); background:transparent; color: var(--on-hero); font:inherit; font-weight:600; cursor:pointer; }
+.steps-offer .steps-yes{ background: var(--on-hero); color: var(--hero); border-color: var(--on-hero); }
+/* Humeur du jour (mood.js, chantier 72) */
+.mood-card{ background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px; }
+.mood-title{ font-weight:700; font-size:14.5px; margin-bottom:12px; }
+.mood-title::first-letter{ text-transform:uppercase; }
+.mood-card .m1{ --mood: color-mix(in srgb, var(--flame) 34%, var(--surface)); }
+.mood-card .m2{ --mood: color-mix(in srgb, var(--flame) 17%, var(--surface)); }
+.mood-card .m3{ --mood: var(--surface-2); }
+.mood-card .m4{ --mood: color-mix(in srgb, var(--lime) 17%, var(--surface)); }
+.mood-card .m5{ --mood: color-mix(in srgb, var(--lime) 34%, var(--surface)); }
+.mood-faces{ display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:6px; }
+.mood-face{
+  display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; min-height:64px; padding:8px 2px; cursor:pointer;
+  background: var(--bg); border:2px solid var(--line); border-radius:14px; color: var(--text); font-family:'Work Sans'; font-size:11.5px; font-weight:600; line-height:1.2;
+}
+.mood-face .f{ font-size:26px; line-height:1.2; }
+.mood-face[aria-pressed="true"]{ background: var(--mood); border-color: var(--text); font-weight:700; }
+.mood-msg{ font-size:12px; line-height:1.4; color: var(--lime); min-height:17px; margin-top:8px; }
+.mood-msg.bad{ color: var(--flame); }
+.mood-help{ margin:8px 0 12px; padding:14px 16px; border-radius:16px; background: var(--surface-2); font-size:13.5px; line-height:1.5; }
+.mood-help p{ margin:0 0 10px; }
+.mood-help .small{ margin:10px 0 0; font-size:12px; color: var(--text-muted); }
+.mood-help-btns{ display:flex; flex-wrap:wrap; gap:8px; }
+.mood-help-btns > *{
+  display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); box-sizing:border-box;
+  background: var(--surface); color: var(--text); font-family:'Work Sans'; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer;
+}
+.mood-help-btns a{ background: var(--lime); color: var(--on-accent); border-color: var(--lime); }
+.mood-more{ border-top:1px solid var(--line); margin-top:4px; }
+.mood-more summary{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:13px; font-weight:600; cursor:pointer; list-style:none; }
+.mood-more summary::-webkit-details-marker{ display:none; }
+.mood-more summary::after{ content:""; width:7px; height:7px; border:solid var(--text-muted); border-width:0 2px 2px 0; transform: rotate(45deg); margin:0 4px 4px 0; }
+.mood-more[open] summary::after{ transform: rotate(-135deg); margin-bottom:-4px; }
+.mood-more .c{ margin-left:auto; font-size:12px; font-weight:500; color: var(--text-muted); }
+.mood-month{ display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap:4px; margin-bottom:12px; }
+.mood-month .h{ text-align:center; font-size:10.5px; font-weight:600; color: var(--text-muted); }
+.mood-cell{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:44px; padding:2px 0; cursor:pointer;
+  background: var(--mood, transparent); border:2px solid transparent; border-radius:10px; color: var(--text); font-family:'Work Sans'; font-size:10.5px; line-height:1.2;
+}
+.mood-cell .f{ font-size:16px; line-height:1.25; }
+.mood-cell[aria-pressed="true"]{ border-color: var(--text); }
+.mood-other{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin-bottom:12px; font-size:12px; color: var(--text-muted); }
+.mood-other input{
+  height:44px; box-sizing:border-box; background: var(--bg); border:1px solid var(--line); border-radius:12px; padding:0 10px;
+  font-size:14px; color: var(--text); font-family:'Work Sans';
+}
+[data-theme="dark"] #mood-day{ color-scheme:dark; } /* petit calendrier du navigateur visible en sombre */
+.mood-links{ display:flex; flex-wrap:wrap; gap:0 14px; padding-right:48px; } /* place du bouton « + » */
+.mood-links button{ background:none; border:none; padding:0; min-height:40px; color: var(--text-muted); font-family:'Work Sans'; font-size:12px; font-weight:600; text-decoration:underline; text-align:left; cursor:pointer; }
+.mood-links button[hidden]{ display:none; }
+#block-mood{ container-type:inline-size; }
+@container (max-width: 279px){ /* carte étroite : petit téléphone plié, ou deux colonnes sur tablette */
+  .mood-card{ padding:18px 12px; }
+  .mood-faces{ gap:3px; }
+  .mood-face{ padding:8px 0; border-width:1px; font-size:10px; letter-spacing:-0.02em; }
+  .mood-face[aria-pressed="true"]{ outline:1px solid var(--text); }
+  .mood-face .f{ font-size:21px; }
+  .mood-month{ gap:2px; }
+}
