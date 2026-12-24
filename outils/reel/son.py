@@ -1,5 +1,6 @@
 # Bande-son fabriquée de zéro (aucun échantillon, aucune musique existante) : 120 battements/min, calée sur les images.
 import numpy as np, sys, wave
+SPORT = len(sys.argv) > 2 and sys.argv[2] == "sport"
 SR = 48000; D = 22.0; N = int(SR * D); mix = np.zeros((N, 2)); rng = np.random.default_rng(4)
 def put(x, t, g=1.0, pan=0.0):
     i = int(t * SR); x = x[: max(0, N - i)]; mix[i:i + len(x), 0] += x * g * (1 - max(0, pan)); mix[i:i + len(x), 1] += x * g * (1 + min(0, pan))
@@ -16,8 +17,10 @@ def woosh(d=.3): t = T(d); x = np.convolve(rng.standard_normal(len(t)), np.ones(
 f = lambda i: i / 30
 # 0 – 2,5 s : la même note, chaque jour (question qui se répète)
 put(kick(), 0, .9); put(marimba(60), 0, .5); put(marimba(67), 0, .35)
-for i in range(7): put(marimba(67 if i < 6 else 73, .35), f(20 + i*5.6), .5); put(clic(), f(20 + i*5.6), .2)
-for s in (75+8, 75+17, 75+26): put(kick(), f(s), .8); put(marimba({83:60, 92:64, 101:67}[s]), f(s), .55)
+nb, pas = (5, 7.5) if SPORT else (7, 5.6)
+for i in range(nb): put(marimba((60 + 2*i if i < 4 else 61) if SPORT else (67 if i < 6 else 73), .35), f(20 + i*pas), .5); put(clic(), f(20 + i*pas), .2)
+mots = (75, 85, 99) if SPORT else (83, 92, 101)
+for s, m in zip(mots, (60, 64, 67)): put(kick(), f(s), .8); put(marimba(m), f(s), .55)
 # 4 – 17,5 s : rythme ; accords do, la m, fa, sol
 ACC = [(48, [60,64,67,72]), (45, [57,60,64,69]), (41, [57,60,65,69]), (43, [59,62,67,71])]
 for b in range(8, 35):
@@ -26,10 +29,10 @@ for b in range(8, 35):
     if b % 2: put(clap(), t, .33)
     put(souffle(.05, 90), t + .25, .16, .3); put(basse(ba), t, .42); put(basse(ba + 12, .2), t + .25, .22)
     for j in range(2): put(marimba(ac[(b*2 + j) % 4] + 12, .35), t + j*.25, .2, -.35 if j else .35)
-for s in (119, 176, 403, 523): put(woosh(), f(s) - .02, .3)
-for s in (135, 150, 165, 255, 345, 420): put(clic(), f(s), .55)
-for i, m in enumerate((79, 83, 86, 91)): put(marimba(m, .7), f(421) + i*.09, .42)      # record battu
-for i, m in enumerate((72, 76)): put(marimba(m, .5), f(347) + i*.1, .4)                 # repas noté
+for s in ((119, 193, 268, 523) if SPORT else (119, 176, 403, 523)): put(woosh(), f(s) - .02, .3)
+for s in ((143, 212, 285, 345) if SPORT else (135, 150, 165, 255, 345, 420)): put(clic(), f(s), .55)
+for i, m in enumerate((79, 83, 86, 91)): put(marimba(m, .7), f(346 if SPORT else 421) + i*.09, .42)      # record battu
+for i, m in enumerate(() if SPORT else (72, 76)): put(marimba(m, .5), f(347) + i*.1, .4)                 # repas noté
 # 17,5 – 22 s : fin, puis la note de départ (boucle)
 put(kick(), 17.5, .9)
 for m in (48, 60, 64, 67): put(marimba(m, 1.4), 17.95, .34)

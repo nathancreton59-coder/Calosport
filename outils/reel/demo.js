@@ -32,12 +32,12 @@ function seance(d, h, name, list, completed = true){
   return w;
 }
 for (const [d, k] of [[20, 0], [13, 1], [6, 2]]){
-  seance(d, 18, "Haut du corps", [["Développé couché", 62.5 + 2.5 * k, 10, 4], ["Tirage vertical", 50 + 2.5 * k, 10, 4], ["Développé militaire", 35 + k, 10, 3], ["Curl biceps", 12, 12, 3]]);
+  seance(d, 18, "Haut du corps", [["Développé couché", 62.5 + 2.5 * k, k === 2 ? 12 : 10, 4], ["Tirage vertical", 50 + 2.5 * k, 10, 4], ["Développé militaire", 35 + k, 10, 3], ["Curl biceps", 12, 12, 3]]);
   if (d !== 6) seance(d - 2, 18, "Jambes", [["Squat", 80 + 2.5 * k, 8, 4], ["Gainage", null, 1, 3]]);
 }
 seance(1, 18, "Jambes", [["Squat", 87.5, 8, 5], ["Gainage", null, 1, 3]]);
 seance(3, 18, "Dos et bras", [["Tirage vertical", 55, 10, 6], ["Curl biceps", 14, 12, 4], ["Extension triceps", 25, 12, 4]]);
-const TODAY = seance(0, 19, "Haut du corps", [["Développé couché", 70, 8, 4], ["Tirage vertical", 57.5, 10, 4], ["Développé militaire", 38, 10, 3]], false);
+const TODAY = seance(0, 19, "Haut du corps", [process.env.REEL === "sport" ? ["Développé couché", 67.5, 12, 4] : ["Développé couché", 70, 8, 4], ["Tirage vertical", 57.5, 10, 4], ["Développé militaire", 38, 10, 3]], false);
 
 function session(){
   const s = Math.floor(NOW.getTime() / 1000), e = 86400 * 30;

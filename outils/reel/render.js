@@ -9,7 +9,7 @@ srv.listen(0, async () => {
   const jobs = LIST ? LIST.split(",") : [...Array(FIN).keys()].map(String); const b = await chromium.launch();
   await Promise.all([...Array(LIST ? 2 : W)].map(async () => {
     const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 }); p.on("pageerror", e => console.log("ERREUR", e.message));
-    await p.goto(`http://localhost:${srv.address().port}/outils/reel/stage.html`); await p.evaluate(() => init());
+    await p.goto(`http://localhost:${srv.address().port}/outils/reel/stage.html?reel=${process.env.REEL || ""}`); await p.evaluate(() => init());
     for (let j; (j = jobs.shift()) !== undefined;){ await p.evaluate(f => draw(f === "cover" ? f : +f), j);
       await p.screenshot({ path: path.join(OUT, j === "cover" ? "cover.png" : j.padStart(4, "0") + ".jpg"), ...(j === "cover" ? {} : { type: "jpeg", quality: 96 }) }); }
   }));

@@ -38,13 +38,13 @@ function cap(txt, t){
 }
 // Téléphone posé sous la légende : plan filmé, image n, échelle (px par point), défilement « off » dans l'écran (points)
 const HAUT = 535;
-function phone(plan, n, sc, off, { Y = HAUT, dy = 0, or = 0 } = {}){
+function phone(plan, n, sc, off, { Y = HAUT, dy = 0, or = 0, r = null } = {}){
   const k = Math.round(cl(n, 0, TAPS[plan].n - 1)), b = 14, x = PX - 195 * sc, y = Y + b - off * sc;
-  let h = `<img src="${CAP}${plan}/${String(k).padStart(4, "0")}.jpg" style="left:${b}px;top:${b - off * sc}px;width:${390 * sc}px;height:${720 * sc}px">`;
-  const r = TAPS[plan].taps.at(-1);   // carte du plat trouvé, entourée d'or
-  if (or) h += `<div style="position:absolute;left:${b + (r.x - r.w / 2 - 17) * sc}px;top:${b + (r.y - r.h / 2 - 17 - off) * sc}px;width:${(r.w + 34) * sc}px;height:${(r.h + 34) * sc}px;border:9px solid var(--or);border-radius:54px;opacity:${or};transform:scale(${mix(1.08, 1, or)})"></div>`;
-  h = div("phone", `transform:translate(${x - b}px,${Y + dy}px);width:${390 * sc + 2 * b}px;height:${(720 - off) * sc + 2 * b}px;`, `<div style="position:absolute;inset:${b}px;border-radius:60px;overflow:hidden"><div style="position:absolute;left:-${b}px;top:-${b}px;width:100%;height:100%">${h}</div></div>`);
-  for (const t of TAPS[plan].taps){ const d = n - t.f; if (d < -7 || d > (plan === "seance" ? -1 : 9)) continue;
+  let h = `<img src="${CAP}${plan}/${String(k).padStart(4, "0")}.jpg" style="left:${b}px;top:${b - off * sc}px;width:${390 * sc}px;height:${(TAPS[plan].h || 720) * sc}px">`;
+  if (or && !r){ const q = TAPS[plan].taps.at(-1); r = { x: q.x - q.w / 2 - 17, y: q.y - q.h / 2 - 17, w: q.w + 34, h: q.h + 34 }; }   // carte du plat trouvé, entourée d'or
+  if (or) h += `<div style="position:absolute;left:${b + r.x * sc}px;top:${b + (r.y - off) * sc}px;width:${r.w * sc}px;height:${r.h * sc}px;border:9px solid var(--or);border-radius:54px;opacity:${or};transform:scale(${mix(1.08, 1, or)})"></div>`;
+  h = div("phone", `transform:translate(${x - b}px,${Y + dy}px);width:${390 * sc + 2 * b}px;height:${((TAPS[plan].h || 720) - off) * sc + 2 * b}px;`, `<div style="position:absolute;inset:${b}px;border-radius:60px;overflow:hidden"><div style="position:absolute;left:-${b}px;top:-${b}px;width:100%;height:100%">${h}</div></div>`);
+  for (const t of TAPS[plan].taps){ const d = n - t.f; if (d < -7 || d > (plan === "seance" || plan === "record" ? -1 : 9)) continue;
     const s = d < 0 ? mix(1.7, .8, out((d + 7) / 7)) : mix(.8, 1.9, out(d / 9)), o = d < 0 ? out((d + 7) / 4) : 1 - d / 9;
     h += div("dot", `left:${x + t.x * sc - 60}px;top:${y + t.y * sc - 60 + dy}px;opacity:${o};transform:scale(${s})`); }
   return h;
@@ -86,13 +86,41 @@ function scene(f){
     (t < 12 ? "" : giant(`transform:scale(${mix(1.06, 1, p)})`)) +
     (t < 30 ? "" : div("logo", `opacity:${Math.min(out((t - 29) / 8), off)};transform:translateY(${(1 - out((t - 29) / 8)) * 50}px)`, `<img src="/calosport-icon.svg"><div><b>Calosport</b><span>Gratuit. Lien en bio.</span></div>`))];
 }
+// ---------- Reel « sport » : « C'était combien, déjà ? » ----------
+const SPORT = new URLSearchParams(location.search).get("reel") === "sport";
+const oubli = (css = "") => div("big", "font-size:202px;top:480px;" + css, "<div>C'était</div><div>combien,</div><div>déjà\u00a0?</div>");
+function sport(f){
+  if (f < 20) return [BLEU, oubli(`transform:scale(${mix(1, 1.03, f / 20)})`)];
+  if (f < 75){                                               // les hésitations devant la barre
+    let h = div("cap", "font:600 50px/1 var(--texte);letter-spacing:0;top:290px;color:var(--or)", "Développé couché");
+    ["60 kg\u00a0?", "62,5 kg\u00a0?", "65 kg\u00a0?", "67,5 kg\u00a0?", "Aucune idée."].forEach((x, i) => { const t = f - 20 - i * 7.5; if (t < 0) return;
+      h += div("cap", `white-space:pre;font-size:${i < 4 ? 176 : 140}px;top:${375 + i * 218}px;transform-origin:0 50%;transform:scale(${mix(i ? 1.18 : 1.08, 1, out((t + 1) / 5))});${i === 4 ? "color:var(--or)" : ""}`, x); });
+    return [BLEU, h];
+  }
+  if (f < 120){ const t = f - 75;
+    return [CREME, ["Donc tu mets", "au pif.", "Comme d'hab."].map((x, i) => t < [0, 10, 24][i] ? "" : div("cap", `color:${i === 1 ? "#8C4A2F" : ENCRE};white-space:pre;top:${430 + [0, 165, 440][i]}px;font-size:${[128, 230, 128][i]}px;transform-origin:0 50%;transform:scale(${mix(1.12, 1, out((t - [0, 10, 24][i] + 1) / 5))})`, x)).join("")]; }
+  const M = TAPS.memoire.rect, on = (a) => out((f - a) / 8);
+  if (f < 195) return [BLEU, cap("Calosport\n*s'en *souvient.", f - 122) + phone("memoire", 0, 2.42, 118, { dy: (1 - out((f - 119) / 11)) * 1300, or: f > 143 ? on(143) : 0, r: bord(M.avant) })];
+  if (f < 270){ const z = io((f - 195) / 16); return [BLEU, cap("Et te dit\n*quoi *mettre.", f - 197) + phone("memoire", 0, mix(2.42, 2.55, z), mix(118, 281, z), { or: f > 212 ? on(212) : 0, r: bord(M.conseil) })]; }
+  if (f < 330){ const z = io((f - 270) / 12); return [BLEU, cap("Les disques\u00a0?\n*Calculés.", f - 272) + phone("memoire", f - 270, mix(2.55, 2.42, z), mix(281, 517, z))]; }
+  if (f < 435) return [BLEU, (f < 393 ? cap("Un record\u00a0?\n*Ça *se *fête.", f - 331) : cap("Le repos\u00a0?\n*Chronométré.", f - 394)) + phone("record", f - 330, 2.42 * punch0(f, 330), f < 330 + TAPS.record.taps[0].f ? 660 : 0)];
+  if (f < 480) return [BLEU, cap("Pas de réseau\u00a0?\n*Ça *marche.", f - 436) + phone("horsligne", 0, 2.42 * punch0(f, 435), 0)];
+  if (f < 525) return [BLEU, cap("Quels muscles\u00a0?\n*Tu *le *vois.", f - 481) + phone("corps", 1, mix(2.42, 2.55, io((f - 480) / 45)) * punch0(f, 480), 12)];
+  const t = f - 525, fin = 1 - out((f - 645) / 10);
+  return [BLEU, `<div style="opacity:${fin};left:0;top:0;width:1080px">` + div("cap", "font-size:80px;top:270px;position:absolute", ["Envoie ça à ton pote", "de salle qui demande"].map((l, i) => { const q = out((t - i * 4 + 1) / 7); return `<div style="opacity:${q};transform:translateY(${(1 - q) * 40}px)">${l}</div>`; }).join("")) + `</div>` +
+    (t < 12 ? "" : oubli(`transform:scale(${mix(1.06, 1, out((t - 13) / 8))})`)) +
+    (t < 30 ? "" : div("logo", `top:1300px;opacity:${Math.min(out((t - 29) / 8), fin)};transform:translateY(${(1 - out((t - 29) / 8)) * 50}px)`, `<img src="/calosport-icon.svg"><div><b>Calosport</b><span>Gratuit. Lien en bio.</span></div>`))];
+}
+const bord = r => ({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 });
+const punch0 = (f, a) => mix(1.05, 1, out((f - a) / 9));
+const coverSport = () => [BLEU, oubli("top:255px;font-size:202px") + phone("memoire", 0, 2.42, 276, { Y: 985, or: 1, r: bord(TAPS.memoire.rect.avant) })];
 const cover = () => [VERT, div("big", "top:232px;font-size:236px", "<div>On</div><div>mange</div><div>quoi\u00a0?</div>") + phone("frigo", 112, 2.42, 8, { Y: 1010, or: 1 })];
 async function draw(f){
-  const [bg, html] = f === "cover" ? cover() : scene(f);
+  const [bg, html] = f === "cover" ? (SPORT ? coverSport() : cover()) : (SPORT ? sport(f) : scene(f));
   S.style.background = bg; S.innerHTML = html;
   await Promise.all([...S.querySelectorAll("img")].map(i => i.decode()));
 }
-async function init(){ for (const p of ["frigo","mange","anneau","seance","corps"]) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
+async function init(){ for (const p of (SPORT ? ["memoire","record","horsligne","corps"] : ["frigo","mange","anneau","seance","corps"])) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
   await Promise.all(["800 90px Fraunces","600 44px 'Work Sans'"].map(x => document.fonts.load(x, "Énœ?")));
   if (!document.fonts.check("800 90px Fraunces")) throw new Error("police absente"); }
 </script>

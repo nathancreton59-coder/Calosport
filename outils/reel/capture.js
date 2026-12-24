@@ -15,11 +15,14 @@ async function film(name, page){
     await page.screenshot({ path: path.join(dir, String(n).padStart(4, "0") + ".jpg"), type: "jpeg", quality: 93 }); n++; } };
   const tap = async sel => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error("introuvable : " + sel);
     taps.push({ f: n, x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height }); await page.evaluate(s => document.querySelector(s).click(), sel); };
-  const end = () => { fs.writeFileSync(path.join(dir, "taps.json"), JSON.stringify({ n, taps })); console.log(name, n, "images"); };
+  const end = extra => { fs.writeFileSync(path.join(dir, "taps.json"), JSON.stringify({ n, taps, h: page.viewportSize().height, ...extra })); console.log(name, n, "images"); };
   return { frame, tap, end, pos: () => n };
 }
 const top = (page, sel, off) => page.evaluate(([s, o]) => document.querySelector(s).getBoundingClientRect().top + scrollY - o, [sel, off]);
 const go = (page, y) => page.evaluate(y => scrollTo(0, y), y);
+async function seanceEnCours(h){
+  const o = await open("sport.html?start=1", { h }); await o.page.getByText("Passer", { exact: true }).first().click(); await o.page.waitForTimeout(1200); return o;
+}
 const PLANS = {
   async frigo(){   // 4,5 s : 3 ingrédients cochés, défilement, plat trouvé, ouverture de la recette
     const { browser, page } = await open("recettes.html?tab=frigo");
@@ -50,6 +53,24 @@ const PLANS = {
     await page.getByText("Passer", { exact: true }).first().click(); await page.waitForTimeout(1200);
     await page.evaluate(() => { const r = document.querySelector("#set-row-0"); r.scrollIntoView({ block: "center" }); }); await page.waitForTimeout(300);
     const f = await film("seance", page); await f.frame(15); await f.tap("#set-row-0 .set-validate"); await f.frame(75); f.end(); await browser.close();
+  },
+  // --- Reel « sport » (REEL=sport) ---
+  async memoire(){   // dernière fois, proposition du jour, puis disques à mettre
+    const { browser, page } = await seanceEnCours(1000);
+    const f = await film("memoire", page); const rect = {};
+    for (const [k, s] of [["avant", ".live-suggest-prev, #live-last, .live-last"], ["conseil", "#live-suggest"], ["outils", ".live-tools"]]) rect[k] = await page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, s);
+    await f.frame(15); await f.tap(".live-tools summary"); await page.evaluate(() => { document.querySelector(".live-tools").open = true; }); await f.frame(20);
+    f.end({ rect }); await browser.close();
+  },
+  async record(){
+    const { browser, page } = await seanceEnCours(1000);
+    const f = await film("record", page); await f.frame(15); await f.tap("#set-row-0 .set-validate"); await f.frame(92); f.end(); await browser.close();
+  },
+  async horsligne(){   // vraie coupure du réseau, puis série validée
+    const { browser, page } = await seanceEnCours(500);
+    await page.context().setOffline(true); await page.locator(".set-validate").first().click(); await page.waitForTimeout(3600); await page.evaluate(() => skipRest()); await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelector("#set-row-0").scrollIntoView({ block: "start" })); await page.waitForTimeout(200);
+    const f = await film("horsligne", page); await f.frame(8); await f.tap("#set-row-1 .set-validate"); await f.frame(1); f.end(); await browser.close();
   },
   async corps(){
     const { browser, page } = await open("sport.html"); await go(page, await top(page, ".bm-wrap", 85));
