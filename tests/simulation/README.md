@@ -98,4 +98,5 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/cafeine-check.js` : caféine du jour (chantier 67).
 - `node tests/simulation/poids-habitudes-check.js` : lien poids / habitudes (chantier 74).
 - `node tests/simulation/tests-forme-check.js` : tests de forme (chantier 60).
+- `node tests/simulation/barre-du-bas-check.js` : barre du bas sur téléphone, les 5 boutons sur chaque page.
 - `node tests/simulation/prix-check.js` : prix de la liste de courses (chantier 69).

@@ -257,6 +257,8 @@
 <script src="frigo.js?v=20261223a"></script>
 <script src="shared-recipes.js?v=20261223a"></script>
 <script>
+  function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
+  function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
   const CATS = [["all", "Toutes"], ["mine", "⭐ Mes recettes"], ["petit-dej", "🌅 Petits-déjeuners"], ["plat", "🍽️ Plats"], ["collation", "🍎 Collations"], ["dessert", "🍰 Desserts"]];
   const TAGS = [["rapide", "⚡ Rapide (≤ 15 min)"], ["seche", "Sèche"], ["masse", "Prise de masse"], ["maintien", "Maintien"], ["vegetarien", "🌱 Végétarien"], ["budget", "💶 Petit budget"]];
   const TAG_LABEL = { seche: "Sèche", masse: "Prise de masse", maintien: "Maintien", vegetarien: "Végétarien", budget: "Petit budget" };
