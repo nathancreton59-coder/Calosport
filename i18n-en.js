@@ -2874,3 +2874,23 @@ i18nAdd({
   "Contrastes renforcés": "Higher contrast",
   "Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.": "Stronger grey text and crisper borders, in light and dark themes. On this device only.",
 });
+
+i18nAdd({
+  // ---------- chantier 81 : page d'aide (questions et réponses en anglais : aide-data.js) ----------
+  "Aide": "Help", "Aide — Calosport": "Help — Calosport", "Thèmes": "Topics",
+  "Aide et questions fréquentes": "Help and common questions",
+  "Problème de connexion ou mail non reçu ?": "Trouble signing in, or no email?",
+  "Les réponses aux questions les plus fréquentes. Tu ne trouves pas ? Écris-nous, tout en bas.": "Answers to the most common questions. Can't find yours? Write to us, at the bottom of the page.",
+  "Le message est préparé ici, puis ton logiciel de mail s'ouvre : c'est toi qui l'envoies. Relis-le et efface ce que tu veux. N'y mets ni mot de passe ni information de santé.": "The message is prepared here, then your email app opens: you are the one who sends it. Read it through and delete whatever you want. Don't include any password or health information.",
+  "Page concernée": "Which page?", "Ton message": "Your message", "Je ne sais pas": "I don't know",
+  "Les lignes du bas nous aident à trouver le problème. Elles ne disent pas qui tu es et tu peux les effacer.": "The lines at the bottom help us find the problem. They don't say who you are and you can delete them.",
+  "Ouvrir mon logiciel de mail": "Open my email app", "Copier le message": "Copy the message", "Copier l'adresse": "Copy the address",
+  "Rien ne s'ouvre ? Copie le message et envoie-le à cette adresse :": "Nothing opens? Copy the message and send it to this address:",
+  "Comme pour tout mail, nous verrons l'adresse depuis laquelle tu écris. La page elle-même n'envoie rien.": "As with any email, we'll see the address you write from. The page itself doesn't send anything.",
+  "Ce que je faisais": "What I was doing", "Ce qui s'est passé": "What happened",
+  "Informations techniques (tu peux les effacer)": "Technical details (you can delete them)",
+  "Navigateur": "Browser", "Écran": "Screen", "Connexion": "Sign-in", "Inscription": "Sign-up", "inconnu": "unknown",
+  "Calosport : signaler un problème": "Calosport: report a problem",
+  "Message copié ✓": "Message copied ✓", "Adresse copiée ✓": "Address copied ✓",
+  "Copie impossible ici : le texte est sélectionné, copie-le à la main.": "Can't copy here: the text is selected, copy it by hand.",
+});
