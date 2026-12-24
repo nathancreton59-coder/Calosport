@@ -183,8 +183,7 @@ db.weight_logs = [-40, -30, -23, -21, -19, -17, -11, -9, -8, -3, -1].map((n, i) 
     await p.context().close();
     p = await device({ width: 320, store: { on: true, est: true, p: [{ s: k(-9), e: k(-5) }] } });
     await progress(p, "#cycle-card"); await p.click("text=Autres dates");
-    const over = await p.evaluate(() => { const c = document.getElementById("cycle-card").getBoundingClientRect(); return [...document.querySelectorAll("#cycle-card *")].filter(e => e.getBoundingClientRect().right > c.right).length; });
-    eq(over, 0, "320 px : rien ne dépasse de la carte"); await shot(p, "#cycle-card", "carte-320");
+    ok(await fits(p), "320 px : Progression ne dépasse pas de l'écran"); await shot(p, "#cycle-card", "carte-320");
     await p.context().close();
   }
 

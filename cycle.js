@@ -130,11 +130,11 @@ function cyRenderCard(){
   let html = `<p class="cy-head">Dates de tes règles</p>`;
   if (open){
     html += `<p class="cy-state">${escHtml(t("Début noté le {x}. Fin pas encore notée.", { x: cyDate(open.s) }))}</p>
-      <div class="cy-actions">${cyDays(open.s, today) < CY_LONG ? `<button type="button" class="cy-btn main" onclick="cyEndToday()">Fin aujourd'hui</button>` : ""}
+      <div class="cy-actions">${cyDays(open.s, today) < CY_LONG ? `<button type="button" class="cy-btn cy-main" onclick="cyEndToday()">Fin aujourd'hui</button>` : ""}
       <button type="button" class="cy-btn" onclick="cyForm('${open.s}')">Autre date de fin</button></div>`;
   } else {
     html += `${v.p.length ? "" : `<p class="cy-state">Aucune date notée pour l'instant.</p>`}<div class="cy-actions">
-      ${last && last.e === today ? "" : `<button type="button" class="cy-btn main" onclick="cyStartToday()">Début aujourd'hui</button>`}
+      ${last && last.e === today ? "" : `<button type="button" class="cy-btn cy-main" onclick="cyStartToday()">Début aujourd'hui</button>`}
       <button type="button" class="cy-btn" onclick="cyForm('')">Autres dates</button></div>`;
   }
   html += `<div id="cy-form"></div>`;
@@ -174,7 +174,7 @@ function cyForm(s){
     <label>Début<input type="date" id="cy-s" max="${today}" value="${x ? x.s : ""}"></label>
     <label>Fin (facultatif)<input type="date" id="cy-e" max="${today}" value="${x && x.e ? x.e : ""}"></label>
     <div class="cy-msg" id="cy-msg" role="alert"></div>
-    <div class="cy-actions"><button type="submit" class="cy-btn main">Enregistrer</button>
+    <div class="cy-actions"><button type="submit" class="cy-btn cy-main">Enregistrer</button>
     <button type="button" class="cy-btn" onclick="cyRenderCard()">Annuler</button></div></form>`;
   document.getElementById("cy-form").scrollIntoView({ block: "nearest" });
   document.getElementById(x && !x.e ? "cy-e" : "cy-s").focus({ preventScroll: true });

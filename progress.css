@@ -115,7 +115,7 @@ body{ display:flex; min-height:100vh; }
 
 .quick-log{ display:flex; gap:8px; margin-top:16px; }
 .quick-log input{
-  flex:1; background: var(--bg); border:1px solid var(--line); border-radius:12px;
+  flex:1; min-width:0; background: var(--bg); border:1px solid var(--line); border-radius:12px;
   padding:11px 14px; font-size:13px; color:var(--text); font-family:'Work Sans';
 }
 .quick-log button{
@@ -275,7 +275,7 @@ body{ display:flex; min-height:100vh; }
 }
 
 /* ---------- tendances ---------- */
-.trends-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:16px; }
+.trends-grid{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:14px; margin-top:16px; }
 .trend-card{
   background: var(--surface); border:1px solid var(--line); border-radius:18px;
   padding:16px; display:flex; align-items:center; gap:12px;
@@ -283,6 +283,18 @@ body{ display:flex; min-height:100vh; }
 .trend-icon{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .trend-val{ font-family:'Fraunces'; font-weight:700; font-size:16px; }
 .trend-lbl{ font-size:11px; color:var(--text-muted); margin-top:2px; }
+.trend-card > div:last-child{ min-width:0; }
+.trend-val, .trend-lbl{ overflow-wrap:anywhere; }
+/* Téléphones : l'icône passe au-dessus du texte ; très petits écrans : boutons sous les champs, sinon la page sort de l'écran */
+@media (max-width: 430px){
+  .trends-grid{ gap:10px; }
+  .trend-card{ padding:12px; flex-direction:column; align-items:flex-start; gap:8px; }
+}
+@media (max-width: 360px){
+  .quick-log, .forecast-goal-row{ flex-wrap:wrap; }
+  .quick-log input{ flex-basis:100%; }
+  .quick-log button{ flex:1; }
+}
 
 
 /* ---------- navigation mobile (bas d'ecran) ---------- */
@@ -469,11 +481,11 @@ html[data-theme="dark"] .cy-form input{ color-scheme:dark; }
 .cy-state{ margin:6px 0 10px; font-size:14px; }
 .cy-actions{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
 .cy-btn{ min-height:44px; padding:0 18px; border:1px solid var(--line); border-radius:999px; background: var(--surface-2); color: var(--text); font:600 13.5px 'Work Sans',sans-serif; cursor:pointer; }
-.cy-btn.main{ background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
+.cy-btn.cy-main{ background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
 .cy-form{ background: var(--surface-2); border-radius:14px; padding:14px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; }
 .cy-form label{ flex:1 1 130px; min-width:0; font-size:12px; font-weight:600; color: var(--text-muted); }
 .cy-form input{ display:block; width:100%; min-width:0; box-sizing:border-box; min-height:44px; margin-top:6px; padding:0 10px; border:1px solid var(--line); border-radius:12px; background: var(--surface); color: var(--text); font:600 14px 'Work Sans',sans-serif; }
-.cy-form .cy-actions{ flex-basis:100%; margin:0; } .cy-form .cy-btn:not(.main){ background: var(--surface); }
+.cy-form .cy-actions{ flex-basis:100%; margin:0; } .cy-form .cy-btn:not(.cy-main){ background: var(--surface); }
 .cy-msg{ flex-basis:100%; font-size:12.5px; color: var(--flame); } .cy-msg:empty{ display:none; }
 .cy-list{ list-style:none; margin:0 0 6px; padding:0; }
 .cy-list li{ display:flex; align-items:center; gap:4px; padding:6px 0; border-top:1px solid var(--line); }

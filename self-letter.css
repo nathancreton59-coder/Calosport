@@ -13,7 +13,7 @@
 .lt-btn:focus-visible, .lt-link:focus-visible, .lt-chip:focus-visible, .lt-big:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
 .lt-wait{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:14px; padding:14px; border:1px solid var(--line); border-radius:16px; background:var(--bg); }
 .lt-wait.ready{ border-color:var(--gold); }
-.lt-body{ flex:1; min-width:180px; font-size:13px; line-height:1.5; }
+.lt-body{ flex:1; min-width:min(180px, 100%); font-size:13px; line-height:1.5; }
 .lt-body b{ display:block; font-size:14.5px; }
 .lt-body span{ color:var(--text-muted); }
 .lt-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; width:100%; }
