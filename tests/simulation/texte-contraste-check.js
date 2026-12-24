@@ -79,7 +79,7 @@ const VIEWS = [
   ["bilan-mensuel", "monthly-report.html"], ["bilan-pdf", "monthly-report.html", "openPdfDialog()", "#pdf-overlay.open"],
   ["reglages", "settings.html"], ["profil", "settings.html", "openEditProfileModal()", "#edit-profile-overlay.open"], ["importer", "settings.html", "openImportModal()", "#import-overlay.open"],
   ["confidentialite", "settings.html", "openPolicyModal()", "#policy-overlay.open"], ["message", "settings.html", "appConfirm('Supprimer cette séance ? Cette action est définitive.', { ok: 'Supprimer', danger: true }); 0", ".app-dialog[open]"],
-  ["connexion", "login.html"], ["legal", "legal.html"], ["accord", "consent.html"], ["inscription", "onboarding.html"],
+  ["connexion", "login.html"], ["mdp-demande", "mot-de-passe.html"], ["mdp-choisir", "mot-de-passe.html", "location.hash = 'jeton=' + 'a1b2'.repeat(14)", "#choose #pw"], ["legal", "legal.html"], ["accord", "consent.html"], ["inscription", "onboarding.html"],
   // chantiers 64, 71 à 73, 75, 77 à 79
   ["pas-humeur", "index.html", "document.querySelector('#block-mood').scrollIntoView(); moodHelpToggle()", "#block-mood"], ["pas-objectif", "index.html", "stepsChangeGoal()", ".app-dialog[open]"],
   ["signaler", "calories.html", "openModal(); selectFood(FOOD_LIBRARY.find(f => !f.user_id && f.id)); setTimeout(() => document.querySelector('#food-report-row button').click(), 300)", "#food-report-overlay"],

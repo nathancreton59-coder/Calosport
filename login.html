@@ -8,22 +8,23 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Connexion — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224d">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261224d">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224d">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261224e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="friend-link.js?v=20261224d"></script>
+<script src="friend-link.js?v=20261224e"></script>
+<script src="email-link.js?v=20261224e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261224d"></script>
-<script src="i18n-en.js?v=20261224d"></script>
-<script src="app-mode.js?v=20261224d"></script>
-<link rel="stylesheet" href="login.css?v=20261224d">
-<script src="display-prefs.js?v=20261224d"></script>
+<script src="i18n.js?v=20261224e"></script>
+<script src="i18n-en.js?v=20261224e"></script>
+<script src="app-mode.js?v=20261224e"></script>
+<link rel="stylesheet" href="login.css?v=20261224e">
+<script src="display-prefs.js?v=20261224e"></script>
 </head>
 <body>
 
@@ -39,6 +40,12 @@
   <div class="tabs">
     <button type="button" class="tab active btn-reset" id="tab-login" onclick="switchTab('login')">Se connecter</button>
     <button type="button" class="tab btn-reset" id="tab-signup" onclick="switchTab('signup')">Créer un compte</button>
+  </div>
+
+  <!-- Lien de validation ouvert (login.html#confirmation=…) : utilisé seulement si on appuie -->
+  <div class="friend-link-note" id="confirm-box" style="display:none;">
+    <div>Dernière étape : valide ton adresse e-mail pour activer ton compte.</div>
+    <button type="button" class="submit-btn" id="confirm-btn" onclick="confirmEmail()">Valider mon adresse</button>
   </div>
 
   <div class="friend-link-note" id="friend-link-note" role="status" style="display:none;"></div>
@@ -64,6 +71,7 @@
       <label>Mot de passe</label>
       <input type="password" id="password" placeholder="••••••••" required>
       <div class="field-hint" id="password-hint" style="display:none;"></div>
+      <div class="forgot" id="forgot"><a href="mot-de-passe.html" onclick="emailCarry(document.getElementById('email').value.trim())">Mot de passe oublié ?</a></div>
     </div>
     <label class="legal-check" id="legal-check" style="display:none;">
       <input type="checkbox" id="accept-terms">
@@ -79,9 +87,9 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261224d"></script>
-<script src="config.js?v=20261224d"></script>
-<script src="pwa.js?v=20261224d"></script>
+<script src="offline.js?v=20261224e"></script>
+<script src="config.js?v=20261224e"></script>
+<script src="pwa.js?v=20261224e"></script>
 <script>
   { const b = document.getElementById("lang-" + (window.i18nLang || "fr")); if (b) b.classList.add("active"); }
   let mode = "login";
@@ -96,6 +104,7 @@
     const hint = document.getElementById("password-hint");
     hint.textContent = PASSWORD_RULES_TEXT;
     hint.style.display = m === "signup" ? "block" : "none";
+    document.getElementById("forgot").style.display = m === "signup" ? "none" : "";
     document.getElementById("password").autocomplete = m === "signup" ? "new-password" : "current-password";
     document.getElementById("submit-btn").textContent = m === "signup" ? "Créer mon compte" : "Se connecter";
     document.getElementById("msg").textContent = "";
@@ -172,8 +181,41 @@
     msg.className = "msg error";
   })();
 
+  // ---------- validation de l'adresse depuis le mail (email-link.js) ----------
+  // Session du lien jamais gardée : la personne se connecte ensuite elle-même avec son mot de passe
+  window.emailLinkOpen = function(){
+    const link = emailLink(), msg = document.getElementById("msg");
+    document.getElementById("confirm-box").style.display = link && link.token ? "" : "none";
+    if (!link) return;
+    msg.textContent = link.token ? "" : "Ce lien a expiré ou a déjà servi. Connecte-toi, ou recrée ton compte si besoin.";
+    msg.className = "msg error";
+  };
+  async function confirmEmail(){
+    const btn = document.getElementById("confirm-btn"), box = document.getElementById("confirm-box"), msg = document.getElementById("msg");
+    const link = emailLink(), auth = emailLinkClient().auth;
+    if (!link || btn.disabled) return;
+    btn.disabled = true; msg.textContent = ""; msg.className = "msg error";
+    try {
+      const { data, error } = await auth.verifyOtp({ token_hash: link.token, type: "email" });
+      const kind = error && emailLinkErrorKind(error);
+      if (error && kind !== "refus"){
+        msg.textContent = kind === "trop" ? "Trop de demandes. Attends quelques minutes puis réessaie."
+          : kind === "panne" ? "Le service ne répond pas pour le moment. Réessaie dans quelques minutes." : "Pas de connexion internet. Réessaie dès que tu as du réseau.";
+        return;
+      }
+      emailLinkForget(); box.style.display = "none";
+      if (error){ msg.textContent = "Ce lien a expiré ou a déjà servi. Connecte-toi, ou recrée ton compte si besoin."; return; }
+      msg.textContent = "Adresse confirmée : connecte-toi."; msg.className = "msg ok";
+      if (data.user && data.user.email) document.getElementById("email").value = data.user.email;
+      await auth.signOut({ scope: "local" }).catch(() => {});
+    } finally { btn.disabled = false; }
+  }
+  if (emailLink()) emailLinkOpen();
+  { const carried = emailCarryTake(); if (carried) document.getElementById("email").value = carried; }
+
   // Si déjà connecté, on saute direct à l'accueil
   (async () => {
+    if (emailLink()) return;   // d'abord valider l'adresse
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (session){ window.location.href = friendLinkNext("index.html"); return; }
     friendLinkNotice(document.getElementById("friend-link-note"));

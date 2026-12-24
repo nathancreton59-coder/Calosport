@@ -209,7 +209,10 @@ textes légaux → accord de Nathan.
 
 - **30. Mot de passe oublié** — page de connexion : « Mot de passe oublié ? » (`resetPasswordForEmail`, retour sur une page « nouveau mot de
   passe » avec les règles de `passwordProblem`), modèle de mail « Reset password » aux couleurs de Calosport (comme
-  `docs/emails/confirmation-inscription.html`). **Attend que Nathan ait branché Brevo (SMTP) dans Supabase.**
+  `docs/emails/confirmation-inscription.html`). **Fait le 24 déc., sur la branche
+  `claude/chantier-30-mot-de-passe`, pas encore en ligne** : `mot-de-passe.html`, `email-link.js`, modèle `docs/emails/mot-de-passe-oublie.html`
+  (à coller par Nathan dans Supabase), proposition `docs/emails/confirmation-inscription-v2.html` ; pas de migration ; test
+  `node tests/simulation/mot-de-passe-check.js`.
 - **31. Protection contre les robots** — captcha invisible à l'inscription / connexion / mot de passe oublié (Cloudflare Turnstile, gratuit,
   géré par Supabase Auth → Attack Protection). **Nathan doit créer le site Turnstile (clé de site publique + clé secrète à coller lui-même dans
   Supabase, jamais dans le chat).** Mentionner Cloudflare dans la politique de confidentialité → accord de Nathan.
