@@ -307,3 +307,6 @@ label.settings-row{ cursor:pointer; }
 .so-title{ font-weight:700; font-size:13px; margin:4px 0 8px; }
 .so-list{ padding-left:18px; }
 .so-list li + li{ margin-top:6px; }
+
+/* Objectif de pas, sous la liste des blocs de l'accueil (steps.js, chantier 64) */
+#steps-settings form{ border-top:1px solid var(--line); }

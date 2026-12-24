@@ -117,7 +117,7 @@ const freshDb = () => {
       if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/drinks-${lang}-${width}.png`, fullPage: false });
       await page.locator('.drink-size[data-size="pinte"]').click(); await page.waitForTimeout(1200);
       const row = db.meals.find(m => m.name === "Bière (pinte 50 cl)");
-      const type = await page.evaluate(() => drinkMealTypeNow());
+      const type = await page.evaluate(() => mealTypeNow());
       ok(row && row.calories === 215 && row.carbs_g === 18 && row.weight_g === 500 && row.food_library_id === null && row.meal_type === type, `${tag} ligne meals : ${JSON.stringify(row && { c: row.calories, g: row.carbs_g, w: row.weight_g, t: row.meal_type })}`);
       const shown = await page.locator("#meals-container").innerText();
       ok(shown.includes(lang === "fr" ? "Bière (pinte 50 cl)" : "Beer (pint 50 cl)"), `${tag} boisson affichée dans les repas du jour`);

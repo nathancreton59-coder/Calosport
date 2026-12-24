@@ -290,6 +290,33 @@ body{ display:flex; min-height:100vh; }
   .ch-row{ grid-template-columns:1fr; }
 }
 
+/* ---------- défi d'équipe (team-challenges.js, chantier 78) ---------- */
+.tc-modes{ display:flex; gap:8px; flex-wrap:wrap; }
+.tc-modes .tab-btn{ flex:1 1 auto; padding:10px 12px; font-size:12.5px; }
+.tc-goal-row{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; }
+.tc-goal-row .ch-input{ max-width:140px; }
+.tc-line{ display:flex; justify-content:space-between; gap:10px; margin-top:14px; font-size:14px; }
+.tc-bar{ margin-top:6px; }
+.tc-msg{ margin-top:12px; font-weight:700; font-size:13.5px; overflow-wrap:anywhere; }
+.tc-msg.win{ padding:10px 12px; border-radius:12px; background: var(--lime-dim); }
+.tc-people{ margin-top:10px; font-size:13px; }
+.tc-people summary{ cursor:pointer; color: var(--lime); font-weight:700; min-height:44px; display:flex; align-items:center; gap:6px; }
+.tc-people summary::after{ content:"▾"; }
+.tc-people[open] summary::after{ content:"▴"; }
+.tc-pause{ margin-top:10px; }
+.tc-people .ch-scores{ margin-top:4px; }
+.tc-card .rank-name{ overflow-wrap:anywhere; }
+.tc-card .rank-xp{ text-align:right; }
+.tc-card .rank-xp small{ display:block; font-family:'Work Sans'; font-size:11px; font-weight:600; color: var(--text-muted); }
+.tc-part{ height:5px; border-radius:99px; background: var(--surface-2); margin-top:6px; overflow:hidden; }
+.tc-part div{ height:100%; background: var(--lime); }
+.tc-team + .tc-team{ border-top:3px solid var(--line); }
+.tc-team-head{ display:flex; justify-content:space-between; gap:10px; padding:10px 14px; font-size:13px; background: var(--surface-2); }
+.tc-team.mine .tc-team-head{ box-shadow: inset 4px 0 0 var(--lime); }
+.tc-notice{ margin-top:12px; padding:10px 12px; border-radius:12px; background: var(--surface-2); font-size:12.5px; line-height:1.45; overflow-wrap:anywhere; }
+.tc-notice p{ margin:0; }
+.tc-notice p + p{ margin-top:6px; }
+
 /* ---------- séances reçues d'un ami (shared-workouts.js) ---------- */
 #sw-received .section-title{ margin-top:4px; }
 .sw-card .ch-actions .pbtn{ min-height:40px; }
@@ -342,6 +369,17 @@ body{ display:flex; min-height:100vh; }
 .qr-dialog p{ margin:0 0 16px; font-size:13px; line-height:1.45; color: var(--text-muted); }
 .qr-dialog .search-btn{ width:100%; min-height:44px; }
 .comment-del{ border:none; background:none; color: var(--text-muted); cursor:pointer; font-size:13px; min-width:44px; min-height:32px; padding:4px 8px; }
+
+/* ---------- encourager un ami (cheers.js, chantier 77) ---------- */
+#cheers-received{ margin-bottom:22px; }
+#cheers-received .section-title{ margin-top:4px; }
+.cheer-text{ font-size:14px; line-height:1.4; margin-top:3px; overflow-wrap:anywhere; }
+.cheer-new{ font-size:10.5px; font-weight:700; color: var(--on-accent); background: var(--lime); padding:2px 7px; border-radius:999px; }
+.cheer-more summary{ cursor:pointer; color: var(--lime); font-weight:700; font-size:13px; min-height:44px; display:flex; align-items:center; padding:0 18px; }
+.cheer-choices{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.cheer-choices button{ font:inherit; font-weight:600; font-size:14.5px; min-height:46px; padding:10px 14px; border-radius:14px; border:1px solid var(--line); background: var(--lime-dim); color: var(--text); cursor:pointer; }
+.cheer-choices button:disabled{ opacity:.5; cursor:default; }
+.cheer-cancel{ width:100%; min-height:44px; }
 
 /* ---------- bloquer une personne ---------- */
 .pbtn.block{ background: transparent; color: var(--text-muted); border:1px solid var(--line); }

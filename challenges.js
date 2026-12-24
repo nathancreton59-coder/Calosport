@@ -32,7 +32,7 @@ function chDaysBetween(a, b){
 
 // État d'un défi : à venir, en cours, terminé
 function chState(c){
-  const today = localISODate();
+  const today = c.mode ? tcToday() : localISODate();   // défi d'équipe : jour de Paris, comme le serveur
   if (today < c.start_date) return "upcoming";
   if (today > c.end_date) return "ended";
   return "running";
@@ -44,7 +44,7 @@ function chToggleForm(show){
   const open = show === undefined ? form.style.display === "none" : show;
   form.style.display = open ? "block" : "none";
   document.getElementById("ch-new-btn").style.display = open ? "none" : "";
-  if (open) chRenderFriendPicker();
+  if (open){ chRenderFriendPicker(); if (typeof tcSetMode === "function") tcSetMode(TC_MODE); }
 }
 
 function chRenderFriendPicker(){
@@ -71,6 +71,7 @@ function chStartDate(choice){
 }
 
 async function chCreate(btn){
+  if (typeof TC_MODE !== "undefined" && TC_MODE !== "solo") return tcCreate(btn);
   const metric = document.getElementById("ch-metric").value;
   const days = parseInt(document.getElementById("ch-duration").value, 10) || 7;
   const start = chStartDate(document.getElementById("ch-start").value);
@@ -216,26 +217,35 @@ function chName(r){ return escHtml(r.full_name || r.username || t("Participant")
 async function loadChallenges(){
   const listEl = document.getElementById("ch-list");
   if (!listEl) return;
-  const { data, error } = await supabaseClient.rpc("get_my_challenges");
+  const [{ data, error }, team] = await Promise.all([supabaseClient.rpc("get_my_challenges"),
+    typeof tcLoad === "function" ? tcLoad() : { list: [], error: null }]);
+  if (error && typeof tcOffline === "function" && tcOffline(error)){
+    listEl.innerHTML = `<div class="empty-state">Pas de connexion : tes défis s'afficheront au retour du réseau. Ce que tu notes en attendant comptera.</div>`;
+    return;
+  }
   if (error){ listEl.innerHTML = `<div class="empty-state">Erreur : ${escHtml(error.message)}</div>`; return; }
 
   const all = data || [];
-  const invites = all.filter(c => c.my_status === "invited" && chState(c) !== "ended");
-  const active = all.filter(c => c.my_status === "accepted" && chState(c) !== "ended");
-  const ended = all.filter(c => c.my_status === "accepted" && chState(c) === "ended");
+  // défis d'équipe (team-challenges.js) mêlés aux autres, le plus loin de sa fin d'abord comme avant
+  const both = team.list.length ? all.concat(team.list).sort((a, b) => a.end_date < b.end_date ? 1 : a.end_date > b.end_date ? -1 : 0) : all;
+  const card = c => c.mode ? tcCard(c) : chCard(c);
+  const invites = both.filter(c => c.my_status === "invited" && chState(c) !== "ended");
+  const active = both.filter(c => c.my_status === "accepted" && chState(c) !== "ended");
+  const ended = both.filter(c => c.my_status === "accepted" && chState(c) === "ended");
+  const teamError = team.error ? `<div class="empty-state">Les défis d'équipe n'ont pas pu être chargés.</div>` : "";
 
   // pastille sur l'onglet quand une invitation attend
   const tab = document.getElementById("social-tab-defis");
   if (tab) tab.classList.toggle("has-badge", invites.length > 0);
 
-  if (!all.length){
-    listEl.innerHTML = `<div class="empty-state">Aucun défi pour l'instant.<br>Lance-en un à tes amis : le plus de séances, d'eau bue… sur une semaine ou un mois.</div>`;
+  if (!both.length){
+    listEl.innerHTML = teamError || `<div class="empty-state">Aucun défi pour l'instant.<br>Lance-en un à tes amis : le plus de séances, d'eau bue… sur une semaine ou un mois.</div>`;
     return;
   }
-  let html = "";
-  if (invites.length) html += `<div class="section-title">Invitations</div>` + invites.map(chCard).join("");
-  if (active.length) html += `<div class="section-title">En cours et à venir</div>` + active.map(chCard).join("");
-  if (ended.length) html += `<div class="section-title">Terminés</div>` + ended.slice(0, 10).map(chCard).join("");
+  let html = teamError;
+  if (invites.length) html += `<div class="section-title">Invitations</div>` + invites.map(card).join("");
+  if (active.length) html += `<div class="section-title">En cours et à venir</div>` + active.map(card).join("");
+  if (ended.length) html += `<div class="section-title">Terminés</div>` + ended.slice(0, 10).map(card).join("");
   listEl.innerHTML = html;
 
   // rouvrir les classements qui étaient ouverts

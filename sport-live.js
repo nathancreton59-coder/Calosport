@@ -825,7 +825,7 @@ async function finishWorkout(){
   const caloriesInput = parseInt(document.getElementById("summary-calories").value) || null;
   const calories = caloriesInput != null ? Math.round(displayEnergyToKcal(caloriesInput)) : null;
   await supabaseClient.from("workouts")
-    .update({ completed: true, duration_min: duration, calories_burned: calories })
+    .update({ completed: true, duration_min: duration, calories_burned: calories, ...(typeof fvField === "function" ? fvField("live-hidden") : {}) })
     .eq("id", live.workout.id);
   awardXp("workout_completed", live.workout.id, 50);
   if (typeof busyClear === "function") busyClear(live.workout);
@@ -888,7 +888,10 @@ function renderLiveBody(){
         </div>
         <div class="modal-field"><label>Durée (min)</label><input type="number" id="summary-duration" value="${elapsedMin}"></div>
         <div class="modal-field"><label>${energyUnitLabel()} brûlées (estimation)</label><input type="number" id="summary-calories" value="${live.workout.calories_burned ? Math.round(kcalToDisplayEnergy(live.workout.calories_burned)) : ""}" placeholder="300"></div>
+        ${typeof fvCheck === "function" && (fvNote(live.workout, "friends_hidden") || fvReady()) ? fvCheck("live-hidden", live.workout.friends_hidden) : ""}
       </div>`;
+    const hideBox = document.getElementById("live-hidden"); // friend-view.js : gardé si le résumé se redessine
+    if (hideBox) hideBox.onchange = () => { live.workout.friends_hidden = hideBox.checked; };
     footer.innerHTML = `<button class="live-next-btn" onclick="finishWorkout()">Enregistrer et terminer</button>`;
     return;
   }

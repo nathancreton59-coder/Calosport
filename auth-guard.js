@@ -27,6 +27,9 @@ async function requireAuth(opts = {}) {
   currentUser = session.user;
   syncProfileLang(session.user.id);
 
+  // Accord santé lu en même temps que le profil, vérifié plus bas (rien d'autre n'est lu avant)
+  const consentRead = opts.skipConsentCheck ? null : supabaseClient
+    .from("profiles").select("health_consent_at").eq("id", session.user.id).single().then(r => r);
   const { data: profile } = await supabaseClient
     .from("profiles")
     .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode")
@@ -47,8 +50,7 @@ async function requireAuth(opts = {}) {
   // Lecture impossible (réseau) : on continue seulement si l'accord a déjà été vu sur cet appareil.
   if (!opts.skipConsentCheck){
     const KEY = "calosport-consent-ok-" + session.user.id;
-    const { data: consent, error: consentError } = await supabaseClient
-      .from("profiles").select("health_consent_at").eq("id", session.user.id).single();
+    const { data: consent, error: consentError } = await consentRead;
     let known = false;
     try {
       if (!consentError && consent){
@@ -137,7 +139,7 @@ async function confirmPendingLoss() {
       if (left && !(await appConfirm(`${left} enregistrement(s) fait(s) hors ligne ne sont pas encore envoyés. Si tu te déconnectes maintenant, ils seront perdus.`, { ok: "Me déconnecter quand même", danger: true }))) return false;
     }
   } catch (e) {}
-  return true;
+  return confirmCycleLoss();   // dates gardées seulement ici (offline.js)
 }
 
 async function logout() {
@@ -410,6 +412,8 @@ const HOME_BLOCKS = [
   { key: "workout",   label: "Prochaine séance" },
   { key: "water",     label: "Hydratation" },
   { key: "sleep",     label: "Sommeil" },
+  { key: "steps",     label: "Nombre de pas" },   // affiché seulement si la personne l'a choisi (steps.js)
+  { key: "mood",      label: "Humeur du jour" },   // affiché seulement si la personne l'a choisi (mood.js)
 ];
 const HOME_BLOCKS_KEY = "calosport-home-blocks";
 function homeBlocksPref(){

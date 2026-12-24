@@ -73,11 +73,6 @@ function drinkDisplayName(name){
   return `${m.drink.en} (${m.size.en})`;
 }
 
-function drinkMealTypeNow(){
-  const h = new Date().getHours();
-  return h < 11 ? "petit-dejeuner" : h < 15 ? "dejeuner" : h < 18 ? "collation" : "diner";
-}
-const DRINK_MEAL_LABEL = { "petit-dejeuner": "petit-déjeuner", dejeuner: "déjeuner", collation: "collation", diner: "dîner" };
 
 let DRINK_OPEN = null; // id de la boisson dont les tailles sont affichées
 
@@ -112,7 +107,7 @@ async function drinkAdd(drinkId, sizeKey, btn){
   if (!d || !s || typeof currentUser === "undefined" || !currentUser) return;
   if (btn) btn.disabled = true;
   const v = drinkValues(d, s);
-  const type = window.dayMealType ? dayMealType(drinkMealTypeNow()) : drinkMealTypeNow(); // jour passé : repas choisi (day-view.js)
+  const type = window.dayMealType ? dayMealType(mealTypeNow()) : mealTypeNow(); // jour passé : repas choisi (day-view.js)
   const { error } = await supabaseClient.from("meals").insert(dayRow({
     user_id: currentUser.id,
     food_library_id: null,
@@ -129,7 +124,7 @@ async function drinkAdd(drinkId, sizeKey, btn){
   if (error){ if (msg) msg.textContent = t("Erreur : {e}", { e: error.message }); return; }
   DRINK_OPEN = null;
   drinksRenderChips();
-  if (msg) msg.textContent = t("Ajouté ✓ ({x})", { x: t(DRINK_MEAL_LABEL[type]) });
+  if (msg) msg.textContent = t("Ajouté ✓ ({x})", { x: t(MEAL_TYPE_LABEL[type]) });
   if (typeof loadCalories === "function") await loadCalories();
 }
 
