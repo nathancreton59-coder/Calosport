@@ -109,6 +109,7 @@ function measure(W){   // W = vraie largeur de l'écran : en mode téléphone, i
     const r = document.createRange(); let R = -1, L = 1e9, T = 1e9, B = -1;
     for (const t of texts){ r.selectNodeContents(t); for (const b of r.getClientRects()) if (b.width){ R = Math.max(R, b.right); L = Math.min(L, b.left); T = Math.min(T, b.top); B = Math.max(B, b.bottom); } }
     if (R < 0) continue;
+    if (s.textOverflow === "ellipsis" && s.overflowX === "hidden") R = Math.min(R, e.getBoundingClientRect().right);   // texte raccourci exprès : la partie masquée ne sort pas de l'écran
     if (R > W + 1 || L < -1) add("sort de l'écran", e);
     // recouvert par un bouton ou un champ voisin (même ligne, deux niveaux au plus)
     for (let p = e, i = 0; i < 3 && p.parentElement && p !== document.body; p = p.parentElement, i++) for (const c of p.parentElement.children){
