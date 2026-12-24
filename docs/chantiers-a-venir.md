@@ -357,6 +357,15 @@ textes légaux → accord de Nathan.
   un objectif de poids (ton positif, jamais culpabilisant) ; ✕ pour masquer, au plus une fois par semaine ; calculé sur l'appareil, rien
   d'enregistré, pas de migration ; respecter le mode d'usage du chantier 46 (calories / sport / les deux).
 
+## Chantiers 51 à 84 (détail dans « Organisation du code » de CLAUDE.md)
+
+- **EN LIGNE jusqu'au 23 déc.** : 51 à 63, 65 à 70, 74, 76, 80, 83.
+- **EN LIGNE le 24 déc.** (textes légaux et registre validés par Nathan) : 64 pas (`schema_v79`), 71 signaler un aliment (`schema_v77`),
+  72 humeur du jour (`schema_v84`), 73 suivi du cycle (sur l'appareil), 75 lettre à moi-même (`schema_v80`), 77 encourager (`schema_v81`,
+  `send-reminders` version 12), 78 défi d'équipe (`schema_v82`), 79 ce que mes amis voient (`schema_v83`), 82 taille du texte et contrastes,
+  84 goûter (`schema_v76`). Tests de forme (60) : table `schema_v78` créée le même jour.
+- **En attente** : 81 aide (adresse e-mail de Calosport), 30 Brevo, 31 protection contre les robots (clés Turnstile).
+
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
 - **Parrainage** : dépend de Calosport+ (paiement pas encore en place).
