@@ -83,11 +83,15 @@ i18nAdd({
   "Confidentialité": "Privacy",
   "Conditions d'utilisation": "Terms of use",
   "Coche la case pour accepter les conditions d'utilisation avant de créer ton compte.": "Tick the box to accept the terms of use before creating your account.",
-  "Compte créé ! Vérifie ta boîte mail si une confirmation est demandée, puis connecte-toi.": "Account created! Check your inbox if a confirmation is required, then sign in.",
+  "Compte créé ! Ouvre le mail que nous venons de t'envoyer (regarde aussi dans les indésirables), puis connecte-toi.": "Account created! Open the email we just sent you (check your spam folder too), then sign in.",
+  "Le mail de confirmation n'a pas pu être envoyé. Réessaie dans quelques minutes.": "The confirmation email could not be sent. Try again in a few minutes.",
+  "Ton adresse n'est pas encore confirmée : ouvre le mail que nous t'avons envoyé.": "Your email isn't confirmed yet: open the email we sent you.",
+  "Trop de demandes. Attends quelques minutes puis réessaie.": "Too many requests. Wait a few minutes, then try again.",
   "La connexion avec Google n'est pas encore activée.": "Sign-in with Google is not enabled yet.",
   "Connexion avec Google impossible : {e}": "Could not sign in with Google: {e}",
   "Connexion avec Google annulée.": "Google sign-in cancelled.",
   "Invalid login credentials": "Wrong email or password.",
+  "E-mail ou mot de passe incorrect.": "Wrong email or password.",
   "Langue": "Language",
 
   /* ---------- Accord santé (consent.html) ---------- */
