@@ -27,6 +27,9 @@ async function requireAuth(opts = {}) {
   currentUser = session.user;
   syncProfileLang(session.user.id);
 
+  // Accord santé lu en même temps que le profil, vérifié plus bas (rien d'autre n'est lu avant)
+  const consentRead = opts.skipConsentCheck ? null : supabaseClient
+    .from("profiles").select("health_consent_at").eq("id", session.user.id).single().then(r => r);
   const { data: profile } = await supabaseClient
     .from("profiles")
     .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode")
@@ -47,8 +50,7 @@ async function requireAuth(opts = {}) {
   // Lecture impossible (réseau) : on continue seulement si l'accord a déjà été vu sur cet appareil.
   if (!opts.skipConsentCheck){
     const KEY = "calosport-consent-ok-" + session.user.id;
-    const { data: consent, error: consentError } = await supabaseClient
-      .from("profiles").select("health_consent_at").eq("id", session.user.id).single();
+    const { data: consent, error: consentError } = await consentRead;
     let known = false;
     try {
       if (!consentError && consent){

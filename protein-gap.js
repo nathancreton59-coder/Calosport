@@ -58,8 +58,9 @@ async function proteinGapRenderInner(el, opts){
     if (localStorage.getItem(proteinGapHiddenKey(user.id)) === proteinGapToday() && !opts.force) return;
   } catch (e) {}
 
-  const { data: profile } = await supabaseClient.from("profiles")
-    .select("protein_goal_g, notif_settings").eq("id", user.id).single();
+  // opts.profile : lecture du profil déjà lancée par l'accueil
+  const { data: profile } = await (opts.profile || supabaseClient.from("profiles")
+    .select("protein_goal_g, notif_settings").eq("id", user.id).single());
   const goal = Number(profile && profile.protein_goal_g) || 0;
   if (!goal) return;
   if (!opts.force && new Date().getHours() < proteinGapStartHour(profile)) return;
