@@ -56,7 +56,6 @@ const MAIL = "calosport.app@gmail.com";
   let { ctx, page } = await open("aide.html");
   ok(page.url().endsWith("aide.html") && await page.locator(".aide-q").count() === ALL.length, "sans compte : la page s'affiche, toutes les questions");
   ok(await page.locator(".aide-a a").count() === 0, "sans compte : pas de lien « Me montrer »");
-  ok(!/oublié mon mot de passe/i.test(await page.locator("body").innerText()), "mot de passe oublié : question pas encore rédigée (chantier 30)");
   await page.locator(".aide-q summary").first().focus(); await page.keyboard.press("Enter");
   ok(await page.locator(".aide-q").first().evaluate(d => d.open), "clavier : Entrée ouvre la réponse");
   const hist = await page.evaluate(() => history.length);

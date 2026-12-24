@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co https://world.openfoodfacts.org; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Nouveau mot de passe — Calosport</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224h">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261224h">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224h">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="stylesheet" href="vendor/fonts.css">
+<script src="email-link.js?v=20261224h"></script>
+<script src="vendor/supabase.js"></script>
+<script src="i18n.js?v=20261224h"></script>
+<script src="i18n-en.js?v=20261224h"></script>
+<script src="app-mode.js?v=20261224h"></script>
+<link rel="stylesheet" href="login.css?v=20261224h">
+<script src="display-prefs.js?v=20261224h"></script>
+</head>
+<body>
+
+<main class="auth-card">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="26" height="26" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" style="stroke: var(--on-accent)" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" style="fill: var(--on-accent)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
+    </div>
+    <h1 id="title" tabindex="-1">Mot de passe oublié</h1>
+  </div>
+
+  <!-- 1. Demander le mail -->
+  <form id="ask" onsubmit="askLink(event)" style="display:none;">
+    <div class="msg error" id="ask-why" role="alert" style="display:none;"></div>
+    <p class="auth-text">Indique l'adresse e-mail de ton compte : nous t'enverrons un lien pour choisir un nouveau mot de passe.</p>
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="toi@exemple.com" autocomplete="email" maxlength="254" required>
+    </div>
+    <button class="submit-btn" id="ask-btn" type="submit">Recevoir le lien</button>
+    <div class="msg" id="ask-msg" role="status"></div>
+    <p class="auth-text small">Tu te connectes d'habitude avec Google ? Tu n'as pas besoin de mot de passe : reviens à la connexion et choisis « Continuer avec Google ».</p>
+  </form>
+
+  <!-- 2. Demande faite : même texte que le compte existe ou non -->
+  <div id="sent" style="display:none;">
+    <p class="auth-text"><b id="sent-to" translate="no"></b></p>
+    <p class="auth-text">Si un compte Calosport existe avec cette adresse, un mail vient de partir. Regarde aussi dans les indésirables.</p>
+    <p class="auth-text">Ouvre-le sur l'appareil de ton choix. Le lien ne sert qu'une fois et expire vite ; si tu en demandes plusieurs, seul le dernier marche.</p>
+    <button class="submit-btn" id="again-btn" type="button" onclick="sendLink()">Renvoyer le mail</button>
+    <div class="msg" id="sent-msg" role="status"></div>
+    <div class="auth-links"><button type="button" class="btn-reset link-btn" onclick="showAsk()">Changer d'adresse</button></div>
+  </div>
+
+  <!-- 3. Lien ouvert : choisir le mot de passe. Le lien n'est utilisé qu'à l'appui sur le bouton. -->
+  <form id="choose" onsubmit="savePassword(event)" style="display:none;">
+    <div class="field">
+      <label for="pw">Nouveau mot de passe</label>
+      <input type="password" id="pw" autocomplete="new-password" aria-describedby="pw-hint" required>
+      <div class="field-hint" id="pw-hint"></div>
+    </div>
+    <div class="field">
+      <label for="pw2">Confirmer le nouveau mot de passe</label>
+      <input type="password" id="pw2" autocomplete="new-password" required>
+    </div>
+    <label class="legal-check"><input type="checkbox" id="pw-show" onchange="showPasswords(this.checked)"><span>Afficher le mot de passe</span></label>
+    <label class="legal-check"><input type="checkbox" id="close-others" checked><span>Déconnecter mes autres appareils et y couper les rappels. Conseillé si quelqu'un a pu connaître ton ancien mot de passe. Même sans cocher, il pourra t'être demandé de te reconnecter ailleurs.</span></label>
+    <button class="submit-btn" id="save-btn" type="submit">Enregistrer mon mot de passe</button>
+    <div class="msg" id="save-msg" role="alert"></div>
+  </form>
+
+  <!-- 4. C'est fait -->
+  <div id="done" style="display:none;">
+    <p class="auth-text"><b id="done-email" translate="no"></b></p>
+    <p class="auth-text" id="done-text"></p>
+    <p class="auth-text" id="done-more"></p>
+    <a class="submit-btn as-link" id="done-btn" href="login.html">Se connecter</a>
+  </div>
+
+  <div class="auth-links" id="back"><a href="login.html">Retour à la connexion</a></div>
+  <div class="lang-switch" translate="no" role="group" aria-label="Langue / Language">
+    <button type="button" class="btn-reset" id="lang-fr" onclick="setAppLang('fr')">🇫🇷 Français</button>
+    <button type="button" class="btn-reset" id="lang-en" onclick="setAppLang('en')">🇬🇧 English</button>
+  </div>
+</main>
+
+<script src="offline.js?v=20261224h"></script>
+<script src="config.js?v=20261224h"></script>
+<script src="pwa.js?v=20261224h"></script>
+<script>
+  { const b = document.getElementById("lang-" + (window.i18nLang || "fr")); if (b) b.classList.add("active"); }
+  const $ = (id) => document.getElementById(id);
+  const NO_NETWORK = "Pas de connexion internet. Réessaie dès que tu as du réseau.";
+  const TOO_MANY = "Trop de demandes. Attends quelques minutes puis réessaie.";
+  const SERVER_DOWN = "Le service ne répond pas pour le moment. Réessaie dans quelques minutes.";
+  const DEAD_LINK = "Ce lien a expiré ou a déjà servi. Demande-en un nouveau ci-dessous.";
+  const WAIT_S = 60;   // Supabase n'envoie pas deux mails à la même adresse en moins d'une minute
+
+  function show(id, title){
+    for (const x of ["ask", "sent", "choose", "done"]) $(x).style.display = x === id ? "" : "none";
+    $("back").style.display = id === "done" ? "none" : "";
+    $("title").textContent = title;
+  }
+  function say(id, text, kind){ $(id).textContent = text; $(id).className = "msg" + (kind ? " " + kind : ""); }
+
+  // ---------- 1 et 2. demander le mail ----------
+  let sentTo = "", waitTimer = null, sending = false;
+  function showAsk(why){
+    show("ask", "Mot de passe oublié");
+    $("ask-why").textContent = why || ""; $("ask-why").style.display = why ? "" : "none";
+    say("ask-msg", "");
+    if (!$("email").value) $("email").value = emailCarryTake();
+    if (!why) $("email").focus();
+  }
+  function askLink(e){
+    e.preventDefault();
+    sentTo = $("email").value.trim();
+    sendLink();
+  }
+  async function sendLink(){
+    if (sending) return;
+    const first = $("sent").style.display === "none", msg = first ? "ask-msg" : "sent-msg";
+    say(msg, "");
+    if (navigator.onLine === false){ say(msg, NO_NETWORK, "error"); return; }
+    const waiting = waitTimer && sentTo.toLowerCase() === waitTimer.email;
+    sending = true; $("ask-btn").disabled = $("again-btn").disabled = true;
+    try {
+      if (!waiting){
+        const { error } = await emailLinkClient().auth.resetPasswordForEmail(sentTo);
+        if (error){
+          // Une adresse connue peut provoquer « attends avant de redemander » ou un envoi raté, une inconnue jamais :
+          // dans ces cas on affiche la même chose que d'habitude, pour ne pas révéler qui a un compte.
+          const kind = emailLinkErrorKind(error);
+          const stop = kind === "reseau" ? NO_NETWORK
+            : kind === "panne" && error.status !== 500 ? SERVER_DOWN
+            : error.code === "over_request_rate_limit" ? TOO_MANY
+            : error.code === "validation_failed" || error.code === "email_address_invalid" ? "Cette adresse e-mail n'est pas valable." : null;
+          if (stop){ say(msg, stop, "error"); return; }
+        }
+        startWait(sentTo.toLowerCase());
+      }
+      $("sent-to").textContent = sentTo;
+      show("sent", "Regarde tes mails");
+      if (first) $("title").focus(); else say("sent-msg", "Nouvelle demande envoyée.", "ok");
+    } finally {
+      sending = false; $("ask-btn").disabled = false; $("again-btn").disabled = !!waitTimer;
+    }
+  }
+  function startWait(email){
+    if (waitTimer) clearInterval(waitTimer.id);
+    const until = Date.now() + WAIT_S * 1000, btn = $("again-btn");
+    const tick = () => {
+      const s = Math.ceil((until - Date.now()) / 1000);
+      if (s > 0){ btn.textContent = t("Renvoyer le mail (dans {n} s)", { n: s }); btn.disabled = true; return; }
+      clearInterval(waitTimer.id); waitTimer = null;
+      btn.textContent = "Renvoyer le mail"; btn.disabled = false;
+    };
+    waitTimer = { email, id: setInterval(tick, 1000) };
+    tick();
+  }
+
+  // ---------- 3. nouveau mot de passe ----------
+  let linkUser = null, saving = false;   // compte ouvert par le lien, en mémoire seulement
+  function showPasswords(on){ $("pw").type = $("pw2").type = on ? "text" : "password"; }
+  function openChoose(){
+    linkUser = null;
+    show("choose", "Nouveau mot de passe");
+    $("pw").value = $("pw2").value = ""; $("pw-hint").textContent = PASSWORD_RULES_TEXT; say("save-msg", "");
+    $("pw").focus();
+  }
+  function deadLink(){
+    emailLinkForget(); linkUser = null;
+    $("pw").value = $("pw2").value = "";
+    showAsk(DEAD_LINK);
+  }
+  async function savePassword(e){
+    e.preventDefault();
+    if (saving) return;
+    const pass = $("pw").value, problem = passwordProblem(pass), auth = emailLinkClient().auth;
+    const fail = (text) => { say("save-msg", text, "error"); };
+    say("save-msg", "");
+    // Tout est vérifié avant de toucher au lien : une faute de frappe ne l'use pas
+    if (problem) return fail(problem);
+    if (pass !== $("pw2").value) return fail("Les deux mots de passe ne correspondent pas.");
+    if (navigator.onLine === false) return fail(NO_NETWORK);
+    const stop = (error) => {
+      const kind = emailLinkErrorKind(error);
+      if (kind === "refus") return false;
+      fail(kind === "trop" ? TOO_MANY : kind === "panne" ? SERVER_DOWN : NO_NETWORK);
+      return true;
+    };
+    saving = true; $("save-btn").disabled = true;
+    try {
+      if (!linkUser){
+        const link = emailLink();
+        if (!link || !link.token) return deadLink();
+        const { data, error } = await auth.verifyOtp({ token_hash: link.token, type: "recovery" });
+        if (error){ if (!stop(error)) deadLink(); return; }
+        if (!data || !data.session) return deadLink();
+        linkUser = data.user || data.session.user;
+        emailLinkForget();   // usé : il ne sert plus à rien, la suite passe par la session en mémoire
+      }
+      const { error } = await auth.updateUser({ password: pass });
+      if (error){
+        if (error.code === "same_password") return fail("C'est déjà ton mot de passe actuel. Tu peux te connecter avec, ou en choisir un autre.");
+        if (error.code === "weak_password" || error.name === "AuthWeakPasswordError") return fail(passwordErrorMessage(error));
+        if (!stop(error)) deadLink();
+        return;
+      }
+      await finish(pass);
+    } catch (err){ fail(SERVER_DOWN); }
+    finally { saving = false; $("save-btn").disabled = false; }
+  }
+
+  // ---------- 4. après le changement ----------
+  async function finish(pass){
+    const client = emailLinkClient(), user = linkUser, others = $("close-others").checked;
+    let more = "";
+    // Compte déjà ouvert dans ce navigateur ?
+    let here = null;
+    try { here = (await supabaseClient.auth.getSession()).data.session; } catch (e){}
+    const same = !!here && here.user.id === user.id;
+    const token = await client.auth.getSession().then(r => r.data.session && r.data.session.access_token).catch(() => null);
+    if (others){
+      let closed = true, quiet = true;
+      try {
+        const sub = same ? await pushCurrentSubscription() : null;
+        let q = client.from("push_subscriptions").delete().eq("user_id", user.id);
+        if (sub) q = q.neq("endpoint", sub.endpoint);
+        quiet = !(await q).error;
+      } catch (e){ quiet = false; }
+      // Appel direct : auth.signOut() cache les refus du serveur (voir signout-all.js)
+      try { closed = !!token && !(await client.auth.admin.signOut(token, "global")).error; } catch (e){ closed = false; }
+      more = !closed ? "Tes autres appareils n'ont pas pu être déconnectés. Fais-le depuis Réglages → Compte → « Me déconnecter partout »."
+        : !quiet ? "Tes autres appareils sont déconnectés, mais leurs rappels n'ont pas pu être coupés. Tu peux le refaire dans Réglages → Compte → « Me déconnecter partout »."
+        : "Tes autres appareils sont déconnectés : l'accès s'y coupe au plus tard une heure après environ.";
+    } else {
+      try { if (token) await client.auth.admin.signOut(token, "local"); } catch (e){}   // seulement la session du lien
+    }
+    // Déjà connecté ici avec ce compte : vraie connexion avec le nouveau mot de passe, sinon le serveur fermerait cet appareil
+    let ready = false;
+    if (same) try { ready = !(await supabaseClient.auth.signInWithPassword({ email: user.email, password: pass })).error; } catch (e){}
+    $("pw").value = $("pw2").value = ""; linkUser = null;
+    try { await client.auth.signOut({ scope: "local" }); } catch (e){}   // plus rien en mémoire
+    $("done-email").textContent = user.email || "";
+    $("done-text").textContent = ready ? "Ton mot de passe est changé."
+      : here && !same ? "Ton mot de passe est changé. Un autre compte est ouvert sur cet appareil : déconnecte-le (Réglages → Compte) avant de te connecter avec celui-ci."
+      : "Ton mot de passe est changé. Connecte-toi avec le nouveau.";
+    $("done-more").textContent = more; $("done-more").style.display = more ? "" : "none";
+    if (ready || (here && !same)){ $("done-btn").href = "index.html"; $("done-btn").textContent = "Ouvrir Calosport"; }
+    else { $("done-btn").href = "login.html"; $("done-btn").textContent = "Se connecter"; $("done-btn").onclick = () => emailCarry(user.email); }
+    show("done", "C'est fait !");
+    $("title").focus();
+  }
+
+  window.emailLinkOpen = function(){
+    const link = emailLink();
+    if (saving) return;
+    if (!link) showAsk(); else if (link.token) openChoose(); else deadLink();
+  };
+  emailLinkOpen();
+</script>
+</body>
+</html>

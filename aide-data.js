@@ -41,8 +41,10 @@ window.AIDE = [
       q: "« E-mail ou mot de passe incorrect »", qe: "“Wrong email or password”",
       a: "Vérifie l'adresse, puis les majuscules et les symboles du mot de passe. Si tu avais créé ton compte avec Google, utilise « Continuer avec Google » : ce compte n'a pas de mot de passe Calosport, sauf si tu en as ajouté un dans les Réglages.",
       ae: "Check the address, then the capital letters and symbols in your password. If you created your account with Google, use “Continue with Google”: that account has no Calosport password, unless you added one in Settings." },
-    // EMPLACEMENT RÉSERVÉ : « J'ai oublié mon mot de passe » (id "mot-de-passe-oublie"), à rédiger une fois le
-    // chantier 30 en ligne, d'après ce que fait vraiment login.html.
+    { id: "mot-de-passe-oublie",
+      q: "J'ai oublié mon mot de passe", qe: "I forgot my password",
+      a: "Sur la page de connexion, touche « Mot de passe oublié ? », indique ton adresse, puis « Recevoir le lien ». Le mail reçu ouvre une page où tu choisis un nouveau mot de passe.\nLe lien ne sert qu'une fois et expire vite : si besoin, demandes-en un autre. Rien reçu ? Regarde dans les indésirables et vérifie l'adresse : le message affiché est le même qu'un compte existe ou non.",
+      ae: "On the sign-in page, tap “Forgot your password?”, enter your address, then “Send me the link”. The email opens a page where you choose a new password.\nThe link works only once and expires quickly: ask for another one if needed. Got nothing? Check your spam folder and the address: the message shown is the same whether or not an account exists." },
     { id: "mot-de-passe-regles",
       q: "Quel mot de passe est accepté ?", qe: "Which passwords are accepted?",
       a: "12 caractères au minimum, avec au moins une minuscule, une majuscule, un chiffre et un symbole (par exemple ! ? # @ - _).",

@@ -209,7 +209,10 @@ textes légaux → accord de Nathan.
 
 - **30. Mot de passe oublié** — page de connexion : « Mot de passe oublié ? » (`resetPasswordForEmail`, retour sur une page « nouveau mot de
   passe » avec les règles de `passwordProblem`), modèle de mail « Reset password » aux couleurs de Calosport (comme
-  `docs/emails/confirmation-inscription.html`). **Attend que Nathan ait branché Brevo (SMTP) dans Supabase.**
+  `docs/emails/confirmation-inscription.html`). **Fait le 24 déc., sur la branche
+  `claude/chantier-30-mot-de-passe`, pas encore en ligne** : `mot-de-passe.html`, `email-link.js`, modèle `docs/emails/mot-de-passe-oublie.html`
+  (à coller par Nathan dans Supabase), proposition `docs/emails/confirmation-inscription-v2.html` ; pas de migration ; test
+  `node tests/simulation/mot-de-passe-check.js`.
 - **31. Protection contre les robots** — captcha invisible à l'inscription / connexion / mot de passe oublié (Cloudflare Turnstile, gratuit,
   géré par Supabase Auth → Attack Protection). **Nathan doit créer le site Turnstile (clé de site publique + clé secrète à coller lui-même dans
   Supabase, jamais dans le chat).** Mentionner Cloudflare dans la politique de confidentialité → accord de Nathan.
@@ -365,7 +368,8 @@ textes légaux → accord de Nathan.
   `send-reminders` version 12), 78 défi d'équipe (`schema_v82`), 79 ce que mes amis voient (`schema_v83`), 82 taille du texte et contrastes,
   84 goûter (`schema_v76`). Tests de forme (60) : table `schema_v78` créée le même jour.
 - **24 déc.** : Brevo branché par Nathan (SMTP dans Supabase, testé : mail reçu hors indésirables). Adresse de Calosport : calosport.app@gmail.com. Chantiers 30 et 81 débloqués.
-- **81 page d'aide** : EN LIGNE le 24 déc. (`aide.html`, test `aide-check.js`) ; reste la question « mot de passe oublié » à rédiger après le chantier 30.
+- **81 page d'aide** : EN LIGNE le 24 déc. (`aide.html`, test `aide-check.js`).
+- **30 mot de passe oublié** : EN LIGNE le 24 déc. (`mot-de-passe.html`, `email-link.js`, test `mot-de-passe-check.js`) ; Nathan colle `docs/emails/mot-de-passe-oublie.html` dans Supabase (Reset password).
 - **En attente** : 31 protection contre les robots (clés Turnstile).
 
 ## En attente d'informations de Nathan

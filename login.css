@@ -109,3 +109,13 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 .lang-switch{ display:flex; justify-content:center; gap:6px; margin-top:10px; flex-wrap:wrap; }
 .lang-switch button{ min-height:44px; padding:0 14px; border-radius:999px; font-size:12.5px; color: var(--text-muted); }
 .lang-switch button.active{ color: var(--text); font-weight:600; background: var(--surface-2, rgba(127,127,127,.12)); }
+
+/* ---------- mot de passe oublié (mot-de-passe.html, lien dans login.html) ---------- */
+.forgot{ margin-top:10px; text-align:right; font-size:13px; }
+.forgot a, .auth-links a{ color: var(--lime); font-weight:600; text-underline-offset:3px; }
+.auth-text{ font-size:14px; line-height:1.55; margin:0 0 14px; color: var(--text); overflow-wrap:anywhere; }
+.auth-text.small{ font-size:12.5px; color: var(--text-muted); margin:18px 0 0; }
+.auth-links{ text-align:center; margin-top:18px; font-size:13px; }
+#ask-why{ margin:0 0 16px; }
+#title:focus{ outline:none; }   /* titre visé seulement pour que les lecteurs d'écran l'annoncent */
+.submit-btn.as-link{ display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; min-height:48px; }
