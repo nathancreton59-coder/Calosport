@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co https://world.openfoodfacts.org; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Aide — Calosport</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261224e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="stylesheet" href="vendor/fonts.css">
+<script src="i18n.js?v=20261224e"></script>
+<script src="i18n-en.js?v=20261224e"></script>
+<script src="app-mode.js?v=20261224e"></script>
+<link rel="stylesheet" href="legal.css?v=20261224e">
+<link rel="stylesheet" href="aide.css?v=20261224e">
+<script src="display-prefs.js?v=20261224e"></script>
+</head>
+<body>
+
+<main class="legal-page aide">
+  <a class="legal-back" href="login.html" id="aide-back">← Retour</a>
+  <h1 class="page-title">Aide</h1>
+  <p class="aide-intro">Les réponses aux questions les plus fréquentes. Tu ne trouves pas ? Écris-nous, tout en bas.</p>
+  <nav class="legal-nav" id="aide-nav" aria-label="Thèmes" translate="no"></nav>
+
+  <!-- Questions et réponses : aide-data.js (français et anglais), affichées par aide.js -->
+  <div id="aide-themes" translate="no"></div>
+
+  <section id="signaler">
+    <h2 tabindex="-1">✉️ Signaler un problème</h2>
+    <p class="aide-text">Le message est préparé ici, puis ton logiciel de mail s'ouvre : c'est toi qui l'envoies. Relis-le et efface ce que tu veux. N'y mets ni mot de passe ni information de santé.</p>
+    <div class="aide-field">
+      <label for="aide-page">Page concernée</label>
+      <select id="aide-page"></select>
+    </div>
+    <div class="aide-field">
+      <label for="aide-message">Ton message</label>
+      <textarea id="aide-message" rows="13" maxlength="1500" aria-describedby="aide-message-help" spellcheck="true"></textarea>
+      <div class="aide-help" id="aide-message-help">Les lignes du bas nous aident à trouver le problème. Elles ne disent pas qui tu es et tu peux les effacer.</div>
+    </div>
+    <a class="aide-btn main" id="aide-mail" href="mailto:calosport.app@gmail.com">Ouvrir mon logiciel de mail</a>
+    <button type="button" class="aide-btn" id="aide-copy-message">Copier le message</button>
+    <div class="aide-address">
+      <p class="aide-text" id="aide-address-label">Rien ne s'ouvre ? Copie le message et envoie-le à cette adresse :</p>
+      <div class="aide-address-row">
+        <span class="aide-address-value" id="aide-address" translate="no">calosport.app@gmail.com</span>
+        <button type="button" class="aide-btn" id="aide-copy-address">Copier l'adresse</button>
+      </div>
+    </div>
+    <div class="aide-status" id="aide-status" role="status"></div>
+    <p class="aide-text">Comme pour tout mail, nous verrons l'adresse depuis laquelle tu écris. La page elle-même n'envoie rien.</p>
+  </section>
+</main>
+
+<script src="search-index.js?v=20261224e"></script>
+<script src="aide-data.js?v=20261224e"></script>
+<script src="aide.js?v=20261224e"></script>
+</body>
+</html>

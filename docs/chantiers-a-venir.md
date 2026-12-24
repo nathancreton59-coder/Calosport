@@ -365,6 +365,7 @@ textes légaux → accord de Nathan.
   `send-reminders` version 12), 78 défi d'équipe (`schema_v82`), 79 ce que mes amis voient (`schema_v83`), 82 taille du texte et contrastes,
   84 goûter (`schema_v76`). Tests de forme (60) : table `schema_v78` créée le même jour.
 - **24 déc.** : Brevo branché par Nathan (SMTP dans Supabase, testé : mail reçu hors indésirables). Adresse de Calosport : calosport.app@gmail.com. Chantiers 30 et 81 débloqués.
+- **81 page d'aide** : prête sur la branche `claude/chantier-81-aide` (`aide.html`, test `aide-check.js`), pas encore en ligne ; reste la question « mot de passe oublié » à rédiger après le chantier 30.
 - **En attente** : 31 protection contre les robots (clés Turnstile).
 
 ## En attente d'informations de Nathan

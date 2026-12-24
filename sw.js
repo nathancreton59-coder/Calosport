@@ -12,7 +12,7 @@ const CACHE = "calosport-v14-rapide";
 const PAGES = [
   "index.html", "calories.html", "sport.html", "recettes.html", "progress.html", "objectifs.html", "calendar.html",
   "library.html", "social.html", "monthly-report.html", "settings.html", "login.html", "consent.html",
-  "onboarding.html", "legal.html",
+  "onboarding.html", "legal.html", "aide.html",
 ];
 const SHELL = [
   "./", ...PAGES, "offline.js", "config.js", "auth-guard.js", "pwa.js", "nutrition-calc.js", "legal-texts.js",
