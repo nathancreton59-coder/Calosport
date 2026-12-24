@@ -13,7 +13,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 |---|---|
 | Nom | **[À compléter : nom et prénom de l'éditeur]** |
 | Statut | Personne physique, à titre non professionnel |
-| Contact | **[À compléter : adresse e-mail de contact]** |
+| Contact | calosport.app@gmail.com |
 | Délégué à la protection des données (DPO) | Aucun (non obligatoire : pas d'organisme public, pas de traitement à grande échelle) |
 
 ## Sous-traitants et destinataires techniques
