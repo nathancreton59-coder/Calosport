@@ -8,7 +8,7 @@ const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
 
   <h4>1. Qui est responsable de tes données</h4>
-  <p>Calosport est édité à titre non professionnel par son créateur (« l'éditeur »), qui est le responsable du traitement de tes données. Pour toute question ou pour exercer tes droits, contacte-le par le moyen qui t'a permis d'obtenir l'accès à l'application.</p>
+  <p>Calosport est édité à titre non professionnel par son créateur (« l'éditeur »), qui est le responsable du traitement de tes données. Pour toute question ou pour exercer tes droits, écris à <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
 
   <h4>2. Les données que Calosport enregistre</h4>
   <ul>
@@ -138,6 +138,6 @@ const LEGAL_TERMS_HTML = `
   <p>Ces conditions peuvent être modifiées. La date en haut de cette page indique la dernière version en vigueur.</p>
 
   <h4>12. Droit applicable et contact</h4>
-  <p>Ces conditions sont soumises au droit français. Pour toute question ou réclamation, contacte l'éditeur par le moyen qui t'a permis d'obtenir l'accès à l'application.</p>
+  <p>Ces conditions sont soumises au droit français. Pour toute question ou réclamation, écris à <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
     
 `;

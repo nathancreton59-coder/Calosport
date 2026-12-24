@@ -15,7 +15,7 @@ const LEGAL_POLICY_HTML_EN = `
   <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
 
   <h4>1. Who is responsible for your data</h4>
-  <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, contact the publisher through the means that gave you access to the app.</p>
+  <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, write to <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
 
   <h4>2. The data Calosport stores</h4>
   <ul>
@@ -145,7 +145,7 @@ const LEGAL_TERMS_HTML_EN = `
   <p>These terms may be modified. The date at the top of this page shows the latest version in force.</p>
 
   <h4>12. Governing law and contact</h4>
-  <p>These terms are governed by French law. For any question or complaint, contact the publisher through the means that gave you access to the app.</p>
+  <p>These terms are governed by French law. For any question or complaint, write to <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
 `;
 
 /* Texte à afficher selon la langue choisie (i18n.js). En français : inchangé.
