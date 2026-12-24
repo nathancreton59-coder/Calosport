@@ -1,10 +1,11 @@
 #!/bin/bash
 # Fabrique la vidéo : bash outils/reel/fabriquer.sh <dossier de travail HORS du dépôt>
 # Second Reel, centré sur le sport : REEL=sport bash outils/reel/fabriquer.sh <autre dossier>
+# Autres Reels : REEL=courgette, quiz, squats ou match
 # (serveur local à la racine : python3 -m http.server 8765 ; les plans filmés sont dans <dossier>/cap)
-set -e; [ "$REEL" = sport ] && PLANS="memoire record horsligne corps" || PLANS="frigo mange anneau seance corps"; N=calosport-reel${REEL:+-$REEL}; O="$1"; D="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$O"
-if [ ! -f "$O/cap/corps/taps.json" ]; then for p in $PLANS; do node "$D/capture.js" "$O/cap" $p & done; wait; fi
-rm -rf "$O/img"; node "$D/render.js" "$O/cap" "$O/img" & python3 "$D/son.py" "$O/son.wav" "$REEL" & wait
+set -e; case "$REEL" in sport) PLANS="memoire record horsligne corps";; courgette) PLANS="dates premier poelee";; quiz) PLANS="liste";; squats) PLANS="tempo";; match) PLANS="jour record serie";; *) PLANS="frigo mange anneau seance corps";; esac; SON=son.py; case "$REEL" in courgette|quiz|squats|match) SON=son2.py;; esac; N=calosport-reel${REEL:+-$REEL}; O="$1"; D="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$O"
+if [ ! -f "$O/cap/${PLANS##* }/taps.json" ]; then for p in $PLANS; do node "$D/capture.js" "$O/cap" $p & done; wait; fi
+rm -rf "$O/img"; node "$D/render.js" "$O/cap" "$O/img" & python3 "$D/$SON" "$O/son.wav" "$REEL" & wait
 node "$D/render.js" "$O/cap" "$O" cover; mv "$O/cover.png" "$O/$N-couverture.png"
 ffmpeg -v error -y -framerate 30 -i "$O/img/%04d.jpg" -i "$O/son.wav" -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" \
   -vf "scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset medium -crf 16 -profile:v high -g 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709 \

@@ -17,7 +17,7 @@ html,body{ width:1080px; height:1920px; overflow:hidden; }
 .phone{ left:0; top:0; background:#141A15; border-radius:74px; transform-origin:0 0; box-shadow:0 40px 90px rgba(0,0,0,.38); overflow:hidden; }
 .phone img{ position:absolute; display:block; }
 .dot{ width:120px; height:120px; border-radius:50%; background:rgba(233,196,106,.55); border:6px solid var(--or); }
-.logo{ left:60px; top:1356px; display:flex; align-items:center; gap:30px; }
+.logo{ position:absolute; left:60px; top:1356px; display:flex; align-items:center; gap:30px; }
 .logo img{ width:150px; height:150px; border-radius:34px; border:4px solid rgba(239,233,220,.35); }
 .logo b{ display:block; font:800 84px/1 var(--titre); letter-spacing:-.02em; }
 .logo span{ display:block; font:600 44px/1 var(--texte); margin-top:14px; color:var(--or); }
@@ -115,12 +115,15 @@ const bord = r => ({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 });
 const punch0 = (f, a) => mix(1.05, 1, out((f - a) / 9));
 const coverSport = () => [BLEU, oubli("top:255px;font-size:202px") + phone("memoire", 0, 2.42, 276, { Y: 985, or: 1, r: bord(TAPS.memoire.rect.avant) })];
 const cover = () => [VERT, div("big", "top:232px;font-size:236px", "<div>On</div><div>mange</div><div>quoi\u00a0?</div>") + phone("frigo", 112, 2.42, 8, { Y: 1010, or: 1 })];
+const nom = new URLSearchParams(location.search).get("reel"), choisi = () => typeof REELS !== "undefined" && REELS[nom];
+const duree = () => choisi() ? choisi().fin : FIN;
 async function draw(f){
-  const [bg, html] = f === "cover" ? (SPORT ? coverSport() : cover()) : (SPORT ? sport(f) : scene(f));
+  const [bg, html] = choisi() ? (f === "cover" ? choisi().cover() : choisi().scene(f)) : f === "cover" ? (SPORT ? coverSport() : cover()) : (SPORT ? sport(f) : scene(f));
   S.style.background = bg; S.innerHTML = html;
   await Promise.all([...S.querySelectorAll("img")].map(i => i.decode()));
 }
-async function init(){ for (const p of (SPORT ? ["memoire","record","horsligne","corps"] : ["frigo","mange","anneau","seance","corps"])) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
-  await Promise.all(["800 90px Fraunces","600 44px 'Work Sans'"].map(x => document.fonts.load(x, "Énœ?")));
+async function init(){ for (const p of (choisi() ? choisi().plans : SPORT ? ["memoire","record","horsligne","corps"] : ["frigo","mange","anneau","seance","corps"])) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
+  await Promise.all(["800 90px Fraunces","700 44px 'Work Sans'","600 44px 'Work Sans'"].map(x => document.fonts.load(x, "Énœ?")));
   if (!document.fonts.check("800 90px Fraunces")) throw new Error("police absente"); }
 </script>
+<script src="/outils/reel/reels.js"></script>

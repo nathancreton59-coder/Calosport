@@ -1,7 +1,7 @@
 // Filme l'application image par image (30 i/s, temps figé puis avancé à la main) → OUT/<plan>/0000.jpg + taps.json
 // node capture.js <dossier de sortie> [plan]   (plans : frigo, mange, anneau, seance, corps)
 const fs = require("fs"), path = require("path");
-const { open, db } = require("./demo");
+const { open, db, TODAY } = require("./demo");
 const OUT = process.argv[2], only = process.argv[3];
 const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 async function film(name, page){
@@ -13,8 +13,8 @@ async function film(name, page){
     await page.clock.runFor(n % 3 === 0 ? 34 : 33);
     await page.evaluate(() => document.getAnimations().forEach(a => { try { if (a.__t === undefined){ a.__t = 0; a.pause(); } a.__t += 1000 / 30; const end = a.effect.getComputedTiming().endTime; if (a.__t >= end) a.finish(); else a.currentTime = a.__t; } catch (e) {} }));
     await page.screenshot({ path: path.join(dir, String(n).padStart(4, "0") + ".jpg"), type: "jpeg", quality: 93 }); n++; } };
-  const tap = async sel => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error("introuvable : " + sel);
-    taps.push({ f: n, x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height }); await page.evaluate(s => document.querySelector(s).click(), sel); };
+  const tap = async (sel, clic = true) => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error("introuvable : " + sel);
+    taps.push({ f: n, x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height }); if (clic) await page.evaluate(s => document.querySelector(s).click(), sel); };
   const end = extra => { fs.writeFileSync(path.join(dir, "taps.json"), JSON.stringify({ n, taps, h: page.viewportSize().height, ...extra })); console.log(name, n, "images"); };
   return { frame, tap, end, pos: () => n };
 }
@@ -22,6 +22,11 @@ const top = (page, sel, off) => page.evaluate(([s, o]) => document.querySelector
 const go = (page, y) => page.evaluate(y => scrollTo(0, y), y);
 async function seanceEnCours(h){
   const o = await open("sport.html?start=1", { h }); await o.page.getByText("Passer", { exact: true }).first().click(); await o.page.waitForTimeout(1200); return o;
+}
+const cadre = (page, sel) => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, sel);
+async function frigoCourgette(jours){
+  const o = await open("recettes.html?tab=frigo", { h: 1000 });
+  await o.page.evaluate(n => { ["dinde", "poivron", "courgette", "oignon", "pomme_de_terre"].forEach(k => frigoToggle(k)); if (n) fdSet("courgette", fdIn(n)); }, jours); await o.page.waitForTimeout(500); return o;
 }
 const PLANS = {
   async frigo(){   // 4,5 s : 3 ingrédients cochés, défilement, plat trouvé, ouverture de la recette
@@ -72,6 +77,33 @@ const PLANS = {
     await page.evaluate(() => document.querySelector("#set-row-0").scrollIntoView({ block: "start" })); await page.waitForTimeout(200);
     const f = await film("horsligne", page); await f.frame(8); await f.tap("#set-row-1 .set-validate"); await f.frame(1); f.end(); await browser.close();
   },
+  // --- Reels « courgette », « quiz », « squats », « match » ---
+  async dates(){
+    const { browser, page } = await frigoCourgette(); await page.evaluate(() => fdOpen("courgette")); await page.waitForTimeout(600); await page.evaluate(() => document.activeElement.blur());
+    const rect = await cadre(page, '.fd-food.open'); const f = await film("dates", page); await f.frame(24); await f.tap('.fd-food.open [data-n="1"]'); await f.frame(1); await page.evaluate(() => document.activeElement.blur()); await f.frame(30); f.end({ rect }); await browser.close();
+  },
+  async premier(){
+    const { browser, page } = await frigoCourgette(1); await page.evaluate(() => document.querySelector("#fr-first").scrollIntoView()); await page.evaluate(() => scrollBy(0, -20)); await page.waitForTimeout(700);
+    const rect = await cadre(page, ".fd-box"); const f = await film("premier", page); await f.frame(1); f.end({ rect }); await browser.close();
+  },
+  async poelee(){
+    const { browser, page } = await frigoCourgette(1); await go(page, await top(page, ".fr-title", 24));
+    await page.waitForTimeout(500); const rect = await cadre(page, ".fr-card"); const f = await film("poelee", page); await f.frame(1); f.end({ rect }); await browser.close();
+  },
+  async liste(){
+    const { browser, page } = await open("recettes.html", { h: 900 }); await page.evaluate(() => scrollTo(0, 230)); const f = await film("liste", page); await f.frame(75, t => go(page, 230 + 900 * ease(t))); f.end({ total: await page.evaluate(() => RECIPES.length) }); await browser.close();
+  },
+  async tempo(){
+    const { browser, page } = await seanceEnCours(900); await page.evaluate(() => { localStorage.setItem("calosport-rest-sound", "muet"); tempoOpen(); tempoPreset("explosif"); tempoStart(); }); await page.waitForTimeout(300);
+    const f = await film("tempo", page); await page.clock.runFor(5000); await f.frame(75); f.end(); await browser.close();
+  },
+  async jour(){
+    const { browser, page } = await open("sport.html", { h: 900 }); await page.evaluate(() => [...document.querySelectorAll("button")].find(b => /Démarrer la séance/.test(b.textContent)).id = "reel-go"); await go(page, await top(page, "#reel-go", 150));
+    const f = await film("jour", page); await f.frame(30); await f.tap("#reel-go", false); await f.frame(1); f.end(); await browser.close();
+  },
+  async serie(){ Object.assign(TODAY, { completed: true, calories_burned: 320 }); db.workout_sets.filter(s => db.exercises.some(e => e.id === s.exercise_id && e.workout_id === TODAY.id)).forEach(s => { s.completed = true; });   // séance du jour terminée
+    db.workouts.sort((a, b) => b.scheduled_at.localeCompare(a.scheduled_at));   // la fausse base ne trie pas : la plus récente d'abord
+    const { browser, page } = await open("index.html", { h: 900 }); const f = await film("serie", page); await f.frame(1); f.end(); await browser.close(); },
   async corps(){
     const { browser, page } = await open("sport.html"); await go(page, await top(page, ".bm-wrap", 85));
     const f = await film("corps", page); await f.frame(2); f.end(); await browser.close();
