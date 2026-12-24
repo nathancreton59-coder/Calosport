@@ -193,7 +193,7 @@ function moodRender(){
     return `<button type="button" class="mood-cell${r ? " m" + r.mood : ""}" data-k="${d}" aria-pressed="${d === day}" aria-label="${escHtml(label)}" title="${escHtml(label)}" onclick="moodPick('${d}')"><span class="n">${+d.slice(8)}</span><span class="f">${r ? MOODS[r.mood].face : "·"}</span></button>`;
   }).join(""));
   const n = days.filter(d => rows[d]).length;
-  moodEl("mood-count").textContent = n === 1 ? t("1 jour noté") : t("{n} jours notés", { n });
+  moodEl("mood-count").textContent = n === 0 ? t("0 jour noté") : n === 1 ? t("1 jour noté") : t("{n} jours notés", { n });
   moodRenderHelp(today);
 }
 function moodRenderHelp(today){

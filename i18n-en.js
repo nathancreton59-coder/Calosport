@@ -2846,7 +2846,7 @@ i18nAdd({
   "Ton accord n'a pas pu être enregistré, la carte reste coupée. Vérifie ta connexion puis réessaie.": "Your consent couldn't be saved, so the card stays off. Check your connection and try again.",
   "Comment te sens-tu aujourd'hui ?": "How are you feeling today?",
   "Très bas": "Very low", "Bas": "Low", "Moyen": "Okay", "Bien": "Good", "Très bien": "Great", "rien de noté": "nothing logged",
-  "Mes 30 derniers jours": "My last 30 days", "1 jour noté": "1 day logged", "{n} jours notés": "{n} days logged", "Voir ou noter un autre jour": "See or log another day",
+  "Mes 30 derniers jours": "My last 30 days", "0 jour noté": "0 days logged", "1 jour noté": "1 day logged", "{n} jours notés": "{n} days logged", "Voir ou noter un autre jour": "See or log another day",
   "C'est noté ✓": "Logged ✓", "Modifié ✓": "Updated ✓", "Déjà noté ✓": "Already logged ✓", "Humeur effacée.": "Mood cleared.",
   "Effacer cette humeur": "Clear this mood", "Masquer la carte": "Hide this card", "Besoin de parler à quelqu'un ?": "Need to talk to someone?",
   "Masquer la carte de l'humeur ? Ce que tu as déjà noté est gardé. Tu peux la remettre dans Réglages → Accueil.": "Hide the mood card? What you've logged is kept. You can bring it back in Settings → Home.",
