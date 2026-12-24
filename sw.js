@@ -1,6 +1,6 @@
 // Calosport — service worker (application installable + notifications).
 //
-// Cache : « réseau d'abord ». On charge toujours la version en ligne (les mises à jour
+// Cache : pages « réseau d'abord » ; fichiers numérotés (?v=…) « copie d'abord ». On charge toujours la page en ligne (les mises à jour
 // arrivent donc tout de suite) ; la copie en cache ne sert que si le réseau est coupé.
 // Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
 // (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
@@ -71,18 +71,33 @@ async function fromCache(req){
     || Response.error();
 }
 
-self.addEventListener("fetch", (event) => {
+const RECHECK_MS = 3600000;
+// cache: "no-cache" : on redemande au site si le fichier a changé (sinon le navigateur
+// peut servir une ancienne feuille de style avec une nouvelle page)
+function fetchFresh(event){
   const req = event.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  // cache: "no-cache" : on redemande toujours au site si le fichier a changé (sinon le navigateur
-  // peut servir une ancienne feuille de style avec une nouvelle page)
-  const fresh = (req.mode === "navigate"
+  return (req.mode === "navigate"
     ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
     : fetch(req, { cache: "no-cache" })
   ).then((res) => {
     if (res.ok){ const copy = res.clone(); event.waitUntil(caches.open(CACHE).then((c) => c.put(req.mode === "navigate" ? pageKey(req.url) : req, copy)).catch(() => {})); }
     return res;
   });
+}
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // Fichier numéroté (?v=…) déjà en copie : servi tout de suite, sans attendre le réseau. Un nouveau contenu a toujours
+  // un nouveau numéro ; la copie est quand même vérifiée en arrière-plan, une fois par heure au plus.
+  if (req.mode !== "navigate" && new URL(req.url).searchParams.has("v")){
+    event.respondWith(caches.open(CACHE).then((c) => c.match(req)).catch(() => null).then((hit) => {
+      if (!hit) return fetchFresh(event).catch(() => fromCache(req));
+      if (!(Date.now() - Date.parse(hit.headers.get("date")) < RECHECK_MS)) event.waitUntil(fetchFresh(event).catch(() => {}));
+      return hit;
+    }));
+    return;
+  }
+  const fresh = fetchFresh(event);
   if (req.mode !== "navigate"){
     event.respondWith(fresh.catch(() => fromCache(req)));
     return;
