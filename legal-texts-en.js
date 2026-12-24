@@ -62,6 +62,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals. The only exception: the supplement reminder includes the name and dose you entered (for example “Creatine (5 g)”), which may therefore appear on your lock screen; you can turn this reminder off in Settings → Notifications.</li>
     <li><b>Open Food Facts</b> receives the barcode (and your IP address) when you scan a product, to return its nutritional values. The camera image is analysed on your device and is not sent.</li>
   </ul>
+  <p>If you write to us by email, we receive your address and the content of your message. We use them only to reply to you and fix the problem, and we delete them at the latest one year after our last exchange. Our mailbox is hosted by Google (Gmail).</p>
 
   <h4>6. What is stored on your device</h4>
   <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language, rest timer sound, this month's stretching counter, and your reference running time if you enter one; these last two are erased when you sign out) and, so that the app opens even without a network, a copy of the site's pages.</p>

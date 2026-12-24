@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 24 décembre 2026 (envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
@@ -153,6 +153,19 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Destinataires / durée** | Identiques au traitement n° 2 |
 
 ---
+
+## Traitement n° 7 — Messages reçus par e-mail (aide, signalements)
+
+| | |
+|---|---|
+| **Finalité** | Répondre aux personnes qui écrivent et corriger les problèmes signalés |
+| **Base légale** | Intérêt légitime (répondre aux demandes) |
+| **Personnes concernées** | Toute personne qui écrit à calosport.app@gmail.com |
+| **Données** | Adresse e-mail, contenu du message, informations techniques facultatives (version, page, navigateur, écran, langue), visibles et effaçables avant l'envoi |
+| **Destinataires** | L'éditeur ; Google (hébergement de la boîte Gmail) |
+| **Transferts hors UE** | Possibles (Google) |
+| **Durée de conservation** | Un an au plus après le dernier échange (effacement à la main par l'éditeur) |
+| **Sécurité** | Validation en deux étapes conseillée sur la boîte ; la page d'aide n'envoie rien elle-même |
 
 ## Droits des personnes : comment ils s'exercent
 
