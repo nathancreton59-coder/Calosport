@@ -109,4 +109,6 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/encourager-check.js` : encourager un ami (chantier 77).
 - `node tests/simulation/defi-equipe-check.js` : défi d'équipe (chantier 78).
 - `node tests/simulation/amis-voient-check.js` : ce que mes amis voient (chantier 79).
+- `node tests/simulation/listes-check.js` : listes de choix et repas habituels par repas.
+- `node tests/simulation/courbes-check.js` : graphiques.
 - `node tests/simulation/gouter-check.js` : section Goûter (chantier 84).

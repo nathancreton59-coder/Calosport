@@ -196,18 +196,10 @@ function exoHistoryChart(sessions){
   const pts = sessions.filter(s => s.e1rm > 0).slice().reverse(); // de la plus ancienne à la plus récente
   if (pts.length < 2) return "";
   const vals = pts.map(s => kgToDisplayWeight(s.e1rm));
-  const min = Math.min(...vals), max = Math.max(...vals);
-  const W = 300, H = 64, pad = 6;
-  const x = i => pad + (i * (W - 2 * pad)) / (pts.length - 1);
-  const y = v => max === min ? H / 2 : H - pad - ((v - min) / (max - min)) * (H - 2 * pad);
-  const line = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-  const lastX = x(vals.length - 1), lastY = y(vals[vals.length - 1]);
+  const points = pts.map((s, i) => ({ label: s.date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }), at: s.date, value: vals[i] }));
   return `<div class="eh-chart">
-    <div class="k"><span>1RM estimé au fil des séances</span><span>${Math.round(min)} → ${Math.round(max)} ${weightUnitLabel()}</span></div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-      <path d="${line}" fill="none" stroke="${themeColor('lime')}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3" fill="${themeColor('lime')}"/>
-    </svg>
+    <div class="k"><span>1RM estimé au fil des séances</span><span>${Math.round(Math.min(...vals))} → ${Math.round(Math.max(...vals))} ${weightUnitLabel()}</span></div>
+    ${lineChartSvg(points, themeColor("lime"), [], { unit: weightUnitLabel(), height: 170 })}
   </div>`;
 }
 

@@ -80,7 +80,7 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   await page.evaluate(() => submitQuickAdd(new Event("submit"))); await wait(page);
   ok(db.meals.some(m => m.calories === 111 && m.meal_type === "collation"), "collation choisie à la main : gardée");
   // Repas habituel au goûter
-  await page.evaluate(() => openRecurringModal()); await wait(page, 300); await page.locator("#rec-type").selectOption("gouter"); await page.evaluate(() => saveRecurring()); await wait(page);
+  await page.evaluate(() => openRecurringModal()); await wait(page, 300); await page.locator("#rec-results button").first().click(); await page.locator("#rec-type").selectOption("gouter"); await page.evaluate(() => saveRecurring()); await wait(page);
   ok(db.recurring_meals.length === 1 && db.recurring_meals[0].meal_type === "gouter", "repas habituel au goûter");
   ok(oldIntact(), "ancien aliment inchangé");
   // Jour passé
@@ -95,7 +95,7 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   // ---- base pas encore migrée ----
   reset(); refuse = true; ({ ctx, page } = await open("calories.html"));
   await drink(page); ok(last("Soda") && last("Soda").meal_type === "collation", "avant migration : boisson gardée, en collation");
-  await page.evaluate(() => openRecurringModal()); await wait(page, 300); await page.locator("#rec-type").selectOption("gouter"); await page.evaluate(() => saveRecurring()); await wait(page);
+  await page.evaluate(() => openRecurringModal()); await wait(page, 300); await page.locator("#rec-results button").first().click(); await page.locator("#rec-type").selectOption("gouter"); await page.evaluate(() => saveRecurring()); await wait(page);
   ok(db.recurring_meals.length === 1 && db.recurring_meals[0].meal_type === "collation", "avant migration : repas habituel gardé, en collation");
   db.meals = db.meals.filter(m => !m.name.startsWith("Soda")); await ctx.setOffline(true); await drink(page);
   ok(!last("Soda"), "hors ligne : en attente"); await ctx.setOffline(false); await page.evaluate(() => offlineFlush()); await wait(page, 1500);

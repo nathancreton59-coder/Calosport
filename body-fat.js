@@ -83,7 +83,7 @@ function renderBodyFatCard(profile, logs){
   if (pts.length > 1){
     const d = last.value - pts[0].value;
     txt += " " + t("{x} depuis le {d}.", { x: `${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} %`, d: shortDate(pts[0].at) });
-    chart.innerHTML = lineChartSvg(pts.map(p => ({ label: shortDate(p.at), value: p.value })), themeColor("volt"));
+    chart.innerHTML = lineChartSvg(pts.map(p => ({ label: shortDate(p.at), at: p.at, value: p.value })), themeColor("volt"), [], { unit: "%" });
   }
   sub.textContent = txt;
 }

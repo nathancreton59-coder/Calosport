@@ -245,6 +245,27 @@ body{ display:flex; min-height:100vh; }
 .food-result-kcal{ font-size:11.5px; color:var(--text-muted); white-space:nowrap; }
 .food-result-item.create-new{ color: var(--flame); font-weight:600; }
 
+/* Repas habituel : aliments choisis */
+.rec-pick{ display:flex; align-items:center; gap:8px; background: var(--flame-dim); border:1px solid var(--line); border-radius:14px; padding:8px 8px 8px 12px; margin-bottom:8px; }
+.rec-pick-main{ flex:1; min-width:0; }
+.rec-pick-name{ font-weight:700; font-size:13.5px; overflow-wrap:anywhere; }
+.rec-pick-kcal{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+.modal-field .rec-pick input{ width:76px; flex:none; min-height:44px; padding:8px; text-align:right; }
+.rec-pick-x{ flex:none; width:44px; height:44px; border:0; background:none; color:var(--text-muted); font-size:16px; cursor:pointer; }
+.rec-total{ font-size:13px; font-weight:700; margin:0 2px 10px; }
+.rec-total:empty{ display:none; }
+.rec-content{ list-style:none; margin:8px 0 0; padding:0; font-size:13px; line-height:1.45; }
+.rec-content li{ padding:3px 0 3px 12px; position:relative; overflow-wrap:anywhere; }
+.rec-content li::before{ content:""; position:absolute; left:0; top:11px; width:5px; height:5px; border-radius:50%; background: var(--lime); }
+.rec-content small{ color: var(--text-muted); font-size:12px; }
+.rp-item{ display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.rp-item input{ width:20px; height:20px; flex:none; accent-color: var(--lime); }
+.rp-item .rp-name{ flex:1; min-width:0; }
+.rp-item .rp-detail{ flex:none; }
+.rp-total{ font-size:13px; padding-top:4px; }
+.rec-res-head{ padding:10px 13px 4px; font-size:12px; font-weight:600; color:var(--text-muted); }
+button.food-result-item{ width:100%; min-height:44px; background:none; border-width:0 0 1px; color:inherit; font:inherit; text-align:left; }
+
 .selected-food-box{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   background: var(--flame-dim); border:1px solid var(--line); border-radius:14px;

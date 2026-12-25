@@ -468,7 +468,6 @@ body{ display:flex; min-height:100vh; }
 .eh-top .k{ font-size:10.5px; color: var(--text-muted); margin-top:3px; }
 .eh-chart{ background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:11px 12px 8px; margin-bottom:12px; }
 .eh-chart .k{ font-size:10.5px; color: var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between; }
-.eh-chart svg{ display:block; width:100%; height:64px; }
 .eh-card{ background: var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:10px; }
 .eh-date{ font-weight:700; font-size:13.5px; }
 .eh-date::first-letter{ text-transform:uppercase; }
@@ -1364,7 +1363,7 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
 .ft-chart text{ font:700 12px 'Work Sans', system-ui, sans-serif; fill: var(--text); }
 .ft-chart .ft-tick{ font-weight:500; font-size:11px; fill: var(--text-muted); }
 .ft-axis{ stroke: var(--line); stroke-width:1; }
-.ft-path{ fill:none; stroke: var(--lime); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.ft-path{ fill:none; stroke: var(--lime); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
 .ft-dot{ fill: var(--lime); stroke: var(--surface); stroke-width:2; }
 .ft-chart g{ cursor:pointer; }
 .ft-chart g.on .ft-dot{ stroke: var(--text); }

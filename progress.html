@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Progression — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224j">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261224j">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224j">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261225c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261225c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261225c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,13 +18,14 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261224j"></script>
-<script src="i18n-en.js?v=20261224j"></script>
-<script src="app-mode.js?v=20261224j"></script>
-<script src="names-en.js?v=20261224j"></script>
-<link rel="stylesheet" href="progress.css?v=20261224j">
-<link rel="stylesheet" href="self-letter.css?v=20261224j">
-<script src="display-prefs.js?v=20261224j"></script>
+<script src="i18n.js?v=20261225c"></script>
+<script src="i18n-en.js?v=20261225c"></script>
+<script src="app-mode.js?v=20261225c"></script>
+<script src="names-en.js?v=20261225c"></script>
+<link rel="stylesheet" href="progress.css?v=20261225c">
+<link rel="stylesheet" href="self-letter.css?v=20261225c">
+<script src="display-prefs.js?v=20261225c"></script>
+<script src="picker.js?v=20261225c"></script>
 </head>
 <body>
 
@@ -478,101 +479,29 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261224j"></script>
-<script src="config.js?v=20261224j"></script>
-<script src="pwa.js?v=20261224j"></script>
-<script src="auth-guard.js?v=20261224j"></script>
-<script src="search-index.js?v=20261224j"></script>
-<script src="search.js?v=20261224j"></script>
-<script src="nutrition-calc.js?v=20261224j"></script>
-<script src="pause.js?v=20261224j"></script>
-<script src="goal-auto.js?v=20261224j"></script>
-<script src="weight-forecast.js?v=20261224j"></script>
-<script src="streaks.js?v=20261224j"></script>
-<script src="readiness.js?v=20261224j"></script>
-<script src="consistency-calendar.js?v=20261224j"></script>
-<script src="body-fat.js?v=20261224j"></script>
-<script src="self-letter.js?v=20261224j"></script>
-<script src="habit-link.js?v=20261224j"></script>
-<script src="cycle.js?v=20261224j"></script>
+<script src="offline.js?v=20261225c"></script>
+<script src="config.js?v=20261225c"></script>
+<script src="pwa.js?v=20261225c"></script>
+<script src="auth-guard.js?v=20261225c"></script>
+<script src="search-index.js?v=20261225c"></script>
+<script src="search.js?v=20261225c"></script>
+<script src="nutrition-calc.js?v=20261225c"></script>
+<script src="pause.js?v=20261225c"></script>
+<script src="goal-auto.js?v=20261225c"></script>
+<script src="weight-forecast.js?v=20261225c"></script>
+<script src="streaks.js?v=20261225c"></script>
+<script src="charts.js?v=20261225c"></script>
+<script src="readiness.js?v=20261225c"></script>
+<script src="consistency-calendar.js?v=20261225c"></script>
+<script src="body-fat.js?v=20261225c"></script>
+<script src="self-letter.js?v=20261225c"></script>
+<script src="habit-link.js?v=20261225c"></script>
+<script src="cycle.js?v=20261225c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <script>
-  // ---------- petites fonctions de graphique SVG (sans librairie) ----------
-  // bands (facultatif) : [[début, fin], …] en positions sur les points (0 → n-1), voir cycleBands() de cycle.js
-  function lineChartSvg(points, color, bands = []){
-    if (!points.length) return '<div class="chart-empty">Pas encore de données.</div>';
-    const w = 600, h = 200, padX = 10, padY = 24;
-    const values = points.map(p => p.value);
-    let min = Math.min(...values), max = Math.max(...values);
-    if (min === max){ min -= 1; max += 1; }
-    const spanY = max - min;
-    const stepX = points.length > 1 ? (w - padX * 2) / (points.length - 1) : 0;
-
-    const coords = points.map((p, i) => {
-      const x = padX + i * stepX;
-      const y = h - padY - ((p.value - min) / spanY) * (h - padY * 2);
-      return { x, y, label: p.label, value: p.value };
-    });
-
-    const linePath = coords.map((c, i) => (i === 0 ? "M" : "L") + c.x.toFixed(1) + "," + c.y.toFixed(1)).join(" ");
-    const areaPath = linePath + ` L${coords[coords.length-1].x.toFixed(1)},${h-padY} L${coords[0].x.toFixed(1)},${h-padY} Z`;
-
-    const dots = coords.map((c, i) => {
-      const isLast = i === coords.length - 1;
-      return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? 4.5 : 3}" fill="${isLast ? color : '#0A0C0F'}" stroke="${color}" stroke-width="1.6"/>`;
-    }).join("");
-
-    const firstLbl = coords[0].label, lastLbl = coords[coords.length-1].label;
-    const bandRects = bands.map(([a, b]) => {
-      const bw = Math.max((b - a) * stepX, 6), x = Math.max(padX, Math.min(padX + a * stepX, w - padX - bw));
-      return `<rect class="cy-band" x="${x.toFixed(1)}" y="8" width="${bw.toFixed(1)}" height="${h - padY - 8}" rx="3" fill="${themeColor('grape')}" fill-opacity="0.3"/>`;
-    }).join("");
-
-    return `
-      <svg viewBox="0 0 ${w} ${h + 20}" style="width:100%; height:auto; display:block;">
-        ${bandRects}
-        <path d="${areaPath}" fill="${color}" fill-opacity="0.12" stroke="none"/>
-        <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        ${dots}
-        <text x="${padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans">${firstLbl}</text>
-        <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans" text-anchor="end">${lastLbl}</text>
-      </svg>`;
-  }
-
-  function barChartSvg(points, color, goal){
-    if (!points.length) return '<div class="chart-empty">Pas encore de données.</div>';
-    const w = 600, h = 200, padX = 10, padY = 24;
-    const values = points.map(p => p.value);
-    const max = Math.max(...values, goal || 0) * 1.15 || 1;
-    const gap = 6;
-    const barW = (w - padX * 2) / points.length - gap;
-
-    const bars = points.map((p, i) => {
-      const x = padX + i * ((w - padX * 2) / points.length);
-      const barH = (p.value / max) * (h - padY * 2);
-      const y = h - padY - barH;
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${color}"/>`;
-    }).join("");
-
-    const goalLine = goal ? (() => {
-      const y = h - padY - (goal / max) * (h - padY * 2);
-      return `<line x1="${padX}" y1="${y.toFixed(1)}" x2="${w-padX}" y2="${y.toFixed(1)}" stroke="${themeColor('lime')}" stroke-width="1.5" stroke-dasharray="5,4"/>`;
-    })() : "";
-
-    const firstLbl = points[0].label, lastLbl = points[points.length-1].label;
-
-    return `
-      <svg viewBox="0 0 ${w} ${h + 20}" style="width:100%; height:auto; display:block;">
-        ${bars}
-        ${goalLine}
-        <text x="${padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans">${firstLbl}</text>
-        <text x="${w-padX}" y="${h+16}" font-size="10.5" fill="${themeColor('text-muted')}" font-family="Work Sans" text-anchor="end">${lastLbl}</text>
-      </svg>`;
-  }
-
   // Date d'une pesée / mesure oubliée (chantier 57) : vide ou aujourd'hui = maintenant, sinon ce jour-là à midi.
   // Renvoie null (maintenant), une date ISO, ou undefined si la date ne va pas (message affiché).
   function logDayStamp(id){
@@ -588,8 +517,9 @@
 
   // ---------- poids ----------
   function drawWeightChart(){
-    const points = weightLogsCache.map(l => ({ label: shortDate(l.logged_at), value: kgToDisplayWeight(parseFloat(l.weight_kg)) }));
-    document.getElementById("weight-chart").innerHTML = lineChartSvg(points, themeColor("lime"), cycleBands(weightLogsCache));
+    const points = weightLogsCache.map(l => ({ label: shortDate(l.logged_at), at: l.logged_at, value: kgToDisplayWeight(parseFloat(l.weight_kg)) }));
+    document.getElementById("weight-chart").innerHTML = lineChartSvg(points, themeColor("lime"), cycleBands(weightLogsCache),
+      { unit: weightUnitLabel(), goal: targetWeightKg != null ? kgToDisplayWeight(targetWeightKg) : null });
     cycleWeightNote(weightLogsCache);
   }
   async function loadWeightChart(){
@@ -642,6 +572,7 @@
     if (error){ appAlert("Impossible d'enregistrer l'objectif : " + error.message); return; }
     targetWeightKg = kg;
     targetWeightAvailable = true;
+    drawWeightChart(); // ligne d'objectif
     renderForecast();
     habitLinkRefresh(); // habit-link.js
     letterRefresh(); // la lettre à moi-même suit le nouvel objectif
@@ -737,7 +668,7 @@
       document.getElementById("measure-delta").textContent =
         `${type.label} · ${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${type.unit} depuis le ${shortDate(list[0].measured_at)}`;
       document.getElementById("measure-chart").innerHTML =
-        lineChartSvg(list.map(m => ({ label: shortDate(m.measured_at), value: parseFloat(m.value) })), themeColor("volt"));
+        lineChartSvg(list.map(m => ({ label: shortDate(m.measured_at), at: m.measured_at, value: parseFloat(m.value) })), themeColor("volt"), [], { unit: "cm" });
     } else {
       document.getElementById("measure-delta").textContent = `${type.label} · première mesure le ${shortDate(list[0].measured_at)}`;
       document.getElementById("measure-chart").innerHTML = "";
@@ -1031,7 +962,7 @@
     });
 
     const points = Object.keys(byDay).sort().map(k => ({ label: shortDate(k), value: byDay[k] }));
-    document.getElementById("cal-chart").innerHTML = barChartSvg(points, themeColor("flame"), goal);
+    document.getElementById("cal-chart").innerHTML = barChartSvg(points.map(p => ({ label: p.label, value: kcalToDisplayEnergy(p.value) })), themeColor("flame"), kcalToDisplayEnergy(goal), { unit: energyUnitLabel(), digits: 0 });
 
     const withData = points.filter(p => p.value > 0);
     const avg = withData.length ? Math.round(withData.reduce((s, p) => s + p.value, 0) / withData.length) : 0;
@@ -1096,7 +1027,7 @@
     const name = document.getElementById("exo-progress-select").value;
     const rawPoints = exerciseHistoryData[name] || [];
     const points = rawPoints.map(p => ({ label: p.label, value: kgToDisplayWeight(p.value) }));
-    document.getElementById("exo-chart").innerHTML = lineChartSvg(points, themeColor("volt"));
+    document.getElementById("exo-chart").innerHTML = lineChartSvg(points, themeColor("volt"), [], { unit: weightUnitLabel() });
     if (points.length){
       const max = Math.max(...points.map(p => p.value));
       document.getElementById("exo-max").textContent = max.toFixed(1) + " " + weightUnitLabel();
@@ -1180,7 +1111,7 @@
     const muscle = document.getElementById("muscle-progress-select").value;
     const rawPoints = muscleHistoryData[muscle] || [];
     const points = rawPoints.map(p => ({ label: p.label, value: kgToDisplayWeight(p.value) }));
-    document.getElementById("muscle-chart").innerHTML = lineChartSvg(points, themeColor("grape"));
+    document.getElementById("muscle-chart").innerHTML = lineChartSvg(points, themeColor("grape"), [], { unit: weightUnitLabel(), digits: 0 });
     if (points.length){
       const max = Math.max(...points.map(p => p.value));
       document.getElementById("muscle-max").textContent = Math.round(max).toLocaleString("fr-FR") + " " + weightUnitLabel();
