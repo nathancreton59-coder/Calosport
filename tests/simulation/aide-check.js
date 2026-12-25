@@ -77,6 +77,7 @@ const MAIL = "calosport.app@gmail.com";
 
   // ---------- connecté : chemins et « Me montrer » ----------
   ({ ctx, page } = await open("settings.html?secret=123", { signed: true })); await page.waitForTimeout(1200);
+  await page.locator(".settings-group", { hasText: "À propos" }).locator("summary").click();
   await page.locator(".settings-row", { hasText: "Signaler un problème" }).click(); await page.waitForURL(/aide\.html/); await page.waitForTimeout(500);
   ok(await page.evaluate(() => document.activeElement.closest("section").id === "signaler"), "Réglages → « Signaler un problème » : arrivée sur le formulaire");
   ok(!/secret|settings/.test(await body(page)), "l'adresse de la page d'avant n'est pas reprise");

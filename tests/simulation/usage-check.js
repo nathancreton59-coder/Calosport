@@ -161,7 +161,7 @@ const shown = (page, sel) => page.evaluate(s => { const e = document.querySelect
   prof.app_mode = "sport";
   {
     const { ctx, page, tag } = await newPage(browser, "fr", { width: 390, height: 844 }, errors);
-    await page.goto(BASE + "settings.html", { waitUntil: "domcontentloaded" });
+    await page.goto(BASE + "settings.html", { waitUntil: "domcontentloaded" }); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; }));
     await page.waitForFunction(() => document.getElementById("profile-name-preview").textContent !== "—", null, { timeout: 20000 });
     ok(await page.inputValue("#app-mode-pref") === "sport", `${tag} Réglages : valeur du compte affichée`);
     const rows = await page.evaluate(() => [...document.querySelectorAll("#notif-reminders .settings-row")].filter(e => e.getClientRects().length).map(e => e.querySelector(".settings-row-label").textContent));

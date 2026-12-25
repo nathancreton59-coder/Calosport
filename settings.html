@@ -25,6 +25,7 @@
 <script src="names-en.js?v=20261225d"></script>
 <link rel="stylesheet" href="settings.css?v=20261225d">
 <script src="display-prefs.js?v=20261225d"></script>
+<script src="page-tabs.js?v=20261225d"></script>
 <script src="picker.js?v=20261225d"></script>
 </head>
 <body>
@@ -130,8 +131,8 @@
     <div class="page-sub">Ton compte, tes objectifs et tes préférences.</div>
 
     <!-- ===== COMPTE ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">👤 Compte</div>
+    <details class="settings-group fold" data-visit="reglages-compte">
+      <summary class="settings-group-header"><span><span class="sg-title">👤 Compte</span><span class="sg-sub">Profil, mot de passe, déconnexion, suppression</span></span></summary>
       <div class="settings-card">
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openEditProfileModal()">
           <div class="settings-row-body">
@@ -160,11 +161,11 @@
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
-    </div>
+    </details>
 
     <!-- ===== USAGE (chantier 46 : profiles.app_mode, app-mode.js) ===== -->
-    <div class="settings-group" id="usage">
-      <div class="settings-group-header">🧭 Mon usage</div>
+    <details class="settings-group fold" id="usage" data-visit="reglages-usage">
+      <summary class="settings-group-header"><span><span class="sg-title">🧭 Mon usage</span><span class="sg-sub">Calories, sport ou les deux</span></span></summary>
       <div class="settings-card">
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Comment veux-tu utiliser Calosport ?</div></div>
@@ -177,28 +178,16 @@
         <div class="settings-note">Seule la partie choisie s'affiche dans les menus, l'accueil et les rappels. Rien n'est effacé : repasse à « Les deux » pour tout retrouver.</div>
         <div class="save-msg" id="app-mode-msg" style="display:none;" role="status"></div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== OBJECTIFS ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">🎯 Objectifs</div>
-      <div class="settings-card">
-        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='objectifs.html'">
-          <div class="settings-row-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke: var(--lime)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" style="fill: var(--lime)"/></svg>
-          </div>
-          <div class="settings-row-body">
-            <div class="settings-row-label">Calories, macros, sport & sommeil</div>
-            <div class="settings-row-sub">Profil physique, objectif calorique, hydratation…</div>
-          </div>
-          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-      </div>
-    </div>
+    <button type="button" class="settings-group settings-link btn-reset btn-block" onclick="window.location.href='objectifs.html'">
+      <span class="settings-group-header"><span><span class="sg-title">🎯 Objectifs</span><span class="sg-sub">Calories, macros, sport & sommeil</span></span></span>
+    </button>
 
     <!-- ===== ALLERGIES ET RÉGIMES (chantier 24 : profiles.diet_prefs) ===== -->
-    <div class="settings-group" id="diet">
-      <div class="settings-group-header">🛡️ Allergies et régimes</div>
+    <details class="settings-group fold" id="diet" data-visit="reglages-regimes">
+      <summary class="settings-group-header"><span><span class="sg-title">🛡️ Allergies et régimes</span><span class="sg-sub">Filtrer les recettes</span></span></summary>
       <div class="settings-card">
         <div class="settings-row"><div class="settings-row-body">
           <div class="settings-row-sub">Les recettes et ton plan de la semaine évitent ce que tu coches. C'est une aide, pas une garantie : en cas d'allergie grave, vérifie toujours les étiquettes (traces possibles).</div>
@@ -206,11 +195,11 @@
         <div id="diet-rows"></div>
         <div class="save-msg" id="diet-save-msg" style="display:none;" role="status"></div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== NOTIFICATIONS ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">🔔 Notifications</div>
+    <details class="settings-group fold" data-visit="reglages-notifications">
+      <summary class="settings-group-header"><span><span class="sg-title">🔔 Notifications</span><span class="sg-sub">Rappels, heures, cet appareil</span></span></summary>
       <div class="settings-card">
         <div class="settings-row" id="install-row" style="display:none;">
           <div class="settings-row-body">
@@ -246,30 +235,29 @@
         <div id="notif-reminders"></div>
         <div class="settings-note" id="notif-note"></div>
       </div>
-      </div>
-    </div>
+    </details>
 
     <!-- ===== MODE PAUSE (pause.js) ===== -->
-    <div class="settings-group" id="pause">
-      <div class="settings-group-header">⏸️ Mode pause / vacances</div>
+    <details class="settings-group fold" id="pause" data-visit="reglages-pause">
+      <summary class="settings-group-header"><span><span class="sg-title">⏸️ Mode pause / vacances</span><span class="sg-sub">Sans rappel, séries protégées</span></span></summary>
       <div class="settings-card">
         <div id="pause-box"></div>
         <div class="settings-note">Pendant la pause : aucun rappel (sauf les compléments si tu le choisis), tes séries de jours et de semaines ne sont pas cassées, et ton objectif calorique n'est pas ajusté automatiquement. Tu peux continuer à noter ce que tu veux. 60 jours au maximum.</div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== SUIVI DU CYCLE (cycle.js) : facultatif, coupé au départ, gardé sur l'appareil ===== -->
-    <div class="settings-group" id="cycle">
-      <div class="settings-group-header">🗓️ Suivi du cycle</div>
+    <details class="settings-group fold" id="cycle" data-visit="reglages-cycle">
+      <summary class="settings-group-header"><span><span class="sg-title">🗓️ Suivi du cycle</span><span class="sg-sub">Facultatif, gardé sur ton appareil</span></span></summary>
       <div class="settings-card">
         <div id="cycle-box"></div>
         <input type="file" id="cycle-file" hidden accept=".json,application/json" aria-label="Reprendre mes dates depuis un fichier" onchange="cyImport(this)">
       </div>
-    </div>
+    </details>
 
     <!-- ===== SÉANCE ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">🏋️ Séance</div>
+    <details class="settings-group fold" data-visit="reglages-seance">
+      <summary class="settings-group-header"><span><span class="sg-title">🏋️ Séance</span><span class="sg-sub">Son du repos, coach vocal, ma salle</span></span></summary>
       <div class="settings-card">
         <div class="settings-row">
           <div class="settings-row-body">
@@ -313,11 +301,11 @@
         </details>
         <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos, avec le son de notification du téléphone.</div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== SUIVI ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">📊 Suivi</div>
+    <details class="settings-group fold" data-visit="reglages-suivi">
+      <summary class="settings-group-header"><span><span class="sg-title">📊 Suivi</span><span class="sg-sub">Unités : kg ou lb, km ou miles, kcal ou kJ</span></span></summary>
       <div class="settings-card">
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Unité de poids</div></div>
@@ -342,11 +330,11 @@
         </div>
         <div class="save-msg" id="unit-save-msg" style="display:none;">Préférence enregistrée — les pages l'appliqueront à leur prochain chargement.</div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== APPARENCE ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">🎨 Apparence</div>
+    <details class="settings-group fold" data-visit="reglages-apparence">
+      <summary class="settings-group-header"><span><span class="sg-title">🎨 Apparence</span><span class="sg-sub">Langue, thème, taille du texte, tuto</span></span></summary>
       <div class="settings-card">
         <div class="settings-row">
           <div class="settings-row-body">
@@ -393,22 +381,22 @@
           </select>
         </div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== ACCUEIL ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">🏠 Accueil</div>
+    <details class="settings-group fold" data-visit="reglages-accueil">
+      <summary class="settings-group-header"><span><span class="sg-title">🏠 Accueil</span><span class="sg-sub">Blocs affichés et leur ordre</span></span></summary>
       <div class="settings-card">
         <div id="home-blocks-list"></div>
         <div id="steps-settings" hidden></div>
         <div class="save-msg" id="mood-settings-msg" role="status" style="display:none;"></div>
         <div class="settings-note">Choisis les blocs affichés sur l'accueil et leur ordre (flèches). Réglage propre à cet appareil.</div>
       </div>
-    </div>
+    </details>
 
     <!-- ===== CONFIDENTIALITE ===== -->
-    <div class="settings-group" id="privacy-group">
-      <div class="settings-group-header">🔒 Confidentialité</div>
+    <details class="settings-group fold" id="privacy-group" data-visit="reglages-confidentialite">
+      <summary class="settings-group-header"><span><span class="sg-title">🔒 Confidentialité</span><span class="sg-sub">Ce que voient tes amis, export, import, accord santé</span></span></summary>
       <!-- Ce que mes amis voient (chantier 79, friend-view.js) : affiché seulement si la base connaît ces réglages -->
       <div class="settings-card" id="friend-view" style="display:none; margin-bottom:12px;">
         <div class="settings-row"><div class="settings-row-body"><div class="settings-row-label">👀 Mes amis voient :</div></div></div>
@@ -482,11 +470,11 @@
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
-    </div>
+    </details>
 
     <!-- ===== A PROPOS ===== -->
-    <div class="settings-group">
-      <div class="settings-group-header">ℹ️ À propos</div>
+    <details class="settings-group fold" data-visit="reglages-a-propos">
+      <summary class="settings-group-header"><span><span class="sg-title">ℹ️ À propos</span><span class="sg-sub">Aide, contact, conditions d'utilisation</span></span></summary>
       <div class="settings-card">
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Version de l'application</div></div>
@@ -509,7 +497,7 @@
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
-    </div>
+    </details>
 
   </div>
 </div>

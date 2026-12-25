@@ -701,8 +701,8 @@ body{ display:flex; min-height:100vh; }
   .bars{ height:68px; }
   .bar-track{ height:46px; }
   .bar-col{ gap:6px; }
-  .stat-row{ flex-direction:row; gap:10px; }
-  .stat-card{ flex:1; min-width:0; padding:10px 12px; gap:10px; border-radius:16px; }
+  .stat-row{ flex-direction:row; flex-wrap:wrap; gap:10px; }
+  .stat-card{ flex:1 1 130px; min-width:0; padding:10px 12px; gap:10px; border-radius:16px; }
   .stat-icon{ width:32px; height:32px; }
   .workout-hero{ padding:20px; }
   .history-icon{ display:none; } /* laisse la place au nom de la séance */

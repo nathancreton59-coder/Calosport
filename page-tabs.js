@@ -1,4 +1,4 @@
-// Onglets communs aux pages longues (chantier 86) : Sport, Progression, Nutrition.
+// Onglets communs aux pages longues (chantier 86) : Sport, Progression, Nutrition ; cartes et rubriques repliées (aussi Réglages, Objectifs).
 // Chargé dans le <head>, après les feuilles de style. Aucune liste ici : tout est lu dans le HTML.
 //   <div class="page-tabs" role="tablist" aria-label="…">
 //     <button type="button" class="ptab" role="tab" data-ptab="corps" id="…" aria-controls="ID-DU-PANNEAU" aria-selected="true">Corps</button> …
@@ -10,7 +10,8 @@
 //   pageTabShow("corps")   ouvre un onglet
 //   pageReveal(élément)    ouvre l'onglet et les blocs repliés (<details>) qui contiennent cet élément
 // Carte repliée : <details class="card fold" data-keep="nom"><summary><div>titre…</div></summary>…</details> ;
-// ouverte ou fermée par la personne, elle le reste sur cet appareil (localStorage « calosport-open »).
+// ouverte ou fermée par la personne, elle le reste sur cet appareil (localStorage « calosport-open ») ;
+// data-visit au lieu de data-keep : seulement pendant la visite.
 //   événement « calosport-tab » (detail : nom de l'onglet) à chaque ouverture, pour ce qui se mesure à l'écran
 (function(){
   const st = document.createElement("style");
@@ -64,6 +65,7 @@
 
   window.pageReveal = function(el){
     if (!el) return;
+    foldsInit();   // une cible peut être demandée avant la fin du chargement de la page
     if (setup()){
       const p = el.closest(".ptab-panel"), b = p && tabs.find(x => panel(x) === p);
       if (b && p.hidden) show(b.dataset.ptab, { user: true });
@@ -92,19 +94,29 @@
     if (scroll) el.scrollIntoView({ block: "start" });
   }
 
-  // Cartes repliées : choix gardé sur l'appareil
-  const OPEN_KEY = "calosport-open";
-  const readOpen = () => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  // Cartes repliées : data-keep = choix gardé sur l'appareil ; data-visit = seulement pendant la visite (rechargement, retour)
+  const STORES = [["keep", "calosport-open", () => localStorage], ["visit", "calosport-open-visit", () => sessionStorage]];
+  const readOpen = ([, key, store]) => { try { return JSON.parse(store().getItem(key) || "{}") || {}; } catch (e) { return {}; } };
+  let foldsDone = false;
   function foldsInit(){
-    const saved = readOpen();
-    document.querySelectorAll("details[data-keep]").forEach(d => { if (d.dataset.keep in saved) d.open = !!saved[d.dataset.keep]; });
+    if (foldsDone) return;
+    foldsDone = true;
+    for (const s of STORES){
+      const saved = readOpen(s);
+      document.querySelectorAll(`details[data-${s[0]}]`).forEach(d => { if (d.dataset[s[0]] in saved) d.open = !!saved[d.dataset[s[0]]]; });
+    }
+    const save = (s, d, open) => {
+      const o = readOpen(s);
+      o[d.dataset[s[0]]] = open ? 1 : 0;
+      try { s[2]().setItem(s[1], JSON.stringify(o)); } catch (err) {}
+    };
+    // Sur l'appareil : seulement un appui de la personne (le clic n'a pas encore basculé la carte)
     document.addEventListener("click", e => {
-      const s = e.target.closest("summary"), d = s && s.parentElement;
-      if (!d || !d.dataset.keep) return;
-      const o = readOpen();
-      o[d.dataset.keep] = d.open ? 0 : 1;   // le clic n'a pas encore basculé la carte
-      try { localStorage.setItem(OPEN_KEY, JSON.stringify(o)); } catch (err) {}
+      const sum = e.target.closest("summary"), d = sum && sum.parentElement;
+      if (d && d.dataset.keep) save(STORES[0], d, !d.open);
     });
+    // Pendant la visite : aussi une rubrique ouverte par la recherche ou un lien (« toggle » ne remonte pas : écoute en capture)
+    document.addEventListener("toggle", e => { if (e.target.dataset && e.target.dataset.visit) save(STORES[1], e.target, e.target.open); }, true);
   }
 
   function setup(){

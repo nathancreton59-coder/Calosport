@@ -171,7 +171,7 @@ function reset(p = {}){
   reset(); missing = true; await d.prog();
   ok(!await p.locator("#letter-card").isVisible(), "table absente : carte cachée");
   await d.home(); ok(await p.locator("#letter-home").innerHTML() === "", "table absente : accueil normal");
-  const exp = async () => { await p.goto(BASE + "settings.html"); await p.waitForTimeout(1500); const [f] = await Promise.all([p.waitForEvent("download"), p.evaluate(() => exportAllData())]); return JSON.parse(fs.readFileSync(await f.path(), "utf8")); };
+  const exp = async () => { await p.goto(BASE + "settings.html"); await p.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await p.waitForTimeout(1500); const [f] = await Promise.all([p.waitForEvent("download"), p.evaluate(() => exportAllData())]); return JSON.parse(fs.readFileSync(await f.path(), "utf8")); };
   let out = await exp();
   ok(!out.export.erreurs && Array.isArray(out.self_letters), "table absente : export complet, sans erreur");
   missing = false; db.self_letters = [letter()]; out = await exp();

@@ -39,7 +39,7 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
     page.on("pageerror", e => errors.push(path + " " + e.message));
     page.on("dialog", d => d.accept());
     await page.clock.install({ time: at(DAY, o.at || "16:20") });
-    await page.goto(BASE + path); await page.waitForTimeout(2200);
+    await page.goto(BASE + path); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(2200);
     return { ctx, page };
   };
   const shot = async (page, name, sel) => { if (process.env.SHOT_DIR){ if (sel) await page.locator(sel).first().scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.SHOT_DIR}/gouter-${name}.png` }); } };

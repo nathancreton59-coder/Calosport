@@ -61,7 +61,7 @@ async function route(r){
     page.on("pageerror", e => errors.push(path + " " + e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::|Failed to fetch/.test(m.text())) errors.push(path + " " + m.text()); });
     if (o.clock) await page.clock.install({ time: o.clock });
-    await page.goto(BASE + path); await page.waitForTimeout(o.wait || 2200);
+    await page.goto(BASE + path); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(o.wait || 2200);
     return { ctx, page };
   };
   const wait = (page, ms = 700) => page.waitForTimeout(ms);
@@ -177,7 +177,7 @@ async function route(r){
     reset(); delete db.profiles[0].steps_enabled; delete db.profiles[0].steps_goal; delete db.step_logs; const asked = [];
     ({ ctx, page } = await open("index.html")); page.on("request", r => asked.push(r.url())); await page.reload(); await wait(page, 2200);
     ok(await page.locator("#block-steps").isHidden() && !(await page.locator(".steps-offer").count()) && !asked.some(u => u.includes("step_logs")), "avant la migration : rien d'affiché, rien de demandé");
-    await page.goto(BASE + "settings.html"); await wait(page, 2200); ok(await page.locator("#steps-settings").isHidden() && await page.locator(".home-block-row").count() === 6, "avant la migration : Réglages inchangés");
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200); ok(await page.locator("#steps-settings").isHidden() && await page.locator(".home-block-row").count() === 6, "avant la migration : Réglages inchangés");
     const [d2] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), page.evaluate(() => exportAllData())]);
     ok(!JSON.parse(require("fs").readFileSync(await d2.path(), "utf8")).export.erreurs, "avant la migration : export sans erreur"); await ctx.close();
   }
@@ -233,7 +233,7 @@ async function route(r){
     const FR = /[àâçéèêîôû]|\b(pas|jour|noter|objectif|masquer|effacer|moyenne|remplacer|aujourd)\b/i, all = async s => page.locator(s).evaluate(e => [e.innerText, ...[...e.querySelectorAll("[aria-label],[placeholder],[aria-valuetext]")].flatMap(x => [x.getAttribute("aria-label"), x.getAttribute("placeholder"), x.getAttribute("aria-valuetext")])].filter(Boolean).join("\n"));
     let s = await all("#block-steps"); ok(!FR.test(s) && /Goal reached/.test(s) && /8,500/.test(s) && /Average: 7,500 steps/.test(s), "anglais : carte " + (s.match(FR) || "")); await shot(page, "anglais-sombre", "#block-steps");
     await page.evaluate(() => stepsPick("2026-01-05")); await wait(page); ok(!FR.test(await all("#block-steps")), "anglais : autre jour");
-    await page.goto(BASE + "settings.html"); await wait(page, 2200); s = await all('.home-block-row[data-key="steps"]') + await all("#steps-settings"); ok(!FR.test(s) && /Daily step goal/.test(s), "anglais : Réglages " + (s.match(FR) || "")); await ctx.close();
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200); s = await all('.home-block-row[data-key="steps"]') + await all("#steps-settings"); ok(!FR.test(s) && /Daily step goal/.test(s), "anglais : Réglages " + (s.match(FR) || "")); await ctx.close();
     reset(); ({ ctx, page } = await open("index.html", { lang: "en" })); ok(!FR.test(await all("#steps-offer")) && /Add the card/.test(await all("#steps-offer")), "anglais : proposition"); await ctx.close();
   }
   ok(!errors.length, "aucune erreur dans la page " + errors.slice(0, 5).join(" | "));

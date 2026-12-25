@@ -427,6 +427,7 @@
     const m = String(key).match(/^(p|food|exo|rec|meal):([\w-]+)$/);
     if (!m) return;
     await authReady;
+    if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true })); // tous les scripts de la page sont là
     await new Promise(r => setTimeout(r, 0)); // laisse la page faire son premier affichage
     if (m[1] === "p") return openPage(m[2]);
     if (await OPEN[m[1]](m[2]) === false) appAlert(T("Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion."));

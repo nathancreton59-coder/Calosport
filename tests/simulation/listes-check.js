@@ -21,7 +21,7 @@ db.recipe_items = [{ id: "bbbbbbbb-0000-4000-8000-000000000001", recipe_id: db.r
       ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify({ ...session(360000), expires_at: 1900000000 }), o]);
     const page = await ctx.newPage();
     page.on("pageerror", e => errors.push(path + " " + e.message));
-    await page.goto(BASE + path); await page.waitForTimeout(2200);
+    await page.goto(BASE + path); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(2200);
     return { ctx, page };
   };
   const shot = (page, name) => process.env.SHOT_DIR && page.screenshot({ path: `${process.env.SHOT_DIR}/listes-${name}.png` });

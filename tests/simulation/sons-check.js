@@ -108,7 +108,7 @@ db.workout_sets = [1, 2, 3].map(i => ({ id: "7777777" + i + "-0000-4000-8000-000
     page.on("pageerror", e => errors.push(tag + " " + e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(tag + " " + m.text()); });
 
-    await page.goto(BASE + "settings.html"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     const opts = await page.locator("#rest-sound-select option").allInnerTexts();
     const n = await page.evaluate(() => REST_SOUNDS.length);
     ok(opts.length === n && n >= 9, `${tag} menu rempli depuis la liste unique (${opts.length} sons)`);

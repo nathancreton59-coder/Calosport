@@ -67,7 +67,7 @@ async function route(r){
     page.on("pageerror", e => errors.push(path + " " + e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::|Failed to fetch/.test(m.text())) errors.push(path + " " + m.text()); });
     if (o.clock) await page.clock.install({ time: o.clock });
-    await page.goto(BASE + path); await page.waitForTimeout(2200);
+    await page.goto(BASE + path); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(2200);
     return { ctx, page };
   };
   const wait = (page, ms = 700) => page.waitForTimeout(ms);
@@ -149,7 +149,7 @@ async function route(r){
     reset(); const asked = [];
     ({ ctx, page } = await open("index.html")); page.on("request", r => asked.push(r.url())); await page.reload(); await wait(page, 2200);
     ok(await page.locator("#block-mood").isHidden() && await page.locator("#quick-mood").isHidden() && !asked.some(u => u.includes("mood_logs")), "coupée au départ : rien d'affiché ni de lu"); 
-    await page.goto(BASE + "settings.html"); await wait(page, 2200);
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200);
     ok(await page.locator(SW).count() === 1 && !(await page.locator(SW + " input").isChecked()), "Réglages : coupé");
     const sw = async () => { await page.locator(SW + " .switch").click(); await wait(page, 500); }, on = () => page.locator(SW + " input").isChecked();
     await sw(); ok(/donnée de santé/.test(await txt(page, "dialog.app-dialog[open] p")) && db.profiles[0].mood_consent_at === null, "première activation : accord demandé d'abord"); await shot(page, "accord");
@@ -168,7 +168,7 @@ async function route(r){
     for (let i = 0; i < 7; i++) await page.evaluate(() => moveHomeBlock("mood", -1));
     await page.goto(BASE + "index.html"); await wait(page, 2200); ok(await page.locator("#block-mood").isVisible() && await page.locator("#home-blocks > :first-child").getAttribute("id") === "block-mood", "affichée, ordre choisi respecté");
     // export
-    put(TODAY, 2); await page.goto(BASE + "settings.html"); await wait(page, 2200);
+    put(TODAY, 2); await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200);
     const exp = async () => { const [d] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), page.evaluate(() => exportAllData())]); return JSON.parse(require("fs").readFileSync(await d.path(), "utf8")); };
     let out = await exp(); ok(out.mood_logs.length === 1 && out.mood_logs[0].mood === 2 && !out.export.erreurs, "export : humeurs comprises");
     ok(await page.evaluate(async id => { const k = "calosport-mood-" + id, had = !!localStorage.getItem(k); await clearDeviceData(); return had && !localStorage.getItem(k); }, UID), "copie de l'appareil effacée à la déconnexion");
@@ -178,7 +178,7 @@ async function route(r){
     ok(/consent\.html/.test(page.url()) && !db.profiles[0].mood_consent_at && db.profiles[0].mood_enabled === false && of(YEST).length === 1, "accord santé retiré : carte coupée, accord humeur effacé, humeurs gardées");
     ok(await page.evaluate(id => { const l = JSON.parse(localStorage.getItem("calosport-mood-" + id)); return l.enabled === false && l.consent === false; }, UID), "copie de l'appareil coupée aussi");
     db.profiles[0].health_consent_at = new Date().toISOString(); await page.goto(BASE + "index.html"); await wait(page, 2200); ok(await page.locator("#block-mood").isHidden(), "accord santé redonné : la carte reste coupée");
-    await page.goto(BASE + "settings.html"); await wait(page, 2200); await page.locator(SW + " .switch").click(); await wait(page, 500); ok(await dlg(page).count() === 1, "accord humeur redemandé"); await ctx.close();
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200); await page.locator(SW + " .switch").click(); await wait(page, 500); ok(await dlg(page).count() === 1, "accord humeur redemandé"); await ctx.close();
     // carte activée sans accord en base, réglage en attente sur l'appareil : jamais affichée
     reset({ mood_enabled: true }); ({ ctx, page } = await open("index.html")); await page.evaluate(() => moodLocalSave({ enabled: true, pending: true })); await page.reload(); await wait(page, 2200);
     ok(await page.locator("#block-mood").isHidden() && await page.evaluate(async () => { moodShown = localISODate(); return !!(await supabaseClient.from("mood_logs").upsert({ user_id: currentUser.id, mood_date: moodShown, mood: 3 }, { onConflict: "user_id,mood_date" })).error; }) && !db.mood_logs.length, "sans accord : carte masquée, humeur refusée"); await ctx.close();
@@ -190,7 +190,7 @@ async function route(r){
     const missing = async r => /\/mood_logs/.test(r.request().url()) && r.request().method() !== "OPTIONS" ? r.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: '{"code":"PGRST205","message":"Could not find the table"}' }) : route(r);
     ({ ctx, page } = await open("index.html")); asked.length = 0; page.on("request", r => asked.push(r.url())); await page.reload(); await wait(page, 2200);
     ok(await page.locator("#block-mood").isHidden() && !asked.some(u => u.includes("mood_logs")), "avant la migration : accueil inchangé");
-    await ctx.route(SB + "/**", missing); await page.goto(BASE + "settings.html"); await wait(page, 2200); ok(await page.locator(SW).count() === 0 && await page.locator(".home-block-row").count() === 6, "avant la migration : Réglages inchangés");
+    await ctx.route(SB + "/**", missing); await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200); ok(await page.locator(SW).count() === 0 && await page.locator(".home-block-row").count() === 6, "avant la migration : Réglages inchangés");
     out = await exp(); ok(!out.export.erreurs, "avant la migration : export sans erreur"); await ctx.close();
   }
 
@@ -239,7 +239,7 @@ async function route(r){
     ({ ctx, page } = await open("index.html", { lang: "en", dark: true, scale: 2 })); await month(page); await tap(page, 1);
     const FR = /[àâçéèêîôû]|\b(jours?|noter|humeur|masquer|effacer|bas|bien|moyen|aujourd|lun|mer|jeu|ven|sam|dim|appeler)\b/i, all = async s => page.locator(s).evaluate(e => [e.innerText, ...[...e.querySelectorAll("[aria-label],[title]")].flatMap(x => [x.getAttribute("aria-label"), x.title])].filter(Boolean).join("\n"));
     let s = await all("#block-mood"); ok(!FR.test(s) && /crisis line in your country/.test(s) && /In France, call 3114/.test(s) && /3 days logged/.test(s), "anglais : carte et message " + (s.match(FR) || "")); await shot(page, "anglais-sombre", "#block-mood");
-    await page.goto(BASE + "settings.html"); await wait(page, 2200); s = await all(SW); ok(!FR.test(s) && /Mood of the day/.test(s), "anglais : Réglages " + (s.match(FR) || ""));
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(page, 2200); s = await all(SW); ok(!FR.test(s) && /Mood of the day/.test(s), "anglais : Réglages " + (s.match(FR) || ""));
     db.profiles[0].mood_consent_at = null; await page.reload(); await wait(page, 2200); await page.locator(SW + " .switch").click(); await wait(page, 500); s = await txt(page, "dialog.app-dialog[open]"); ok(!FR.test(s) && /Your mood is health data/.test(s) && /I agree/.test(s) && /Decline/.test(s), "anglais : accord"); await ctx.close();
     reset(ON); db.profiles[0].weekly_workout_goal = 3; refuse = true; ({ ctx, page } = await open("index.html")); ok(/Impossible de lire/.test(await txt(page, "#mood-msg")), "lecture impossible : dit"); refuse = false; await ctx.close();
   }

@@ -34,7 +34,7 @@ let badPassword = false, profileDown = false, signOutFails = false; const csp = 
     page.on("pageerror", e => page.errs.push(e.message));
     page.on("console", m => { if (/Content Security Policy|Refused to/.test(m.text())) csp.push(path + " : " + m.text().slice(0, 200)); });
     if (signed){ await page.goto(BASE + "calosport-icon.svg"); const s = session(3600); s.user.id = uid; await page.evaluate(([k, s]) => localStorage.setItem(k, s), [KEY, JSON.stringify(s)]); }
-    await page.goto(BASE + path); await page.waitForTimeout(1800);
+    await page.goto(BASE + path); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(1800);
     return page;
   };
   const keys = p => p.evaluate(() => Object.keys(localStorage).filter(k => /diet|shopshare|pause|auth-token$/.test(k)));

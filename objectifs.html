@@ -24,6 +24,7 @@
 <script src="names-en.js?v=20261225d"></script>
 <link rel="stylesheet" href="objectifs.css?v=20261225d">
 <script src="display-prefs.js?v=20261225d"></script>
+<script src="page-tabs.js?v=20261225d"></script>
 <script src="picker.js?v=20261225d"></script>
 </head>
 <body>
@@ -214,6 +215,8 @@
           <a class="wf-link" href="progress.html">Voir mes pesées et changer mon poids objectif</a>
         </div>
 
+        <details class="adv fold" id="adv" data-visit="objectifs-avances">
+          <summary><span><span class="card-title">Réglages avancés</span><span class="adv-sub">Macros, eau, séances, sommeil, calories selon le jour</span></span></summary>
         <div class="card">
           <div class="card-title">Répartition des macros</div>
           <div class="range-field">
@@ -261,6 +264,7 @@
             <input type="number" id="sleep-goal" min="4" max="12" step="0.5" value="8">
           </div>
         </div>
+        </details>
       </div>
 
       <div class="preview-card">
@@ -310,6 +314,11 @@
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
 <script>
+  // Carnet de sport seul : l'objectif de séances et le sommeil sont dans « Réglages avancés », on les montre d'emblée
+  const openAdvForSport = () => { if (!appModeHas("nutrition")) document.getElementById("adv").open = true; };
+  openAdvForSport();
+  document.addEventListener("calosport-auth-ready", openAdvForSport, { once: true });
+
   let sex = "homme";
   let goal = "maintien";
   let calorieCycling = false; // calories selon le jour (séance / repos), coupé par défaut

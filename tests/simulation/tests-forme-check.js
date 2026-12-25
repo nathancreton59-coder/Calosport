@@ -39,7 +39,7 @@ const rows = () => db.fitness_tests || [];
     await p.goto(BASE + "calosport-icon.svg");
     await p.evaluate(([k, s, l, t]) => { localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); localStorage.setItem("calosport-theme-pref", t); localStorage.setItem("calosport-theme-resolved", t); },
       [KEY, JSON.stringify({ ...session(3600), expires_at: Math.max(NOW / 1000, Date.now() / 1000) + 86400 * 30 | 0 }), lang, theme]);
-    await p.goto(BASE + (page === "sport.html" ? "sport.html?tab=resultats" : page));
+    await p.goto(BASE + (page === "sport.html" ? "sport.html?tab=resultats" : page)); await p.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {});
     if (page === "sport.html" && !missing && mode !== "nutrition") await p.waitForSelector("#ft-open");
     await p.waitForTimeout(600);
     return p;
