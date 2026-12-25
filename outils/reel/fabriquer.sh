@@ -1,9 +1,9 @@
 #!/bin/bash
 # Fabrique la vidéo : bash outils/reel/fabriquer.sh <dossier de travail HORS du dépôt>
 # Second Reel, centré sur le sport : REEL=sport bash outils/reel/fabriquer.sh <autre dossier>
-# Autres Reels : REEL=courgette, quiz, squats ou match
+# Autres Reels : REEL=courgette, quiz, squats, match, resolution, roulette, docu, sms ou beat
 # (serveur local à la racine : python3 -m http.server 8765 ; les plans filmés sont dans <dossier>/cap)
-set -e; case "$REEL" in sport) PLANS="memoire record horsligne corps";; courgette) PLANS="dates premier poelee";; quiz) PLANS="liste";; squats) PLANS="tempo";; match) PLANS="jour record serie";; *) PLANS="frigo mange anneau seance corps";; esac; SON=son.py; case "$REEL" in courgette|quiz|squats|match) SON=son2.py;; esac; N=calosport-reel${REEL:+-$REEL}; O="$1"; D="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$O"
+set -e; case "$REEL" in sport) PLANS="memoire record horsligne corps";; courgette) PLANS="dates premier poelee";; quiz) PLANS="liste";; squats) PLANS="tempo";; match) PLANS="jour record serie";; resolution) PLANS="questions reporter";; roulette) PLANS="semaine";; docu) PLANS="occupee";; sms) PLANS="muscles etirer";; beat) PLANS="omelette";; *) PLANS="frigo mange anneau seance corps";; esac; SON=son.py; case "$REEL" in courgette|quiz|squats|match) SON=son2.py;; resolution|roulette|docu|sms|beat) SON=son3.py;; esac; N=calosport-reel${REEL:+-$REEL}; O="$1"; D="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$O"
 if [ ! -f "$O/cap/${PLANS##* }/taps.json" ]; then for p in $PLANS; do node "$D/capture.js" "$O/cap" $p & done; wait; fi
 rm -rf "$O/img"; node "$D/render.js" "$O/cap" "$O/img" & python3 "$D/$SON" "$O/son.wav" "$REEL" & wait
 node "$D/render.js" "$O/cap" "$O" cover; mv "$O/cover.png" "$O/$N-couverture.png"

@@ -104,6 +104,39 @@ const PLANS = {
   async serie(){ Object.assign(TODAY, { completed: true, calories_burned: 320 }); db.workout_sets.filter(s => db.exercises.some(e => e.id === s.exercise_id && e.workout_id === TODAY.id)).forEach(s => { s.completed = true; });   // séance du jour terminée
     db.workouts.sort((a, b) => b.scheduled_at.localeCompare(a.scheduled_at));   // la fausse base ne trie pas : la plus récente d'abord
     const { browser, page } = await open("index.html", { h: 900 }); const f = await film("serie", page); await f.frame(1); f.end(); await browser.close(); },
+  // --- Reels « resolution », « roulette », « docu », « sms », « beat » ---
+  async questions(){
+    const { browser, page } = await open("sport.html", { h: 1000 }); await page.evaluate(() => openProgramGenerator()); await page.waitForTimeout(700);
+    const f = await film("questions", page); await f.frame(14);
+    for (const s of ["'goal', 'fitness'", "'days', 3", "'equip', 'gym'", "'level', 'beginner'"]){ await f.tap(`.pg-choice[onclick*="${s}"]`); await f.frame(20); }
+    await f.tap(".pg-main-btn"); await page.evaluate(() => { const b = document.getElementById("programs-body"); b.scrollTop = 0; }); await f.frame(75); f.end(); await browser.close();
+  },
+  async reporter(){
+    const { browser, page } = await open("sport.html", { h: 1000 });
+    const b = async (re, id) => page.evaluate(([re, id]) => { [...document.querySelectorAll("button")].filter(b => b.offsetParent).find(b => new RegExp(re).test(b.textContent.trim())).id = id; }, [re, id]);
+    await b("Reporter la séance", "reel-r"); await page.evaluate(() => document.getElementById("reel-r").click()); await page.waitForTimeout(1200); await b("^Demain", "reel-d"); await b("^Reporter$", "reel-ok");
+    const f = await film("reporter", page); await f.frame(20); await f.tap("#reel-d"); await f.frame(20); const nu = await page.locator("#reel-ok").count(); if (!nu) await b("^Reporter$", "reel-ok"); await f.tap("#reel-ok"); await page.waitForTimeout(500); await f.frame(40); f.end(); await browser.close();
+  },
+  async occupee(){
+    const { browser, page } = await seanceEnCours(1000); await page.evaluate(() => [...document.querySelectorAll("button")].find(b => /Machine occupée/.test(b.textContent)).id = "reel-m");
+    const f = await film("occupee", page); await f.frame(20); await f.tap("#reel-m"); await f.frame(50); f.end(); await browser.close();
+  },
+  async etirer(){
+    const { browser, page } = await open("sport.html", { h: 1000 }); await page.evaluate(() => { mobOverlay(); mobOpenRoutine("bas"); }); await page.waitForTimeout(700); const f = await film("etirer", page); await f.frame(1); f.end(); await browser.close();
+  },
+  async muscles(){
+    const { browser, page } = await open("sport.html", { h: 1000 }); await go(page, await top(page, ".bm-wrap", 85)); await page.waitForTimeout(400);
+    const rect = await page.evaluate(() => { const e = [...document.querySelectorAll("*")].filter(e => /^Jambes/.test(e.textContent.trim()) && /En récupération/.test(e.textContent) && e.getBoundingClientRect().height < 70).at(-1).getBoundingClientRect(); return { x: e.x, y: e.y, w: e.width, h: e.height }; });
+    const f = await film("muscles", page); await f.frame(1); f.end({ rect }); await browser.close();
+  },
+  async semaine(){
+    const { browser, page } = await open("recettes.html?tab=plan", { h: 1000 }); await page.evaluate(() => [...document.querySelectorAll("#tab-plan button")].find(b => /Créer mon plan/.test(b.textContent)).id = "reel-p");
+    const f = await film("semaine", page); await f.frame(15); await f.tap("#reel-p"); await page.waitForTimeout(500); await f.frame(20); await f.frame(50, t => go(page, 500 * ease(t)));
+    f.end({ plats: await page.evaluate(() => RECIPES.filter(r => r.cat === "plat").map(r => { const m = recipePerPortion(r); return { e: r.emoji, n: r.nom.replace(/ \(.*\)/, ""), k: m.kcal, p: m.p, t: r.temps }; })) }); await browser.close();
+  },
+  async omelette(){
+    const { browser, page } = await open("recettes.html", { h: 1000 }); await page.evaluate(() => openRecipe("omelette-epinards")); await page.waitForTimeout(700); const f = await film("omelette", page); await f.frame(1); f.end(); await browser.close();
+  },
   async corps(){
     const { browser, page } = await open("sport.html"); await go(page, await top(page, ".bm-wrap", 85));
     const f = await film("corps", page); await f.frame(2); f.end(); await browser.close();
