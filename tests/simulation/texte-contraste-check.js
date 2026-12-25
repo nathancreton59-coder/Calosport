@@ -168,7 +168,9 @@ function contrast(){
   const off = (e) => e.closest(":disabled, [aria-disabled=true], .disabled, label:has(:disabled)");
   const out = [], seen = new Set(); let n = 0;
   const test = (e, color, need, what) => {
-    const bg = backs(e.closest("svg") ? e.closest("svg").parentElement : what === "bordure" ? e.parentElement : e); if (!bg || !color) return;
+    // Étiquette d'une courbe (charts.js) : son fond est la pastille dessinée juste avant elle
+    const pill = e.closest(".cc-val") && e.closest(".cc-val").previousElementSibling;
+    const bg = pill ? [rgba(getComputedStyle(pill).fill)] : backs(e.closest("svg") ? e.closest("svg").parentElement : what === "bordure" ? e.parentElement : e); if (!bg || !color) return;
     n++;
     const c = [...color.slice(0, 3), color[3] * alpha(e)];
     const r = Math.min(...bg.map(b => ratio(over(c, b), b)));

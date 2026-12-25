@@ -99,7 +99,7 @@
         (m <= 16 ? pts.slice(0, -1).map(p => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3.5" fill="${surface}" stroke="${c.color}" stroke-width="2"/>`).join("") : "");
     }
     const goalLine = goal ? `<line class="cc-goal" x1="${L}" x2="${W - R}" y1="${f1(y(goal))}" y2="${f1(y(goal))}" stroke="${window.themeColor(bar ? "lime" : "gold")}" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>
-      <text x="${L + 2}" y="${f1(y(goal) - 7)}">${esc(T("Objectif"))}</text>` : "";
+      <text x="${L + 2}" y="${f1(y(goal) - 7)}" stroke="${surface}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${esc(T("Objectif"))}</text>` : "";
     return { pts, base, top, W, L, R, bar, svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T("Graphique : {n} valeurs, de {a} à {b}", { n: m, a: read(c, 0), b: read(c, m - 1) }))}">
       <defs><linearGradient id="${gid}" x1="0" y1="${bar ? 0 : top}" x2="0" y2="${bar ? H : base}" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="${c.color}" stop-opacity="${bar ? 1 : 0.34}"/><stop offset="1" stop-color="${c.color}" stop-opacity="${bar ? 0.6 : 0.02}"/></linearGradient></defs>
