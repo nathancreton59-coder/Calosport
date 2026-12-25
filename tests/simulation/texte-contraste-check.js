@@ -78,6 +78,7 @@ const VIEWS = [
   // onglets (chantier 86)
   ["nutrition-raccourcis", "calories.html?tab=raccourcis", "drinksShowAll()"], ["sport-programmes", "sport.html?tab=programmes"], ["sport-resultats", "sport.html?tab=resultats"], ["carte-corps", "sport.html", "document.getElementById('body-map').open = true"],
   ["progression-sport", "progress.html?tab=sport"], ["progression-habitudes", "progress.html?tab=habitudes"], ["progression-succes", "progress.html?tab=succes", "toggleAllBadges()"], ["progression-ouvert", "progress.html", "document.querySelectorAll('details.fold').forEach(d => { d.open = true; }); 0"],
+  ["reglages-ouvert", "settings.html", "document.querySelectorAll('details').forEach(d => { d.open = true; }); 0"], ["objectifs-avances", "objectifs.html", "document.getElementById('adv').open = true"], ["accueil-ouvert", "index.html", "document.querySelectorAll('.water-more, .wr-more').forEach(d => { d.open = true; }); 0"],
   ["bibliotheque", "library.html"], ["flux", "social.html"], ["amis", "social.html?tab=amis", "document.querySelector('#social-tab-amis').click()"], ["defis", "social.html?tab=defis"],
   ["bilan-mensuel", "monthly-report.html"], ["bilan-pdf", "monthly-report.html", "openPdfDialog()", "#pdf-overlay.open"],
   ["reglages", "settings.html"], ["profil", "settings.html", "openEditProfileModal()", "#edit-profile-overlay.open"], ["importer", "settings.html", "openImportModal()", "#import-overlay.open"],
@@ -217,6 +218,7 @@ function contrast(){
     let err = "";
     if (view[2]) await page.evaluate(s => { (0, eval)(s); }, view[2]).catch(e => err = e.message.split("\n")[0]);
     if (view[3] && !await page.waitForSelector(view[3], { timeout: 4000, state: "visible" }).then(() => true, () => false)) err = err || "pas affiché";
+    await page.evaluate(() => document.querySelectorAll(".celebrate-banner").forEach(e => e.remove()));   // bandeau passager, posé sur le haut de la page
     await page.waitForTimeout(350);
     return { ctx, page, err };
   }
@@ -254,7 +256,7 @@ function contrast(){
   }
 
   if (!PART || PART === "usage"){
-    const set = ["reglages", "settings.html"], home = ["accueil", "index.html"];
+    const set = ["reglages", "settings.html", "document.querySelectorAll('details.settings-group').forEach(d => { d.open = true; }); 0"], home = ["accueil", "index.html"];
     const zoomOf = (page) => page.evaluate(() => +getComputedStyle(document.body).zoom);
     const css = (page, v) => page.evaluate(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), v);
     // ---------- réglages : aperçu immédiat, gardé sur l'appareil ----------

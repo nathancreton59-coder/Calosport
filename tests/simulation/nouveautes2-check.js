@@ -37,7 +37,7 @@ async function scan(page, tag, lang){
   if (lang === "en") check(!r.fr.length, `${tag} français resté en anglais : ${r.fr.join(" | ")}`);
 }
 
-async function go(page, url){ await page.goto(BASE + url, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(1500); }
+async function go(page, url){ await page.goto(BASE + url, { waitUntil: "load" }).catch(() => {}); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(1500); }
 const txtOf = (page, sel) => page.locator(sel).first().innerText({ timeout: 2000 }).catch(() => "");
 const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb")));
 

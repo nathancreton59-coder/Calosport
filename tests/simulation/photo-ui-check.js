@@ -98,7 +98,7 @@ db.progress_photos = []; db.body_measurements = [];
     page.on("pageerror", e => errors.push(lang + " " + e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(lang + " " + m.text()); });
 
-    await page.goto(BASE + "settings.html"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     const label = lang === "fr" ? "Photo du mois" : "Monthly photo";
     const row = page.locator("#notif-reminders .settings-row", { hasText: label });
     ok(await row.count() === 1, `[${lang}] ligne « ${label} » présente`);

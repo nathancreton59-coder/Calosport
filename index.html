@@ -265,19 +265,23 @@
               +1 L
             </button>
           </div>
+          <div class="water-foot">
+          <details class="water-more" id="water-more">
+          <summary>Autre quantité</summary>
           <form class="water-custom" onsubmit="event.preventDefault(); addCustomWater();">
-            <label for="water-custom-input" class="water-custom-label">Autre quantité</label>
             <div class="water-custom-row">
-              <input type="number" id="water-custom-input" inputmode="numeric" placeholder="ex. 330">
+              <input type="number" id="water-custom-input" aria-label="Autre quantité" inputmode="numeric" placeholder="ex. 330">
               <span class="water-custom-unit">ml</span>
               <button type="submit" class="water-custom-btn">Ajouter</button>
             </div>
             <div class="water-custom-msg" id="water-custom-msg" role="status"></div>
           </form>
+          </details>
           <button class="water-undo" id="water-undo" onclick="undoLastWater()" disabled>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-6.7L3 9"/></svg>
             Annuler le dernier ajout
           </button>
+          </div>
         </div>
       </section>
       <section class="home-block" data-block="sleep" id="block-sleep">
@@ -428,6 +432,7 @@
     const el = document.getElementById("block-water");
     el.hidden = false;                                   // même si le bloc est masqué dans les réglages
     el.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("water-more").open = true;
     setTimeout(() => document.getElementById("water-custom-input").focus(), 400);
   }
   function quickSleep(){
@@ -687,6 +692,7 @@
       const tile = (label, value, detail, cls, only) =>
         `<div class="wr-tile${only ? " " + only : ""}"><div class="l">${label}</div><div class="v">${value}</div><div class="d ${cls || ""}">${detail}</div></div>`;
 
+      const moreOpen = !!box.querySelector(".wr-more[open]");
       box.innerHTML = `<div class="week-recap">
         <div class="wr-head">
           <div class="wr-title">${weekRecapOffset === 0 ? "Ta semaine" : "Semaine dernière"}<span>${range}</span></div>
@@ -700,15 +706,20 @@
         <div class="wr-grid">
           ${tile("Séances", goal ? `${sessions} / ${goal}` : sessions, dSessions.txt, dSessions.cls, "only-sport")}
           ${tile("Temps d'entraînement", duration, sessions ? `${num(minutes / sessions)} min par séance` : "—", "", "only-sport")}
-          ${tile("Volume soulevé", `${num(kgToDisplayWeight(volume))} ${weightUnitLabel()}`, dVolume.txt, dVolume.cls, "only-sport")}
           ${tile("Calories par jour", loggedDays.length ? `${num(kcalToDisplayEnergy(avgCal))} ${energyUnitLabel()}` : "—",
               loggedDays.length ? `moyenne sur ${loggedDays.length} jour${plural(loggedDays.length)}${calorieGoal ? ` · objectif ${num(kcalToDisplayEnergy(calorieGoal))}` : ""}` : "aucun repas enregistré", "", "only-nut")}
+          ${tile("Poids", weightTxt, wl.length >= 2 ? `sur ${wl.length} pesées` : wl.length === 1 ? "une seule pesée" : "aucune pesée")}
+        </div>
+        <details class="wr-more"${moreOpen ? " open" : ""}>
+          <summary>Voir toute la semaine</summary>
+          <div class="wr-grid">
+          ${tile("Volume soulevé", `${num(kgToDisplayWeight(volume))} ${weightUnitLabel()}`, dVolume.txt, dVolume.cls, "only-sport")}
           ${tile("Objectif calories", `${calDays} jour${plural(calDays)}`, "dans la cible", "", "only-nut")}
           ${tile("Objectif d'eau", `${waterDays} jour${plural(waterDays)}`, "atteint", "", "only-nut")}
-          ${tile("Poids", weightTxt, wl.length >= 2 ? `sur ${wl.length} pesées` : wl.length === 1 ? "une seule pesée" : "aucune pesée")}
           ${tile("Records battus", records, records ? "bravo 💪" : "—", "", "only-sport")}
           ${tile("XP gagnés", `+${num(xp)}`, dXp.txt, dXp.cls)}
-        </div>
+          </div>
+        </details>
       </div>`;
     } catch (e) {
       box.innerHTML = ""; // le récap est un bonus : il ne doit jamais bloquer l'accueil

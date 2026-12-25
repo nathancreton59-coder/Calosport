@@ -12,6 +12,7 @@ async function pool(jobs, run){ const todo = [...jobs]; await Promise.all([1, 2,
 const TABS = [
   ["sport.html", 2.2], ["sport.html?tab=programmes", 1.3], ["sport.html?tab=resultats", 1.5],
   ["progress.html", 2.1], ["progress.html?tab=sport", 2.1], ["progress.html?tab=habitudes", 2.3], ["progress.html?tab=succes", 2],
+  ["settings.html", 1.6], ["recettes.html", 2.8], ["objectifs.html", 2.9], ["index.html", 4],
   ["calories.html", 2.3], ["calories.html?tab=raccourcis", 2.1], ["calories.html?tab=supplements", 1.5],
 ];
 
@@ -22,9 +23,13 @@ const TABS = [
       ok(h <= max, `${u} : ${h.toFixed(2)} écrans (${max} au plus)`); await ctx.close();
     });
     const views = [["320", { w: 320 }], ["360", { w: 360 }], ["768", { w: 768 }], ["1280", { w: 1280 }], ["390 très grand", { size: "xlarge" }], ["360 anglais", { w: 360, lang: "en" }], ["320 très grand anglais", { w: 320, size: "xlarge", lang: "en" }]];
-    await pool(["sport.html", "progress.html", "calories.html"].flatMap(u => views.map(v => [u, v])), async ([u, [name, o]]) => {
+    await pool(["sport.html", "progress.html", "calories.html", "settings.html", "objectifs.html", "index.html"].flatMap(u => views.map(v => [u, v])), async ([u, [name, o]]) => {
       const { ctx, page } = await open(u, { ...o, errors, wait: 1800 });
-      const bad = [];
+      const bad = [], wide = () => page.evaluate(() => document.scrollingElement.scrollWidth - document.documentElement.clientWidth);
+      if (!await page.locator(".ptab").count()){
+        await page.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; })); await page.waitForTimeout(200);
+        const w = await wide(); ok(w <= 1, `${u} ${name} : tout ouvert, aucun débordement (${w})`); await ctx.close(); return;
+      }
       for (const id of await page.locator(".ptab").evaluateAll(l => l.map(b => b.id))){
         await page.locator("#" + id).click(); await page.waitForTimeout(150);
         const r = await page.evaluate(() => { const z = document.scrollingElement; return { over: z.scrollWidth - document.documentElement.clientWidth, cut: [...document.querySelectorAll(".ptab")].filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 43.5).map(b => b.innerText) }; });
@@ -116,6 +121,36 @@ const TABS = [
         await page.locator("#body-map > summary").click(); ok(await vis(page, ".bm-svg") && await vis(page, ".recovery-row"), "« Voir la carte du corps » : carte et liste entière");
         await page.evaluate(async () => renderRecovery((await supabaseClient.auth.getSession()).data.session.user)); await page.waitForTimeout(500);
         ok(await vis(page, ".bm-svg"), "… reste ouverte quand la carte est redessinée"); await ctx.close();
+      },
+      async () => { // Réglages : rubriques, liens directs, mémoire pendant la visite
+        let { ctx, page } = await open("settings.html", { errors });
+        ok(await page.locator(".settings-group").count() === 13 && await page.locator("details.settings-group[open]").count() === 0, "Réglages : 13 rubriques, toutes repliées");
+        await page.locator(".settings-group", { hasText: "Apparence" }).first().locator("summary").click(); ok(await vis(page, "#theme-dark"), "un appui ouvre la rubrique");
+        await page.reload(); await page.waitForTimeout(900); ok(await vis(page, "#theme-dark"), "rubrique encore ouverte après un rechargement (changement de langue)"); await ctx.close();
+        for (const [h, s] of [["usage", "#app-mode-pref"], ["diet", "#diet-rows input"], ["pause", "#pause-box input"], ["cycle", "#cycle-box input"], ["gym", "#gym-settings"], ["privacy-group", "[onclick^=exportAll]"]]){
+          ({ ctx, page } = await open("settings.html#" + h, { errors })); const sel = h === "diet" ? "#diet-rows label" : h === "pause" || h === "cycle" ? `#${h}-box .settings-row` : s;
+          ok(await vis(page, sel), `settings.html#${h} ouvre la rubrique`); await ctx.close();
+        }
+      },
+      async () => { // Recettes : 10, puis plus ; un filtre repart à 10
+        const { ctx, page } = await open("recettes.html", { errors }), n = () => page.locator("#rec-list .rec-card").count();
+        ok(await n() === 10 && /52/.test(await page.locator("#rec-count").innerText()), "10 recettes, total affiché"); await page.locator("#rec-more").click();
+        ok(await n() === 20 && /\(32\)/.test(await page.locator("#rec-more").innerText()), "« Voir plus » : 20, il en reste 32");
+        await page.evaluate(() => setCat("dessert")); const d = await n(); ok(d <= 10, "changer de filtre repart au début (" + d + ")");
+        await page.evaluate(() => setCat("all")); for (let i = 0; i < 5; i++) await page.locator("#rec-more").click(); ok(await n() === 52 && !await vis(page, "#rec-more"), "tout est atteignable, puis le bouton disparaît");
+        await page.fill("#rec-search", "chili"); ok(await n() >= 1 && await n() <= 10, "la recherche porte sur toutes les recettes"); await ctx.close();
+      },
+      async () => { // Objectifs, Accueil
+        let { ctx, page } = await open("objectifs.html", { errors }); ok(!await vis(page, "#water-goal") && await vis(page, "#activity-level"), "Objectifs : réglages avancés repliés");
+        await page.locator("#adv > summary").click(); ok(await vis(page, "#protein-range") && await vis(page, "#water-goal") && await vis(page, "#weekly-goal") && await vis(page, "#pill-cycle-on") && await vis(page, "#sleep-goal"), "… un appui les montre tous"); await ctx.close();
+        ({ ctx, page } = await open("objectifs.html", { mode: "sport", errors })); ok(await vis(page, "#weekly-goal"), "carnet de sport seul : objectif de séances visible d'emblée"); await ctx.close();
+        ({ ctx, page } = await open("index.html", { errors, wait: 3000 })); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+        ok(await page.locator(".week-recap > .wr-grid .wr-tile").count() === 4 && !await vis(page, ".wr-more .wr-tile"), "Accueil : 4 chiffres de la semaine");
+        await page.locator(".wr-more summary").click(); ok(await page.locator(".wr-tile:visible").count() === 9, "« Voir toute la semaine » : les 9");
+        await page.evaluate(() => setWeekRecap(1)); await page.waitForTimeout(700); ok(await page.locator(".wr-tile:visible").count() === 9, "… reste ouvert en changeant de semaine");
+        ok(!await vis(page, "#water-custom-input"), "eau : autre quantité repliée"); await page.locator("#water-more summary").click(); await page.fill("#water-custom-input", "330"); await page.locator(".water-custom-btn").click(); await page.waitForTimeout(500);
+        ok(!await page.locator("#water-undo").isDisabled(), "… quantité ajoutée, annulation possible");
+        await page.evaluate(() => { document.getElementById("water-more").open = false; quickWaterCustom(); }); await page.waitForTimeout(600); ok(await page.evaluate(() => document.activeElement.id) === "water-custom-input", "bouton « + » → autre quantité : le champ s'ouvre"); await ctx.close();
       },
       async () => { // compte vide
         for (const u of ["sport.html", "progress.html", "calories.html"]){

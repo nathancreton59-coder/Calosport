@@ -186,6 +186,7 @@
     <div class="rec-count" id="rec-count"></div>
     <div id="sr-received" style="display:none;"></div>
     <div class="rec-grid" id="rec-list"></div>
+    <button type="button" class="rec-more" id="rec-more" onclick="moreRecipes()" hidden></button>
     </div>
   </div>
 </div>
@@ -318,6 +319,17 @@
   function setCat(k){ curCat = k; renderFilters(); renderRecipes(); }
   function toggleTag(k){ curTags.has(k) ? curTags.delete(k) : curTags.add(k); renderFilters(); renderRecipes(); }
 
+  // 10 recettes d'abord, 10 de plus à chaque « Voir plus » ; un filtre ou une recherche repart à 10
+  const REC_STEP = 10;
+  let recShown = REC_STEP, recKey = "";
+  function moreRecipes(){
+    const from = recShown;
+    recShown += REC_STEP;
+    renderRecipes();
+    const next = document.querySelectorAll("#rec-list .rec-card")[from];
+    if (next) next.focus({ preventScroll: true });
+  }
+
   function renderRecipes(){
     const words = norm(document.getElementById("rec-search").value.trim()).split(/\s+/).filter(Boolean);
     const list = ALL().filter(r => {
@@ -328,7 +340,12 @@
       return words.every(w => hay.includes(w));
     });
     document.getElementById("rec-count").textContent = `${list.length} recette${list.length > 1 ? "s" : ""}`;
-    document.getElementById("rec-list").innerHTML = list.length ? list.map(r => {
+    const key = [curCat, dietShowAll, ...curTags, "", ...words].join("|");
+    if (key !== recKey){ recKey = key; recShown = REC_STEP; }
+    const more = document.getElementById("rec-more"), left = list.length - recShown;
+    more.hidden = left <= 0;
+    more.textContent = left > 0 ? t("Voir plus de recettes ({n})", { n: left }) : "";
+    document.getElementById("rec-list").innerHTML = list.length ? list.slice(0, recShown).map(r => {
       const m = perPortion(r);
       return `<button type="button" class="rec-card btn-reset" onclick="openRecipe('${r.id}')">
         <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>

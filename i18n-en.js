@@ -2924,6 +2924,16 @@ i18nAdd({
   "Ajouter un aliment : {x}": "Add a food: {x}",
   "Avec tes aliments habituels, selon le repas et ce qu'il te reste.": "From foods you often eat, based on the meal and what you have left.",
   "+ {n} autres boissons": "+ {n} more drinks",
+  "Voir plus de recettes ({n})": "Show more recipes ({n})", "Voir toute la semaine": "See the whole week",
+  "Réglages avancés": "Advanced settings", "Macros, eau, séances, sommeil, calories selon le jour": "Macros, water, workouts, sleep, calories by day type",
+  "Profil, mot de passe, déconnexion, suppression": "Profile, password, log out, deletion",
+  "Calories, sport ou les deux": "Calories, training or both", "Filtrer les recettes": "Filter the recipes",
+  "Rappels, heures, cet appareil": "Reminders, times, this device", "Sans rappel, séries protégées": "No reminders, streaks protected",
+  "Facultatif, gardé sur ton appareil": "Optional, kept on your device", "Son du repos, coach vocal, ma salle": "Rest sound, voice coach, my gym",
+  "Unités : kg ou lb, km ou miles, kcal ou kJ": "Units: kg or lb, km or miles, kcal or kJ",
+  "Langue, thème, taille du texte, tuto": "Language, theme, text size, tour", "Blocs affichés et leur ordre": "Blocks shown and their order",
+  "Ce que voient tes amis, export, import, accord santé": "What friends see, export, import, health consent",
+  "Aide, contact, conditions d'utilisation": "Help, contact, terms of use",
 });
 
 i18nAdd({

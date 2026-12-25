@@ -27,7 +27,7 @@ const BASE = process.env.BASE || "http://localhost:8765/";
     const page = await ctx.newPage(), errs = []; page.on("pageerror", e => errs.push(e.message.slice(0, 200)));
     const wait = ms => page.waitForTimeout(ms), sim = () => page.evaluate(() => JSON.parse(localStorage.getItem("simdb")));
     const hid = async id => (await sim()).workouts.find(w => w.id === id).friends_hidden;
-    const go = async (u, ms = 1500) => { await page.goto(BASE + u); await wait(ms); const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(o <= 1, `${tag} débordement ${u} ${o}`); };
+    const go = async (u, ms = 1500) => { await page.goto(BASE + u); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await wait(ms); const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check(o <= 1, `${tag} débordement ${u} ${o}`); };
     const shot = async (n, sel) => { if (process.env.SHOTS) await (sel ? page.locator(sel) : page).screenshot({ path: `${process.env.SHOTS}/${v.lang}-${v.w}-${v.theme}-${n}.png` }); };
 
     await go("settings.html");
@@ -105,7 +105,7 @@ const BASE = process.env.BASE || "http://localhost:8765/";
     await page.evaluate(id => viewWorkoutDetail(id), w.id); await wait(900);
     net = false; await page.locator(".fv-one button").click(); await wait(1200);
     check(/dès ton retour en ligne/.test(await page.locator(".fv-one small").innerText()) && w.friends_hidden === false, "[hors ligne] message : " + await page.locator(".fv-one small").innerText());
-    net = true; await page.goto(BASE + "settings.html"); await wait(2000);
+    net = true; await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(2000);
     check(w.friends_hidden === true, "[hors ligne] pas envoyée au retour du réseau");
     await page.evaluate(() => openImportModal());
     const csv = "Date,Workout Name,Exercise Name,Set Order,Weight,Reps\n2025-03-03 18:00:00,Jambes,Squat,1,100,5\n2025-03-05 18:00:00,Dos,Rowing,1,60,8\n";

@@ -49,7 +49,7 @@ async function pageChecks(page, p, url, rec){
       if (!vis(el)) continue; const b = el.getBoundingClientRect();
       if ((b.width < 30 || b.height < 30) && el.type !== "checkbox" && el.type !== "radio" && b.width > 0){ small++; if (!smallEx) smallEx = (el.innerText || el.getAttribute("aria-label") || el.title || el.className || el.tagName).toString().trim().slice(0, 40); }
     }
-    const iconOnly = [...document.querySelectorAll("button")].filter(b => vis(b) && !b.innerText.trim() && !b.getAttribute("aria-label") && !b.title).length;
+    const iconOnly = [...document.querySelectorAll("button")].filter(b => vis(b) && b.checkVisibility() && !b.innerText.trim() && !b.getAttribute("aria-label") && !b.title).length;
     const clickDivs = [...document.querySelectorAll("div[onclick], span[onclick]")].filter(vis).length;
     const imgsBroken = [...document.images].filter(i => i.complete && i.naturalWidth === 0 && i.src && !i.src.startsWith("data:")).length;
     return { bad, overflow, wide, small, smallEx, iconOnly, clickDivs, imgsBroken, path: location.pathname.split("/").pop(), sim: (window.__simLog || []).splice(0) };
@@ -132,6 +132,7 @@ async function targeted(page, p, url, rec){
         await page.waitForTimeout(150);
       }
       if (await page.$(".quick-fab")){ await page.click(".quick-fab"); await page.waitForTimeout(150); await page.click(".quick-item:has-text('+250')").catch(() => {}); await page.waitForTimeout(300); }
+      await page.evaluate(() => { const d = document.getElementById("water-more"); if (d) d.open = true; }).catch(() => {});
       if (await page.locator("#water-custom-input").isVisible().catch(() => false)){ await page.fill("#water-custom-input", String(p.idx % 2 ? 330 : 4000)); await page.click(".water-custom-btn").catch(() => {}); await page.waitForTimeout(200); }   // bloc d'eau caché en « carnet de sport » seul (chantier 46)
     }
     if (url === "calories.html" && p.food !== false){
@@ -143,6 +144,7 @@ async function targeted(page, p, url, rec){
       if (n){ await page.click("#food-results .food-result-item:not(.create-new)"); await page.fill("#m-weight", String([150, 0, 2500, 80][p.idx % 4])).catch(() => {}); await page.waitForTimeout(150); await page.click("#submit-meal-btn").catch(() => {}); await page.waitForTimeout(400); }
       // Plat préparé (chantier 14) : 1 profil sur 2 prépare un plat de 3 portions puis en mange une
       if (p.idx % 2 === 0 && await page.$("button[onclick='openPrepareModal()']")){
+        await page.click("#tab-raccourcis-btn");
         await page.click("button[onclick='openPrepareModal()']"); await page.waitForTimeout(150);
         await page.fill("#prep-name", ["Poulet riz", "", "Chili 🌶️ <b>maison</b>"][p.idx % 3]);
         await page.fill("#prep-portions", "3");

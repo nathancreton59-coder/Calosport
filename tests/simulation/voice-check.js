@@ -108,7 +108,7 @@ const freshSets = () => [1, 2, 3].map(i => ({ id: "7777777" + i + "-0000-4000-80
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(lang + " " + m.text()); });
 
     // Réglages : interrupteur coupé par défaut, l'activer joue un exemple
-    await page.goto(BASE + "settings.html"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     ok(!(await page.locator("#voice-coach").isChecked()), `[${lang}] coach vocal coupé par défaut`);
     const sub = await page.locator("#voice-sub").innerText();
     ok(lang === "fr" ? /annonce l'exercice/.test(sub) : /announces the exercise/.test(sub), `[${lang}] texte du réglage : ${sub.slice(0, 60)}`);
