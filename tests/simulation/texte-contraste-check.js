@@ -66,7 +66,7 @@ const VIEWS = [
   ["sport", "sport.html"], ["nouvelle-seance", "sport.html", "openWorkoutModal()", "#workout-modal-overlay.open"],
   ["programmes", "sport.html", "openProgramsOverlay()", "#programs-overlay.open"], ["generateur", "sport.html", "openProgramGenerator()", "#programs-overlay.open"],
   ["records", "sport.html", "openRecords()", "#records-overlay.open"], ["douleur", "sport.html", "openPainModal()", "#pain-overlay"],
-  ["zones-course", "sport.html", "document.querySelector('#rz-toggle').click()"],
+  ["zones-course", "sport.html?tab=resultats", "document.querySelector('#rz-toggle').click()"],
   ["chrono", "sport.html", "openIntervalTimer()", "#it-overlay"], ["chrono-lance", "sport.html", "openIntervalTimer(); document.querySelector('#it-overlay .it-start, #it-overlay [onclick*=\"Start\"]').click()", "#it-overlay .it-time"],
   ["etirements", "sport.html", "openMobility()", "#mob-overlay"], ["etirements-lance", "sport.html", "openMobility(); document.querySelector('.mob-routine').click()", "#mob-overlay"],
   ["seance", LIVE, "", "#live-overlay.open"], ["seance-repos", LIVE, "document.querySelector('.set-row.current .set-validate').click()", "#live-overlay.open"],
@@ -75,6 +75,9 @@ const VIEWS = [
   ["test-forme-noter", "sport.html", "openFitnessTests(); document.querySelector('[data-test]').click(); ftForm()", "#ft-overlay"],
   ["prix", "recettes.html?tab=courses", "document.querySelector('.sp-btn').click()", "#sp-dialog[open]"],
   ["progression", "progress.html"], ["objectifs", "objectifs.html"], ["calendrier", "calendar.html"], ["calendrier-jour", "calendar.html", "{ const d = new Date(); openDayModal(d.toLocaleDateString('sv'), d.getFullYear(), d.getMonth(), d.getDate()); }", "#day-overlay.open"],
+  // onglets (chantier 86)
+  ["nutrition-raccourcis", "calories.html?tab=raccourcis", "drinksShowAll()"], ["sport-programmes", "sport.html?tab=programmes"], ["sport-resultats", "sport.html?tab=resultats"], ["carte-corps", "sport.html", "document.getElementById('body-map').open = true"],
+  ["progression-sport", "progress.html?tab=sport"], ["progression-habitudes", "progress.html?tab=habitudes"], ["progression-succes", "progress.html?tab=succes", "toggleAllBadges()"], ["progression-ouvert", "progress.html", "document.querySelectorAll('details.fold').forEach(d => { d.open = true; }); 0"],
   ["bibliotheque", "library.html"], ["flux", "social.html"], ["amis", "social.html?tab=amis", "document.querySelector('#social-tab-amis').click()"], ["defis", "social.html?tab=defis"],
   ["bilan-mensuel", "monthly-report.html"], ["bilan-pdf", "monthly-report.html", "openPdfDialog()", "#pdf-overlay.open"],
   ["reglages", "settings.html"], ["profil", "settings.html", "openEditProfileModal()", "#edit-profile-overlay.open"], ["importer", "settings.html", "openImportModal()", "#import-overlay.open"],

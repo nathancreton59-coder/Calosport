@@ -81,8 +81,8 @@ window.AIDE = [
   { id: "sport", icon: "🏋️", name: "Sport", en: "Training", mode: "sport", list: [
     { id: "creer-seance", go: "nouvelle-seance",
       q: "Comment créer et démarrer une séance ?", qe: "How do I create and start a workout?",
-      a: "Dans Sport, crée une « Nouvelle séance », ou pars d'un programme : « Créer mon programme » ou « Programmes préconstruits ». Le jour prévu, touche « Démarrer la séance ».",
-      ae: "In Training, create a “New workout”, or start from a programme: “Create my programme” or “Ready-made programmes”. On the planned day, tap “Start workout”." },
+      a: "Dans Sport, crée une « Nouvelle séance », ou pars d'un programme : onglet « Programmes », puis « Créer mon programme » ou « Programmes préconstruits ». Le jour prévu, touche « Démarrer la séance ».",
+      ae: "In Training, create a “New workout”, or start from a programme: “Programs” tab, then “Create my programme” or “Ready-made programmes”. On the planned day, tap “Start workout”." },
     { id: "charges-proposees",
       q: "Comment sont choisies les charges proposées ?", qe: "How are the suggested weights chosen?",
       a: "D'après tes dernières séances du même exercice : il faut donc l'avoir déjà fait. Ce sont des propositions, tu peux toujours les changer.\nPour qu'elles correspondent au matériel de ta salle : Réglages → Séance → « Ma salle ».",

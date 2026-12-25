@@ -37,8 +37,10 @@ db.meals = Array.from({ length: 7 }, (_, i) => ({ id: "66666666-0000-4000-8000-0
     await page.evaluate(() => { targetWeightKg = 95; drawWeightChart(); }); ok(!(await chart.locator(".cc-goal").count()), `${tag} objectif lointain non tracé`);
     await page.evaluate(() => { const w = document.getElementById("weight-chart"); w.style.display = "none"; drawWeightChart(); }); ok(!(await page.locator("#weight-chart svg").count()), `${tag} caché : rien à dessiner`);
     await page.evaluate(() => { document.getElementById("weight-chart").style.display = ""; }); await page.waitForTimeout(200); ok(await page.locator("#weight-chart svg").count() === 1, `${tag} montré : dessiné`);
+    await page.evaluate(() => pageTabShow("habitudes")); await page.waitForTimeout(200);
     ok(await page.locator("#cal-chart .cc-bar").count() === 6, `${tag} barres des calories`);
     if (process.env.SHOT_DIR) await page.locator("#cal-chart").screenshot({ path: `${process.env.SHOT_DIR}/barres-${o.w}.png` });
+    await page.evaluate(() => pageTabShow("corps"));
     for (const n of [1, 2]) ok(await page.evaluate(n => { weightLogsCache = weightLogsCache.slice(0, n); drawWeightChart(); return !/NaN|undefined/.test(document.getElementById("weight-chart").innerHTML) && !!document.querySelector("#weight-chart .cc-val"); }, n), `${tag} ${n} pesée(s)`);
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag} pas de débordement`);
     await ctx.close();

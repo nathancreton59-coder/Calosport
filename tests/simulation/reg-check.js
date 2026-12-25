@@ -129,7 +129,7 @@ const ACTIVE = 2 + 38; // aujourd'hui, hier, jours 3 à 40
     const tag = `[${lang} ${vw.width}px]`;
     page.on("pageerror", e => errors.push(tag + " " + e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(tag + " " + m.text()); });
-    await page.goto(BASE + "progress.html", { waitUntil: "domcontentloaded" });
+    await page.goto(BASE + "progress.html?tab=habitudes", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.querySelectorAll("#reg-weeks .reg-cell[data-day]").length > 300, null, { timeout: 20000 });
     await page.waitForTimeout(500);
     const r = await page.evaluate(() => {

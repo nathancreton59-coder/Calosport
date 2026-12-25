@@ -56,7 +56,7 @@ addRun("Course à pied", 5, 1200, 3, { is_warmup: true });     // échauffement
     await page.goto(BASE + "calosport-icon.svg");
     await page.evaluate(([k, s, l, t]) => { localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); localStorage.setItem("calosport-theme-pref", t); localStorage.setItem("calosport-theme-resolved", t); },
       [KEY, JSON.stringify(session(3600)), lang, theme]);
-    await page.goto(BASE + "sport.html");
+    await page.goto(BASE + "sport.html?tab=resultats");
     await page.waitForSelector("#rz-toggle", { state: "attached" });
     await page.waitForTimeout(700);
     return page;

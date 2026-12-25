@@ -104,8 +104,10 @@ function buildDb(p, mode){
 
     // ---- Nutrition : boissons + stock de compléments ----
     await go(page, "calories.html");
+    await page.evaluate(() => pageTabShow("raccourcis"));
     check(await visible("#drinks-card") === nut, `${T} carte boissons ${nut ? "absente" : "visible en carnet de sport"}`);
     if (nut){
+      await page.locator("#tab-raccourcis-btn").click();
       const chip = page.locator("#drinks-card .drink-chip").first();
       await chip.click().catch(() => {}); await page.waitForTimeout(300);
       const before = (await simdb(page)).meals.length;

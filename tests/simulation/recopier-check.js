@@ -79,7 +79,7 @@ async function server(route){
   if (PART === "bases"){
   // ---- 1. Tout hier en un appui vers aujourd'hui, puis Annuler ----
   reset();
-  ({ ctx, page } = await open("calories.html"));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis"));
   ok(/tout hier \(5 aliments · 695 kcal\)/.test(await txt(page, "#copy-day-all")), "bouton : " + await txt(page, "#copy-day-all"));
   await page.locator("#copy-day-row").scrollIntoViewIfNeeded(); await shot(page, "boutons");
   await page.evaluate(() => { const b = document.getElementById("copy-day-all"); b.click(); b.click(); }); await wait(page);
@@ -95,7 +95,7 @@ async function server(route){
   ok(!writes.some(w => w.method === "RPC"), "aucun XP demandé");
 
   // ---- 2. Un repas seul (« Comme hier »), avec Annuler ----
-  await page.locator("#meals-container .copy-yesterday-btn").first().click(); await wait(page);
+  await page.locator("#tab-suivi-btn").click(); await page.locator("#meals-container .copy-yesterday-btn").first().click(); await wait(page); await page.locator("#tab-raccourcis-btn").click();
   ok(fresh().length === 2 && await bar(page) === "2 aliments recopiés", "« Comme hier » d'un repas : même envoi, même bandeau");
 
   // ---- 3. Jour déjà rempli : la fenêtre demande ----
@@ -123,7 +123,7 @@ async function server(route){
 
   // ---- 5. Autre jour, jour vide, vers un jour passé ----
   reset();
-  ({ ctx, page } = await open("calories.html?jour=" + D(2)));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis&jour=" + D(2)));
   ok(await page.locator("#copy-day-all").count() === 0, "veille vide : pas de bouton « Recopier toute la veille »");
   await page.locator(".copy-day-other").click(); await wait(page);
   ok(/Aucun aliment noté/.test(await txt(page, "#cd-list")) && await page.locator("#cd-go").isDisabled(), "jour vide : message, bouton inactif");
@@ -146,7 +146,7 @@ async function server(route){
 
   // ---- 6. Ordre dans un jour passé : 2 aliments du même repas ----
   reset(); db.meals.push(meal("Amandes", "dejeuner", 100, utc(D(4), "11:05:00"))); old.add(db.meals[db.meals.length - 1].id);
-  ({ ctx, page } = await open("calories.html?jour=" + D(3)));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis&jour=" + D(3)));
   await page.locator("#copy-day-all").click(); await wait(page);
   ok(/veille/.test(await txt(page, "#copy-day-all")) && fresh().map(m => m.name + " " + local(m.logged_at).slice(11)).join() === "Lentilles 12:30:00,Amandes 12:30:01,Banane 16:00:00", "jour passé, toute la veille : " + fresh().map(m => local(m.logged_at).slice(11)).join());
   await ctx.close();
@@ -155,7 +155,7 @@ async function server(route){
   if (PART === "horsligne"){
   // ---- 7. Hors ligne ----
   reset();
-  ({ ctx, page } = await open("calories.html"));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis"));
   await ctx.setOffline(true); await wait(page, 300);
   await page.locator("#copy-day-all").click(); await wait(page);
   ok(!fresh().length && await page.evaluate(() => TODAYS_MEALS.length) === 5 && await bar(page) === "5 aliments recopiés", `hors ligne : recopié et affiché (${fresh().length}, ${await page.evaluate(() => TODAYS_MEALS.length)}, ${await bar(page)})`);
@@ -176,7 +176,7 @@ async function server(route){
   await ctx.close();
   // Coupure pendant l'envoi, puis annulation
   reset();
-  ({ ctx, page } = await open("calories.html"));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis"));
   await page.evaluate(async () => { window.CD_ROWS = (await cdRead(dayShift(localISODate(), -1))).rows; });
   dead = true; await page.evaluate(() => { cdSend(window.CD_ROWS, dayViewKey()); }); await wait(page, 1200);
   ok(await bar(page) === "5 aliments recopiés", "coupure pendant l'envoi : gardé");
@@ -190,7 +190,7 @@ async function server(route){
   // ---- 8. Repas habituel déjà recopié : plus proposé ----
   reset();
   db.recurring_meals = [{ id: SKYR, user_id: UID, recipe_id: null, food_library_id: RICE, name: "Riz blanc cuit", weight_g: 100, calories: 130, protein_g: 3, carbs_g: 28, fat_g: 0, meal_type: "petit-dejeuner", days: [0, 1, 2, 3, 4, 5, 6], done_on: null, skipped_on: null, created_at: "2026-12-01T00:00:00Z" }];
-  ({ ctx, page } = await open("calories.html"));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis"));
   ok(await page.locator(".rp-eat").count() === 1, "repas habituel proposé");
   await page.locator("#copy-day-all").click(); await wait(page);
   ok(await page.locator(".rp-eat").count() === 0, "après la recopie, plus proposé (pas compté deux fois)");
@@ -200,7 +200,7 @@ async function server(route){
 
   // ---- 9. Minuit passé, page restée ouverte ----
   reset();
-  ({ ctx, page } = await open("calories.html", { clock: new Date(utc(TODAY, "22:59:50")) }));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis", { clock: new Date(utc(TODAY, "22:59:50")) }));
   await page.clock.runFor(3000); await wait(page, 500);
   await page.clock.pauseAt(new Date(utc(TODAY, "23:00:05")));
   await page.evaluate(() => document.getElementById("copy-day-row").querySelector("button").click()); await wait(page);
@@ -209,13 +209,13 @@ async function server(route){
 
   // ---- 10. Anglais, sombre, 320 px ; ordinateur ----
   reset(); db.meals.push(meal("Riz blanc cuit", "diner", 130, new Date().toISOString()));
-  ({ ctx, page } = await open("calories.html", { lang: "en", dark: true, width: 320 }));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis", { lang: "en", dark: true, width: 320 }));
   await page.locator("#copy-day-all").click(); await wait(page);
   const en = await txt(page, "#copy-day-row") + await txt(page, "#copy-day-overlay");
   ok(/Copy all of yesterday/.test(en) && /Only fill empty meals/.test(en) && /Already filled/.test(en) && /Breakfast/.test(en) && !/Recopier|Vers|Jour|repas|aliment|noté|Déjeuner|Dîner/i.test(en), "anglais traduit");
   ok(!(await page.evaluate(() => { const s = document.querySelector("#copy-day-overlay .modal-sheet"); return document.documentElement.scrollWidth > innerWidth + 1 || s.scrollWidth > s.clientWidth + 1; })), "pas de débordement à 320 px");
   await shot(page, "en-sombre-320"); await ctx.close();
-  ({ ctx, page } = await open("calories.html", { width: 1280 }));
+  ({ ctx, page } = await open("calories.html?tab=raccourcis", { width: 1280 }));
   await page.locator("#copy-day-all").click(); await wait(page); await shot(page, "ordinateur"); await ctx.close();
 
   }
