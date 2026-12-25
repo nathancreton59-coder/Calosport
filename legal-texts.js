@@ -8,7 +8,7 @@ const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
 
   <h4>1. Qui est responsable de tes données</h4>
-  <p>Calosport est édité à titre non professionnel par son créateur (« l'éditeur »), qui est le responsable du traitement de tes données. Pour toute question ou pour exercer tes droits, contacte-le par le moyen qui t'a permis d'obtenir l'accès à l'application.</p>
+  <p>Calosport est édité à titre non professionnel par son créateur (« l'éditeur »), qui est le responsable du traitement de tes données. Pour toute question ou pour exercer tes droits, écris à <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
 
   <h4>2. Les données que Calosport enregistre</h4>
   <ul>
@@ -49,11 +49,13 @@ const LEGAL_POLICY_HTML = `
     <li><b>Les amis avec qui tu partages ta liste de courses</b> (page Recettes → « 🛒 Courses » → « Partager avec un ami ») voient les articles de cette liste (nom, quantité, rayon, coché ou non) et peuvent en cocher, en ajouter ou en retirer. L'ami qui t'invite voit ton prénom ou ton pseudo, et tu vois le sien ; les amis invités à une même liste ne voient pas les noms des autres invités, seulement leur nombre. Rien d'autre n'est partagé : ni ton plan de repas, ni tes objectifs, ni tes repas notés, ni ton poids. Tu choisis les amis invités parmi tes amis acceptés, et un ami ne voit la liste qu'après avoir accepté l'invitation. Le partage s'arrête dès que celui qui partage sa liste le décide (il garde la liste), qu'un ami la quitte (il retrouve sa propre liste, qui n'est jamais modifiée), que vous n'êtes plus amis ou que l'un de vous supprime son compte.</li>
     <li><b>L'éditeur</b> a un accès technique à la base de données pour la maintenance. Il s'engage à ne pas consulter tes données sans nécessité.</li>
     <li><b>Supabase</b>, le prestataire qui héberge la base de données et les photos, sur des serveurs situés dans l'Union européenne (Irlande). Supabase est une société américaine qui agit comme sous-traitant.</li>
+    <li><b>Brevo</b>, le prestataire français qui envoie les e-mails liés à ton compte (validation de ton inscription, changement de mot de passe) : il reçoit ton adresse e-mail et le contenu de ces messages, jamais tes données de suivi (repas, poids, séances). Ses serveurs sont situés dans l'Union européenne. Brevo agit comme sous-traitant.</li>
     <li><b>L'hébergeur du site</b> reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
     <li><b>Google</b>, seulement si tu choisis « Continuer avec Google » : Google sait que tu te connectes à Calosport et nous transmet ton nom, ton e-mail et ta photo de profil. Calosport n'envoie aucune de tes données de suivi à Google.</li>
     <li><b>Le service de notifications de ton navigateur</b> (Google pour Chrome et Android, Apple pour Safari et iPhone, Mozilla pour Firefox), si tu actives les rappels : il achemine le texte du rappel jusqu'à ton appareil (par exemple « Pense à noter ton poids »), sans tes chiffres de poids ni tes repas. Seule exception : le rappel de compléments reprend le nom et la dose que tu as saisis (par exemple « Créatine (5 g) »), qui peuvent donc s'afficher sur ton écran verrouillé ; tu peux couper ce rappel dans Réglages → Notifications.</li>
     <li><b>Open Food Facts</b> reçoit le code-barres (et ton adresse IP) lorsque tu scannes un produit, pour en renvoyer les valeurs nutritionnelles. L'image de la caméra est analysée sur ton appareil et n'est pas envoyée.</li>
   </ul>
+  <p>Si tu nous écris par e-mail, nous recevons ton adresse et le contenu de ton message. Nous les utilisons seulement pour te répondre et corriger le problème, et nous les effaçons au plus tard un an après notre dernier échange. Notre boîte mail est hébergée par Google (Gmail).</p>
 
   <h4>6. Ce qui est stocké sur ton appareil</h4>
   <p>Calosport n'utilise pas de cookies publicitaires. Ton navigateur conserve uniquement ce qui est nécessaire au fonctionnement : ta session de connexion, ton thème d'affichage, quelques réglages d'interface (rappels masqués, date du dernier ajustement d'objectif, langue, son du minuteur de repos, compteur d'étirements du mois, et temps de référence en course à pied si tu en saisis un ; ces deux derniers sont effacés quand tu te déconnectes) et, pour que l'application s'ouvre même sans réseau, une copie des pages du site.</p>
@@ -137,6 +139,6 @@ const LEGAL_TERMS_HTML = `
   <p>Ces conditions peuvent être modifiées. La date en haut de cette page indique la dernière version en vigueur.</p>
 
   <h4>12. Droit applicable et contact</h4>
-  <p>Ces conditions sont soumises au droit français. Pour toute question ou réclamation, contacte l'éditeur par le moyen qui t'a permis d'obtenir l'accès à l'application.</p>
+  <p>Ces conditions sont soumises au droit français. Pour toute question ou réclamation, écris à <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
     
 `;

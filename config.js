@@ -36,5 +36,10 @@ function passwordErrorMessage(err){
   if (err && (err.code === "weak_password" || err.name === "AuthWeakPasswordError" || /weak/i.test(err.message || ""))){
     return "Mot de passe trop faible : " + PASSWORD_RULES_TEXT;
   }
-  return err && err.message ? err.message : "Une erreur est survenue.";
+  const m = (err && err.message) || "";
+  if (/sending confirmation e?-?mail/i.test(m)) return "Le mail de confirmation n'a pas pu être envoyé. Réessaie dans quelques minutes.";
+  if (/invalid login credentials/i.test(m)) return "E-mail ou mot de passe incorrect.";
+  if (/email not confirmed/i.test(m)) return "Ton adresse n'est pas encore confirmée : ouvre le mail que nous t'avons envoyé.";
+  if (/rate limit|only request this after/i.test(m)) return "Trop de demandes. Attends quelques minutes puis réessaie.";
+  return m || "Une erreur est survenue.";
 }

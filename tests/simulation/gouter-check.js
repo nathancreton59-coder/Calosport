@@ -58,6 +58,11 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   await shot(page, "sections", ".meal-group:nth-child(2)");
   const hours = await page.evaluate(() => { const R = Date.prototype.getHours, out = []; for (const h of [10, 11, 14, 15, 17, 18, 23]){ Date.prototype.getHours = () => h; out.push(mealTypeNow()); } Date.prototype.getHours = R; return out.join(); });
   ok(hours === "petit-dejeuner,dejeuner,dejeuner,gouter,gouter,diner,diner", "repas de l'heure : " + hours);
+  // Bouton du haut, raccourci de l'icône et favoris : le repas de l'heure, jamais le premier de la liste ni celui du favori
+  const picked = await page.evaluate(() => { const R = Date.prototype.getHours, v = () => document.getElementById("m-type").value, out = [], fav = { food_library_id: FOOD_LIBRARY[0].id, name: "x", weight_g: 100, calories: 100, protein_g: 1, carbs_g: 1, fat_g: 1, meal_type: "petit-dejeuner" };
+    for (const h of [8, 12, 16, 21]){ Date.prototype.getHours = () => h; document.getElementById("add-meal-header-btn").click(); selectFavorite(fav); out.push(v()); closeModal(); }
+    openModal("collation"); selectFavorite(fav); out.push(v()); closeModal(); openModal(); openQuickAdd(); out.push(document.getElementById("q-type").value); closeModal(); Date.prototype.getHours = R; return out.join(); });
+  ok(picked === "petit-dejeuner,dejeuner,gouter,diner,collation,diner", "« Ajouter un aliment » et favoris : repas de l'heure ou repas touché : " + picked);
   ok(await page.evaluate(() => SUGGEST_SLOTS.reduce((s, x) => s + x.share, 0)) === 100, "parts conseillées : total 100 %");
 
   // ---- ajouts en un appui à 16 h 20 ----

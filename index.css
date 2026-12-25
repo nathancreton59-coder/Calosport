@@ -347,6 +347,9 @@ body{ display:flex; min-height:100vh; }
   .today-info .sub{ font-size:12.5px; line-height:1.5; }
   .today-stats .mini{ padding:10px; }
   .today-stats .mini .v{ font-size:13px; }
+  .score-mini{ gap:4px 6px; flex-wrap:wrap; }
+  .score-mini .v{ flex-shrink:0; }
+  .score-mini small{ display:none; }   /* pas la place pour « /100 » : le score serait coupé */
   .main{ padding: 24px 16px 90px; }
   .page-head{ margin: -24px -16px 24px; border-radius: 0 0 32px 32px; padding: calc(30px + env(safe-area-inset-top, 0px)) 22px 26px; }
   .main-inner{ max-width:none; }

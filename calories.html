@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261224a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261224j">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261224j">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261224j">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <meta name="apple-mobile-web-app-title" content="Calosport">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261224a"></script>
-<script src="i18n-en.js?v=20261224a"></script>
-<script src="app-mode.js?v=20261224a"></script>
-<script src="names-en.js?v=20261224a"></script>
+<script src="i18n.js?v=20261224j"></script>
+<script src="i18n-en.js?v=20261224j"></script>
+<script src="app-mode.js?v=20261224j"></script>
+<script src="names-en.js?v=20261224j"></script>
 <script src="vendor/html5-qrcode.min.js"></script>
-<link rel="stylesheet" href="calories.css?v=20261224a">
-<script src="display-prefs.js?v=20261224a"></script>
+<link rel="stylesheet" href="calories.css?v=20261224j">
+<script src="display-prefs.js?v=20261224j"></script>
 </head>
 <body>
 
@@ -118,6 +118,7 @@
     <a class="more-item" href="recettes.html">🍳 Recettes</a>
     <a class="more-item" href="library.html">📚 Bibliothèques</a>
     <a class="more-item" href="settings.html">⚙️ Réglages</a>
+    <a class="more-item" href="aide.html">❓ Aide</a>
     <button class="more-close" onclick="closeMoreMenu()">Fermer</button>
   </div>
 </div>
@@ -661,26 +662,26 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261224a"></script>
-<script src="config.js?v=20261224a"></script>
-<script src="pwa.js?v=20261224a"></script>
-<script src="undo.js?v=20261224a"></script>
-<script src="auth-guard.js?v=20261224a"></script>
-<script src="meal-types.js?v=20261224a"></script>
-<script src="search-index.js?v=20261224a"></script>
-<script src="search.js?v=20261224a"></script>
-<script src="day-view.js?v=20261224a"></script>
-<script src="copy-day.js?v=20261224a"></script>
-<script src="day-goal.js?v=20261224a"></script>
-<script src="protein-gap.js?v=20261224a"></script>
-<script src="tuto.js?v=20261224a"></script>
-<script src="recurring-meals.js?v=20261224a"></script>
-<script src="prepared.js?v=20261224a"></script>
-<script src="drinks.js?v=20261224a"></script>
-<script src="caffeine.js?v=20261224a"></script>
-<script src="protein-score.js?v=20261224a"></script>
-<script src="supp-stock.js?v=20261224a"></script>
-<script src="food-report.js?v=20261224a"></script>
+<script src="offline.js?v=20261224j"></script>
+<script src="config.js?v=20261224j"></script>
+<script src="pwa.js?v=20261224j"></script>
+<script src="undo.js?v=20261224j"></script>
+<script src="auth-guard.js?v=20261224j"></script>
+<script src="meal-types.js?v=20261224j"></script>
+<script src="search-index.js?v=20261224j"></script>
+<script src="search.js?v=20261224j"></script>
+<script src="day-view.js?v=20261224j"></script>
+<script src="copy-day.js?v=20261224j"></script>
+<script src="day-goal.js?v=20261224j"></script>
+<script src="protein-gap.js?v=20261224j"></script>
+<script src="tuto.js?v=20261224j"></script>
+<script src="recurring-meals.js?v=20261224j"></script>
+<script src="prepared.js?v=20261224j"></script>
+<script src="drinks.js?v=20261224j"></script>
+<script src="caffeine.js?v=20261224j"></script>
+<script src="protein-score.js?v=20261224j"></script>
+<script src="supp-stock.js?v=20261224j"></script>
+<script src="food-report.js?v=20261224j"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -799,7 +800,6 @@
       fat_per_100g: Math.round(fav.fat_g / fav.weight_g * 1000) / 10,
     });
     document.getElementById("m-weight").value = fav.weight_g;
-    if (fav.meal_type) document.getElementById("m-type").value = fav.meal_type;
     updateComputedPreview();
   }
 
@@ -894,7 +894,8 @@
 
   function openModal(prefType){
     document.getElementById("modal-overlay").classList.add("open");
-    if (prefType) document.getElementById("m-type").value = prefType;
+    // Sans repas demandé (bouton du haut, raccourci de l'icône) : le repas de l'heure, jamais le premier de la liste
+    document.getElementById("m-type").value = prefType || dayMealType(mealTypeNow());
   }
 
   // ---- ⚡ Ajout rapide : juste les calories (+ macros facultatives), sans aliment ni poids ----

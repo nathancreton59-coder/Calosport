@@ -11,8 +11,8 @@ const CACHE = "calosport-v14-rapide";
 // un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
 const PAGES = [
   "index.html", "calories.html", "sport.html", "recettes.html", "progress.html", "objectifs.html", "calendar.html",
-  "library.html", "social.html", "monthly-report.html", "settings.html", "login.html", "consent.html",
-  "onboarding.html", "legal.html",
+  "library.html", "social.html", "monthly-report.html", "settings.html", "login.html", "mot-de-passe.html", "consent.html",
+  "onboarding.html", "legal.html", "aide.html",
 ];
 const SHELL = [
   "./", ...PAGES, "offline.js", "config.js", "auth-guard.js", "pwa.js", "nutrition-calc.js", "legal-texts.js",

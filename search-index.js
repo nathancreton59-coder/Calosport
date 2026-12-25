@@ -137,5 +137,7 @@ window.SEARCH_INDEX = [
   { id: "accord-sante", name: "Accord sur mes données de santé", en: "Consent for my health data", words: "consentement retirer rgpd withdraw gdpr", icon: "🩺", kind: "setting", page: "settings.html", show: "[onclick=\"openModal('withdraw-consent-overlay')\"]" },
   { id: "confidentialite", name: "Politique de confidentialité", en: "Privacy policy", words: "legal rgpd donnees gdpr data", icon: "📜", kind: "setting", page: "settings.html", click: "[onclick=\"openPolicyModal()\"]", opens: "#policy-overlay" },
   { id: "conditions", name: "Conditions d'utilisation", en: "Terms of use", words: "cgu legal", icon: "📜", kind: "setting", page: "settings.html", click: "[onclick=\"openTermsModal()\"]", opens: "#terms-overlay" },
-  { id: "contact", name: "Nous contacter ou signaler un problème", en: "Contact us or report a problem", words: "aide bug mail email support help", icon: "✉️", kind: "setting", page: "settings.html", show: "[onclick*=\"mailto:\"]" },
+  { id: "aide", name: "Aide et questions fréquentes", en: "Help and common questions", words: "faq question comment probleme support how help problem", icon: "❓", kind: "page", page: "aide.html", top: true },
+  { id: "signaler-probleme", name: "Signaler un problème", en: "Report a problem", words: "bug erreur panne marche pas aide mail contact error broken help", icon: "🛠️", kind: "page", page: "aide.html", show: "#signaler" },
+  { id: "contact", name: "Nous contacter", en: "Contact us", words: "aide mail email adresse support help address", icon: "✉️", kind: "setting", page: "settings.html", show: "[onclick*=\"mailto:\"]" },
 ];

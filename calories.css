@@ -693,3 +693,10 @@ body{ display:flex; min-height:100vh; }
 .frp-fields input{ background: var(--bg); }
 .frp-err{ font-size:13px; font-weight:600; line-height:1.45; color: var(--flame); }
 .frp-err:not(:empty){ margin-top:12px; }
+/* Écran très étroit (téléphone plié, ou grande taille de texte) : le nom sur toute la largeur, calories et boutons en dessous */
+@media (max-width: 330px){
+  .food-item{ flex-wrap: wrap; row-gap: 2px; }
+  .food-item > .food-icon{ display: none; }
+  .food-item > .food-meta{ flex: 1 1 100%; }
+  .food-item > .food-kcal{ margin-right: auto; }
+}

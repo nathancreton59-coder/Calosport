@@ -15,7 +15,7 @@ const LEGAL_POLICY_HTML_EN = `
   <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
 
   <h4>1. Who is responsible for your data</h4>
-  <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, contact the publisher through the means that gave you access to the app.</p>
+  <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, write to <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
 
   <h4>2. The data Calosport stores</h4>
   <ul>
@@ -56,11 +56,13 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>The friends you share your shopping list with</b> (Recipes page → "🛒 Shopping" → "Share with a friend") see the items on that list (name, quantity, aisle, ticked or not) and can tick, add or remove items. The friend who invites you sees your first name or username, and you see theirs; friends invited to the same list don't see the other guests' names, only how many there are. Nothing else is shared: not your meal plan, your goals, your logged meals or your weight. You choose who to invite among your accepted friends, and a friend only sees the list after accepting the invitation. Sharing stops as soon as the person sharing their list decides so (they keep the list), a friend leaves it (they get their own list back, which is never changed), you are no longer friends or one of you deletes their account.</li>
     <li><b>The publisher</b> has technical access to the database for maintenance and undertakes not to look at your data unless necessary.</li>
     <li><b>Supabase</b>, the provider hosting the database and photos, on servers located in the European Union (Ireland). Supabase is a US company acting as a processor.</li>
+    <li><b>Brevo</b>, the French provider that sends the emails related to your account (confirming your sign-up, changing your password): it receives your email address and the content of these messages, never your tracking data (meals, weight, workouts). Its servers are located in the European Union. Brevo acts as a processor.</li>
     <li><b>The website host</b> receives, as for any website, your IP address when you load the pages.</li>
     <li><b>Google</b>, only if you choose “Continue with Google”: Google knows you are signing in to Calosport and sends us your name, email and profile photo. Calosport does not send any of your tracking data to Google.</li>
     <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals. The only exception: the supplement reminder includes the name and dose you entered (for example “Creatine (5 g)”), which may therefore appear on your lock screen; you can turn this reminder off in Settings → Notifications.</li>
     <li><b>Open Food Facts</b> receives the barcode (and your IP address) when you scan a product, to return its nutritional values. The camera image is analysed on your device and is not sent.</li>
   </ul>
+  <p>If you write to us by email, we receive your address and the content of your message. We use them only to reply to you and fix the problem, and we delete them at the latest one year after our last exchange. Our mailbox is hosted by Google (Gmail).</p>
 
   <h4>6. What is stored on your device</h4>
   <p>Calosport does not use advertising cookies. Your browser only keeps what is needed for the app to work: your sign-in session, your display theme, a few interface settings (hidden reminders, date of the last goal adjustment, language, rest timer sound, this month's stretching counter, and your reference running time if you enter one; these last two are erased when you sign out) and, so that the app opens even without a network, a copy of the site's pages.</p>
@@ -144,7 +146,7 @@ const LEGAL_TERMS_HTML_EN = `
   <p>These terms may be modified. The date at the top of this page shows the latest version in force.</p>
 
   <h4>12. Governing law and contact</h4>
-  <p>These terms are governed by French law. For any question or complaint, contact the publisher through the means that gave you access to the app.</p>
+  <p>These terms are governed by French law. For any question or complaint, write to <a href="mailto:calosport.app@gmail.com">calosport.app@gmail.com</a>.</p>
 `;
 
 /* Texte à afficher selon la langue choisie (i18n.js). En français : inchangé.

@@ -47,3 +47,22 @@ Déjà refusés, ne pas reproposer : jeûne intermittent, Apple Health / Google 
 30. **Page d'aide** : questions fréquentes et bouton « Signaler un problème » (demande une adresse e-mail Calosport).
 31. **Texte plus grand et contrastes renforcés** dans les Réglages.
 32. **Appareils connectés** : bouton « Me déconnecter partout » si un téléphone est perdu.
+
+# Nouvelles idées (25 déc. 2026), gardées de côté à la demande de Nathan
+
+Ne rien lancer tant qu'il n'a pas choisi. Vérification rapide par mots-clés : absentes de l'app ; à revérifier au moment de coder.
+Conseil donné : commencer par 5, 1 et 2 ; garder 10 pour la fin.
+
+1. **« J'ai peu de temps »** : 20, 30 ou 45 min → la séance du jour est raccourcie en gardant les exercices importants.
+2. **Fiches d'exercice** : comment faire, erreurs fréquentes, muscles travaillés, en textes courts.
+3. **Mode cuisine** : recette étape par étape, en grand, écran allumé, minuteurs.
+4. **« Je mange au resto ce soir »** : réserver des calories, voir ce qu'il reste pour la journée.
+5. **« Quoi de neuf »** : petit écran après une mise à jour.
+6. **Programme de course** : du canapé à 5 km, puis 10 km, semaine par semaine.
+7. **Équilibre des muscles** : séries par muscle dans la semaine, avec une idée pour rééquilibrer (le bilan mensuel montre déjà un volume par muscle).
+8. **Comparer deux séances** côte à côte.
+9. **Remplacer un ingrédient** dans une recette, calories recalculées.
+10. **Dicter son repas**, à vérifier avant l'ajout. La voix peut passer par le service du téléphone : textes légaux à valider.
+11. **Mes habitudes** : 3 cases à cocher par jour, choisies par la personne.
+12. **Ranger son accueil** : choisir l'ordre des blocs.
+13. **Inviter un ami dans l'appli** : lien qui propose de devenir amis après l'inscription, sans récompense.

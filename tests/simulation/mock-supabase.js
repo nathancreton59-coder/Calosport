@@ -82,6 +82,7 @@
     filter(c, op, v){ return this[op] ? this[op](c, v) : this; }
     order(c, o = {}){ this.ord.push({ c, asc: o.ascending !== false }); return this; }
     limit(n){ this.lim = n; return this; }
+    retry(){ return this; }   // présent dans le vrai client (nouveaux essais automatiques)
     range(a, b){ this.rng = [a, b]; return this; }
     single(){ this.one = "single"; return this; }
     maybeSingle(){ this.one = "maybe"; return this; }
