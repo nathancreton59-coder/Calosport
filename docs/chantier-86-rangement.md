@@ -1,4 +1,4 @@
-# Chantier 85 : ranger les pages trop longues (modèle A « onglets », choisi par Nathan le 25 déc. 2026)
+# Chantier 86 : ranger les pages trop longues (modèle A « onglets », choisi par Nathan le 25 déc. 2026)
 
 Principe : ce qui sert tous les jours en haut, le reste dans des onglets. **Rien n'est supprimé.** Aspect de l'appli inchangé (mêmes cartes,
 couleurs, polices) ; barre d'onglets comme celle de Nutrition / Recettes (≥ 44 px, `role="tablist"`, flèches du clavier, tient à 360 px).

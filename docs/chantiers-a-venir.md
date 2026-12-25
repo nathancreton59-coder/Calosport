@@ -12,7 +12,7 @@ nouvelle table ; registre RGPD `docs/registre-des-traitements.md` ; numéro `?v=
 simulation (`tests/simulation/`, `ONLY=…`, serveur `python3 -m http.server 8765`) et `node tests/simulation/tuto-check.js` si une page du tuto
 change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAlert` / `appConfirm` au lieu de alert / confirm.
 
-> **Chantier 85 (rangement en onglets)** : voir `docs/chantier-85-rangement.md`, lancé le 25 déc. 2026.
+> **Chantier 86 (rangement en onglets)** : voir `docs/chantier-86-rangement.md`, lancé le 25 déc. 2026.
 
 ## 1. Notifications : choix des heures et rappels intelligents — EN LIGNE le 14 déc. (schema_v35 exécutée, send-reminders redéployée)
 - Réglages → Notifications : pour chaque rappel (repas matin / midi / soir, eau, séance, pesée), choisir l'heure ou le couper ; mode « Rappels intelligents » (par défaut).
