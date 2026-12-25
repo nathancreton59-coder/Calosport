@@ -118,7 +118,9 @@ const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb
       } else check(false, `${T} proposition de repas habituel absente`);
       const rpSkip = page.locator(".rp-skip:visible").first();
       if (await rpSkip.count()){ await rpSkip.click(); await page.waitForTimeout(700); check((await simdb(page)).recurring_meals.some(r => r.skipped_on), `${T} « Pas aujourd'hui » sans effet`); }
-      // plat préparé
+      // plat préparé (onglet Raccourcis)
+      await page.evaluate(() => pageTabShow("raccourcis")); await page.waitForTimeout(200);
+      await scan(page, `${T} calories (raccourcis)`, lang);
       const eat = page.locator(".prep-eat-btn").first();
       if (await eat.count()){
         await eat.click(); await page.waitForTimeout(900); await closeDlg(); await page.waitForTimeout(400);
@@ -146,7 +148,8 @@ const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb
       check(/Whopper/i.test(await txtOf(page, "#food-results")), `${T} Whopper introuvable dans la recherche`);
       await page.evaluate(() => closeModal());
       // jour de séance (calories selon le jour)
-      check(/séance|workout|training/i.test(await page.locator("body").innerText()), `${T} étiquette du jour absente`);
+      await page.evaluate(() => pageTabShow("jour")); await page.waitForTimeout(150);
+      check(await page.locator("#day-goal-tag").isVisible() && /séance|workout|training/i.test(await page.locator("#day-goal-tag").innerText()), `${T} étiquette du jour absente`);
 
       // ---- Objectifs : calories selon le jour + prévision de poids ----
       await go(page, "objectifs.html");
@@ -156,8 +159,10 @@ const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb
       await scan(page, `${T} objectifs`, lang);
 
       // ---- Progression (prévision) ----
-      await go(page, "progress.html");
-      await scan(page, `${T} progression`, lang);
+      for (const tab of ["corps", "sport", "habitudes", "succes"]){
+        await go(page, "progress.html?tab=" + tab);
+        await scan(page, `${T} progression (${tab})`, lang);
+      }
 
       // ---- Accueil (anneau du jour) ----
       await go(page, "index.html");
@@ -177,8 +182,10 @@ const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb
       await scan(page, `${T} ma semaine`, lang);
 
       // ---- Sport : programme, chrono, échauffement, coach vocal, séance à deux ----
-      await go(page, "sport.html");
-      await scan(page, `${T} sport`, lang);
+      for (const tab of ["programmes", "resultats", "seance"]){
+        await go(page, "sport.html?tab=" + tab);
+        await scan(page, `${T} sport (${tab})`, lang);
+      }
       await page.evaluate(() => openIntervalTimer()); await page.waitForTimeout(400);
       await scan(page, `${T} chrono`, lang);
       await page.evaluate(() => { try { closeIntervalTimer(); } catch(e){} });

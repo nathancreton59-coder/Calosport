@@ -36,11 +36,12 @@ if (!process.env.PART){ // sans PART : toutes les parties, 4 à la fois, chacune
     page.on("pageerror", e => errors.push(e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(m.text()); });
     await page.goto(BASE + url); await page.waitForTimeout(2500);
+    if (/calories/.test(url) || !url) await page.evaluate(() => { if (window.pageTabShow) pageTabShow("raccourcis"); });
     return { ctx, page };
   }
   const card = p => p.locator("#caffeine-card");
   const txt = (p, id) => p.locator(id).innerText();
-  const add = async (p, d, s) => { await p.locator(`.drink-chip[data-drink="${d}"]`).click(); await p.locator(`.drink-size[data-size="${s}"]`).click(); await p.waitForTimeout(1300); };
+  const add = async (p, d, s) => { await p.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await p.locator(`.drink-chip[data-drink="${d}"]`).click(); await p.locator(`.drink-size[data-size="${s}"]`).click(); await p.waitForTimeout(1300); };
   const shot = async (p, name) => { if (process.env.SHOT_DIR) { await card(p).scrollIntoViewIfNeeded(); await p.screenshot({ path: `${process.env.SHOT_DIR}/caf-${name}.png` }); } };
 
   const PARTS = [

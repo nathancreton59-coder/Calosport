@@ -44,7 +44,7 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   };
   const shot = async (page, name, sel) => { if (process.env.SHOT_DIR){ if (sel) await page.locator(sel).first().scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.SHOT_DIR}/gouter-${name}.png` }); } };
   const wait = (page, ms = 800) => page.waitForTimeout(ms);
-  const drink = async page => { await page.locator('.drink-chip[data-drink="soda"]').click(); await page.locator('.drink-size[data-size="canette"]').click(); await wait(page); };
+  const drink = async page => { await page.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await page.locator('.drink-chip[data-drink="soda"]').click(); await page.locator('.drink-size[data-size="canette"]').click(); await wait(page); await page.evaluate(() => pageTabShow("jour")); };
   let ctx, page;
 
   // ---- sections et listes ----
@@ -132,7 +132,7 @@ const oldIntact = () => { const m = db.meals.find(x => x.id === OLD.id); return 
   // ---- anglais, sombre, ordinateur ----
   reset(); db.profiles[0].theme_preference = "dark"; ({ ctx, page } = await open("calories.html", { lang: "en", dark: true }));
   const en = await page.locator(".meal-group-title").allInnerTexts(); ok(en[2] === "🍪 Afternoon snack" && en[4] === "🍎 Snack", "anglais : " + en.join(" "));
-  await drink(page); ok((await page.locator("body").innerText()).includes("(afternoon snack)"), "anglais : message de la boisson");
+  await drink(page); ok((await page.locator("#drinks-msg").textContent()).includes("(afternoon snack)"), "anglais : message de la boisson");
   await page.evaluate(() => openSuggestions()); await wait(page); console.log("     " + (await page.locator("#suggest-results").innerText()).split("\n")[0]);
   await shot(page, "en-sombre", ".meal-group:nth-child(3)"); await ctx.close();
   reset(); ({ ctx, page } = await open("calories.html", { width: 1280 })); await shot(page, "ordi", ".meal-group:nth-child(3)"); await ctx.close();

@@ -24,7 +24,7 @@ db.pain_reports = [];
     }, ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), lang, theme]);
     const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
     db.profiles[0].theme_preference = theme;
-    await p.goto(BASE + "sport.html"); await p.waitForTimeout(2500);
+    await p.goto(BASE + "sport.html?tab=programmes"); await p.waitForTimeout(2500);
     return p;
   };
   const shot = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }); };

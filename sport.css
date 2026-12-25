@@ -99,7 +99,8 @@ body{ display:flex; min-height:100vh; }
 }
 
 /* ---------- grille desktop ---------- */
-.dashboard-grid{ display:grid; grid-template-columns: 1.4fr 1fr; gap:24px; align-items:start; margin-bottom:32px; }
+.dashboard-grid{ display:grid; grid-template-columns: 1.4fr 1fr; gap:24px; align-items:start; margin:20px 0; }
+.sport-next{ margin-top:22px; }
 .col-stack{ display:flex; flex-direction:column; gap:16px; }
 
 /* semaine — barres d'activite (signature) */
@@ -109,7 +110,7 @@ body{ display:flex; min-height:100vh; }
   border-radius: 26px;
   padding: 26px 26px 20px;
 }
-.week-top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+.week-top{ display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
 .week-top .t{ font-weight:700; font-size:14.5px; }
 .week-top .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color: var(--volt); }
 
@@ -163,11 +164,9 @@ body{ display:flex; min-height:100vh; }
 }
 
 /* liste exercices */
-.exo-item{
-  display:flex; align-items:center; gap:12px;
-  background: var(--surface); border:1px solid var(--line);
-  border-radius:18px; padding:12px 14px; margin-bottom:8px;
-}
+#exo-list:not(:empty){ margin-top:12px; background: var(--surface); border:1px solid var(--line); border-radius:18px; padding:2px 14px; }
+.exo-item{ display:flex; align-items:center; gap:12px; padding:5px 0; min-height:48px; box-sizing:border-box; border-bottom:1px solid var(--line); }
+.exo-item:last-child{ border-bottom:none; }
 .exo-num{
   width:30px; height:30px; border-radius:10px; background: var(--volt-dim);
   color: var(--volt); font-family:'Fraunces'; font-size:12px; font-weight:700;
@@ -194,7 +193,9 @@ body{ display:flex; min-height:100vh; }
 .exo-delete:hover, .history-delete:hover{ color: var(--flame); background: var(--flame-dim); }
 .exo-edit:hover, .history-edit:hover, .history-duplicate:hover{ color: var(--volt); background: var(--volt-dim); }
 /* Boutons Dupliquer / Modifier / Supprimer : une rangée en haut à droite, au-dessus du titre (jamais superposés) */
-.hero-actions{ display:flex; justify-content:flex-end; gap:8px; margin:-12px -12px 6px 0; }
+.hero-top{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:-10px -10px 4px 0; }
+.workout-hero .hero-top .eyebrow{ margin:0; min-width:0; }
+.hero-actions{ display:flex; justify-content:flex-end; margin-left:auto; gap:8px; flex-shrink:0; }
 .hero-delete, .hero-edit, .hero-duplicate{
   width:36px; height:36px; border-radius:12px;
   background: var(--surface); border:1px solid var(--line);
@@ -694,7 +695,19 @@ body{ display:flex; min-height:100vh; }
 
 @media (max-width: 768px){
   .sidebar{ display:none; }
-  .dashboard-grid{ grid-template-columns: 1fr; } /* une seule colonne sur téléphone, sinon la page déborde */
+  .page-header{ margin-bottom:20px; }
+  .week-card{ padding:16px 18px 12px; border-radius:20px; }
+  .week-top{ margin-bottom:10px; }
+  .bars{ height:68px; }
+  .bar-track{ height:46px; }
+  .bar-col{ gap:6px; }
+  .stat-row{ flex-direction:row; gap:10px; }
+  .stat-card{ flex:1; min-width:0; padding:10px 12px; gap:10px; border-radius:16px; }
+  .stat-icon{ width:32px; height:32px; }
+  .workout-hero{ padding:20px; }
+  .history-icon{ display:none; } /* laisse la place au nom de la séance */
+  .history-item{ padding:4px 2px; gap:8px; }
+  .dashboard-grid{ grid-template-columns: 1fr; gap:10px; margin:14px 0; } /* une seule colonne sur téléphone, sinon la page déborde */
   .main{ padding: 24px 16px 90px; }
   .main-inner{ max-width:none; }
   .bottom-nav{ display:flex; }
@@ -785,6 +798,9 @@ body{ display:flex; min-height:100vh; }
 .recovery-card{ background: var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:0 0 16px; }
 .recovery-card:empty{ display:none; }
 .recovery-title{ font-family:'Fraunces'; font-weight:700; font-size:13px; margin-bottom:8px; }
+.recovery-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.recovery-chips .recovery-badge{ font-size:12px; padding:5px 11px; }
+#body-map > summary{ font-weight:700; font-size:13.5px; margin:0; }
 .recovery-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; }
 .recovery-name{ flex:1; font-weight:600; }
 .recovery-ago{ display:block; color:var(--text-muted); font-size:12px; font-weight:400; margin-top:1px; }

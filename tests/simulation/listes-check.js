@@ -29,7 +29,7 @@ db.recipe_items = [{ id: "bbbbbbbb-0000-4000-8000-000000000001", recipe_id: db.r
   const tap = async (page, sel) => { const l = page.locator(sel); await l.evaluate(e => e.scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(60); const b = await l.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(150); };
 
   // ---- toutes les listes visibles de chaque page ----
-  await Promise.all(["calories.html", "sport.html", "progress.html", "recettes.html", "settings.html", "objectifs.html", "social.html", "library.html", "aide.html", "onboarding.html"].map(async p => {
+  await Promise.all(["calories.html", "calories.html?tab=raccourcis", "sport.html", "sport.html?tab=resultats", "progress.html", "progress.html?tab=sport", "recettes.html", "settings.html", "objectifs.html", "social.html", "library.html", "aide.html", "onboarding.html"].map(async p => {
     const { ctx, page } = await open(p);
     const ids = await page.evaluate(() => { document.querySelectorAll("details").forEach(d => d.open = true); return [...document.querySelectorAll("select")].filter(s => s.offsetWidth && !s.disabled && s.options.length).map((s, i) => { s.dataset.pk = i; return i; }); });
     let bad = 0;
@@ -75,7 +75,7 @@ db.recipe_items = [{ id: "bbbbbbbb-0000-4000-8000-000000000001", recipe_id: db.r
   ok(am().length === 2 && am().every(x => !x.recipe_id), "plusieurs aliments d'un coup dans le petit-déjeuner");
   const rows = () => page.locator("#recurring-list .recipe-row");
   ok(await rows().count() === 2 && /Petit-déjeuner[^]*Riz[^]*Œuf dur/.test(await rows().first().innerText()), "une seule carte : Petit-déjeuner contient riz et œuf");
-  await rows().first().scrollIntoViewIfNeeded(); await shot(page, "carte");
+  await page.locator("#tab-raccourcis-btn").click(); await rows().first().scrollIntoViewIfNeeded(); await shot(page, "carte"); await page.locator("#tab-suivi-btn").click();
   // Proposé en entier, un aliment décoché n'est pas ajouté
   await page.evaluate(() => document.querySelector(".recurring-proposal").scrollIntoView({ block: "center" })); await shot(page, "proposition");
   const box1 = page.locator(".recurring-proposal").first();

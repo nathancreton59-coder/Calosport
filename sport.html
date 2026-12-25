@@ -24,6 +24,7 @@
 <script src="names-en.js?v=20261225c"></script>
 <link rel="stylesheet" href="sport.css?v=20261225c">
 <script src="display-prefs.js?v=20261225c"></script>
+<script src="page-tabs.js?v=20261225c"></script>
 <script src="picker.js?v=20261225c"></script>
 </head>
 <body>
@@ -137,32 +138,24 @@
       </button>
     </div>
 
-    <button class="programs-btn" onclick="openProgramGenerator()">
-      <div>✨ Créer mon programme<small>4 questions : un programme sur mesure placé dans ton calendrier</small></div>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-    </button>
-    <button class="programs-btn" onclick="openProgramsOverlay()">
-      <div>📋 Programmes préconstruits<small>PPL, 5×5, Full body, Upper / Lower — une séance prête en un clic</small></div>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-    </button>
-    <button class="programs-btn" onclick="openIntervalTimer()">
-      <div>⏱ Chrono d'intervalles<small>Tabata, EMOM ou HIIT : effort, repos et tours avec bips</small></div>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-    </button>
-    <button class="programs-btn" onclick="openMobility()">
-      <div>🧘 Étirements et mobilité<small>Routines guidées de 5 à 10 min, après la séance ou un jour de repos</small></div>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-    </button>
-    <button class="programs-btn" onclick="openRecords()">
-      <div>🏆 Mes records<small>Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions</small></div>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-    </button>
+    <div class="page-tabs" role="tablist" aria-label="Parties de la page Sport">
+      <button type="button" class="ptab" role="tab" data-ptab="seance" id="sport-tab-seance" aria-controls="sport-seance" aria-selected="true">Ma séance</button>
+      <button type="button" class="ptab" role="tab" data-ptab="programmes" id="sport-tab-programmes" aria-controls="sport-programmes" aria-selected="false">Programmes</button>
+      <button type="button" class="ptab" role="tab" data-ptab="resultats" id="sport-tab-resultats" aria-controls="sport-resultats" aria-selected="false">Résultats</button>
+    </div>
 
-    <div id="fitness-tests-card" class="only-sport"></div>
-    <div id="run-zones-card" class="only-sport"></div>
+    <div class="ptab-panel" role="tabpanel" id="sport-seance" aria-labelledby="sport-tab-seance">
     <div id="missed-card" class="only-sport"></div>
+
     <div id="deload-card"></div>
-    <div id="strength-goals-card"></div>
+
+    <div class="section-title">Séance du jour</div>
+
+    <div id="workout-hero-container">
+      <div class="workout-hero"><div class="title">Chargement…</div></div>
+    </div>
+
+    <div id="exo-list"></div>
 
     <div class="dashboard-grid">
       <div class="week-card">
@@ -174,7 +167,6 @@
       </div>
 
       <div class="col-stack">
-        <div class="section-title" style="margin-bottom:2px;">Cette semaine</div>
         <div class="stat-row">
           <div class="stat-card">
             <div class="stat-icon">
@@ -198,19 +190,49 @@
       </div>
     </div>
 
-    <div class="section-title">Séance du jour</div>
-    <div id="workout-hero-container">
-      <div class="workout-hero"><div class="title">Chargement…</div></div>
-    </div>
+    <div class="section-title sport-next">Récupération</div>
 
-    <div style="margin-top:16px;" id="exo-list"></div>
-
-    <div class="section-title" style="margin-top:32px;">Muscles travaillés</div>
     <div class="recovery-card" id="recovery-card"></div>
 
-    <div class="section-title" style="margin-top:32px;">Historique récent</div>
-    <div id="history-list"><div class="history-item"><div class="history-meta"><div class="history-name">Chargement…</div></div></div></div>
+    <div class="section-title sport-next">Historique récent</div>
 
+    <div id="history-list"><div class="history-item"><div class="history-meta"><div class="history-name">Chargement…</div></div></div></div>
+    </div>
+
+    <div class="ptab-panel" role="tabpanel" id="sport-programmes" aria-labelledby="sport-tab-programmes" hidden>
+    <button class="programs-btn" onclick="openProgramGenerator()">
+      <div>✨ Créer mon programme<small>4 questions : un programme sur mesure placé dans ton calendrier</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+
+    <button class="programs-btn" onclick="openProgramsOverlay()">
+      <div>📋 Programmes préconstruits<small>PPL, 5×5, Full body, Upper / Lower — une séance prête en un clic</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+
+    <button class="programs-btn" onclick="openIntervalTimer()">
+      <div>⏱ Chrono d'intervalles<small>Tabata, EMOM ou HIIT : effort, repos et tours avec bips</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+
+    <button class="programs-btn" onclick="openMobility()">
+      <div>🧘 Étirements et mobilité<small>Routines guidées de 5 à 10 min, après la séance ou un jour de repos</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    </div>
+
+    <div class="ptab-panel" role="tabpanel" id="sport-resultats" aria-labelledby="sport-tab-resultats" hidden>
+    <button class="programs-btn" onclick="openRecords()">
+      <div>🏆 Mes records<small>Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+
+    <div id="strength-goals-card"></div>
+
+    <div id="fitness-tests-card" class="only-sport"></div>
+
+    <div id="run-zones-card" class="only-sport"></div>
+    </div>
   </div>
 </div>
 

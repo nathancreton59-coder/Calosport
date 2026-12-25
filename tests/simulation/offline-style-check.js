@@ -40,7 +40,7 @@ async function api(route){
   // Copies de lectures d'un autre jour : aucune copie des repas d'aujourd'hui ni de la semaine
   await page.evaluate(() => new Promise(res => { const r = indexedDB.open("calosport-offline"); r.onsuccess = () => { const s = r.result.transaction("reads", "readwrite").objectStore("reads"); s.getAllKeys().onsuccess = e => { e.target.result.filter(k => k.includes("/meals")).forEach(k => s.delete(k)); s.transaction.oncomplete = res; }; }; }));
   await ctx.setOffline(true);
-  await page.goto(BASE + "calories.html"); await page.waitForTimeout(3000);
+  await page.goto(BASE + "calories.html?tab=raccourcis"); await page.waitForTimeout(3000);
   const st = await page.locator(".drink-chip").first().evaluate(e => getComputedStyle(e).borderRadius);
   ok(st === "999px", "hors ligne : boutons des boissons avec leur style (" + st + ")");
   await page.click('.drink-chip[data-drink="biere"]'); await page.click('.drink-size[data-size="demi"]'); await page.waitForTimeout(1500);

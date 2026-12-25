@@ -183,7 +183,7 @@ const resetWorkout = (page) => page.evaluate((wid) => { try { localStorage.remov
     // Progression : historique
     db.readiness_logs = [{ id: uuid(), user_id: UID, workout_id: WID, logged_at: new Date().toISOString(), sleep: 2, energy: 1, soreness: 5, lightened: "load" },
       { id: uuid(), user_id: UID, workout_id: null, logged_at: new Date(Date.now() - 3 * 86400000).toISOString(), sleep: 4, energy: 5, soreness: 1, lightened: null }];
-    await page.goto(BASE + "progress.html"); await page.waitForTimeout(3500);
+    await page.goto(BASE + "progress.html?tab=sport"); await page.waitForTimeout(3500);
     const hist = await page.locator("#readiness-history").innerText();
     ok(lang === "fr" ? /Forme basse · charges -10 %/.test(hist) && /Bonne forme/.test(hist) && /3,0\/5/.test(hist) : /Low readiness · loads -10%/.test(hist) && /Good readiness/.test(hist),
       `[${lang}] historique dans Progression : ${hist.replace(/\s+/g, " ").slice(0, 140)}`);

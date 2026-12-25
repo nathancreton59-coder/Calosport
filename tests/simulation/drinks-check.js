@@ -105,7 +105,9 @@ const freshDb = () => {
       page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(lang + " " + m.text()); });
       const tag = `[${lang} ${width}]`;
       await page.goto(BASE + "calories.html"); await page.waitForTimeout(2500);
+      await page.locator("#tab-raccourcis-btn").click();
       ok(await page.locator("#drinks-card").isVisible(), `${tag} carte Boissons visible`);
+      await page.locator("#drinks-more").click();
       ok((await page.locator(".drink-chip").count()) === 20, `${tag} 20 boissons`);
       const week0 = await page.locator("#drinks-week").innerText();
       ok(week0 === (lang === "fr" ? "Aucune boisson notée cette semaine." : "No drinks logged this week."), `${tag} semaine vide (boisson de la semaine dernière ignorée) : ${week0}`);

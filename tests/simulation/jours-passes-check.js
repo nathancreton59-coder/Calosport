@@ -67,7 +67,7 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   ({ ctx, page } = await open("calories.html"));
   ok(await page.locator("#day-label").innerText() === "Aujourd'hui" && await page.locator("#day-next").isDisabled(), "aujourd'hui : libellé, pas de jour suivant");
   ok(!(await page.locator("#day-banner").isVisible()) && await page.locator(".suggest-card").isVisible() && !(await page.locator("#day-water").isVisible()), "aujourd'hui : pas de bandeau, suggestions visibles");
-  await page.locator('.drink-chip[data-drink="soda"]').click(); await page.locator('.drink-size[data-size="canette"]').click(); await wait(page);
+  await page.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await page.locator('.drink-chip[data-drink="soda"]').click(); await page.locator('.drink-size[data-size="canette"]').click(); await wait(page); await page.evaluate(() => pageTabShow("jour"));
   ok(added("Soda (canette 33 cl)").length === 1 && Math.abs(new Date(added("Soda (canette 33 cl)")[0].logged_at) - Date.now()) < 60000, "aujourd'hui : ajout à l'heure actuelle");
   await page.locator("#day-prev").click(); await wait(page);
   ok(await page.locator("#day-label").innerText() === "Hier" && await page.locator("#day-banner").isVisible(), "hier : bandeau visible");
@@ -88,13 +88,13 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   r = added("Ajout rapide")[0]; ok(r && local(r.logged_at) === YEST + " 20:00:00", "ajout rapide : " + (r && local(r.logged_at)));
   // Boisson (repas choisi dans le bandeau)
   await page.locator("#day-meal").selectOption("collation");
-  await page.locator('.drink-chip[data-drink="biere"]').click(); await page.locator('.drink-size[data-size="pinte"]').click(); await wait(page);
+  await page.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await page.locator('.drink-chip[data-drink="biere"]').click(); await page.locator('.drink-size[data-size="pinte"]').click(); await wait(page); await page.evaluate(() => pageTabShow("jour"));
   r = added("Bière (pinte 50 cl)")[0]; ok(r && r.meal_type === "collation" && local(r.logged_at) === YEST + " 16:00:00", "boisson : " + (r && r.meal_type + " " + local(r.logged_at)));
   // Mes repas, plat préparé, repas habituel, comme la veille
   await page.evaluate(id => logRecipe(id), REC); await wait(page);
   const bowl = db.meals.filter(m => m.calories === 260 && m.meal_type === "collation");
   ok(bowl.length === 1 && local(bowl[0].logged_at).startsWith(YEST + " 16:00"), "repas enregistré sur hier");
-  await page.locator(".prep-eat-btn").click(); await wait(page);
+  await page.evaluate(() => pageTabShow("raccourcis")); await page.locator(".prep-eat-btn").click(); await page.evaluate(() => pageTabShow("jour")); await wait(page);
   r = db.meals.find(m => m.name.startsWith("Chili")); ok(r && local(r.logged_at).startsWith(YEST + " 16:00") && db.prepared_meals[0].portions_left === 2, "plat préparé sur hier, stock 3 → 2");
   ok(await page.locator(".rp-eat").count() === 1 && await page.locator(".rp-skip").count() === 0, "repas habituel proposé hier, sans « Pas aujourd'hui »");
   await page.locator(".rp-eat").click(); await wait(page);
@@ -171,7 +171,7 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   await ctx.setOffline(true);
   await page.locator("#day-prev").click(); await wait(page, 1200);
   ok(await num(page, "#consumed-v") === "130kcal" && await page.locator(".db-warn").count() === 0, "hors ligne : jour déjà vu relu");
-  await page.locator('.drink-chip[data-drink="spirit"]').click(); await page.locator('.drink-size[data-size="shot"]').click(); await wait(page, 1200);
+  await page.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await page.locator('.drink-chip[data-drink="spirit"]').click(); await page.locator('.drink-size[data-size="shot"]').click(); await wait(page, 1200); await page.evaluate(() => pageTabShow("jour"));
   await page.locator("#day-water button", { hasText: "+500 ml" }).click(); await wait(page, 700);
   ok((await page.locator("#meals-container").innerText()).includes("Spiritueux") && (await page.locator("#day-water-total").innerText()).startsWith("1.00 L") && !added("Spiritueux (4 cl)").length, "hors ligne : ajouts affichés, pas encore envoyés");
   await page.evaluate(k => dayGo(k), OLD); await wait(page, 1500);
@@ -224,7 +224,7 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   ({ ctx, page } = await open("progress.html"));
   await page.locator("#weight-input").fill("77"); await page.locator("#weight-date").fill(BEFORE); await page.evaluate(() => logWeight()); await wait(page);
   ok(db.weight_logs.length === 2 && local(db.weight_logs[1].logged_at) === BEFORE + " 12:00:00" && db.profiles[0].weight_kg === 75 && db.profiles[0].calorie_goal === 2200, "pesée oubliée : poids et objectif actuels inchangés");
-  await page.locator("#measure-input").fill("82"); await page.locator("#measure-date").fill(BEFORE); await page.evaluate(() => logMeasure()); await wait(page);
+  await page.evaluate(() => pageReveal(document.getElementById("measure-input"))); await page.locator("#measure-input").fill("82"); await page.locator("#measure-date").fill(BEFORE); await page.evaluate(() => logMeasure()); await wait(page);
   ok(db.body_measurements.length === 1 && local(db.body_measurements[0].measured_at).startsWith(BEFORE), "mesure oubliée sur son jour");
   await page.locator("#weight-date").scrollIntoViewIfNeeded(); await shot(page, "pesee");
   await page.evaluate(k => selectRegDay(k), YEST);

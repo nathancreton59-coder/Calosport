@@ -39,7 +39,7 @@ const rows = () => db.fitness_tests || [];
     await p.goto(BASE + "calosport-icon.svg");
     await p.evaluate(([k, s, l, t]) => { localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); localStorage.setItem("calosport-theme-pref", t); localStorage.setItem("calosport-theme-resolved", t); },
       [KEY, JSON.stringify({ ...session(3600), expires_at: Math.max(NOW / 1000, Date.now() / 1000) + 86400 * 30 | 0 }), lang, theme]);
-    await p.goto(BASE + page);
+    await p.goto(BASE + (page === "sport.html" ? "sport.html?tab=resultats" : page));
     if (page === "sport.html" && !missing && mode !== "nutrition") await p.waitForSelector("#ft-open");
     await p.waitForTimeout(600);
     return p;
@@ -173,7 +173,7 @@ const rows = () => db.fitness_tests || [];
     await p.click("#ft-close"); await p.click('[data-test="pushups"]'); eq(await p.locator("#ft-go").count(), 1, "pompes sur les pieds proposées");
     await p.click('[data-kind="pushups_knees"]'); eq(await p.locator("#ft-go").count(), 0, "pompes sur les genoux pas proposées");
     await p.click("#ft-close"); await p.click("#ft-close");
-    await p.click(".pain-done"); await p.waitForTimeout(500); has(await text(p, "#ft-open"), "Course de 12 minutes", "« C'est passé » : course de nouveau proposée sans recharger");
+    await p.evaluate(() => pageTabShow("seance")); await p.click(".pain-done"); await p.evaluate(() => pageTabShow("resultats")); await p.waitForTimeout(500); has(await text(p, "#ft-open"), "Course de 12 minutes", "« C'est passé » : course de nouveau proposée sans recharger");
     await p.context().close();
     db.pain_reports = []; db.profiles[0].pause_periods = [{ start: "2026-12-20", end: "2027-01-03" }];
     p = await open(); has(await text(p, "#ft-open"), "tous les 2 mois", "pause : aucun rappel");

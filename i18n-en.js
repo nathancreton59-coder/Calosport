@@ -2912,6 +2912,21 @@ i18nAdd({
 });
 
 i18nAdd({
+  // ---------- chantier 86 : pages rangées en onglets ----------
+  "Parties de la page Sport": "Sections of the Training page", "Ma séance": "My workout",
+  "Parties de la page Progression": "Sections of the Progress page", "Corps": "Body", "Habitudes": "Habits",
+  "Parties de la page Nutrition": "Sections of the Nutrition page", "Mon jour": "My day", "Recopier un jour": "Copy a day",
+  "Voir les {n} succès": "See all {n} achievements",
+  "Récupération": "Recovery", "Encore en récupération": "Still recovering", "Voir la carte du corps": "See the body map",
+  "Tous tes muscles sont prêts 💪": "All your muscles are ready 💪",
+  "Crée-en une avec « Nouvelle séance », ou relance une séance récente.": "Create one with “New workout”, or repeat a recent workout.",
+  "Comme hier · {x}": "Same as yesterday · {x}", "Comme la veille · {x}": "Same as the day before · {x}",
+  "Ajouter un aliment : {x}": "Add a food: {x}",
+  "Avec tes aliments habituels, selon le repas et ce qu'il te reste.": "From foods you often eat, based on the meal and what you have left.",
+  "+ {n} autres boissons": "+ {n} more drinks",
+});
+
+i18nAdd({
   // ---------- chantier 82 : taille du texte et contrastes ----------
   "Taille du texte": "Text size",
   "Agrandit toute l'appli, sur cet appareil seulement.": "Enlarges the whole app, on this device only.",
