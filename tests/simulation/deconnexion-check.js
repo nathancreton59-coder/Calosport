@@ -59,7 +59,7 @@ let provider = "email", logoutStatus = 0, pushFails = false, tokenMode = "", seq
     D.expire = s => page.evaluate(([k, s]) => { const v = JSON.parse(localStorage.getItem(k)); v.expires_at = Math.floor(Date.now() / 1000) + s; localStorage.setItem(k, JSON.stringify(v)); }, [KEY, s]);
     D.state = () => page.evaluate(async ([k, u]) => {
       const reads = await new Promise(res => { const r = indexedDB.open("calosport-offline", 1); r.onsuccess = () => { const c = r.result.transaction("reads").objectStore("reads").count(); c.onsuccess = () => { r.result.close(); res(c.result); }; }; });
-      return { signed: !!localStorage.getItem(k), diet: localStorage.getItem("calosport-diet-" + u) !== null, courses: localStorage.getItem("calosport-courses-" + u) !== null, shop: localStorage.getItem("calosport-shopshare-" + u), reads, pending: await offlinePendingCount(), url: location.pathname };
+      return { signed: !!localStorage.getItem(k), diet: localStorage.getItem("calosport-diet-" + u) !== null, courses: localStorage.getItem("calosport-courses-" + u) !== null, shop: localStorage.getItem("calosport-shopshare-" + u), reads, pending: (window.offlinePendingCount ? await offlinePendingCount() : 0), url: location.pathname };
     }, [KEY, UID]);
     D.dialog = () => page.locator(".app-dialog p").innerText({ timeout: 6000 }).catch(() => "");
     D.yes = async () => { await page.locator(".app-dialog .ok").click(); await page.waitForTimeout(900); };
@@ -122,12 +122,12 @@ let provider = "email", logoutStatus = 0, pushFails = false, tokenMode = "", seq
   pushFails = true; await A.choose("#so-others"); await A.yes(); ok(/rappels n'ont pas pu/.test(await A.dialog()), "rappels non coupés : dit clairement"); await A.yes(); pushFails = false;
 
   // 4. Déconnexion simple : cet appareil seulement
-  live.add("B"); { const C = await device("C"); await C.open("settings.html"); await C.page.evaluate(() => { logout(); }); await C.page.waitForURL(/login/); await C.page.waitForTimeout(800);
-    ok(!live.has("C") && live.has("B") && live.has("A"), "« Déconnexion » : cette session seulement"); ok(!/déconnecté/.test(await C.page.locator("#msg").innerText()), "pas de message de fermeture à distance"); await C.ctx.close(); }
+  live.add("B"); { const C = await device("C"); await C.open("settings.html"); await C.page.evaluate(() => { logout(); }); await C.page.waitForURL(/bienvenue/); await C.page.waitForTimeout(800);
+    ok(!live.has("C") && live.has("B") && live.has("A"), "« Déconnexion » : cette session seulement"); ok(!/déconnecté/.test(await C.page.locator("body").innerText()), "pas de message de fermeture à distance"); await C.ctx.close(); }
 
   // 5. Tout déconnecter
-  resetSubs(); await A.open("settings.html"); await A.choose("#so-all"); await A.yes(); await A.page.waitForURL(/login/, { timeout: 9000 }).catch(() => {}); await A.page.waitForTimeout(800);
-  s = await A.state(); ok(!live.size, "toutes les sessions fermées " + [...live]); ok(/login/.test(s.url) && !s.signed && !s.diet && !s.reads, "cet appareil : effacé et déconnecté"); ok(subs() === "X", "tous mes rappels coupés, pas ceux d'un autre compte (" + subs() + ")"); ok(!A.errs.length, "A sans erreur " + A.errs.join("|")); await A.ctx.close();
+  resetSubs(); await A.open("settings.html"); await A.choose("#so-all"); await A.yes(); await A.page.waitForURL(/bienvenue/, { timeout: 9000 }).catch(() => {}); await A.page.waitForTimeout(800);
+  s = await A.state(); ok(!live.size, "toutes les sessions fermées " + [...live]); ok(/bienvenue/.test(s.url) && !s.signed && !s.diet && !s.reads, "cet appareil : effacé et déconnecté"); ok(subs() === "X", "tous mes rappels coupés, pas ceux d'un autre compte (" + subs() + ")"); ok(!A.errs.length, "A sans erreur " + A.errs.join("|")); await A.ctx.close();
 
   // 6. Google, anglais, affichage
   provider = "google"; for (const [lang, theme, width] of [["fr", "light", 390], ["en", "dark", 390], ["fr", "dark", 1280]]){

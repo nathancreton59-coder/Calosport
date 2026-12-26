@@ -2,7 +2,7 @@
 // Chargé dans le <head> des 11 pages de l'appli, avant les feuilles de style (sur social.html : juste après friend-link.js,
 // qui doit d'abord lire le code ami de l'adresse).
 //  - pas de session sur cet appareil : on part tout de suite, sans dessiner la page (l'accueil apparaissait un instant) ;
-//    l'accueil mène à bienvenue.html, les autres pages à login.html ;
+//    vers bienvenue.html (ou login.html si elle a quelque chose à expliquer) ;
 //  - session, mais compte jamais entré jusqu'au bout ici (accord santé ou inscription à finir) : logo sur fond uni jusqu'à la
 //    réponse de requireAuth (événement calosport-auth-ready), 8 s au plus ;
 //  - sinon : rien, la page s'affiche comme d'habitude (hors ligne compris).
@@ -25,10 +25,10 @@
   if (!raw){
     if (new URLSearchParams(location.search).has("code")) return;   // retour d'un e-mail : supabase.js lit d'abord le code
     html.classList.add("gate-wait");
-    const page = location.pathname.split("/").pop();
-    const home = !page || page === "index.html";
-    // Session fermée par le serveur : la page de connexion explique pourquoi (offline.js)
-    location.replace(home && !closed ? "bienvenue.html" : "login.html");
+    // Restent sur la connexion, qui l'explique : session fermée par le serveur (offline.js), code ami gardé (friend-link.js)
+    let friend = null;
+    try { friend = localStorage.getItem("calosport-ami-link"); } catch (e){}
+    location.replace(closed || friend ? "login.html" : "bienvenue.html");
     return;
   }
 

@@ -67,7 +67,7 @@ const MAIL = "contact@calosport.fr";
   await ctx.close();
 
   // ---------- depuis la connexion ----------
-  ({ ctx, page } = await open("login.html"));
+  ({ ctx, page } = await open("login.html?connexion=1"));
   await page.click('a[href="aide.html#connexion"]'); await page.waitForTimeout(500);
   ok(await page.evaluate(() => { const b = document.querySelector("#connexion").getBoundingClientRect(); return b.top > -5 && b.top < 200; }), "connexion : le lien mène au thème « Connexion et mails »");
   ok(await page.locator("#aide-page").inputValue() === "login.html", "page concernée déjà choisie : Connexion");
@@ -145,7 +145,7 @@ const MAIL = "contact@calosport.fr";
   } }));
 
   // ---------- hors ligne ----------
-  ({ ctx, page } = await open("login.html", { sw: "allow" }));
+  ({ ctx, page } = await open("login.html?connexion=1", { sw: "allow" }));
   await page.waitForFunction(async () => { const c = await caches.open((await caches.keys())[0] || "x"); return (await c.match("aide.html")) && (await c.match("aide-data.js", { ignoreSearch: true })) && (await c.match("aide.css", { ignoreSearch: true })); }, null, { timeout: 20000 }).catch(() => {});
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(800);
   await ctx.setOffline(true);

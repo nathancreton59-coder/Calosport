@@ -183,7 +183,7 @@ async function scenario(num){
       ok(await p.evaluate(() => { const r = document.getElementById("tempo-end").getBoundingClientRect(); return r.bottom <= innerHeight && document.getElementById("tempo-overlay").scrollTop === 0 && document.querySelector(".tempo-actions").getBoundingClientRect().bottom <= innerHeight; }), "petit écran : « J'ai fini » visible sans défiler"); ok(!FR.test(await body(p)), "anglais : marche");
       await tap(p, ".tempo-actions .it-btn"); await p.waitForTimeout(100); ok(!FR.test(await body(p)), "anglais : pause"); await tap(p, "#tempo-resume"); await waitView(p, "end"); await p.waitForTimeout(100);
       x = await body(p); ok(!FR.test(x) && /Log 3 reps/.test(x), "anglais : fin"); await p.setViewportSize({ width: 844, height: 390 }); await shot(p, "fin-paysage"); await tap(p, "#tempo-close");
-      ok(!!await saved(p), "réglage gardé"); await p.evaluate(() => { window.appConfirm = async () => true; logout(); }).catch(() => {}); await p.waitForURL(/login/, { timeout: 10000 }); await p.waitForTimeout(300);
+      ok(!!await saved(p), "réglage gardé"); await p.evaluate(() => { window.appConfirm = async () => true; logout(); }).catch(() => {}); await p.waitForURL(/bienvenue|login/, { timeout: 10000 }); await p.waitForTimeout(300);
       ok(await saved(p) === null, "déconnexion : réglages effacés de l'appareil");
     },
   };

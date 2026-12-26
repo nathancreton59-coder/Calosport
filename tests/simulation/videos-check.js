@@ -33,7 +33,7 @@ let bad = 0; const ok = (c, t) => { console.log((c ? "OK   " : "ÉCHEC ") + t); 
     await h.context().unroute(/html5-qrcode/); await h.evaluate(() => openScanner()); await h.waitForTimeout(2000); ok(await h.locator("#scanner-video video").count() === 1, "scanner : marche au nouvel essai"); await h.context().close();
   };
   const sw = async () => {   // vrai service worker : lecteur et polices gardés sur l'appareil
-    const c = await b.newContext(), g = await c.newPage(); await g.goto(BASE + "login.html"); await g.evaluate(() => navigator.serviceWorker.ready); await g.waitForFunction(async () => (await caches.match("vendor/html5-qrcode.min.js")) && (await caches.match("vendor/fonts/work-sans-latin-400-normal.woff2")), null, { timeout: 30000, polling: 500 }).catch(() => {});
+    const c = await b.newContext(), g = await c.newPage(); await g.goto(BASE + "login.html?connexion=1"); await g.evaluate(() => navigator.serviceWorker.ready); await g.waitForFunction(async () => (await caches.match("vendor/html5-qrcode.min.js")) && (await caches.match("vendor/fonts/work-sans-latin-400-normal.woff2")), null, { timeout: 30000, polling: 500 }).catch(() => {});
     const has = await g.evaluate(async () => { const r = await caches.match("vendor/html5-qrcode.min.js"); return !!r && (await r.text()).length; });
     ok(has > 300000, "hors ligne : lecteur de codes-barres gardé (" + has + ")"); await c.setOffline(true);
     ok(await g.evaluate(async () => (await fetch("vendor/html5-qrcode.min.js")).ok && (await fetch("vendor/fonts/work-sans-latin-400-normal.woff2")).ok), "hors ligne : lecteur et police servis"); await c.close();
