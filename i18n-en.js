@@ -64,7 +64,7 @@ i18nAdd({
   "un symbole (par ex. ! ? # @ - _)": "a symbol (e.g. ! ? # @ - _)",
 
   /* ---------- Bienvenue (bienvenue.html) ---------- */
-  "Calosport : calories, repas et séances de sport": "Calosport: calories, meals and workouts",
+  "Calosport : compteur de calories et carnet de sport gratuit": "Calosport: free calorie counter and workout log",
   "← Découvrir Calosport": "← Discover Calosport",
   "Mange.": "Eat.",
   "Bouge.": "Move.",
