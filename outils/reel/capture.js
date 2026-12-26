@@ -137,6 +137,11 @@ const PLANS = {
   async omelette(){
     const { browser, page } = await open("recettes.html", { h: 1000 }); await page.evaluate(() => openRecipe("omelette-epinards")); await page.waitForTimeout(700); const f = await film("omelette", page); await f.frame(1); f.end(); await browser.close();
   },
+  async creatine(){   // Reel « oubli » : onglet Compléments, on coche la prise du jour
+    db.supplement_logs = []; db.user_supplements = [{ id: "ab000000-0000-4000-8000-000000000001", user_id: db.profiles[0].id, name: "Créatine", dosage: "5 g", times: ["18:00"], notes: null, active: true, created_at: "2026-12-01T08:00:00Z", stock_pot: 300, stock_qty: 205, stock_dose: 5, stock_unit: "g", stock_since: "2027-01-19T08:00:00Z" }];
+    const { browser, page } = await open("calories.html?tab=supplements", { h: 1000 }); await page.evaluate(() => { document.querySelector('[onclick^="toggleDose"]').id = "reel-dose"; });
+    const f = await film("creatine", page); await f.frame(24); await f.tap("#reel-dose"); await page.waitForTimeout(500); await f.frame(50); f.end(); await browser.close();
+  },
   async corps(){
     const { browser, page } = await open("sport.html"); await go(page, await top(page, ".bm-wrap", 85));
     const f = await film("corps", page); await f.frame(2); f.end(); await browser.close();

@@ -1,7 +1,7 @@
 # Musiques de la deuxième série, fabriquées de zéro (aucun échantillon, aucun air existant), calées sur les images.
-# python3 son3.py sortie.wav resolution|roulette|docu|sms|beat
+# python3 son3.py sortie.wav resolution|roulette|docu|sms|beat|oubli
 import numpy as np, sys, wave
-SR = 48000; REEL = sys.argv[2]; D = {"resolution": 23.0, "sms": 23.0, "roulette": 20.0}.get(REEL, 22.0); N = int(SR * D); mix = np.zeros((N, 2)); rng = np.random.default_rng(7)
+SR = 48000; REEL = sys.argv[2]; D = {"resolution": 23.0, "sms": 23.0, "oubli": 23.0, "roulette": 20.0}.get(REEL, 22.0); N = int(SR * D); mix = np.zeros((N, 2)); rng = np.random.default_rng(7)
 f = lambda i: i / 30
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 T = lambda d: np.arange(int(SR * d)) / SR
@@ -89,6 +89,39 @@ elif REEL == "docu":
     for i in range(3): put(tic(700), 11.6+i*.25, .25)
     for s in (224, 280): put(pop(), f(s), .5)
     put(tic(), f(420), .55); put(flute(69, 1.6, 3), 16.1, .13)
+elif REEL == "oubli":
+    # Suspense comique : pas de loup en pizzicato, tic-tac et poches qu'on tâte, de plus en plus vite ; arrêt net sur les chaussons
+    Q = [(0, 26), (45, 70), (90, 110), (125, 141), (155, 167), (178, 188), (198, 222)]
+    LIGNE = (45, 48, 47, 51, 45, 48, 52, 51)
+    t, n = 0.0, 0
+    while t < f(243):                                   # le pas s'accélère
+        pas = .25 - .11*min(1, t/7.4); put(corde(LIGNE[n % 8]+(12 if n % 2 else 0), .16), t, .42, (-.2, .2)[n % 2]); put(tic(1700 if n % 2 else 1150), t, .18)
+        if n % 4 == 0: put(kick(), t, .45)
+        t += pas; n += 1
+    for i, (a, r) in enumerate(Q):
+        put(pop(58, 76), f(a), .45); put(cuivre(57+i, .13), f(a), .1)
+        for k in range(a+3, r, 4): put(fin(bande(bruit(.05), 300, 2200)*np.exp(-T(.05)*60)), f(k), .5, (-.3, .3)[k % 2])   # il tâte ses poches
+        if i < 6: put(cloche(79+i, .5), f(r), .16); put(marimba(79+i, .3), f(r), .35)
+        else:
+            for k, m in enumerate((52, 46)): put(cuivre(m, .22), f(r)+k*.2, .3)
+    for i, m in enumerate((60, 64, 67, 72)): put(cuivre(m, .13 if i < 3 else .6), f(243)+i*.12, .24)
+    put(fin(bande(bruit(.25), 80, 900)*np.exp(-T(.25)*14)), f(262), 1.2)                                       # la porte
+    for b in range(2):                                  # la salle : gros son... coupé net
+        for j in range(4): put(basse(33+(0, 0, 3, 5)[j], .12), f(288)+b*.5+j*.125, .8)
+        put(kick(), f(288)+b*.5, 1); put(clap(), f(288)+b*.5+.25, .45)
+    put(glisse(74, 28, .4), f(318)-.05, .5); put(bande(bruit(.25), 600, 5000)*np.hanning(int(SR*.25)), f(318)-.03, .5)
+    for i, m in enumerate((58, 57, 56)): put(cuivre(m, .26), f(322)+i*.3, .3)
+    put(glisse(55, 53.5, .85)*.5, f(322)+.9, .3); put(cuivre(55, .85), f(322)+.9, .3)
+    put(piano(60, 1.2), f(366), .25); put(piano(64, 1.2), f(388), .25); put(piano(67, 1.2), f(388), .25)
+    ACC = [(45, (69, 72, 76)), (41, (65, 69, 72)), (48, (67, 72, 76)), (43, (67, 71, 74))]; ME = (81, 0, 84, 81, 0, 79, 81, 0, 76, 0, 79, 81, 84, 0, 83, 79)
+    for b in range(19):
+        t = f(414)+b*.5; ba, ac = ACC[b//4 % 4]; put(kick(), t, .85); put(clap(), t, .3) if b % 2 else None; put(tss(), t+.25, .25)
+        for j, d in enumerate((0, .1875, .375)): put(basse(ba+(0, 12, 0)[j], .16), t+d, .42)
+        for m in ac: put(corde(m, .16), t+.25, .11, .3)
+        for j in range(2):
+            m = ME[(b*2+j) % 16]
+            if m: put(marimba(m), t+j*.25, .3, -.2)
+    put(tic(), f(438), .6); put(cloche(88, .8), f(440), .16); put(tic(), f(516), .55)
 elif REEL == "sms":
     # Lofi tranquille, petits « pop » à chaque message
     B = .75; ACC = [(41, (60, 64, 67, 69)), (40, (59, 62, 67, 71)), (38, (60, 65, 69, 72)), (43, (59, 65, 69, 74))]
