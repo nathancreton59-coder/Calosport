@@ -12,6 +12,8 @@ nouvelle table ; registre RGPD `docs/registre-des-traitements.md` ; numéro `?v=
 simulation (`tests/simulation/`, `ONLY=…`, serveur `python3 -m http.server 8765`) et `node tests/simulation/tuto-check.js` si une page du tuto
 change ; zones de toucher ≥ 44 px, `escHtml()` pour tout texte saisi, `appAlert` / `appConfirm` au lieu de alert / confirm.
 
+> **Chantier 86 (rangement en onglets)** : voir `docs/chantier-86-rangement.md`, lancé le 25 déc. 2026.
+
 ## 1. Notifications : choix des heures et rappels intelligents — EN LIGNE le 14 déc. (schema_v35 exécutée, send-reminders redéployée)
 - Réglages → Notifications : pour chaque rappel (repas matin / midi / soir, eau, séance, pesée), choisir l'heure ou le couper ; mode « Rappels intelligents » (par défaut).
 - Rappels intelligents : seulement si utile (rien noté au déjeuner à 13 h 30, eau < 50 % à 16 h, séance prévue pas commencée à 18 h…), 3 par jour au maximum.
@@ -367,10 +369,14 @@ textes légaux → accord de Nathan.
   72 humeur du jour (`schema_v84`), 73 suivi du cycle (sur l'appareil), 75 lettre à moi-même (`schema_v80`), 77 encourager (`schema_v81`,
   `send-reminders` version 12), 78 défi d'équipe (`schema_v82`), 79 ce que mes amis voient (`schema_v83`), 82 taille du texte et contrastes,
   84 goûter (`schema_v76`). Tests de forme (60) : table `schema_v78` créée le même jour.
-- **24 déc.** : Brevo branché par Nathan (SMTP dans Supabase, testé : mail reçu hors indésirables). Adresse de Calosport : calosport.app@gmail.com. Chantiers 30 et 81 débloqués.
+- **24 déc.** : Brevo branché par Nathan (SMTP dans Supabase, testé : mail reçu hors indésirables). Adresse de Calosport : calosport.app@gmail.com (remplacée le 26 déc. par contact@calosport.fr, boîte OVH Zimbra ; domaine authentifié dans Brevo, SPF + DKIM + DMARC ; le Gmail est gardé en secours). Chantiers 30 et 81 débloqués.
 - **81 page d'aide** : EN LIGNE le 24 déc. (`aide.html`, test `aide-check.js`).
 - **30 mot de passe oublié** : EN LIGNE le 24 déc. (`mot-de-passe.html`, `email-link.js`, test `mot-de-passe-check.js`) ; Nathan colle `docs/emails/mot-de-passe-oublie.html` dans Supabase (Reset password).
 - **En attente** : 31 protection contre les robots (clés Turnstile).
+
+- **Changement d'adresse vers `calosport.fr`** (domaine acheté par Nathan chez OVH le 26 déc., 3 comptes à ce jour) : `sw.js` laisse le navigateur
+  suivre la redirection (test `node tests/simulation/demenagement-check.js`). Ordre : DNS chez OVH → adresses autorisées dans Supabase →
+  domaine dans GitHub Pages → https → modèles de mail (branche `claude/dazzling-brahmagupta-vmplpd`). Ensuite : bouton Google, clé Turnstile (31, reportée).
 
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).

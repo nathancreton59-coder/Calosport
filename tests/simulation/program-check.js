@@ -34,7 +34,7 @@ const CASES = [
     const errs = []; page.on("pageerror", e => errs.push(e.message.slice(0, 160)));
     const tag = `[${c.lang} ${c.w}px ${c.days}j]`;
 
-    await page.goto(BASE + "sport.html", { waitUntil: "load" });
+    await page.goto(BASE + "sport.html?tab=programmes", { waitUntil: "load" });
     await page.waitForTimeout(1500);
     await page.locator(".programs-btn").first().click();
     await page.waitForSelector("#programs-overlay.open .pg-choice", { timeout: 5000 }).catch(() => {});
@@ -82,6 +82,8 @@ const CASES = [
     check(!(await page.locator("#programs-overlay.open").count()), tag + " fenêtre pas fermée après planification");
 
     // « Utiliser » : formulaire pré-rempli
+    check(await page.locator("#sport-seance").isVisible(), tag + " retour sur « Ma séance » après la planification");
+    await page.locator("#sport-tab-programmes").click();
     await page.locator(".programs-btn").first().click();
     await page.locator(".pg-main-btn").click();
     await page.locator(".prog-day-add").first().click();

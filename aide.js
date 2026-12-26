@@ -5,7 +5,7 @@
 // le compte, une donnée notée ou un texte tapé ailleurs.
 (function(){
   const EN = window.i18nLang === "en";
-  const MAIL = "calosport.app@gmail.com";
+  const MAIL = "contact@calosport.fr";
   const VERSION = (document.currentScript.src.match(/\?v=([0-9a-z]+)/) || [])[1] || "?";
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

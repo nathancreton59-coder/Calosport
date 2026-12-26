@@ -344,6 +344,15 @@
       await new Promise(r => setTimeout(r, 100));
     }
   }
+  // Élément cherché : dès qu'il existe, l'onglet et les blocs repliés qui le contiennent s'ouvrent (page-tabs.js), une seule fois
+  function finder(sel){
+    let done = false;
+    return () => {
+      const e = document.querySelector(sel);
+      if (e && !done && window.pageReveal){ done = true; window.pageReveal(e); }
+      return visible(sel);
+    };
+  }
   // Données à attendre avant d'appuyer (champ « wait » de search-index.js)
   const WAITS = {
     steps: () => typeof stepsReady !== "undefined" && stepsReady, // carte affichée seulement une fois le compte lu (steps.js)
@@ -375,13 +384,14 @@
     if (!e) return;
     if (e.wait) await until(WAITS[e.wait], 5000);
     if (e.click){
-      const b = await until(() => visible(e.click), 8000);
+      const b = await until(finder(e.click), 8000);
       if (!b) return;
       b.click();
     }
     if (e.show){
       const block = () => { const s = document.querySelector(e.show); return s && s.closest("[data-block][hidden]"); };
-      await until(() => visible(e.show) || block(), 8000);
+      const find = finder(e.show);
+      await until(() => find() || block(), 8000);
       const s = visible(e.show);
       if (s) highlight(s);
       else if (block()) appAlert(T("Ce bloc est masqué sur ton accueil. Tu peux le réafficher dans Réglages → Accueil."));
@@ -407,7 +417,7 @@
       openRecipe(id);
     },
     async meal(id){
-      const b = await until(() => visible(`[onclick="logRecipe('${id}')"]`), 8000);
+      const b = await until(finder(`[onclick="logRecipe('${id}')"]`), 8000);
       if (!b) return false;
       highlight(b.closest(".recipe-row") || b);
     },
@@ -417,6 +427,7 @@
     const m = String(key).match(/^(p|food|exo|rec|meal):([\w-]+)$/);
     if (!m) return;
     await authReady;
+    if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true })); // tous les scripts de la page sont là
     await new Promise(r => setTimeout(r, 0)); // laisse la page faire son premier affichage
     if (m[1] === "p") return openPage(m[2]);
     if (await OPEN[m[1]](m[2]) === false) appAlert(T("Introuvable : cet élément a été supprimé, ou n'est pas disponible sans connexion."));

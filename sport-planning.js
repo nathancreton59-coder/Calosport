@@ -846,6 +846,7 @@ async function saveWorkoutForm(){
   }
 
   closeWorkoutModal();
+  pageTabShow("seance"); // on voit la séance qui vient d'être enregistrée
   loadSport();
 }
 

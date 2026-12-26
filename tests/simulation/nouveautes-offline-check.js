@@ -117,12 +117,14 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
     await ctx.setOffline(true);
     await page.goto(BASE + "calories.html?protein=1"); await page.waitForTimeout(3000);
     ok(/Offline|Hors ligne/.test(await page.locator("#offline-banner").textContent().catch(() => "")), T + " bandeau hors ligne");
-    // plat préparé
+    // plat préparé (onglet Raccourcis)
+    await page.evaluate(() => pageTabShow("raccourcis"));
     const eat = page.locator(".prep-eat-btn").first();
     ok(await eat.count() > 0, T + " plat préparé visible hors ligne");
     if (await eat.count()){ await eat.click(); await page.waitForTimeout(1200); await closeDlg(); }
     ok(/3/.test(await page.locator("#prepared-list").innerText().catch(() => "")), T + " stock affiché après la portion hors ligne");
-    // repas habituel
+    // repas habituel (proposé dans Mon jour)
+    await page.evaluate(() => pageTabShow("jour"));
     const rp = page.locator(".rp-eat:visible").first();
     ok(await rp.count() > 0, T + " repas habituel proposé hors ligne");
     if (await rp.count()){ await rp.click(); await page.waitForTimeout(1200); await closeDlg(); }

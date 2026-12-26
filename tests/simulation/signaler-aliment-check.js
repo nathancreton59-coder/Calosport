@@ -179,7 +179,7 @@ const lib = () => JSON.stringify(db.food_library.filter(f => !f.user_id));
     await page.evaluate(() => clearSelectedFood());
     ok(!(await page.locator("#food-report-row").isVisible()), "aliment retiré : ligne masquée");
     await page.report(RICE); await page.tick("nom", "Riz long cuit"); await page.locator("#frp-send").click(); await page.locator("#frp-own").waitFor();
-    await page.goto(BASE + "settings.html"); await page.waitForTimeout(1200);
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(1200);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => exportAllData())]);
     const out = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
     ok(out.food_reports && out.food_reports.length === 1 && out.food_reports[0].name === "Riz long cuit", "présent dans l'export de mes données");

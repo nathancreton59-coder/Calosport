@@ -75,7 +75,7 @@ function dayRender(){
   const box = document.getElementById("day-banner");
   box.hidden = !past;
   if (!past){ box.innerHTML = ""; return; }
-  const onSuivi = document.getElementById("tab-panel-suivi").style.display !== "none";
+  const onSuivi = pageTabCurrent() !== "supplements";
   const opts = [["petit-dejeuner", "Petit-déjeuner"], ["dejeuner", "Déjeuner"], ["gouter", "Goûter"], ["diner", "Dîner"], ["collation", "Collation"]];
   box.innerHTML = `
     <div class="db-row">

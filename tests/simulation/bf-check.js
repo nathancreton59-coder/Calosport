@@ -143,6 +143,7 @@ const expected = box.navyBodyFat("homme", 178, 85, 38);
     await page.goto(BASE + "progress.html", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => /%/.test((document.getElementById("bf-current") || {}).textContent || ""), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(400);
+    await page.evaluate(() => { pageReveal(document.getElementById("measure-chips")); pageReveal(document.getElementById("bf-chart")); });   // cartes repliées (page-tabs.js)
     const r = await page.evaluate(() => ({ cur: document.getElementById("bf-current").textContent, sub: document.getElementById("bf-sub").textContent,
       title: document.querySelector("#bf-card .card-title").textContent, note: document.querySelector("#bf-card .bf-note").textContent,
       svg: !!document.querySelector("#bf-chart svg"), chips: document.getElementById("measure-chips").innerText,

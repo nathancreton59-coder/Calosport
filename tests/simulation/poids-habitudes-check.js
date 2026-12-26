@@ -157,7 +157,7 @@ const setProfile = o => Object.assign(db.profiles[0], PROFILE, { sex: "homme", w
     page.on("console", m => { if (/Content Security Policy/.test(m.text())) errs.push(m.text()); });
     await page.goto(BASE + "calosport-icon.svg");
     await page.evaluate(([k, s, l, th]) => { localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); localStorage.setItem("calosport-theme-pref", th); localStorage.setItem("calosport-theme-resolved", th); }, [KEY, JSON.stringify(session(3600)), lang, theme]);
-    await page.goto(BASE + "progress.html");
+    await page.goto(BASE + "progress.html?tab=habitudes");
     if (scroll) await show(page);
     return page;
   };
@@ -183,7 +183,7 @@ const setProfile = o => Object.assign(db.profiles[0], PROFILE, { sex: "homme", w
     eq(await p.evaluate(() => Object.keys(localStorage).filter(k => /habit/i.test(k)).length), 0, "rien gardé sur l'appareil");
     // Nouvelle pesée : recalcul
     const before = habitReads("weight_logs");
-    await p.fill("#weight-input", "74"); await p.evaluate(() => logWeight()); await p.waitForTimeout(600);
+    await p.evaluate(() => pageReveal(document.getElementById("weight-input"))); await p.fill("#weight-input", "74"); await p.evaluate(() => logWeight()); await p.waitForTimeout(600);
     ok(habitReads("weight_logs") > before, "nouvelle pesée : la carte est recalculée");
     await p.context().close();
 

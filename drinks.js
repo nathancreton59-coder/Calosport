@@ -75,9 +75,13 @@ function drinkDisplayName(name){
 
 
 let DRINK_OPEN = null; // id de la boisson dont les tailles sont affichées
+let DRINKS_ALL = false; // liste entière demandée (« + N autres »)
+const DRINKS_SHORT = 8; // boissons visibles d'abord ; les autres sont à un appui
 
 function drinksCardHtml(){
-  const chips = DRINKS.map(d =>
+  const shown = DRINKS_ALL ? DRINKS : DRINKS.slice(0, DRINKS_SHORT);
+  const more = DRINKS_ALL ? "" : `<button type="button" class="drink-chip more" id="drinks-more" onclick="drinksShowAll()">${escHtml(t("+ {n} autres boissons", { n: DRINKS.length - DRINKS_SHORT }))}</button>`;
+  const chips = shown.map(d =>
     `<button type="button" class="drink-chip${DRINK_OPEN === d.id ? " on" : ""}" data-drink="${d.id}" aria-expanded="${DRINK_OPEN === d.id}" onclick="drinkToggle('${d.id}')"><span aria-hidden="true">${d.emoji}</span> <span translate="no">${escHtml(drinkName(d))}</span></button>`).join("");
   let sizes = "";
   const d = DRINKS.find(x => x.id === DRINK_OPEN);
@@ -87,7 +91,14 @@ function drinksCardHtml(){
       return `<button type="button" class="drink-size" data-size="${k}" onclick="drinkAdd('${d.id}','${k}',this)"><span class="ds-lbl" translate="no">${escHtml(drinkSizeLabel(s))}</span><span class="ds-kcal">${formatEnergy(v.kcal)}</span></button>`;
     }).join("") + `</div>`;
   }
-  return `<div class="drinks-chips">${chips}</div>${sizes}`;
+  return `<div class="drinks-chips">${chips}${more}</div>${sizes}`;
+}
+
+function drinksShowAll(){
+  DRINKS_ALL = true;
+  drinksRenderChips();
+  const next = document.querySelectorAll("#drinks-body .drink-chip")[DRINKS_SHORT];
+  if (next) next.focus({ preventScroll: true });
 }
 
 function drinksRenderChips(){

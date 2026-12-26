@@ -32,7 +32,7 @@ db.weight_logs = [-40, -30, -23, -21, -19, -17, -11, -9, -8, -3, -1].map((n, i) 
       localStorage.setItem("calosport-theme-resolved", t); if (v) localStorage.setItem(c, v); }, [KEY, JSON.stringify(session(3600)), lang, theme, CY, store && JSON.stringify(store)]);
     return p;
   };
-  const settings = async p => { await p.goto(BASE + "settings.html"); await p.waitForSelector("#cycle-on", { state: "attached" }); };
+  const settings = async p => { await p.goto(BASE + "settings.html"); await p.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await p.waitForSelector("#cycle-on", { state: "attached" }); };
   const progress = async (p, hash = "") => { await p.goto(BASE + "progress.html" + hash); await p.waitForSelector("#weight-chart svg"); };
   const get = (p, key = CY) => p.evaluate(x => JSON.parse(localStorage.getItem(x)), key);
   const dialog = async (p, yes = true) => { await p.waitForSelector(".app-dialog"); const x = await p.locator(".app-dialog p").innerText();

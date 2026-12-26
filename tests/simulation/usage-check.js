@@ -100,7 +100,7 @@ async function newPage(browser, lang, vw, errors, preset){
   const ctx = await browser.newContext({ viewport: vw, locale: lang === "fr" ? "fr-FR" : "en-US", timezoneId: "Europe/Paris" });
   await ctx.route(SB + "/**", api);
   await ctx.route(/^https?:\/\/(?!localhost)/, r => r.request().url().startsWith(SB) ? r.fallback() : r.abort());
-  await ctx.addInitScript(([k, s, l, m]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l);
+  await ctx.addInitScript(([k, s, l, m]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); if (!localStorage.getItem("calosport-open")) localStorage.setItem("calosport-open", JSON.stringify({ "accueil-semaine": 1, "accueil-sommeil": 1, "accueil-pas": 1, "accueil-humeur": 1 }));
     if (m && !sessionStorage.getItem("preset")){ localStorage.setItem("calosport-app-mode", m); sessionStorage.setItem("preset", "1"); } },
     ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), lang, preset || null]);
   const page = await ctx.newPage();
@@ -161,7 +161,7 @@ const shown = (page, sel) => page.evaluate(s => { const e = document.querySelect
   prof.app_mode = "sport";
   {
     const { ctx, page, tag } = await newPage(browser, "fr", { width: 390, height: 844 }, errors);
-    await page.goto(BASE + "settings.html", { waitUntil: "domcontentloaded" });
+    await page.goto(BASE + "settings.html", { waitUntil: "domcontentloaded" }); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; }));
     await page.waitForFunction(() => document.getElementById("profile-name-preview").textContent !== "—", null, { timeout: 20000 });
     ok(await page.inputValue("#app-mode-pref") === "sport", `${tag} Réglages : valeur du compte affichée`);
     const rows = await page.evaluate(() => [...document.querySelectorAll("#notif-reminders .settings-row")].filter(e => e.getClientRects().length).map(e => e.querySelector(".settings-row-label").textContent));

@@ -103,7 +103,7 @@ const freshSets = () => [1, 2, 3].map(i => ({ id: "7777777" + i + "-0000-4000-80
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(lang + " " + m.text()); });
 
     // Réglages → Séance → Ma salle
-    await page.goto(BASE + "settings.html#gym"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html#gym"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     ok(await page.locator("#gym").evaluate(d => d.open), `[${lang}] section « Ma salle » ouverte par settings.html#gym`);
     const title = await page.locator("#gym summary .settings-row-label").innerText();
     ok(lang === "fr" ? /Ma salle/.test(title) : /My gym/.test(title), `[${lang}] titre : ${title}`);
@@ -122,7 +122,7 @@ const freshSets = () => [1, 2, 3].map(i => ({ id: "7777777" + i + "-0000-4000-80
     ok(r.up === 62.5 && r.dl === 54 && r.db === 13, `[${lang}] sans réglage : +2,5 kg → ${r.up}, décharge → ${r.dl}, haltères → ${r.db}`);
 
     // Réglage : disques de 25 à 5 kg seulement (charges de 10 en 10 kg), haltères de 2 en 2 kg
-    await page.goto(BASE + "settings.html#gym"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html#gym"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     for (const p of ["2.5", "1.25"]) await page.locator(`.gym-plate input[value="${p}"]`).uncheck();
     await page.selectOption("#gym-db", "2");
     const ph = await page.locator(".gym-plate").first().evaluate(b => b.getBoundingClientRect().height);
@@ -147,7 +147,7 @@ const freshSets = () => [1, 2, 3].map(i => ({ id: "7777777" + i + "-0000-4000-80
     const tools = await page.evaluate(() => { const d = document.querySelector(".live-tools"); if (d) d.open = true; return d ? d.innerText : ""; });
     ok(lang === "fr" ? /barre de 20 kg\) : 25 \+ 5 kg de chaque côté/.test(tools) : /20 kg bar\): 25 \+ 5 kg each side/.test(tools), `[${lang}] disques : ${tools.replace(/\s+/g, " ").slice(0, 160)}`);
     // Ne plus arrondir
-    await page.goto(BASE + "settings.html#gym"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html#gym"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     await page.locator(".gym-actions .theme-pill:not(.active)").click(); await page.waitForTimeout(300);
     ok(await page.evaluate(() => localStorage.getItem("calosport-gym") === null), `[${lang}] « Ne plus arrondir » efface le réglage`);
     await ctx.close();

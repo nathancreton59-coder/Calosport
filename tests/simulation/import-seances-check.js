@@ -74,7 +74,7 @@ const EVIL = 'Date,Heure de début,Nom de séance,Exercice,Répétitions,Poids (
     const page = await ctx.newPage();
     page.on("pageerror", e => errs.push(e.message));
     page.on("console", m => { if (/Content Security Policy|Refused to/.test(m.text())) csp.push(m.text().slice(0, 200)); });
-    await page.goto(BASE + "settings.html"); await page.waitForTimeout(1800);
+    await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(1800);
     return page;
   };
   const choose = async (page, ...files) => {

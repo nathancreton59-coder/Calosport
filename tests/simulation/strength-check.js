@@ -127,7 +127,7 @@ async function closeDialog(page, btn = "button.ok"){
     const page = await ctx.newPage();
     page.on("pageerror", e => errors.push(lang + " " + e.message));
     page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errors.push(lang + " " + m.text()); });
-    await page.goto(BASE + "sport.html"); await page.waitForTimeout(3500);
+    await page.goto(BASE + "sport.html?tab=resultats"); await page.waitForTimeout(3500);
 
     if (lang === "fr"){
       // Rowing : 1RM estimé 62 kg ≥ 60 → objectif atteint, félicitations une seule fois

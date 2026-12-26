@@ -107,7 +107,7 @@ for (let i = 10; i >= 4; i--) db.meals.push({ id: require("crypto").randomUUID()
     ok(!(await page.locator(".pause-banner").count()), `[${lang}] pas de bandeau sans pause`);
 
     // Réglages : erreurs de saisie puis pause d'aujourd'hui à +6 j
-    await page.goto(BASE + "settings.html#pause"); await page.waitForTimeout(2500);
+    await page.goto(BASE + "settings.html#pause"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await page.waitForTimeout(2500);
     const err = await page.evaluate(() => pauseStart(localISODate(new Date(Date.now() - 2 * 86400000)), localISODate()));
     ok(/avant aujourd'hui/.test(err), `[${lang}] refus d'une pause dans le passé`);
     const err2 = await page.evaluate(() => pauseStart(localISODate(), localISODate(new Date(Date.now() + 80 * 86400000))));

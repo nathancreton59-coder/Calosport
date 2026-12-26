@@ -261,7 +261,7 @@ function ftChart(rows, kind){
   return `<div class="ft-read" id="ft-read" aria-live="polite">${escHtml(t("Touche un point pour voir sa valeur"))}</div>
     <svg class="ft-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(label)}">
       <line class="ft-axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>
-      <path class="ft-path" d="${pts.map((p, i) => (i ? "L" : "M") + p.join(" ")).join(" ")}"/>
+      <path class="ft-path" d="${smoothPath(pts.map(p => p.map(Number)))}"/>
       ${pts.map((p, i) => `<g data-i="${i}" onclick="ftPoint(${i})" onpointerenter="ftPoint(${i})"><circle class="ft-hit" cx="${p[0]}" cy="${p[1]}" r="16"/><circle class="ft-dot" cx="${p[0]}" cy="${p[1]}" r="4.5"/></g>`).join("")}
       <text x="${L}" y="${rows[1].value > first.value ? +pts[0][1] + 18 : pts[0][1] - 10}">${escHtml(ftFmt(kind, first.value))}</text>
       <text x="${W - R}" y="${rows[last - 1].value > end.value ? +pts[last][1] + 18 : pts[last][1] - 10}" text-anchor="end">${escHtml(ftFmt(kind, end.value))}</text>

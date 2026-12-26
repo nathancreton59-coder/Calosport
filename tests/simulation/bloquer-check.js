@@ -109,7 +109,7 @@ const BASE = process.env.BASE || "http://localhost:8765/";
     if (fr && v.mobile){
       const d = await simdb(); d.__blocked = [{ user_id: "ami-lea", name: "Léa Martin", username: "lea", blocked_at: now }];
       await page.evaluate(s => localStorage.setItem("simdb", s), JSON.stringify(d));
-      await page.goto(BASE + "settings.html"); await wait(1500);
+      await page.goto(BASE + "settings.html"); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })); await wait(1500);
       const dl = page.waitForEvent("download", { timeout: 15000 }); await page.evaluate(() => { exportAllData(); });
       const out = JSON.parse(fs.readFileSync(await (await dl).path(), "utf8"));
       check(out.user_blocks && out.user_blocks.length === 1 && out.user_blocks[0].name === "Léa Martin", tag + " blocages absents de l'export");

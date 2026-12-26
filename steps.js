@@ -140,6 +140,7 @@ async function stepsAnswer(yes){
   const sending = stepsSaveSettings({ enabled: yes });
   stepsApply();
   if (yes){
+    pageReveal(stepsEl("block-steps"));
     stepsEl("block-steps").scrollIntoView({ behavior: "smooth", block: "center" });
     await sending;
     await stepsRefresh();
@@ -161,6 +162,7 @@ async function stepsChangeGoal(){
 function quickSteps(){
   closeQuickAdd();
   stepsPick(localISODate());
+  pageReveal(stepsEl("block-steps"));
   stepsEl("block-steps").scrollIntoView({ behavior: "smooth", block: "center" });
   setTimeout(() => stepsEl("steps-input").focus(), 400);
 }

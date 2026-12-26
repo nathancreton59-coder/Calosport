@@ -376,6 +376,7 @@ async function pgPlan(){
     EXO_LAST_DONE = null;
     closeProgramsOverlay();
     showPRToast(t("📅 {n} séances ajoutées à ton calendrier", { n: workouts.length }), 3800);
+    pageTabShow("seance");
     await loadSport();
   } catch (e){
     appAlert(t("Le programme n'a pas pu être planifié : {x}", { x: e.message || String(e) }));

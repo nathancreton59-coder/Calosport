@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
@@ -13,7 +13,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 |---|---|
 | Nom | **[À compléter : nom et prénom de l'éditeur]** |
 | Statut | Personne physique, à titre non professionnel |
-| Contact | calosport.app@gmail.com |
+| Contact | contact@calosport.fr |
 | Délégué à la protection des données (DPO) | Aucun (non obligatoire : pas d'organisme public, pas de traitement à grande échelle) |
 
 ## Sous-traitants et destinataires techniques
@@ -22,7 +22,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 |---|---|---|---|---|
 | Supabase Inc. | Base de données, comptes, stockage des photos, fonctions serveur, tâches planifiées | Toutes les données de l'application | Union européenne (Irlande, région eu-west-1) | Contrat de sous-traitance (DPA) Supabase, clauses contractuelles types de la Commission européenne (société américaine) |
 | Brevo (France) | Envoi des e-mails liés au compte (validation de l'inscription, changement de mot de passe) | Adresse e-mail, contenu de ces messages | Union européenne (France, Allemagne, Belgique) | Contrat de sous-traitance (DPA) Brevo |
-| Hébergeur du site **[À compléter : ex. GitHub Pages, Netlify…]** | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
+| Hébergeur du site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
 | Services de notifications des navigateurs (Google FCM, Apple Push, Mozilla) | Acheminement des notifications | Adresse d'abonnement de l'appareil, texte du rappel | Monde (selon le navigateur) | Pas de donnée chiffrée de santé transmise : les textes restent génériques (« Pense à noter ton poids ») et le contenu est chiffré de bout en bout par le protocole Web Push |
 | Google (Google Ireland Ltd) | Connexion « Continuer avec Google », si l'utilisateur la choisit | Google sait que la personne se connecte à Calosport ; Calosport reçoit nom, e-mail et photo de profil | UE / monde | Connexion standard OAuth (OpenID Connect) ; aucune donnée de suivi envoyée à Google |
 | Open Food Facts (association) | Base publique de produits alimentaires | Code-barres scanné, adresse IP | France / UE | Aucune donnée de compte transmise |
@@ -160,10 +160,10 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 |---|---|
 | **Finalité** | Répondre aux personnes qui écrivent et corriger les problèmes signalés |
 | **Base légale** | Intérêt légitime (répondre aux demandes) |
-| **Personnes concernées** | Toute personne qui écrit à calosport.app@gmail.com |
+| **Personnes concernées** | Toute personne qui écrit à contact@calosport.fr (ou à l'ancienne adresse calosport.app@gmail.com, gardée ouverte) |
 | **Données** | Adresse e-mail, contenu du message, informations techniques facultatives (version, page, navigateur, écran, langue), visibles et effaçables avant l'envoi |
-| **Destinataires** | L'éditeur ; Google (hébergement de la boîte Gmail) |
-| **Transferts hors UE** | Possibles (Google) |
+| **Destinataires** | L'éditeur ; OVHcloud (France, hébergement de la boîte contact@calosport.fr) ; Google (ancienne boîte Gmail) |
+| **Transferts hors UE** | Possibles pour l'ancienne boîte seulement (Google) |
 | **Durée de conservation** | Un an au plus après le dernier échange (effacement à la main par l'éditeur) |
 | **Sécurité** | Validation en deux étapes conseillée sur la boîte ; la page d'aide n'envoie rien elle-même |
 

@@ -128,7 +128,7 @@ const near = (a, b, d = 1) => Math.abs(a - b) <= d;
     const d = new Date(); d.setDate(d.getDate() - 2);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const { ctx, page } = await open("fr", 390, "light", "calories.html?jour=" + key);
-    await page.locator(".recipe-ideas-link").click(); await page.waitForURL(/recettes/); await page.waitForTimeout(2000);
+    await page.locator("#tab-raccourcis-btn").click(); await page.locator(".recipe-ideas-link").click(); await page.waitForURL(/recettes/); await page.waitForTimeout(2000);
     await page.evaluate(() => openRecipe("chili"));
     ok(await page.locator(".rp-day").isVisible(), "[jour passé] le jour est rappelé au-dessus de « J'ai mangé ça »");
     if (process.env.SHOT_DIR){ await page.locator(".rec-eat").scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.SHOT_DIR + "/portions-jour.png" }); }

@@ -35,6 +35,7 @@ window.SEARCH_INDEX = [
   { id: "plats-prepares", name: "Mes plats préparés", en: "My prepared meals", words: "batch cooking portions boite frigo congelateur leftovers meal prep", icon: "🍱", kind: "page", page: "calories.html", mode: "nutrition", show: "#prepared-section" },
   { id: "mes-repas", name: "Mes repas enregistrés", en: "My saved meals", words: "favoris repas types saved favourites", icon: "🥗", kind: "page", page: "calories.html", mode: "nutrition", show: "#recipes-list" },
   { id: "repas-habituels", name: "Repas habituels", en: "Usual meals", words: "recurrent tous les jours habitude recurring every day", icon: "🔁", kind: "page", page: "calories.html", mode: "nutrition", show: "#recurring-list" },
+  { id: "recopier-jour", name: "Recopier un autre jour", en: "Copy another day", words: "hier veille copier dupliquer repas yesterday duplicate same", icon: "↺", kind: "page", page: "calories.html", mode: "nutrition", show: "#copy-day-row" },
   { id: "complements", name: "Compléments", en: "Supplements", words: "proteine whey creatine vitamine omega magnesium gelule stock pot vitamins pills", icon: "💊", kind: "page", page: "calories.html", mode: "nutrition", click: "#tab-supplements-btn", show: "#tab-panel-supplements" },
 
   // ---------- Recettes ----------
@@ -56,7 +57,7 @@ window.SEARCH_INDEX = [
   { id: "records", name: "Mes records", en: "My records", words: "charge max 1rm pr performance best personal", icon: "🏆", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openRecords()\"]", opens: "#records-overlay", top: true },
   { id: "objectifs-force", name: "Objectifs de force", en: "Strength goals", words: "1rm charge but target lift", icon: "🎯", kind: "page", page: "sport.html", mode: "sport", show: "#strength-goals-card" },
   { id: "tests-forme", name: "Tests de forme", en: "Fitness tests", words: "pompes gainage planche course 12 minutes endurance niveau progression push-ups plank run test", icon: "📏", kind: "page", page: "sport.html", mode: "sport", click: "#ft-open", opens: "#ft-overlay" },
-  { id: "carte-corps", name: "Carte du corps et récupération", en: "Body map and recovery", words: "muscles travailles courbatures trained sore", icon: "🫀", kind: "page", page: "sport.html", mode: "sport", show: "#recovery-card" },
+  { id: "carte-corps", name: "Carte du corps et récupération", en: "Body map and recovery", words: "muscles travailles courbatures trained sore", icon: "🫀", kind: "page", page: "sport.html", mode: "sport", show: "#body-map" },
   { id: "douleur", name: "Signaler une douleur", en: "Report pain", words: "blessure mal dos epaule genou injury hurt", icon: "🩹", kind: "page", page: "sport.html", mode: "sport", click: ".pain-add-btn", opens: "#pain-overlay" },
   { id: "historique", name: "Historique des séances", en: "Workout history", words: "anciennes passees dernieres past previous", icon: "🕘", kind: "page", page: "sport.html", mode: "sport", show: "#history-list" },
   { id: "calendrier", name: "Calendrier", en: "Calendar", words: "planning mois date seances month schedule", icon: "📅", kind: "page", page: "calendar.html", mode: "sport" },

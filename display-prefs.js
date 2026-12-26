@@ -166,7 +166,7 @@
     BIG .settings-row:has(> select, > .theme-pill, > .order-btn, > .pause-date){ flex-wrap: wrap; }
     BIG .settings-row:has(> select, > .theme-pill, > .order-btn, > .pause-date) > .settings-row-body{ flex: 1 1 100%; }
     BIG .workout-cta{ flex: 1 1 100%; justify-content: center; }
-    BIG :is(.water-top, .water-head, .sleep-top, .sleep-head){ gap: 10px; }
+    BIG :is(.water-top, .water-head, .home-fold > summary){ gap: 10px; }
     BIG .reminder-row{ flex-wrap: wrap; justify-content: flex-end; }
     BIG .reminder-row .rt{ flex: 1 1 calc(100% - 40px); }
     BIG .sh-item{ flex-wrap: wrap; justify-content: flex-end; }

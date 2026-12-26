@@ -309,6 +309,7 @@ async function rdCreate(d, src, plan, day, time, deload){
   closeDetailOverlay();
   rsToast(state === "pending" ? t("C'est noté : ta séance sera envoyée dès le retour du réseau.")
     : today ? t("C'est prêt : ta séance t'attend 💪") : t("C'est noté : rendez-vous {x} 💪", { x: rsDateText(day) }));
+  if (window.pageTabShow) pageTabShow("seance");
   await loadSport();
   if (today) window.scrollTo({ top: 0, behavior: "smooth" });
 }

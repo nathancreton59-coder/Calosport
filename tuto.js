@@ -147,6 +147,7 @@
   function showStep(n, tries = 0){
     if (tries === 0 && document.fonts && document.fonts.status !== "loaded"){ document.fonts.ready.then(() => showStep(n, 1)); return; }
     const st = STEPS[n], el = document.querySelector(st.sel);
+    if (el && window.pageReveal) pageReveal(el);   // élément rangé dans un onglet (page-tabs.js)
     if (!visible(el)){
       if (tries < 25){ setTimeout(() => showStep(n, tries + 1), 120); return; }
       goStep(n + 1); return;

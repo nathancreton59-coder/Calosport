@@ -137,7 +137,7 @@ const PART = process.env.PART, part = async (n, f) => { if (!PART || PART === n)
     { const D = await device(); await D.open("login.html"); ok(!(await D.see("#confirm-box")), "connexion normale : pas de bandeau"); await D.end("connexion"); }
     // Les modèles de mail visent bien ces deux pages
     const mail = f => fs.readFileSync(path.join(__dirname, "../../docs/emails", f), "utf8").split("-->").slice(1).join("-->");
-    const site = "https://nathancreton59-coder.github.io/Calosport/";
+    const site = "https://calosport.fr/";
     ok(mail("mot-de-passe-oublie.html").split(site + "mot-de-passe.html#jeton={{ .TokenHash }}").length === 4 && !/ConfirmationURL/.test(mail("mot-de-passe-oublie.html")), "mail mot de passe : bon lien (bouton + secours)");
     ok(mail("confirmation-inscription-v2.html").split(site + "login.html#confirmation={{ .TokenHash }}").length === 4 && !/ConfirmationURL/.test(mail("confirmation-inscription-v2.html")), "mail d'inscription proposé : bon lien");
   });

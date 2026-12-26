@@ -90,6 +90,11 @@ body{ display:flex; min-height:100vh; }
 
 .card{ background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:26px; }
 .card + .card{ margin-top:20px; }
+.adv{ margin-top:20px; }
+.adv > summary{ background:var(--surface); border:1px solid var(--line); border-radius:22px !important; padding:14px 20px; margin:0 !important; }
+.adv > summary .card-title{ display:block; margin:0; }
+.adv-sub{ display:block; margin-top:2px; font-size:12px; line-height:1.4; color:var(--text-muted); }
+.adv > .card{ margin-top:12px; }
 .card-title{ font-weight:700; font-size:14.5px; margin-bottom:16px; }
 
 .row{ display:flex; gap:12px; }
@@ -100,7 +105,7 @@ body{ display:flex; min-height:100vh; }
   padding:12px; font-size:13.5px; color:var(--text); font-family:'Work Sans';
 }
 .field input:focus, .field select:focus{ outline:none; border-color:var(--lime); }
-.field .hint{ font-size:10.5px; color:var(--text-muted); margin-top:5px; }
+.field .hint, .field.hint, .card > .hint{ font-size:10.5px; color:var(--text-muted); margin-top:5px; }
 
 .pill-group{ display:flex; gap:8px; margin-bottom:14px; }
 .pill{
@@ -215,6 +220,9 @@ body{ display:flex; min-height:100vh; }
 }
 
 @media (max-width: 768px){
+  .card{ padding:18px; border-radius:20px; }
+  .card + .card, .adv{ margin-top:12px; }
+  .card-title{ margin-bottom:12px; }
   .sidebar{ display:none; }
   .main{ padding: 24px 16px 90px; }
   .main-inner{ max-width:none; }

@@ -1,12 +1,14 @@
-// Repas habituels (chantier 13) : un repas enregistré (« Mes repas ») ou un aliment marqué comme habituel
-// pour certains jours et un moment de la journée (table recurring_meals, schema_v43).
+// Repas habituels (chantier 13) : « Petit-déjeuner contient lait, whey… », pour certains jours.
+// Table recurring_meals (schema_v43) : une ligne par aliment ou par repas enregistré (« Mes repas ») ; les lignes du même
+// moment et des mêmes jours forment UN repas habituel (recGroups).
 // Il est PROPOSÉ dans le bon repas de Nutrition : « ✓ Je l'ai mangé » l'ajoute au journal, « Pas aujourd'hui » le masque
 // jusqu'à demain. Jamais d'ajout automatique sans appui.
 // Utilise les variables de calories.html : currentUser, TODAYS_MEALS, RECIPES, FAVORITE_MEALS, MEAL_GROUPS.
 
 let RECURRING = [];
-let REC_EDIT = null;       // ligne en cours de modification (null = création)
-let REC_SOURCES = [];      // choix proposés dans « Quoi ? »
+let REC_EDIT = null;       // lignes du repas en cours de modification (null = création)
+let REC_PICKED = [];       // ce que contient le repas : { recipe } ou { name, g, per100, unit } ; row = ligne déjà enregistrée
+let REC_TYPE_TOUCHED = false;
 let REC_DAYS = new Set();  // jours cochés (0 = dimanche … 6 = samedi)
 
 const REC_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // affichage du lundi au dimanche
@@ -35,6 +37,14 @@ function recItems(r){
   return [{ food_library_id: r.food_library_id, name: r.name, weight_g: r.weight_g, calories: r.calories,
             protein_g: r.protein_g, carbs_g: r.carbs_g, fat_g: r.fat_g }];
 }
+const recDaysKey = days => [...new Set((days || []).map(Number))].sort().join("");
+function recGroups(rows){
+  const map = new Map();
+  rows.forEach(r => { const k = r.meal_type + "|" + recDaysKey(r.days); map.has(k) ? map.get(k).push(r) : map.set(k, [r]); });
+  const rank = g => { const i = MEAL_GROUPS.findIndex(m => m.key === g[0].meal_type); return i < 0 ? 99 : i; };
+  return [...map.values()].sort((x, y) => rank(x) - rank(y));
+}
+const recGroupOf = id => recGroups(RECURRING).find(g => g.some(r => r.id === id)) || null;
 function recName(r){
   const rec = r.recipe_id && RECIPES.find(x => x.id === r.recipe_id);
   return rec ? recipeDisplayName(rec) : mealDisplayName(r.name);
@@ -59,52 +69,63 @@ function renderRecurringProposals(groupEl, groupKey){
   const past = dayIsPast(), today = dayViewKey(), dow = dayStart().getDay();
   // Aujourd'hui aussi : après « Recopier tout hier », le repas habituel est déjà noté, le proposer le ferait compter deux fois
   const already = r => recItems(r).every(it => TODAYS_MEALS.some(m => m.meal_type === groupKey && m.name === it.name));
-  RECURRING.filter(r => r.meal_type === groupKey && (r.days || []).map(Number).includes(dow)
-      && r.done_on !== today && r.skipped_on !== today && recItems(r) && !already(r))
-    .forEach(r => {
-      const el = document.createElement("div");
-      el.className = "recurring-proposal";
-      const n = recItems(r).length;
-      el.innerHTML = `
-        <div class="rp-meta">
-          <div class="rp-tag">🔁 ${t("Habituel")}</div>
-          <div class="rp-name" translate="no">${escHtml(recName(r))}</div>
-          <div class="rp-detail">${r.recipe_id ? t(n > 1 ? "{n} aliments" : "{n} aliment", { n }) + " · " : (r.weight_g ? r.weight_g + " g · " : "")}${formatEnergy(recKcal(r))}</div>
-        </div>
-        <div class="rp-actions">
-          <button type="button" class="rp-eat" onclick="eatRecurring('${r.id}', this)">✓ Je l'ai mangé</button>
-          ${past ? "" : `<button type="button" class="rp-skip" onclick="skipRecurring('${r.id}', this)">Pas aujourd'hui</button>`}
-        </div>`;
-      groupEl.appendChild(el);
-    });
+  const rows = RECURRING.filter(r => r.meal_type === groupKey && (r.days || []).map(Number).includes(dow)
+      && r.done_on !== today && r.skipped_on !== today && recItems(r) && !already(r));
+  if (!rows.length) return;
+  // Un seul repas proposé, avec tout ce qu'il contient ; un aliment décoché n'est pas ajouté
+  const el = document.createElement("div");
+  el.className = "recurring-proposal";
+  el.innerHTML = `
+    <div class="rp-meta">
+      <div class="rp-tag">🔁 ${t("Habituel")}</div>
+      <div class="rp-items">${rows.map(r => `<label class="rp-item"><input type="checkbox" value="${r.id}" checked onchange="recProposalChanged(this)">
+        <span class="rp-name" translate="no">${escHtml(recName(r))}</span><span class="rp-detail">${!r.recipe_id && +r.weight_g ? recWeightLabel(r) + " · " : ""}${formatEnergy(recKcal(r))}</span></label>`).join("")}</div>
+      ${rows.length > 1 ? `<div class="rp-total">${t("Total")} : <b>${formatEnergy(rows.reduce((s, r) => s + recKcal(r), 0))}</b></div>` : ""}
+    </div>
+    <div class="rp-actions">
+      <button type="button" class="rp-eat" onclick="eatRecurring(this)">✓ Je l'ai mangé</button>
+      ${past ? "" : `<button type="button" class="rp-skip" onclick="skipRecurring(this)">Pas aujourd'hui</button>`}
+    </div>`;
+  groupEl.appendChild(el);
+}
+const recWeightLabel = r => fmtNum(+r.weight_g) + " g";
+
+function recProposalRows(node, onlyChecked){
+  const ids = [...node.closest(".recurring-proposal").querySelectorAll("input[type=checkbox]")].filter(c => !onlyChecked || c.checked).map(c => c.value);
+  return RECURRING.filter(r => ids.includes(r.id));
+}
+function recProposalChanged(node){
+  const box = node.closest(".recurring-proposal"), rows = recProposalRows(node, true), total = box.querySelector(".rp-total b");
+  if (total) total.textContent = formatEnergy(rows.reduce((s, r) => s + recKcal(r), 0));
+  box.querySelector(".rp-eat").disabled = !rows.length;
 }
 
-async function eatRecurring(id, btn){
-  const r = RECURRING.find(x => x.id === id);
-  const items = r && recItems(r);
-  if (!items || !items.length) return;
-  if (btn) btn.disabled = true;
+async function eatRecurring(btn){
+  const rows = recProposalRows(btn, true), all = recProposalRows(btn, false);
+  const items = rows.flatMap(r => (recItems(r) || []).map(it => ({ it, type: r.meal_type })));
+  if (!items.length) return;
+  btn.disabled = true;
   const past = dayIsPast();
-  const { error } = await supabaseClient.from("meals").insert(items.map((it, i) => dayRow({
+  const { error } = await supabaseClient.from("meals").insert(items.map(({ it, type }, i) => dayRow({
     user_id: currentUser.id, food_library_id: it.food_library_id || null, name: it.name,
-    weight_g: it.weight_g || 0, meal_type: r.meal_type, calories: it.calories || 0,
+    weight_g: it.weight_g || 0, meal_type: type, calories: it.calories || 0,
     protein_g: it.protein_g || 0, carbs_g: it.carbs_g || 0, fat_g: it.fat_g || 0,
   }, i)));
-  if (error){ if (btn) btn.disabled = false; appAlert(t("Erreur : {e}", { e: error.message })); return; }
-  if (!past){
-    r.done_on = recToday();
-    await supabaseClient.from("recurring_meals").update({ done_on: r.done_on }).eq("id", id).eq("user_id", currentUser.id);
-  }
+  if (error){ btn.disabled = false; appAlert(t("Erreur : {e}", { e: error.message })); return; }
+  if (!past) await markRecurring(all, "done_on"); // les aliments décochés ne sont pas reproposés aujourd'hui
   await loadCalories();
 }
 
-async function skipRecurring(id, btn){
-  const r = RECURRING.find(x => x.id === id);
-  if (!r) return;
-  if (btn) btn.disabled = true;
-  r.skipped_on = recToday();
+async function markRecurring(rows, col){
+  const today = recToday();
+  rows.forEach(r => { r[col] = today; });
+  await Promise.all(rows.map(r => supabaseClient.from("recurring_meals").update({ [col]: today }).eq("id", r.id).eq("user_id", currentUser.id)));
+}
+
+async function skipRecurring(btn){
+  const done = markRecurring(recProposalRows(btn, false), "skipped_on");
   renderMeals(TODAYS_MEALS);
-  await supabaseClient.from("recurring_meals").update({ skipped_on: r.skipped_on }).eq("id", id).eq("user_id", currentUser.id);
+  await done;
 }
 
 // Liste « 🔁 Repas habituels »
@@ -112,21 +133,22 @@ function renderRecurringList(){
   const el = document.getElementById("recurring-list");
   if (!el) return;
   if (!RECURRING.length){
-    el.innerHTML = `<div class="empty-state">${t("Aucun repas habituel. Appuie sur 🔁 à côté d'un de « Mes repas », ou sur « + Ajouter un repas habituel ».")}</div>`;
+    el.innerHTML = `<div class="empty-state">${t("Aucun repas habituel. Exemple : ton petit-déjeuner avec tout ce qu'il contient, à ajouter ensuite en un appui.")}</div>`;
     return;
   }
-  el.innerHTML = RECURRING.map(r => `
+  el.innerHTML = recGroups(RECURRING).map(g => `
     <div class="recipe-row">
       <div class="recipe-icon">🔁</div>
       <div class="recipe-body">
-        <div class="recipe-name" translate="no">${escHtml(recName(r))}</div>
-        <div class="recipe-meta"><span>${recGroupLabel(r.meal_type)}</span> · <span translate="no">${escHtml(recDaysLabel(r.days))}</span> · ${formatEnergy(recKcal(r))}</div>
+        <div class="recipe-name">${recGroupLabel(g[0].meal_type)}</div>
+        <div class="recipe-meta"><span translate="no">${escHtml(recDaysLabel(g[0].days))}</span> · ${formatEnergy(g.reduce((s, r) => s + recKcal(r), 0))}</div>
+        <ul class="rec-content">${g.map(r => `<li><span translate="no">${escHtml(recName(r))}</span>${!r.recipe_id && +r.weight_g ? ` <small>${recWeightLabel(r)}</small>` : ""}</li>`).join("")}</ul>
       </div>
       <div class="recipe-actions">
-        <button class="icon-btn" onclick="openRecurringModal({ id: '${r.id}' })" title="Modifier" aria-label="Modifier">
+        <button class="icon-btn" onclick="openRecurringModal({ id: '${g[0].id}' })" title="Modifier" aria-label="Modifier">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
-        <button class="icon-btn danger" onclick="deleteRecurring('${r.id}')" title="Supprimer" aria-label="Supprimer">
+        <button class="icon-btn danger" onclick="deleteRecurring('${g[0].id}')" title="Supprimer" aria-label="Supprimer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
         </button>
       </div>
@@ -144,55 +166,110 @@ function renderRecDays(){
 function toggleRecDay(d){ REC_DAYS.has(d) ? REC_DAYS.delete(d) : REC_DAYS.add(d); renderRecDays(); }
 function setRecurringAllDays(){ REC_DAYS = new Set([0, 1, 2, 3, 4, 5, 6]); renderRecDays(); }
 
-// Choix possibles : Mes repas, favoris, aliments notés aujourd'hui (sans doublon)
-function buildRecSources(){
-  const list = [], seen = new Set();
-  RECIPES.forEach(r => list.push({ key: "r:" + r.id, group: "Mes repas", label: `${recipeDisplayName(r)} · ${formatEnergy(r.totals.cal)}`, recipe_id: r.id, name: r.name }));
-  const addFood = (m, group) => {
-    const k = (m.food_library_id || m.name) + "|" + m.weight_g;
-    if (seen.has(k)) return; seen.add(k);
-    list.push({ key: "f:" + list.length, group, label: `${mealDisplayName(m.name)} · ${m.weight_g ? m.weight_g + " g · " : ""}${formatEnergy(m.calories || 0)}`,
-      food: { food_library_id: m.food_library_id || null, name: m.name, weight_g: m.weight_g || 0, calories: m.calories || 0,
-              protein_g: m.protein_g || 0, carbs_g: m.carbs_g || 0, fat_g: m.fat_g || 0 }, meal_type: m.meal_type });
-  };
-  FAVORITE_MEALS.forEach(f => addFood(f, "Favoris"));
-  TODAYS_MEALS.forEach(m => addFood(m, dayIsPast() ? "Aliments notés ce jour-là" : "Aliments notés aujourd'hui"));
-  return list;
+// ---- « Quoi ? » : un repas enregistré, ou un ou plusieurs aliments de toute la bibliothèque ----
+const recRound = n => Math.round(n * 10) / 10;
+function recFromLibrary(f){
+  const u = foodUnit(f);
+  return { food_library_id: f.id, name: f.name, g: u ? recRound(u.g) : 100, unit: u,
+    per100: { calories: +f.calories_per_100g || 0, protein_g: +f.protein_per_100g || 0, carbs_g: +f.carbs_per_100g || 0, fat_g: +f.fat_per_100g || 0 } };
+}
+// Aliment déjà noté ou favori : même quantité ; sans poids (ajout rapide), les valeurs restent telles quelles
+function recFromMeal(m){
+  const g = +m.weight_g || 0, k = g ? 100 / g : 1;
+  return { food_library_id: m.food_library_id || null, name: m.name, g, noWeight: !g, meal_type: m.meal_type,
+    per100: { calories: (+m.calories || 0) * k, protein_g: (+m.protein_g || 0) * k, carbs_g: (+m.carbs_g || 0) * k, fat_g: (+m.fat_g || 0) * k } };
+}
+function recPickItem(p){
+  const k = p.noWeight ? 1 : p.g / 100;
+  return { food_library_id: p.food_library_id, name: String(p.name).slice(0, 120), weight_g: p.noWeight ? 0 : p.g,
+    calories: Math.round(p.per100.calories * k), protein_g: recRound(p.per100.protein_g * k), carbs_g: recRound(p.per100.carbs_g * k), fat_g: recRound(p.per100.fat_g * k) };
+}
+const recPickItems = p => p.recipe ? p.recipe.items : [recPickItem(p)];
+
+let REC_CHOICES = []; // choix affichés sous la recherche (l'index sert au bouton)
+function renderRecResults(){
+  const el = document.getElementById("rec-results"), q = document.getElementById("rec-search").value.trim();
+  const nq = normalizeFoodText(q);
+  const taken = c => c.recipe ? REC_PICKED.some(p => p.recipe === c.recipe) : REC_PICKED.some(p => !p.recipe && p.food_library_id === c.food_library_id && p.name === c.name);
+  const recipes = RECIPES.filter(r => !nq || nq.split(" ").every(w => normalizeFoodText(recipeDisplayName(r) + " " + r.name).includes(w)))
+    .map(r => ({ recipe: r, group: "Mes repas" }));
+  let foods;
+  if (nq) foods = searchFoods(q).slice(0, 20).map(f => Object.assign(recFromLibrary(f), { group: "Aliments" }));
+  else {
+    const seen = new Set(), once = m => { const k = m.food_library_id || m.name; return !seen.has(k) && seen.add(k); };
+    foods = [...FAVORITE_MEALS.filter(once).map(m => Object.assign(recFromMeal(m), { group: "Favoris" })),
+      ...TODAYS_MEALS.filter(once).map(m => Object.assign(recFromMeal(m), { group: dayIsPast() ? "Aliments notés ce jour-là" : "Aliments notés aujourd'hui" }))];
+  }
+  REC_CHOICES = [...recipes, ...foods].filter(c => !taken(c));
+  let group = "";
+  el.innerHTML = REC_CHOICES.map((c, i) => {
+    const head = c.group !== group ? `<div class="rec-res-head">${escHtml(t(c.group))}</div>` : "";
+    group = c.group;
+    const kcal = c.recipe ? c.recipe.totals.cal : recPickItem(c).calories;
+    return head + `<button type="button" class="food-result-item" onclick="pickRec(${i})"><span class="food-result-name" translate="no">${escHtml(c.recipe ? recipeDisplayName(c.recipe) : mealDisplayName(c.name))}</span>` +
+      `<span class="food-result-kcal" translate="no">${c.recipe || c.noWeight ? "" : fmtNum(c.g) + " g · "}${formatEnergy(kcal)}</span></button>`;
+  }).join("") || (nq ? `<div class="rec-res-head" style="padding-bottom:10px;">${t("Aliment introuvable. Crée-le d'abord avec « Ajouter un aliment ».")}</div>` : "");
 }
 
+function pickRec(i){
+  const c = REC_CHOICES[i];
+  if (!c) return;
+  REC_PICKED.push(c);
+  // Un favori ou un aliment noté amène son moment de la journée, sauf si on l'a déjà choisi soi-même
+  if (REC_PICKED.length === 1 && !REC_TYPE_TOUCHED && recValidType(c.meal_type)) document.getElementById("rec-type").value = c.meal_type;
+  document.getElementById("rec-search").value = "";
+  renderRecPicked();
+}
+function unpickRec(i){ REC_PICKED.splice(i, 1); renderRecPicked(); }
+function recWeight(i, input){
+  const p = REC_PICKED[i], g = parseFloat(String(input.value).replace(",", "."));
+  if (p.lib) p.per100 = p.lib; // poids changé : on repart des valeurs exactes de l'aliment
+  p.g = g > 0 ? Math.min(recRound(g), 10000) : 0;
+  document.getElementById("rec-kcal-" + i).textContent = recPickInfo(p);
+  recTotal();
+}
+function recTotal(){
+  const kcal = REC_PICKED.flatMap(recPickItems).reduce((s, x) => s + (x.calories || 0), 0);
+  document.getElementById("rec-total").textContent = REC_PICKED.length > 1 ? t("Total") + " : " + formatEnergy(kcal) : "";
+}
+function recPickInfo(p){
+  const kcal = formatEnergy(recPickItems(p).reduce((s, x) => s + (x.calories || 0), 0));
+  return p.unit && !p.recipe ? `${kcal} · 1 ${p.unit.label} = ${fmtNum(p.unit.g)} g` : kcal;
+}
+function renderRecPicked(){
+  document.getElementById("rec-picked").innerHTML = REC_PICKED.map((p, i) => {
+    const name = escHtml(p.recipe ? recipeDisplayName(p.recipe) : mealDisplayName(p.name));
+    return `<div class="rec-pick"><div class="rec-pick-main"><div class="rec-pick-name">${name}</div><div class="rec-pick-kcal" id="rec-kcal-${i}">${escHtml(recPickInfo(p))}</div></div>` +
+      (p.recipe || p.noWeight ? "" : `<input type="number" inputmode="decimal" min="1" max="10000" step="any" value="${p.g || ""}" oninput="recWeight(${i}, this)" aria-label="${escHtml(t("Poids en grammes"))} : ${name}"> g`) +
+      `<button type="button" class="rec-pick-x" onclick="unpickRec(${i})" aria-label="${escHtml(t("Retirer"))} : ${name}">✕</button></div>`;
+  }).join("");
+  document.getElementById("rec-search").placeholder = t(REC_PICKED.length ? "Ajouter un autre aliment" : "Chercher un aliment ou un repas");
+  document.getElementById("rec-save-btn").disabled = !REC_PICKED.length;
+  recTotal();
+  document.getElementById("rec-msg").textContent = "";
+  renderRecResults();
+}
+
+// Ligne déjà enregistrée → élément du repas en cours de modification
+function recFromRow(r){
+  const recipe = r.recipe_id && RECIPES.find(x => x.id === r.recipe_id);
+  if (recipe) return { row: r, recipe };
+  const p = recFromMeal(r), f = FOOD_LIBRARY.find(x => x.id === r.food_library_id);
+  return Object.assign(p, { row: r, g0: p.g, unit: f ? foodUnit(f) : null, lib: f ? recFromLibrary(f).per100 : null, noWeight: p.noWeight || !!r.recipe_id });
+}
 function openRecurringModal(opts = {}){
-  const msg = document.getElementById("rec-msg");
-  msg.textContent = "";
-  REC_EDIT = opts.id ? RECURRING.find(x => x.id === opts.id) : null;
-  const srcField = document.getElementById("rec-source-field"), nameField = document.getElementById("rec-name-field");
+  REC_EDIT = opts.id ? recGroupOf(opts.id) : null;
   document.getElementById("rec-title").textContent = t(REC_EDIT ? "Modifier le repas habituel" : "Repas habituel");
-  if (REC_EDIT){
-    srcField.style.display = "none"; nameField.style.display = "";
-    document.getElementById("rec-name").textContent = recName(REC_EDIT);
-    document.getElementById("rec-type").value = REC_EDIT.meal_type;
-    REC_DAYS = new Set((REC_EDIT.days || []).map(Number));
-  } else {
-    srcField.style.display = ""; nameField.style.display = "none";
-    REC_SOURCES = buildRecSources();
-    const sel = document.getElementById("rec-source");
-    if (!REC_SOURCES.length){
-      sel.innerHTML = `<option value="">${escHtml(t("Rien à proposer pour l'instant"))}</option>`;
-      msg.textContent = t("Enregistre d'abord un repas (« Mes repas »), mets un aliment en favori ⭐ ou note un aliment aujourd'hui.");
-    } else {
-      const groups = [...new Set(REC_SOURCES.map(s => s.group))];
-      sel.innerHTML = groups.map(g => `<optgroup label="${escHtml(t(g))}">` +
-        REC_SOURCES.filter(s => s.group === g).map(s => `<option value="${s.key}" translate="no">${escHtml(s.label)}</option>`).join("") +
-        `</optgroup>`).join("");
-    }
-    const pre = opts.recipeId ? REC_SOURCES.find(s => s.recipe_id === opts.recipeId) : null;
-    if (pre) sel.value = pre.key;
-    sel.onchange = () => { const s = REC_SOURCES.find(x => x.key === sel.value); if (s && recValidType(s.meal_type)) document.getElementById("rec-type").value = s.meal_type; };
-    const first = REC_SOURCES.find(x => x.key === sel.value);
-    document.getElementById("rec-type").value = (first && recValidType(first.meal_type)) || mealTypeNow();
-    REC_DAYS = new Set([0, 1, 2, 3, 4, 5, 6]);
-  }
+  const pre = opts.recipeId && RECIPES.find(r => r.id === opts.recipeId);
+  REC_PICKED = REC_EDIT ? REC_EDIT.map(recFromRow) : pre ? [{ recipe: pre }] : [];
+  REC_TYPE_TOUCHED = !!REC_EDIT;
+  const type = document.getElementById("rec-type");
+  type.onchange = () => { REC_TYPE_TOUCHED = true; };
+  type.value = REC_EDIT ? REC_EDIT[0].meal_type : mealTypeNow();
+  REC_DAYS = new Set(REC_EDIT ? (REC_EDIT[0].days || []).map(Number) : [0, 1, 2, 3, 4, 5, 6]);
+  document.getElementById("rec-search").value = "";
+  renderRecPicked();
   renderRecDays();
-  document.getElementById("rec-save-btn").disabled = !REC_EDIT && !REC_SOURCES.length;
   document.getElementById("recurring-overlay").classList.add("open");
 }
 function closeRecurringModal(){ document.getElementById("recurring-overlay").classList.remove("open"); }
@@ -200,21 +277,28 @@ function closeRecurringModal(){ document.getElementById("recurring-overlay").cla
 async function saveRecurring(){
   const msg = document.getElementById("rec-msg");
   const days = [...REC_DAYS].sort();
+  if (!REC_PICKED.length){ msg.textContent = t("Choisis au moins un aliment ou un repas."); return; }
+  if (REC_PICKED.some(p => !p.recipe && !p.noWeight && !(p.g > 0))){ msg.textContent = t("Indique le poids de chaque aliment."); return; }
   if (!days.length){ msg.textContent = t("Choisis au moins un jour."); return; }
   const meal_type = recValidType(document.getElementById("rec-type").value) || mealTypeNow();
   const btn = document.getElementById("rec-save-btn");
   btn.disabled = true;
-  let error;
-  if (REC_EDIT){
-    ({ error } = await supabaseClient.from("recurring_meals").update({ meal_type, days }).eq("id", REC_EDIT.id).eq("user_id", currentUser.id));
-  } else {
-    const s = REC_SOURCES.find(x => x.key === document.getElementById("rec-source").value);
-    if (!s){ btn.disabled = false; return; }
-    const row = s.recipe_id
-      ? { user_id: currentUser.id, recipe_id: s.recipe_id, name: String(s.name || "Repas").slice(0, 120), meal_type, days }
-      : Object.assign({ user_id: currentUser.id, meal_type, days }, s.food, { name: String(s.food.name).slice(0, 120) });
-    ({ error } = await supabaseClient.from("recurring_meals").insert(row));
+  // Déjà présent dans le même repas habituel : on met à jour sa ligne au lieu d'en créer une deuxième
+  const same = RECURRING.filter(r => r.meal_type === meal_type && recDaysKey(r.days) === recDaysKey(days));
+  const table = () => supabaseClient.from("recurring_meals"), jobs = [], added = [];
+  for (const p of REC_PICKED){
+    const content = p.recipe ? { recipe_id: p.recipe.id, name: String(p.recipe.name || "Repas").slice(0, 120) } : recPickItem(p);
+    const row = p.row || same.find(r => p.recipe ? r.recipe_id === p.recipe.id : !r.recipe_id && r.food_library_id === content.food_library_id && r.name === content.name);
+    if (!row){ added.push({ user_id: currentUser.id, meal_type, days, ...content }); continue; }
+    const weightChanged = !p.recipe && !p.noWeight && p.g !== (p.row ? p.g0 : +row.weight_g);
+    const moved = row.meal_type !== meal_type || recDaysKey(row.days) !== recDaysKey(days);
+    if (weightChanged || moved) jobs.push(() => table().update({ meal_type, days, ...(weightChanged ? content : {}) }).eq("id", row.id).eq("user_id", currentUser.id));
   }
+  if (added.length) jobs.unshift(() => table().insert(added));
+  // Aliments retirés, en dernier : rien n'est perdu si l'enregistrement échoue avant
+  (REC_EDIT || []).filter(r => !REC_PICKED.some(p => p.row === r)).forEach(r => jobs.push(() => table().delete().eq("id", r.id).eq("user_id", currentUser.id)));
+  let error = null;
+  for (const job of jobs){ ({ error } = await job()); if (error) break; }
   btn.disabled = false;
   if (error){ msg.textContent = t("Erreur : {e}", { e: error.message }); return; }
   closeRecurringModal();
@@ -222,8 +306,9 @@ async function saveRecurring(){
 }
 
 async function deleteRecurring(id){
-  if (!await appConfirm(t("Ne plus proposer ce repas habituel ?"), { ok: t("Supprimer"), danger: true })) return;
-  const { error } = await supabaseClient.from("recurring_meals").delete().eq("id", id).eq("user_id", currentUser.id);
+  const g = recGroupOf(id);
+  if (!g || !await appConfirm(t("Ne plus proposer ce repas habituel ?"), { ok: t("Supprimer"), danger: true })) return;
+  const { error } = await supabaseClient.from("recurring_meals").delete().in("id", g.map(r => r.id)).eq("user_id", currentUser.id);
   if (error){ appAlert(t("Erreur : {e}", { e: error.message })); return; }
   await loadRecurring();
 }

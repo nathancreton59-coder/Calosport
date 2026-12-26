@@ -55,7 +55,7 @@ let provider = "email", logoutStatus = 0, pushFails = false, tokenMode = "", seq
       localStorage.setItem("calosport-diet-" + u, "[]"); localStorage.setItem("calosport-courses-" + u, "{}");
     }, [KEY, JSON.stringify(make(name, expIn, life)), UID, lang]);
     db.profiles[0].theme_preference = theme;
-    D.open = async f => { await page.goto(BASE + f).catch(() => {}); await page.waitForTimeout(1500); };
+    D.open = async f => { await page.goto(BASE + f).catch(() => {}); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(1500); };
     D.expire = s => page.evaluate(([k, s]) => { const v = JSON.parse(localStorage.getItem(k)); v.expires_at = Math.floor(Date.now() / 1000) + s; localStorage.setItem(k, JSON.stringify(v)); }, [KEY, s]);
     D.state = () => page.evaluate(async ([k, u]) => {
       const reads = await new Promise(res => { const r = indexedDB.open("calosport-offline", 1); r.onsuccess = () => { const c = r.result.transaction("reads").objectStore("reads").count(); c.onsuccess = () => { r.result.close(); res(c.result); }; }; });

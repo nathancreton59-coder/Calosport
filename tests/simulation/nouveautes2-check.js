@@ -37,7 +37,7 @@ async function scan(page, tag, lang){
   if (lang === "en") check(!r.fr.length, `${tag} français resté en anglais : ${r.fr.join(" | ")}`);
 }
 
-async function go(page, url){ await page.goto(BASE + url, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(1500); }
+async function go(page, url){ await page.goto(BASE + url, { waitUntil: "load" }).catch(() => {}); await page.evaluate(() => document.querySelectorAll("details.settings-group").forEach(d => { d.open = true; })).catch(() => {}); await page.waitForTimeout(1500); }
 const txtOf = (page, sel) => page.locator(sel).first().innerText({ timeout: 2000 }).catch(() => "");
 const simdb = page => page.evaluate(() => JSON.parse(localStorage.getItem("simdb")));
 
@@ -104,8 +104,10 @@ function buildDb(p, mode){
 
     // ---- Nutrition : boissons + stock de compléments ----
     await go(page, "calories.html");
+    await page.evaluate(() => pageTabShow("raccourcis"));
     check(await visible("#drinks-card") === nut, `${T} carte boissons ${nut ? "absente" : "visible en carnet de sport"}`);
     if (nut){
+      await page.locator("#tab-raccourcis-btn").click();
       const chip = page.locator("#drinks-card .drink-chip").first();
       await chip.click().catch(() => {}); await page.waitForTimeout(300);
       const before = (await simdb(page)).meals.length;

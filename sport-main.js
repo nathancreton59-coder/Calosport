@@ -44,7 +44,7 @@ async function renderTodayWorkout(user){
       <div class="workout-hero">
         <div class="eyebrow">Aujourd'hui</div>
         <div class="title">Aucune séance planifiée</div>
-        <div class="meta">Crée-en une avec le bouton + en bas de l'écran, ou relance une séance récente.</div>
+        <div class="meta">Crée-en une avec « Nouvelle séance », ou relance une séance récente.</div>
         <div id="repeat-suggestions"></div>
       </div>`;
     exoContainer.innerHTML = "";
@@ -77,6 +77,8 @@ async function renderTodayWorkout(user){
 
   heroContainer.innerHTML = `
     <div class="workout-hero">
+      <div class="hero-top">
+      <div class="eyebrow">${escHtml(todays.workout_type || "Séance")}</div>
       <div class="hero-actions">
       <button class="hero-duplicate" onclick="duplicateWorkout('${todays.id}')" title="Dupliquer la séance">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -88,7 +90,7 @@ async function renderTodayWorkout(user){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
       </button>
       </div>
-      <div class="eyebrow">${escHtml(todays.workout_type || "Séance")}</div>
+      </div>
       <div class="title">${escHtml(todays.name)}</div>
       <div class="meta">${time} · ${todays.duration_min || "?"} min · ${currentWorkoutExercises.length} exercices</div>
       ${todays.notes ? `<div class="hero-notes">📝 ${escHtml(todays.notes)}</div>` : ""}
@@ -401,22 +403,32 @@ async function renderRecovery(user){
     ? { label: "En récupération", cls: "flame" }
     : h < 72 ? { label: "Presque prêt", cls: "volt" } : { label: "Prêt", cls: "lime" };
 
+  const row = r => {
+    const s = statusOf(r.hours);
+    const ago = r.hours < 24
+      ? `il y a ${Math.max(1, Math.round(r.hours))} h`
+      : `il y a ${Math.floor(r.hours / 24)} j`;
+    const setsTxt = r.sets ? `${r.sets} série${r.sets > 1 ? "s" : ""} · ` : "";
+    return `<div class="recovery-row">
+      <div class="recovery-name">${escHtml(r.muscle)}<span class="recovery-ago">${setsTxt}${ago}</span></div>
+      <span class="recovery-badge ${s.cls}">${s.label}</span>
+    </div>`;
+  };
+  // En haut : seulement les muscles encore fatigués (< 48 h) ; carte du corps et liste entière dans « Voir la carte du corps »
+  const tired = rows.filter(r => r.hours < 48);
+  const wasOpen = !!container.querySelector("#body-map[open]");
   container.innerHTML = `
-    <div class="recovery-title">Carte du corps · 7 derniers jours</div>
-    ${bodyMapHtml(mapStats)}
-    ${rows.length ? "" : `<p class="bm-empty">Termine une séance pour voir tes muscles se colorer.</p>`}
-    ${typeof painCardHtml === "function" ? painCardHtml() : ""}
-    ${rows.map(r => {
-      const s = statusOf(r.hours);
-      const ago = r.hours < 24
-        ? `il y a ${Math.max(1, Math.round(r.hours))} h`
-        : `il y a ${Math.floor(r.hours / 24)} j`;
-      const setsTxt = r.sets ? `${r.sets} série${r.sets > 1 ? "s" : ""} · ` : "";
-      return `<div class="recovery-row">
-        <div class="recovery-name">${escHtml(r.muscle)}<span class="recovery-ago">${setsTxt}${ago}</span></div>
-        <span class="recovery-badge ${s.cls}">${s.label}</span>
-      </div>`;
-    }).join("")}`;
+    ${tired.length
+      ? `<div class="recovery-title">Encore en récupération</div>
+        <div class="recovery-chips">${tired.map(r => `<span class="recovery-badge flame">${escHtml(r.muscle)}</span>`).join("")}</div>`
+      : `<p class="bm-empty">${rows.length ? "Tous tes muscles sont prêts 💪" : "Termine une séance pour voir tes muscles se colorer."}</p>`}
+    <details class="fold" id="body-map"${wasOpen ? " open" : ""}>
+      <summary><span>Voir la carte du corps</span></summary>
+      <div class="recovery-title">Carte du corps · 7 derniers jours</div>
+      ${bodyMapHtml(mapStats)}
+      ${rows.map(row).join("")}
+    </details>
+    ${typeof painCardHtml === "function" ? painCardHtml() : ""}`;
 }
 
 (async function init(){

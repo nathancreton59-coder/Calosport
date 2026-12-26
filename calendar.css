@@ -117,7 +117,7 @@ body{ display:flex; min-height:100vh; }
   transition: border-color .15s ease, background .15s ease;
 }
 .cal-day:hover{ border-color: var(--volt); }
-.cal-day.other-month{ opacity:0.35; }
+.cal-day.other-month{ opacity:0.62; }
 .cal-day.is-today{ border-color: var(--lime); box-shadow: inset 0 0 0 1px var(--lime); }
 .cal-day-num{ font-family:'Fraunces'; font-weight:700; font-size:13px; color:var(--text); }
 .cal-day.is-today .cal-day-num{ color: var(--lime); }
