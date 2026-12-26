@@ -125,6 +125,7 @@ async function targeted(page, p, url, rec){
       if (await page.waitForSelector("dialog.app-dialog[open]", { timeout: 1500 }).catch(() => null)) await closeAppDialogs(page, url, rec, p.idx % 2 === 0);
       // Bilan « Ta semaine en 30 secondes » (weekly-bilan.js) : ouvert, vérifié, fermé
       if (await page.$(".wr-bilan")){
+        await page.evaluate(() => pageReveal(document.querySelector(".wr-bilan")));
         await page.click(".wr-bilan");
         if (!await page.waitForSelector("#bilan-overlay .bilan-row", { timeout: 4000 }).catch(() => null)) rec("parcours", url, "Bilan de la semaine : rien ne s'affiche");
         await pageChecks(page, p, url, rec);

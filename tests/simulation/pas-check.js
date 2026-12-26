@@ -52,7 +52,7 @@ async function route(r){
     const ctx = o.ctx || await browser.newContext({ viewport: { width: o.width || 390, height: 844 }, deviceScaleFactor: o.scale || 1, locale: "fr-FR", timezoneId: TZ, serviceWorkers: "block" });
     if (!o.ctx){
       await ctx.route(SB + "/**", route);
-      await ctx.addInitScript(([k, s, l, theme]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); localStorage.setItem("calosport-theme-resolved", theme); },
+      await ctx.addInitScript(([k, s, l, theme]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); if (!localStorage.getItem("calosport-open")) localStorage.setItem("calosport-open", JSON.stringify({ "accueil-semaine": 1, "accueil-sommeil": 1, "accueil-pas": 1, "accueil-humeur": 1 })); localStorage.setItem("calosport-theme-resolved", theme); },
         ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify((s => { s.user.created_at = o.created || CREATED; return s; })(session(360000))), o.lang || "fr", o.dark ? "dark" : "light"]);
     }
     if (o.dark) db.profiles[0].theme_preference = "dark";

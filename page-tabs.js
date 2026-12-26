@@ -1,4 +1,4 @@
-// Onglets communs aux pages longues (chantier 86) : Sport, Progression, Nutrition ; cartes et rubriques repliées (aussi Réglages, Objectifs).
+// Onglets communs aux pages longues (chantier 86) : Sport, Progression, Nutrition ; cartes et rubriques repliées (aussi Réglages, Objectifs, Accueil).
 // Chargé dans le <head>, après les feuilles de style. Aucune liste ici : tout est lu dans le HTML.
 //   <div class="page-tabs" role="tablist" aria-label="…">
 //     <button type="button" class="ptab" role="tab" data-ptab="corps" id="…" aria-controls="ID-DU-PANNEAU" aria-selected="true">Corps</button> …
@@ -12,6 +12,7 @@
 // Carte repliée : <details class="card fold" data-keep="nom"><summary><div>titre…</div></summary>…</details> ;
 // ouverte ou fermée par la personne, elle le reste sur cet appareil (localStorage « calosport-open ») ;
 // data-visit au lieu de data-keep : seulement pendant la visite.
+//   pageFoldOpen("nom")    true si la personne a laissé ouverte cette carte (pour une carte écrite plus tard par un script)
 //   événement « calosport-tab » (detail : nom de l'onglet) à chaque ouverture, pour ce qui se mesure à l'écran
 (function(){
   const st = document.createElement("style");
@@ -70,6 +71,8 @@
       const p = el.closest(".ptab-panel"), b = p && tabs.find(x => panel(x) === p);
       if (b && p.hidden) show(b.dataset.ptab, { user: true });
     }
+    // Bloc de l'accueil : sa carte repliée est dedans
+    if (el.closest("[data-block]")) el.querySelectorAll("details.fold").forEach(d => { d.open = true; });
     for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
   };
 
@@ -98,6 +101,7 @@
   const STORES = [["keep", "calosport-open", () => localStorage], ["visit", "calosport-open-visit", () => sessionStorage]];
   const readOpen = ([, key, store]) => { try { return JSON.parse(store().getItem(key) || "{}") || {}; } catch (e) { return {}; } };
   let foldsDone = false;
+  window.pageFoldOpen = (name) => !!readOpen(STORES[0])[name];
   function foldsInit(){
     if (foldsDone) return;
     foldsDone = true;

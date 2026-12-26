@@ -59,7 +59,7 @@ async function route(r){
   const open = async (path, o = {}) => {
     const ctx = await browser.newContext({ viewport: { width: o.width || 390, height: 844 }, deviceScaleFactor: o.scale || 1, locale: "fr-FR", timezoneId: TZ, serviceWorkers: "block" });
     await ctx.route(SB + "/**", route);
-    await ctx.addInitScript(([k, s, l, theme]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); localStorage.setItem("calosport-theme-resolved", theme); },
+    await ctx.addInitScript(([k, s, l, theme]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); if (!localStorage.getItem("calosport-open")) localStorage.setItem("calosport-open", JSON.stringify({ "accueil-semaine": 1, "accueil-sommeil": 1, "accueil-pas": 1, "accueil-humeur": 1 })); localStorage.setItem("calosport-theme-resolved", theme); },
       ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(360000)), o.lang || "fr", o.dark ? "dark" : "light"]);
     if (o.dark) db.profiles[0].theme_preference = "dark";
     const page = await ctx.newPage();
@@ -136,6 +136,7 @@ async function route(r){
     const s = await txt(page, ".mood-help"); ok(/difficiles/.test(s) && /3114/.test(s) && /gratuit, 24 h\/24/.test(s) && /15 ou le 112/.test(s) && /Hors de France/.test(s) && /aucun diagnostic/.test(s), "3e jour très bas : message de soutien");
     ok(await page.locator(".mood-help a").getAttribute("href") === "tel:3114" && of(TODAY)[0].mood === 1, "bouton d'appel, humeur bien notée, rien de bloqué");
     await shot(page, "soutien", "#block-mood");
+    await page.evaluate(() => localStorage.setItem("calosport-open", "{}")); await page.reload(); await wait(page, 2200); ok(await page.locator(".mood-help").isVisible(), "carte repliée : elle s'ouvre seule pour montrer le message de soutien");
     await page.locator(".mood-help button").click(); await wait(page, 200); ok(!await helped(page), "facultatif : se ferme"); await page.reload(); await wait(page, 2200); ok(!await helped(page), "fermé : pas remontré");
     await page.evaluate(d => moodLocalSave({ helpClosed: d }), D(7)); await page.reload(); await wait(page, 2200); ok(await helped(page) === 1, "toujours très bas 7 jours plus tard : reproposé");
     await tap(page, 3); ok(!await helped(page), "humeur corrigée : le message disparaît");

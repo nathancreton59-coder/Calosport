@@ -8,24 +8,26 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Objectifs — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261225e">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261225e">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261225e">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261225e"></script>
-<script src="i18n-en.js?v=20261225e"></script>
-<script src="app-mode.js?v=20261225e"></script>
-<script src="names-en.js?v=20261225e"></script>
-<link rel="stylesheet" href="objectifs.css?v=20261225e">
-<script src="display-prefs.js?v=20261225e"></script>
-<script src="page-tabs.js?v=20261225e"></script>
-<script src="picker.js?v=20261225e"></script>
+<script src="i18n.js?v=20261226c"></script>
+<script src="i18n-en.js?v=20261226c"></script>
+<script src="app-mode.js?v=20261226c"></script>
+<script src="names-en.js?v=20261226c"></script>
+<link rel="stylesheet" href="objectifs.css?v=20261226c">
+<script src="display-prefs.js?v=20261226c"></script>
+<script src="page-tabs.js?v=20261226c"></script>
+<script src="picker.js?v=20261226c"></script>
 </head>
 <body>
 
@@ -127,7 +129,7 @@
 <div class="main">
   <div class="main-inner">
     <div class="page-head">
-      <a class="back-link" href="settings.html">
+      <a class="back-link" href="settings.html" aria-label="Réglages">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </a>
       <div class="page-title">Objectifs</div>
@@ -144,15 +146,15 @@
           </div>
           <div class="row">
             <div class="field">
-              <label id="weight-label">Poids (kg)</label>
+              <label for="weight" id="weight-label">Poids (kg)</label>
               <input type="number" id="weight" min="20" max="700" step="0.1" required>
             </div>
             <div class="field">
-              <label>Taille (cm)</label>
+              <label for="height">Taille (cm)</label>
               <input type="number" id="height" min="120" max="230" required>
             </div>
             <div class="field">
-              <label>Âge</label>
+              <label for="age">Âge</label>
               <input type="number" id="age" min="15" max="100" required>
             </div>
           </div>
@@ -161,7 +163,7 @@
         <div class="card">
           <div class="card-title">Niveau d'activité</div>
           <div class="field" style="margin-bottom:0;">
-            <select id="activity-level">
+            <select id="activity-level" aria-label="Niveau d'activité">
               <option value="sedentaire">Pas de sport</option>
               <option value="leger">Activité légère (1 à 3 séances/semaine)</option>
               <option value="modere">Activité modérée (3 à 5 séances/semaine)</option>
@@ -181,7 +183,7 @@
 
           <div id="seche-field" style="display:none;">
             <div class="range-field">
-              <label>Déficit calorique <b id="seche-val">550</b> <span id="seche-unit">kcal</span>/jour</label>
+              <label for="seche-range">Déficit calorique <b id="seche-val">550</b> <span id="seche-unit">kcal</span>/jour</label>
               <input type="range" id="seche-range" min="550" max="700" step="10" value="550" oninput="this.dataset.touched = 1; onAdjustmentChange()">
               <div class="field hint" id="seche-hint">Recommandé : 15 à 20 % de ta dépense par jour. Au-delà, risque de perte de muscle.</div>
             </div>
@@ -189,7 +191,7 @@
 
           <div id="masse-field" style="display:none;">
             <div class="field">
-              <label>Intensité</label>
+              <label for="masse-intensity">Intensité</label>
               <select id="masse-intensity" onchange="onIntensityChange()">
                 <option value="propre">Propre (+150 à +250 kcal)</option>
                 <option value="classique">Classique (+250 à +350 kcal)</option>
@@ -197,7 +199,7 @@
               </select>
             </div>
             <div class="range-field">
-              <label>Surplus calorique <b id="masse-val">300</b> <span id="masse-unit">kcal</span>/jour</label>
+              <label for="masse-range">Surplus calorique <b id="masse-val">300</b> <span id="masse-unit">kcal</span>/jour</label>
               <input type="range" id="masse-range" min="250" max="350" step="10" value="300" oninput="onAdjustmentChange()">
             </div>
           </div>
@@ -220,12 +222,12 @@
         <div class="card">
           <div class="card-title">Répartition des macros</div>
           <div class="range-field">
-            <label>Protéines <b id="protein-val">2.0</b> g/kg de poids</label>
+            <label for="protein-range">Protéines <b id="protein-val">2.0</b> g/kg de poids</label>
             <input type="range" id="protein-range" min="1.8" max="2.2" step="0.1" value="2.0" oninput="onMacroChange()">
             <div class="field hint">Recommandé : 1,8 à 2,2 g/kg</div>
           </div>
           <div class="range-field">
-            <label>Lipides <b id="fat-val">0.9</b> g/kg de poids</label>
+            <label for="fat-range">Lipides <b id="fat-val">0.9</b> g/kg de poids</label>
             <input type="range" id="fat-range" min="0.8" max="1.0" step="0.05" value="0.9" oninput="onMacroChange()">
             <div class="field hint">Recommandé : 0,8 à 1 g/kg — le reste des calories va aux glucides</div>
           </div>
@@ -234,7 +236,7 @@
         <div class="card">
           <div class="card-title">Hydratation</div>
           <div class="field" style="margin-bottom:0;">
-            <label>Objectif quotidien (L)</label>
+            <label for="water-goal">Objectif quotidien (L)</label>
             <input type="number" id="water-goal" min="1.5" max="6" step="0.1" oninput="onMacroChange()">
             <div class="hint">Minimum recommandé : 1,5 L/jour</div>
           </div>
@@ -243,7 +245,7 @@
         <div class="card">
           <div class="card-title">Objectif sport</div>
           <div class="field" style="margin-bottom:0;">
-            <label>Séances par semaine</label>
+            <label for="weekly-goal">Séances par semaine</label>
             <input type="number" id="weekly-goal" min="1" max="14" step="1" value="4">
           </div>
         </div>
@@ -260,7 +262,7 @@
         <div class="card">
           <div class="card-title">Objectif sommeil</div>
           <div class="field" style="margin-bottom:0;">
-            <label>Heures de sommeil par nuit</label>
+            <label for="sleep-goal">Heures de sommeil par nuit</label>
             <input type="number" id="sleep-goal" min="4" max="12" step="0.5" value="8">
           </div>
         </div>
@@ -297,18 +299,18 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261225e"></script>
-<script src="config.js?v=20261225e"></script>
-<script src="pwa.js?v=20261225e"></script>
-<script src="nutrition-calc.js?v=20261225e"></script>
-<script src="pause.js?v=20261225e"></script>
-<script src="goal-auto.js?v=20261225e"></script>
-<script src="weight-forecast.js?v=20261225e"></script>
-<script src="auth-guard.js?v=20261225e"></script>
-<script src="search-index.js?v=20261225e"></script>
-<script src="search.js?v=20261225e"></script>
-<script src="day-goal.js?v=20261225e"></script>
-<script src="tuto.js?v=20261225e"></script>
+<script src="offline.js?v=20261226c"></script>
+<script src="config.js?v=20261226c"></script>
+<script src="pwa.js?v=20261226c"></script>
+<script src="nutrition-calc.js?v=20261226c"></script>
+<script src="pause.js?v=20261226c"></script>
+<script src="goal-auto.js?v=20261226c"></script>
+<script src="weight-forecast.js?v=20261226c"></script>
+<script src="auth-guard.js?v=20261226c"></script>
+<script src="search-index.js?v=20261226c"></script>
+<script src="search.js?v=20261226c"></script>
+<script src="day-goal.js?v=20261226c"></script>
+<script src="tuto.js?v=20261226c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -452,6 +454,11 @@
     const plan = recompute();
     if (!plan){
       document.getElementById("msg").textContent = "Renseigne ton poids, ta taille et ton âge.";
+      document.getElementById("msg").className = "msg";
+      return;
+    }
+    if (parseInt(document.getElementById("age").value) < 15){   // la case « 15 ans » ne suffit pas : l'âge écrit compte aussi
+      document.getElementById("msg").textContent = "Calosport est réservé aux personnes de 15 ans et plus.";
       document.getElementById("msg").className = "msg";
       return;
     }

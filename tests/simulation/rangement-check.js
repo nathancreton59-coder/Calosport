@@ -145,9 +145,11 @@ const TABS = [
         await page.locator("#adv > summary").click(); ok(await vis(page, "#protein-range") && await vis(page, "#water-goal") && await vis(page, "#weekly-goal") && await vis(page, "#pill-cycle-on") && await vis(page, "#sleep-goal"), "… un appui les montre tous"); await ctx.close();
         ({ ctx, page } = await open("objectifs.html", { mode: "sport", errors })); ok(await vis(page, "#weekly-goal"), "carnet de sport seul : objectif de séances visible d'emblée"); await ctx.close();
         ({ ctx, page } = await open("index.html", { errors, wait: 3000 })); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-        ok(await page.locator(".week-recap > .wr-grid .wr-tile").count() === 4 && !await vis(page, ".wr-more .wr-tile"), "Accueil : 4 chiffres de la semaine");
-        await page.locator(".wr-more summary").click(); ok(await page.locator(".wr-tile:visible").count() === 9, "« Voir toute la semaine » : les 9");
+        for (const s of [".wr-tile", "#sleep-day"]) ok(!await vis(page, s), "Accueil : replié au départ " + s); ok(await vis(page, ".wr-verdict") && await vis(page, "#sleep-duration"), "… le résumé reste visible");
+        await page.locator(".week-recap > summary").click(); ok(await page.locator(".wr-tile:visible").count() === 9, "« Ta semaine » : les 9 chiffres");
         await page.evaluate(() => setWeekRecap(1)); await page.waitForTimeout(700); ok(await page.locator(".wr-tile:visible").count() === 9, "… reste ouvert en changeant de semaine");
+        await page.reload(); await page.waitForTimeout(3000); await page.keyboard.press("Escape"); ok(await page.locator(".wr-tile:visible").count() === 9 && !await vis(page, "#sleep-day"), "Accueil : carte laissée ouverte gardée au rechargement, les autres repliées");
+        await page.evaluate(() => quickSleep()); ok(await vis(page, "#sleep-day"), "bouton « + » → « Ma nuit » ouvre la carte");
         ok(!await vis(page, "#water-custom-input"), "eau : autre quantité repliée"); await page.locator("#water-more summary").click(); await page.fill("#water-custom-input", "330"); await page.locator(".water-custom-btn").click(); await page.waitForTimeout(500);
         ok(!await page.locator("#water-undo").isDisabled(), "… quantité ajoutée, annulation possible");
         await page.evaluate(() => { document.getElementById("water-more").open = false; quickWaterCustom(); }); await page.waitForTimeout(600); ok(await page.evaluate(() => document.activeElement.id) === "water-custom-input", "bouton « + » → autre quantité : le champ s'ouvre"); await ctx.close();

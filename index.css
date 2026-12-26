@@ -241,12 +241,10 @@ body{ display:flex; min-height:100vh; }
 .water-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; margin-top:6px; }
 .water-more{ min-width:0; }
 .water-more[open]{ flex:1 1 100%; }
-.water-more summary, .wr-more summary{ display:inline-flex; align-items:center; gap:9px; min-height:44px; font-size:12.5px; font-weight:600; cursor:pointer; list-style:none; }
-.water-more summary::-webkit-details-marker, .wr-more summary::-webkit-details-marker{ display:none; }
-.water-more summary::after, .wr-more summary::after{ content:""; width:6px; height:6px; border:solid var(--text-muted); border-width:0 2px 2px 0; transform: rotate(45deg); margin-bottom:3px; }
-.water-more[open] summary::after, .wr-more[open] summary::after{ transform: rotate(-135deg); margin-bottom:-3px; }
-.wr-more{ margin-top:4px; }
-.wr-more[open] summary{ margin-bottom:4px; }
+.water-more summary{ display:inline-flex; align-items:center; gap:9px; min-height:44px; font-size:12.5px; font-weight:600; cursor:pointer; list-style:none; }
+.water-more summary::-webkit-details-marker{ display:none; }
+.water-more summary::after{ content:""; width:6px; height:6px; border:solid var(--text-muted); border-width:0 2px 2px 0; transform: rotate(45deg); margin-bottom:3px; }
+.water-more[open] summary::after{ transform: rotate(-135deg); margin-bottom:-3px; }
 .water-custom{ margin-top:0; }
 .water-custom-row{ display:flex; align-items:center; gap:8px; }
 .water-custom-row input{
@@ -280,9 +278,7 @@ body{ display:flex; min-height:100vh; }
 .sleep-card{
   background: var(--surface); border:1px solid var(--line); border-radius: 22px; padding: 22px;
 }
-.sleep-top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; }
-.sleep-top .t{ font-weight:700; font-size:14.5px; }
-.sleep-top .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color:var(--grape); }
+.sleep-card .v{ color:var(--grape); }
 .sleep-bar-track{ height:10px; border-radius:6px; background:var(--line); overflow:hidden; margin-bottom:16px; }
 .sleep-bar-fill{ height:100%; background:var(--grape); border-radius:6px; transition: width .3s ease; }
 .sleep-inputs{ display:flex; gap:8px; margin-bottom:12px; }
@@ -683,10 +679,7 @@ body{ display:flex; min-height:100vh; }
 
 /* Nombre de pas du jour (steps.js, chantier 64) */
 .steps-card{ container-type:inline-size; background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px; }
-.steps-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; }
-.steps-top .t{ font-weight:700; font-size:14.5px; }
-.steps-top .t::first-letter{ text-transform:uppercase; }
-.steps-top .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color: var(--lime); white-space:nowrap; }
+.steps-card .v{ color: var(--lime); }
 .steps-track{ height:10px; border-radius:6px; background: var(--line); overflow:hidden; }
 .steps-track div{ height:100%; background: var(--lime); border-radius:6px; transition: width .3s ease; }
 .steps-state{ font-size:12.5px; color: var(--text-muted); margin:8px 0 14px; min-height:17px; }
@@ -790,13 +783,23 @@ body{ display:flex; min-height:100vh; }
   .mood-month{ gap:2px; }
 }
 
+/* ---------- cartes repliées de l'accueil (page-tabs.js) : titre et chiffre du moment, le reste au toucher ---------- */
+.home-fold > summary .t{ font-weight:700; font-size:14.5px; }
+.home-fold > summary .s{ font-size:12.5px; color: var(--text-muted); margin-top:2px; }
+.home-fold > summary .s::first-letter{ text-transform:uppercase; }
+.home-fold > summary .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; text-align:right; }
+.home-fold[open] > summary{ margin-bottom:12px; }
+.home-fold .wr-verdict{ margin:2px 0 0; }
+.home-fold .wr-head{ margin-bottom:12px; }
+.pg-more > summary{ font-size:13px; color: var(--text-muted); margin:0 0 -8px; }
+.pg-more[open] > summary{ margin-bottom:4px; }
+
 /* ---------- accueil plus court sur téléphone (chantier 86) ---------- */
 @media (max-width: 768px){
   .water-card, .sleep-card, .steps-card, .mood-card, .workout-card{ padding:16px; border-radius:20px; }
   .home-block > .section-title{ margin-bottom:8px; }
-  .water-top, .sleep-top, .steps-top{ margin-bottom:10px; }
+  .water-top{ margin-bottom:10px; }
   .wr-tile{ padding:10px 12px; }
-  .wr-verdict{ margin-bottom:10px; }
   .sleep-field:has(#sleep-day){ display:flex; align-items:center; gap:10px; }
   .sleep-field:has(#sleep-day) label{ margin:0; font-size:12px; white-space:nowrap; }
   .sleep-field:has(#sleep-day) input{ flex:1; min-width:0; }

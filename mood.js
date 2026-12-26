@@ -142,6 +142,7 @@ async function moodHide(){
 function quickMood(){
   closeQuickAdd();
   moodPick(localISODate());
+  pageReveal(moodEl("block-mood"));
   moodEl("block-mood").scrollIntoView({ behavior: "smooth", block: "center" });
   setTimeout(() => moodEl("mood-faces").querySelector("button").focus({ preventScroll: true }), 400);
 }
@@ -178,6 +179,8 @@ function moodRender(){
   if (!moodOn()) return;
   const today = localISODate(), day = moodDay || today, rows = moodRows || {}, row = rows[day];
   moodShown = day; moodShownToday = today;
+  const now = rows[today];
+  moodEl("mood-now").textContent = now ? `${MOODS[now.mood].face} ${t(MOODS[now.mood].word)}` : t("À noter");
   moodEl("mood-title").textContent = moodDay ? moodDayText(day) : t("Comment te sens-tu aujourd'hui ?");
   moodFill(moodEl("mood-faces"), [1, 2, 3, 4, 5].map(n => `<button type="button" class="mood-face m${n}" data-k="${n}" aria-pressed="${!!row && row.mood === n}" onclick="moodSet(${n})"><span class="f" aria-hidden="true">${MOODS[n].face}</span><span class="w">${escHtml(t(MOODS[n].word))}</span></button>`).join(""));
   moodEl("mood-clear").hidden = !row;
@@ -200,6 +203,8 @@ function moodRenderHelp(today){
   const say = text => t(text).replace(/ (?=[:;?!]|h\/)/g, "\u00a0").replace(/7 j\//, "7\u00a0j/");   // pas de « : » ni de « h/24 » seul en début de ligne
   const auto = moodHelpAuto(today), show = auto || moodHelpAsked;
   moodEl("mood-help-link").setAttribute("aria-expanded", String(show));
+  // Le message de soutien ne doit jamais rester caché dans la carte repliée
+  if (auto && !moodEl("mood-help").firstChild) pageReveal(moodEl("mood-help"));
   moodFill(moodEl("mood-help"), !show ? "" : `<div class="mood-help" role="note">
       ${auto ? `<p><b>${say("Ces derniers jours ont l'air difficiles.")}</b></p>` : ""}
       <p>${say("Tu n'as pas à garder ça pour toi. Si tu en as envie, parles-en à un proche, à ton médecin ou à un autre professionnel de santé.")}</p>

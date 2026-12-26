@@ -9,24 +9,27 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Accueil — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261225e">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261225e">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261225e">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261225e"></script>
-<script src="i18n-en.js?v=20261225e"></script>
-<script src="app-mode.js?v=20261225e"></script>
-<script src="names-en.js?v=20261225e"></script>
-<link rel="stylesheet" href="index.css?v=20261225e">
-<link rel="stylesheet" href="self-letter.css?v=20261225e">
-<script src="display-prefs.js?v=20261225e"></script>
-<script src="picker.js?v=20261225e"></script>
+<script src="i18n.js?v=20261226c"></script>
+<script src="i18n-en.js?v=20261226c"></script>
+<script src="app-mode.js?v=20261226c"></script>
+<script src="names-en.js?v=20261226c"></script>
+<link rel="stylesheet" href="index.css?v=20261226c">
+<link rel="stylesheet" href="self-letter.css?v=20261226c">
+<script src="display-prefs.js?v=20261226c"></script>
+<script src="page-tabs.js?v=20261226c"></script>
+<script src="picker.js?v=20261226c"></script>
 </head>
 <body>
 
@@ -244,10 +247,9 @@
         </div>
       </section>
       <section class="home-block only-nut" data-block="water" id="block-water">
-        <div class="section-title">Hydratation</div>
         <div class="water-card">
           <div class="water-top">
-            <div class="t">Aujourd'hui</div>
+            <div class="t">Hydratation</div>
             <div class="v" id="water-total">— L</div>
           </div>
           <div class="water-bar-track"><div class="water-bar-fill" id="water-bar" style="width:0%"></div></div>
@@ -285,12 +287,11 @@
         </div>
       </section>
       <section class="home-block" data-block="sleep" id="block-sleep">
-        <div class="section-title">Sommeil</div>
-        <div class="sleep-card">
-          <div class="sleep-top">
-            <div class="t" id="sleep-title">Cette nuit</div>
-            <div class="v" id="sleep-duration">— h</div>
-          </div>
+        <details class="sleep-card home-fold fold" data-keep="accueil-sommeil">
+          <summary>
+            <div><div class="t">Sommeil</div><div class="s" id="sleep-title">Cette nuit</div></div>
+            <div class="v" id="sleep-duration">—</div>
+          </summary>
           <div class="sleep-bar-track"><div class="sleep-bar-fill" id="sleep-bar" style="width:0%"></div></div>
           <div class="sleep-inputs">
             <div class="sleep-field">
@@ -316,16 +317,15 @@
             <button type="button" class="sleep-quality-btn btn-reset" data-q="5" onclick="selectSleepQuality(5)">🤩</button>
           </div>
           <button class="sleep-save-btn" onclick="logSleep()">Enregistrer ma nuit</button>
-        </div>
+        </details>
       </section>
       <!-- Nombre de pas (steps.js) : masqué tant que la personne ne l'a pas choisi -->
       <section class="home-block" data-block="steps" id="block-steps" hidden>
-        <div class="section-title">Nombre de pas</div>
-        <div class="steps-card">
-          <div class="steps-top">
-            <div class="t" id="steps-title">Aujourd'hui</div>
+        <details class="steps-card home-fold fold" data-keep="accueil-pas">
+          <summary>
+            <div><div class="t">Nombre de pas</div><div class="s" id="steps-title">Aujourd'hui</div></div>
             <div class="v" id="steps-total">—</div>
-          </div>
+          </summary>
           <div class="steps-track" role="progressbar" aria-label="Nombre de pas" aria-valuemin="0" aria-valuemax="100"><div id="steps-bar" style="width:0%"></div></div>
           <div class="steps-state" id="steps-state"></div>
           <form class="steps-form" novalidate onsubmit="event.preventDefault(); stepsSave();">
@@ -347,12 +347,12 @@
             <button type="button" id="steps-clear" onclick="stepsClear()" hidden>Effacer ce jour</button>
             <button type="button" onclick="stepsHide()">Masquer la carte</button>
           </div>
-        </div>
+        </details>
       </section>
       <!-- Humeur du jour (mood.js) : masquée tant que la personne ne l'a pas choisie -->
       <section class="home-block" data-block="mood" id="block-mood" hidden>
-        <div class="section-title">Humeur du jour</div>
-        <div class="mood-card">
+        <details class="mood-card home-fold fold" data-keep="accueil-humeur">
+          <summary><div class="t">Humeur du jour</div><div class="v" id="mood-now" translate="no"></div></summary>
           <div class="mood-title" id="mood-title"></div>
           <div class="mood-faces" id="mood-faces" role="group" aria-labelledby="mood-title" translate="no"></div>
           <div class="mood-msg" id="mood-msg" role="status"></div>
@@ -367,35 +367,35 @@
             <button type="button" id="mood-help-link" aria-controls="mood-help" onclick="moodHelpToggle()">Besoin de parler à quelqu'un ?</button>
             <button type="button" onclick="moodHide()">Masquer la carte</button>
           </div>
-        </div>
+        </details>
       </section>
     </div>
   </div>
 </div>
 
-<script src="offline.js?v=20261225e"></script>
-<script src="config.js?v=20261225e"></script>
-<script src="pwa.js?v=20261225e"></script>
-<script src="undo.js?v=20261225e"></script>
-<script src="auth-guard.js?v=20261225e"></script>
-<script src="meal-types.js?v=20261225e"></script>
-<script src="search-index.js?v=20261225e"></script>
-<script src="search.js?v=20261225e"></script>
-<script src="day-goal.js?v=20261225e"></script>
-<script src="nutrition-calc.js?v=20261225e"></script>
-<script src="pause.js?v=20261225e"></script>
-<script src="goal-auto.js?v=20261225e"></script>
-<script src="streaks.js?v=20261225e"></script>
-<script src="weekly-bilan.js?v=20261225e"></script>
-<script src="year-recap.js?v=20261225e"></script>
-<script src="monthly-challenge.js?v=20261225e"></script>
-<script src="souvenir.js?v=20261225e"></script>
-<script src="self-letter.js?v=20261225e"></script>
-<script src="protein-gap.js?v=20261225e"></script>
-<script src="steps.js?v=20261225e"></script>
-<script src="mood.js?v=20261225e"></script>
-<script src="reschedule.js?v=20261225e"></script>
-<script src="tuto.js?v=20261225e"></script>
+<script src="offline.js?v=20261226c"></script>
+<script src="config.js?v=20261226c"></script>
+<script src="pwa.js?v=20261226c"></script>
+<script src="undo.js?v=20261226c"></script>
+<script src="auth-guard.js?v=20261226c"></script>
+<script src="meal-types.js?v=20261226c"></script>
+<script src="search-index.js?v=20261226c"></script>
+<script src="search.js?v=20261226c"></script>
+<script src="day-goal.js?v=20261226c"></script>
+<script src="nutrition-calc.js?v=20261226c"></script>
+<script src="pause.js?v=20261226c"></script>
+<script src="goal-auto.js?v=20261226c"></script>
+<script src="streaks.js?v=20261226c"></script>
+<script src="weekly-bilan.js?v=20261226c"></script>
+<script src="year-recap.js?v=20261226c"></script>
+<script src="monthly-challenge.js?v=20261226c"></script>
+<script src="souvenir.js?v=20261226c"></script>
+<script src="self-letter.js?v=20261226c"></script>
+<script src="protein-gap.js?v=20261226c"></script>
+<script src="steps.js?v=20261226c"></script>
+<script src="mood.js?v=20261226c"></script>
+<script src="reschedule.js?v=20261226c"></script>
+<script src="tuto.js?v=20261226c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
 
@@ -439,6 +439,7 @@
     closeQuickAdd();
     const el = document.getElementById("block-sleep");
     el.hidden = false;                                   // même si le bloc est masqué dans les réglages
+    pageReveal(el);
     el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function showQuickToast(text){
@@ -507,7 +508,7 @@
     const firstName = (user.user_metadata && user.user_metadata.full_name) ? user.user_metadata.full_name.split(" ")[0] : "";
     document.getElementById("greet-name").textContent = (firstName ? firstName + " " : "") + "👋";
 
-    proteinGapRender(document.getElementById("protein-gap"), { user, profile: reads.profile }); // « Il te manque des protéines » (le soir)
+    proteinGapRender(document.getElementById("protein-gap"), { user, profile: reads.profile, fold: true }); // « Il te manque des protéines » (le soir)
 
     const { data: profile } = await reads.profile;
     const dayGoal = await loadDayGoal(profile); // objectif du jour (séance / repos si l'option est active)
@@ -692,35 +693,33 @@
       const tile = (label, value, detail, cls, only) =>
         `<div class="wr-tile${only ? " " + only : ""}"><div class="l">${label}</div><div class="v">${value}</div><div class="d ${cls || ""}">${detail}</div></div>`;
 
-      const moreOpen = !!box.querySelector(".wr-more[open]");
-      box.innerHTML = `<div class="week-recap">
-        <div class="wr-head">
+      const card = box.querySelector("details.week-recap");   // repliée sauf si la personne l'a laissée ouverte (page-tabs.js)
+      const open = card ? card.open : pageFoldOpen("accueil-semaine");
+      box.innerHTML = `<details class="week-recap home-fold fold" data-keep="accueil-semaine"${open ? " open" : ""}>
+        <summary><div>
           <div class="wr-title">${weekRecapOffset === 0 ? "Ta semaine" : "Semaine dernière"}<span>${range}</span></div>
+          <div class="wr-verdict">${verdict}</div>
+        </div></summary>
+        <div class="wr-head">
           <button type="button" class="wr-bilan" onclick="openWeekBilan()">⏱ En 30 s</button>
           <div class="wr-toggle">
             <button class="${weekRecapOffset === 0 ? "active" : ""}" onclick="setWeekRecap(0)">Cette semaine</button>
             <button class="${weekRecapOffset === 1 ? "active" : ""}" onclick="setWeekRecap(1)">Semaine dernière</button>
           </div>
         </div>
-        <div class="wr-verdict">${verdict}</div>
         <div class="wr-grid">
           ${tile("Séances", goal ? `${sessions} / ${goal}` : sessions, dSessions.txt, dSessions.cls, "only-sport")}
           ${tile("Temps d'entraînement", duration, sessions ? `${num(minutes / sessions)} min par séance` : "—", "", "only-sport")}
           ${tile("Calories par jour", loggedDays.length ? `${num(kcalToDisplayEnergy(avgCal))} ${energyUnitLabel()}` : "—",
               loggedDays.length ? `moyenne sur ${loggedDays.length} jour${plural(loggedDays.length)}${calorieGoal ? ` · objectif ${num(kcalToDisplayEnergy(calorieGoal))}` : ""}` : "aucun repas enregistré", "", "only-nut")}
           ${tile("Poids", weightTxt, wl.length >= 2 ? `sur ${wl.length} pesées` : wl.length === 1 ? "une seule pesée" : "aucune pesée")}
-        </div>
-        <details class="wr-more"${moreOpen ? " open" : ""}>
-          <summary>Voir toute la semaine</summary>
-          <div class="wr-grid">
           ${tile("Volume soulevé", `${num(kgToDisplayWeight(volume))} ${weightUnitLabel()}`, dVolume.txt, dVolume.cls, "only-sport")}
           ${tile("Objectif calories", `${calDays} jour${plural(calDays)}`, "dans la cible", "", "only-nut")}
           ${tile("Objectif d'eau", `${waterDays} jour${plural(waterDays)}`, "atteint", "", "only-nut")}
           ${tile("Records battus", records, records ? "bravo 💪" : "—", "", "only-sport")}
           ${tile("XP gagnés", `+${num(xp)}`, dXp.txt, dXp.cls)}
-          </div>
-        </details>
-      </div>`;
+        </div>
+      </details>`;
     } catch (e) {
       box.innerHTML = ""; // le récap est un bonus : il ne doit jamais bloquer l'accueil
     }
@@ -1004,7 +1003,7 @@
       document.getElementById("sleep-bar").style.width = Math.min(100, (hours / goalH) * 100) + "%";
       if (!sleepDay) window.todaySleepLogged = true;
     } else {
-      document.getElementById("sleep-duration").textContent = "— h";
+      document.getElementById("sleep-duration").textContent = t("À noter");
       document.getElementById("sleep-bar").style.width = "0%";
       if (!sleepDay) window.todaySleepLogged = false;
     }

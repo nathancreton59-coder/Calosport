@@ -7,24 +7,30 @@
 <style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Connexion — Calosport</title>
+<meta property="og:title" content="Calosport">
+<meta property="og:description" content="Calosport : application gratuite pour suivre tes calories, tes repas, ton poids et tes séances de sport. Sans publicité.">
+<meta property="og:image" content="https://nathancreton59-coder.github.io/Calosport/calosport-icon-512.png">
+<meta name="description" content="Calosport : application gratuite pour suivre tes calories, tes repas, ton poids et tes séances de sport. Sans publicité.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261225e">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261225e">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261225e">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="friend-link.js?v=20261225e"></script>
-<script src="email-link.js?v=20261225e"></script>
+<script src="friend-link.js?v=20261226c"></script>
+<script src="email-link.js?v=20261226c"></script>
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261225e"></script>
-<script src="i18n-en.js?v=20261225e"></script>
-<script src="app-mode.js?v=20261225e"></script>
-<link rel="stylesheet" href="login.css?v=20261225e">
-<script src="display-prefs.js?v=20261225e"></script>
+<script src="i18n.js?v=20261226c"></script>
+<script src="i18n-en.js?v=20261226c"></script>
+<script src="app-mode.js?v=20261226c"></script>
+<link rel="stylesheet" href="login.css?v=20261226c">
+<script src="display-prefs.js?v=20261226c"></script>
 </head>
 <body>
 
@@ -60,15 +66,15 @@
 
   <form id="auth-form" onsubmit="handleSubmit(event)">
     <div class="field" id="name-field" style="display:none;">
-      <label>Prénom</label>
+      <label for="full_name">Prénom</label>
       <input type="text" id="full_name" maxlength="60" placeholder="Léa">
     </div>
     <div class="field">
-      <label>Email</label>
+      <label for="email">Email</label>
       <input type="email" id="email" placeholder="toi@exemple.com" required>
     </div>
     <div class="field">
-      <label>Mot de passe</label>
+      <label for="password">Mot de passe</label>
       <input type="password" id="password" placeholder="••••••••" required>
       <div class="field-hint" id="password-hint" style="display:none;"></div>
       <div class="forgot" id="forgot"><a href="mot-de-passe.html" onclick="emailCarry(document.getElementById('email').value.trim())">Mot de passe oublié ?</a></div>
@@ -88,9 +94,9 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261225e"></script>
-<script src="config.js?v=20261225e"></script>
-<script src="pwa.js?v=20261225e"></script>
+<script src="offline.js?v=20261226c"></script>
+<script src="config.js?v=20261226c"></script>
+<script src="pwa.js?v=20261226c"></script>
 <script>
   { const b = document.getElementById("lang-" + (window.i18nLang || "fr")); if (b) b.classList.add("active"); }
   let mode = "login";

@@ -9,24 +9,26 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261225e">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261225e">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261225e">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261225e"></script>
-<script src="i18n-en.js?v=20261225e"></script>
-<script src="app-mode.js?v=20261225e"></script>
-<script src="names-en.js?v=20261225e"></script>
-<link rel="stylesheet" href="settings.css?v=20261225e">
-<script src="display-prefs.js?v=20261225e"></script>
-<script src="page-tabs.js?v=20261225e"></script>
-<script src="picker.js?v=20261225e"></script>
+<script src="i18n.js?v=20261226c"></script>
+<script src="i18n-en.js?v=20261226c"></script>
+<script src="app-mode.js?v=20261226c"></script>
+<script src="names-en.js?v=20261226c"></script>
+<link rel="stylesheet" href="settings.css?v=20261226c">
+<script src="display-prefs.js?v=20261226c"></script>
+<script src="page-tabs.js?v=20261226c"></script>
+<script src="picker.js?v=20261226c"></script>
 </head>
 <body>
 
@@ -213,7 +215,7 @@
             <div class="settings-row-label">Recevoir les rappels sur cet appareil</div>
             <div class="settings-row-sub" id="push-sub">Vérification…</div>
           </div>
-          <label class="switch"><input type="checkbox" id="push-device" onchange="togglePushDevice(this)"><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="push-device" aria-label="Recevoir les rappels sur cet appareil" onchange="togglePushDevice(this)"><span class="slider"></span></label>
         </div>
         <button type="button" class="settings-row clickable btn-reset btn-block" id="push-test-row" style="display:none;" onclick="sendTestPush()">
           <div class="settings-row-body">
@@ -223,7 +225,7 @@
         </button>
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Notifications activées</div></div>
-          <label class="switch"><input type="checkbox" id="notif-master" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="notif-master" aria-label="Notifications activées" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
         </div>
         <div class="settings-row">
           <div class="settings-row-body">
@@ -309,21 +311,21 @@
       <div class="settings-card">
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Unité de poids</div></div>
-          <select id="unit-weight" onchange="saveUnitPref('weight_unit', this.value)">
+          <select id="unit-weight" aria-label="Unité de poids" onchange="saveUnitPref('weight_unit', this.value)">
             <option value="kg">Kilogrammes (kg)</option>
             <option value="lb">Livres (lb)</option>
           </select>
         </div>
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Unité de distance</div></div>
-          <select id="unit-distance" onchange="saveUnitPref('distance_unit', this.value)">
+          <select id="unit-distance" aria-label="Unité de distance" onchange="saveUnitPref('distance_unit', this.value)">
             <option value="km">Kilomètres (km)</option>
             <option value="mi">Miles (mi)</option>
           </select>
         </div>
         <div class="settings-row">
           <div class="settings-row-body"><div class="settings-row-label">Unité d'énergie</div></div>
-          <select id="unit-energy" onchange="saveUnitPref('energy_unit', this.value)">
+          <select id="unit-energy" aria-label="Unité d'énergie" onchange="saveUnitPref('energy_unit', this.value)">
             <option value="kcal">Calories (kcal)</option>
             <option value="kj">Kilojoules (kJ)</option>
           </select>
@@ -507,7 +509,7 @@
   <div class="modal-sheet">
     <div class="modal-title">Modifier mon profil</div>
     <div class="field">
-      <label>Nom affiché</label>
+      <label for="edit-name-input">Nom affiché</label>
       <input type="text" id="edit-name-input" autocomplete="off" maxlength="60">
     </div>
     <div class="field">
@@ -580,7 +582,7 @@
       Cette action est <b style="color:var(--text);">définitive</b>. Toutes tes données (profil, repas, séances, historique, bibliothèques perso) seront supprimées immédiatement et ne pourront pas être récupérées.
     </p>
     <div class="field" style="margin-bottom:16px;">
-      <label>Tape <b>SUPPRIMER</b> pour confirmer</label>
+      <label for="delete-confirm-input">Tape <b>SUPPRIMER</b> pour confirmer</label>
       <input type="text" id="delete-confirm-input" autocomplete="off">
     </div>
     <div class="field" id="delete-password-field" style="margin-bottom:16px; display:none;">
@@ -674,27 +676,27 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261225e"></script>
-<script src="config.js?v=20261225e"></script>
-<script src="pwa.js?v=20261225e"></script>
-<script src="legal-texts.js?v=20261225e"></script>
-<script src="legal-texts-en.js?v=20261225e"></script>
-<script src="auth-guard.js?v=20261225e"></script>
-<script src="friend-view.js?v=20261225e"></script>
-<script src="search-index.js?v=20261225e"></script>
-<script src="search.js?v=20261225e"></script>
-<script src="tuto.js?v=20261225e"></script>
-<script src="streaks.js?v=20261225e"></script>
-<script src="import-workouts.js?v=20261225e"></script>
-<script src="import-data.js?v=20261225e"></script>
-<script src="rest-sounds.js?v=20261225e"></script>
-<script src="voice-coach.js?v=20261225e"></script>
-<script src="gym-gear.js?v=20261225e"></script>
-<script src="pause.js?v=20261225e"></script>
-<script src="steps.js?v=20261225e"></script>
-<script src="mood.js?v=20261225e"></script>
-<script src="signout-all.js?v=20261225e"></script>
-<script src="cycle.js?v=20261225e"></script>
+<script src="offline.js?v=20261226c"></script>
+<script src="config.js?v=20261226c"></script>
+<script src="pwa.js?v=20261226c"></script>
+<script src="legal-texts.js?v=20261226c"></script>
+<script src="legal-texts-en.js?v=20261226c"></script>
+<script src="auth-guard.js?v=20261226c"></script>
+<script src="friend-view.js?v=20261226c"></script>
+<script src="search-index.js?v=20261226c"></script>
+<script src="search.js?v=20261226c"></script>
+<script src="tuto.js?v=20261226c"></script>
+<script src="streaks.js?v=20261226c"></script>
+<script src="import-workouts.js?v=20261226c"></script>
+<script src="import-data.js?v=20261226c"></script>
+<script src="rest-sounds.js?v=20261226c"></script>
+<script src="voice-coach.js?v=20261226c"></script>
+<script src="gym-gear.js?v=20261226c"></script>
+<script src="pause.js?v=20261226c"></script>
+<script src="steps.js?v=20261226c"></script>
+<script src="mood.js?v=20261226c"></script>
+<script src="signout-all.js?v=20261226c"></script>
+<script src="cycle.js?v=20261226c"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }

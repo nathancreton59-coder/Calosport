@@ -5,7 +5,7 @@
 // Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
 // (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
 
-const CACHE = "calosport-v14-rapide";
+const CACHE = "calosport-v15-scanner";
 // Pages ouvrables sans réseau (mode hors ligne à la salle). À l'installation, chaque page est lue et
 // tous les fichiers du site qu'elle charge (scripts, styles, polices, images) sont aussi mis en cache :
 // un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
@@ -16,7 +16,7 @@ const PAGES = [
 ];
 const SHELL = [
   "./", ...PAGES, "offline.js", "config.js", "auth-guard.js", "pwa.js", "nutrition-calc.js", "legal-texts.js",
-  "vendor/supabase.js", "vendor/fonts.css", "calosport-icon-192.png", "calosport-badge-96.png", "manifest.webmanifest",
+  "vendor/supabase.js", "vendor/fonts.css", "vendor/html5-qrcode.min.js", "calosport-icon-192.png", "calosport-badge-96.png", "manifest.webmanifest",
 ];
 const NAV_TIMEOUT_MS = 6000; // réseau trop lent à la salle : on affiche la copie au bout de 6 s
 
@@ -89,7 +89,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   // Fichier numéroté (?v=…) déjà en copie : servi tout de suite, sans attendre le réseau. Un nouveau contenu a toujours
   // un nouveau numéro ; la copie est quand même vérifiée en arrière-plan, une fois par heure au plus.
-  if (req.mode !== "navigate" && new URL(req.url).searchParams.has("v")){
+  const asset = new URL(req.url);   // vendor/ (bibliothèques, polices) : ne change presque jamais, même règle
+  if (req.mode !== "navigate" && (asset.searchParams.has("v") || asset.pathname.includes("/vendor/"))){
     event.respondWith(caches.open(CACHE).then((c) => c.match(req)).catch(() => null).then((hit) => {
       if (!hit) return fetchFresh(event).catch(() => fromCache(req));
       if (!(Date.now() - Date.parse(hit.headers.get("date")) < RECHECK_MS)) event.waitUntil(fetchFresh(event).catch(() => {}));

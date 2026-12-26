@@ -3,7 +3,7 @@
 // sous l'objectif : « Il te manque X g de protéines » + 2-3 idées (aliments riches en protéines mangés
 // souvent ces 30 derniers jours, sinon aliments communs), ajoutées en un appui au repas de l'heure.
 // La notification « protein » de send-reminders suit les mêmes règles (sans chiffre dans le texte).
-// Utilisation : proteinGapRender(élément, { user, onAdded, force })
+// Utilisation : proteinGapRender(élément, { user, onAdded, force, fold })   fold : idées repliées (accueil, page-tabs.js)
 
 const PROTEIN_GAP_MIN_G = 20;        // écart minimum pour parler de « manque »
 const PROTEIN_GAP_SHARE = 0.8;       // moins de 80 % de l'objectif
@@ -83,19 +83,20 @@ async function proteinGapRenderInner(el, opts){
   const amount = (it) => it.units
     ? `${it.units} × ${escHtml(window.unitEn ? unitEn(it.unitLabel) : it.unitLabel)}`
     : `${it.grams} g`;
+  const fold = opts.fold ? `<details class="pg-more fold" data-keep="accueil-proteines"${pageFoldOpen("accueil-proteines") ? " open" : ""}><summary><div>${t("Quelques idées pour finir la journée")}</div></summary>` : "";
   el.innerHTML = `<div class="protein-gap">
     <div class="pg-head">
       <div class="pg-title">${t("Il te manque {n} g de protéines", { n: gap })}</div>
       <button type="button" class="pg-close btn-reset" onclick="proteinGapHide()" aria-label="${t("Masquer pour aujourd'hui")}">✕</button>
     </div>
-    <div class="pg-sub">${t("Quelques idées pour finir la journée :")}</div>
+    ${fold || `<div class="pg-sub">${t("Quelques idées pour finir la journée :")}</div>`}
     <div class="pg-list">${ideas.map((it, i) => `<div class="pg-item">
       <div class="pg-item-body">
         <div class="pg-item-name" translate="no">${escHtml(name(it.food))}</div>
         <div class="pg-item-meta">${amount(it)} · +${Math.round(it.protein)} g ${t("prot.")} · ${Math.round(it.kcal)} kcal</div>
       </div>
       <button type="button" class="pg-add" onclick="proteinGapAdd(${i}, this)">${t("+ Ajouter")}</button>
-    </div>`).join("")}</div>
+    </div>`).join("")}</div>${fold && "</details>"}
   </div>`;
   el._pgUser = user;
 }

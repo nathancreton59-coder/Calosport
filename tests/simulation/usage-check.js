@@ -100,7 +100,7 @@ async function newPage(browser, lang, vw, errors, preset){
   const ctx = await browser.newContext({ viewport: vw, locale: lang === "fr" ? "fr-FR" : "en-US", timezoneId: "Europe/Paris" });
   await ctx.route(SB + "/**", api);
   await ctx.route(/^https?:\/\/(?!localhost)/, r => r.request().url().startsWith(SB) ? r.fallback() : r.abort());
-  await ctx.addInitScript(([k, s, l, m]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l);
+  await ctx.addInitScript(([k, s, l, m]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); localStorage.setItem("calosport-lang", l); if (!localStorage.getItem("calosport-open")) localStorage.setItem("calosport-open", JSON.stringify({ "accueil-semaine": 1, "accueil-sommeil": 1, "accueil-pas": 1, "accueil-humeur": 1 }));
     if (m && !sessionStorage.getItem("preset")){ localStorage.setItem("calosport-app-mode", m); sessionStorage.setItem("preset", "1"); } },
     ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), lang, preset || null]);
   const page = await ctx.newPage();
