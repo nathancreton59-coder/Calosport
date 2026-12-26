@@ -22,13 +22,14 @@ const PAGES = ["index", "calories", "sport", "calendar", "progress", "social", "
     const s = document.querySelector(".sidebar"), r = s.getBoundingClientRect(), m = document.querySelector(".main").getBoundingClientRect();
     const links = [...s.querySelectorAll(".sidebar-link, .sidebar-logout")].filter(e => e.offsetParent !== null);
     return { w: Math.round(r.width), n: links.length, icons: links.every(e => e.querySelector("svg").getBoundingClientRect().width >= 14), names: links.every(e => e.textContent.trim().length > 2),
-      text: links.some(e => parseFloat(getComputedStyle(e).fontSize) > 0), fit: Math.max(...links.map(e => e.getBoundingClientRect().bottom)) <= innerHeight + 1,
+      text: links.some(e => parseFloat(getComputedStyle(e).fontSize) > 0), fit: Math.max(...[...links, s.querySelector(".side-toggle")].map(e => e.getBoundingClientRect().bottom)) <= innerHeight + 1 && s.scrollHeight <= s.clientHeight + 1,
+      low: s.querySelector(".side-toggle").getBoundingClientRect().top > innerHeight * 0.8, inside: s.querySelector(".side-toggle").getBoundingClientRect().right <= r.right,
       touch: Math.round(m.left - r.right), wide: document.documentElement.scrollWidth <= innerWidth + 1, exp: document.querySelector(".side-toggle").getAttribute("aria-expanded"), label: document.querySelector(".side-toggle").getAttribute("aria-label") };
   });
   { const p = await open(1366, 720); await p.show("index");
-    let a = await look(p); ok(a.w === 264 && a.text && a.exp === "true" && a.label === "Replier le menu", "au départ : menu en entier, comme avant " + JSON.stringify(a)); await p.shot("1-entier");
+    let a = await look(p); ok(a.w === 264 && a.low && a.inside && a.fit && a.text && a.exp === "true" && a.label === "Replier le menu", "au départ : menu en entier, comme avant " + JSON.stringify(a)); await p.shot("1-entier");
     await p.click(".side-toggle"); await p.mouse.move(700, 400); await p.waitForTimeout(200);
-    a = await look(p); ok(a.w === 76 && !a.text && a.icons && a.names && a.n === 11 && a.exp === "false" && a.label === "Déplier le menu", "replié : seulement les icônes, noms gardés pour les lecteurs d'écran " + JSON.stringify(a)); await p.shot("2-replie");
+    a = await look(p); ok(a.w === 76 && a.low && a.inside && !a.text && a.icons && a.names && a.n === 11 && a.exp === "false" && a.label === "Déplier le menu", "replié : seulement les icônes, noms gardés pour les lecteurs d'écran " + JSON.stringify(a)); await p.shot("2-replie");
     for (const n of PAGES) { await p.show(n); a = await look(p);
       ok(a.w === 76 && a.touch === 0 && a.wide && a.icons && a.fit, `${n} : reste replié, rien ne dépasse` + (a.fit && a.wide ? "" : " " + JSON.stringify(a))); }
     // Largeur posée avant le premier affichage : lue dès que le menu existe, avant la fin du chargement
