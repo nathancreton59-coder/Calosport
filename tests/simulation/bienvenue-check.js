@@ -1,4 +1,4 @@
-// Entrée de l'appli : sans compte, l'accueil n'est jamais dessiné (gate.js) et la page de bienvenue s'affiche (FR/EN, 4 largeurs).
+// Entrée de l'appli : sans compte, l'accueil n'est jamais dessiné (gate.js) et la page de bienvenue s'affiche (FR/EN, 7 tailles, tout sur un écran).
 // Lancer : python3 -m http.server 8765 (à la racine), puis node tests/simulation/bienvenue-check.js   (SHOTS=dossier pour les images)
 const { chromium } = require("playwright");
 const { BASE, SB, UID, db, api, session } = require("./fake-api.js");
@@ -35,15 +35,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
   { const keep = db.profiles[0].health_consent_at; db.profiles[0].health_consent_at = null; const { ctx, page } = await open({ signed: true }); await page.goto(BASE + "index.html").catch(() => {}); await page.waitForTimeout(2500);
     ok(at(page) === "consent.html" && !ctx.seen.includes("index.html"), "nouveau compte : accord santé sans voir l'accueil avant"); db.profiles[0].health_consent_at = keep; await ctx.close(); }
 
-  for (const lang of ["fr", "en"]) for (const w of [320, 390, 768, 1280]) for (const theme of ["dark", "light"]){
-    const { ctx, page } = await open({ w, h: w === 1280 ? 800 : 844, ls: { "calosport-lang": lang, "calosport-theme-resolved": theme } });
+  for (const lang of ["fr", "en"]) for (const [w, h] of [[320, 568], [360, 640], [390, 664], [390, 844], [768, 1024], [844, 390], [1280, 720]]) for (const theme of ["dark", "light"]){
+    const { ctx, page } = await open({ w, h, ls: { "calosport-lang": lang, "calosport-theme-resolved": theme } });
     await page.goto(BASE + "bienvenue.html"); await page.waitForTimeout(300);
-    const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, cta: document.querySelector(".btn.second").getBoundingClientRect().bottom, h: innerHeight,
+    const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, scroll: document.documentElement.scrollHeight - innerHeight,
       small: [...document.querySelectorAll("a,button")].filter(e => e.getBoundingClientRect().height < 43.5).length, text: document.body.innerText + document.title }));
     const fr = lang === "en" ? r.text.replace("Français", "").match(/[^\n]*(?:[éèàêç]|\b(?:tes|ton|une|sans|avec|repas|Aide)\b)[^\n]*/g) : null;
-    ok(r.over <= 0 && r.cta < r.h && !r.small && !fr, `${lang} ${w} ${theme} : pas de débordement, boutons visibles d'entrée${fr ? " ; en français : " + fr.join(" | ") : ""}`);
-    if (SHOTS && (lang === "fr" || w === 390 && theme === "dark")) await page.screenshot({ path: `${SHOTS}/${lang}-${w}-${theme}.png`, fullPage: true });
-    if (w === 390 && theme === "dark"){ await page.click(".btn.main"); await page.waitForTimeout(700); ok(at(page) === "login.html" && await page.locator("#name-field").isVisible(), lang + " : « Créer mon compte » ouvre l'inscription");
+    ok(r.over <= 0 && r.scroll <= 0 && !r.small && !fr, `${lang} ${w} × ${h} ${theme} : tout tient sur un écran (${r.scroll}, ${r.over})${fr ? " ; en français : " + fr.join(" | ") : ""}`);
+    if (SHOTS && (lang === "fr" || w === 390 && theme === "dark")) await page.screenshot({ path: `${SHOTS}/${lang}-${w}x${h}-${theme}.png`, fullPage: true });
+    if (h === 844 && theme === "dark"){ await page.click(".btn.main"); await page.waitForTimeout(700); ok(at(page) === "login.html" && await page.locator("#name-field").isVisible(), lang + " : « Créer mon compte » ouvre l'inscription");
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${lang}-login.png` }); await page.click(".auth-back"); await page.waitForTimeout(300); ok(at(page) === "bienvenue.html", "retour à la bienvenue"); }
     await ctx.close();
   }
