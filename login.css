@@ -38,7 +38,8 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
   padding: 44px 40px;
 }
 
-.brand{ text-align:center; margin-bottom: 46px; }
+.auth-back{ display:inline-flex; align-items:center; min-height:44px; margin:-24px 0 8px; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; }
+.brand{ text-align:center; margin-bottom: 32px; }
 .brand-mark{
   width:56px; height:56px; border-radius:18px; background:var(--lime);
   display:flex; align-items:center; justify-content:center; margin: 0 auto 18px;
