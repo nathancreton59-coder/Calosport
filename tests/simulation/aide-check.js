@@ -10,7 +10,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const load = (f) => { const w = { window: {} }; vm.runInNewContext(read(f), w); return w.window; };
 const AIDE = load("aide-data.js").AIDE, INDEX = load("search-index.js").SEARCH_INDEX;
 const ALL = AIDE.flatMap(t => t.list.map(x => ({ ...x, mode: x.mode || t.mode })));
-const MAIL = "calosport.app@gmail.com";
+const MAIL = "contact@calosport.fr";
 
 (async () => {
   // ---------- le contenu ----------

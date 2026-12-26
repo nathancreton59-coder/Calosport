@@ -369,7 +369,7 @@ textes légaux → accord de Nathan.
   72 humeur du jour (`schema_v84`), 73 suivi du cycle (sur l'appareil), 75 lettre à moi-même (`schema_v80`), 77 encourager (`schema_v81`,
   `send-reminders` version 12), 78 défi d'équipe (`schema_v82`), 79 ce que mes amis voient (`schema_v83`), 82 taille du texte et contrastes,
   84 goûter (`schema_v76`). Tests de forme (60) : table `schema_v78` créée le même jour.
-- **24 déc.** : Brevo branché par Nathan (SMTP dans Supabase, testé : mail reçu hors indésirables). Adresse de Calosport : calosport.app@gmail.com. Chantiers 30 et 81 débloqués.
+- **24 déc.** : Brevo branché par Nathan (SMTP dans Supabase, testé : mail reçu hors indésirables). Adresse de Calosport : calosport.app@gmail.com (remplacée le 26 déc. par contact@calosport.fr, boîte OVH Zimbra ; domaine authentifié dans Brevo, SPF + DKIM + DMARC ; le Gmail est gardé en secours). Chantiers 30 et 81 débloqués.
 - **81 page d'aide** : EN LIGNE le 24 déc. (`aide.html`, test `aide-check.js`).
 - **30 mot de passe oublié** : EN LIGNE le 24 déc. (`mot-de-passe.html`, `email-link.js`, test `mot-de-passe-check.js`) ; Nathan colle `docs/emails/mot-de-passe-oublie.html` dans Supabase (Reset password).
 - **En attente** : 31 protection contre les robots (clés Turnstile).
