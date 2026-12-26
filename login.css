@@ -1,4 +1,4 @@
-/* Calosport — styles de la page login.html */
+/* Calosport — connexion, inscription et mot de passe oublié (login.html, mot-de-passe.html). Même fond vert que bienvenue.css */
 
 :root{
   /* Style Nature — version sombre (forêt de nuit) */
@@ -11,6 +11,7 @@
   --gold: #E9C46A;
   --on-accent: #141A15;   /* texte posé sur une couleur d'accent */
   --overlay: rgba(10, 14, 11, 0.7);
+  --hero: #24472F; --hero-text: #F5F0E4; --hero-soft: #CFDCC3;
 }
 *{ box-sizing:border-box; }
 
@@ -26,48 +27,51 @@
   --gold: #B8862B;
   --on-accent: #F5F0E4;
   --overlay: rgba(32, 41, 31, 0.45);
+  --hero: #2F5A3E;
 }
-html[data-theme="light"], html[data-theme="light"] body{ background: var(--bg); }
-html,body{ margin:0; padding:0; background:var(--bg); font-family:'Work Sans',sans-serif; color:var(--text); -webkit-font-smoothing:antialiased; }
-body{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 12px; }
+html,body{ margin:0; padding:0; background:var(--hero); font-family:'Work Sans',sans-serif; color:var(--text); -webkit-font-smoothing:antialiased; }
 
-.auth-card{
-  width:100%; max-width:420px; background:var(--bg);
-  border-radius:24px; border:1px solid var(--line);
-  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5);
-  padding: 44px 40px;
-}
+/* ---------- page : haut, carte centrée, liens en bas ---------- */
+.page{ display:flex; flex-direction:column; width:100%; max-width:1080px; min-height:100vh; min-height:100dvh; margin:0 auto; color:var(--hero-text);
+  padding:max(8px, env(safe-area-inset-top)) 16px env(safe-area-inset-bottom); }
+.top{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; }
+.top .name{ color:inherit; text-decoration:none; min-height:44px; display:flex; align-items:center; gap:10px; font-family:'Fraunces',serif; font-weight:700; font-size:20px; }
+.top .name svg{ width:30px; height:30px; }
+.lang{ display:flex; margin-right:-8px; }
+.lang button{ min-width:40px; min-height:44px; padding:0; border:0; background:none; color:var(--hero-soft); font:500 14px 'Work Sans',sans-serif; cursor:pointer; }
+.lang button.active{ color:var(--hero-text); font-weight:700; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
 
-.auth-back{ display:inline-flex; align-items:center; min-height:44px; margin:-24px 0 8px; font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none; }
-.brand{ text-align:center; margin-bottom: 32px; }
-.brand-mark{
-  width:56px; height:56px; border-radius:18px; background:var(--lime);
-  display:flex; align-items:center; justify-content:center; margin: 0 auto 18px;
-}
-.brand h1{ font-family:'Fraunces'; font-size:20px; font-weight:700; margin:0 0 6px; }
-.brand p{ font-size:13px; color:var(--text-muted); margin:0; }
+.top{ padding:0 6px; }
+.mid{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:18px; width:100%; max-width:440px; margin:0 auto; padding:8px 0 12px; }
+.say{ padding:0 6px; }
+.say h1{ margin:0; font-family:'Fraunces',serif; font-weight:700; font-size:38px; line-height:1.06; letter-spacing:-.02em; text-wrap:balance; }
+.say .lead{ margin:8px 0 0; font-size:16px; line-height:1.45; color:var(--hero-soft); }
+.auth-card{ background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:26px; box-shadow:0 18px 36px -20px rgba(0,0,0,.55); padding:18px; }
+.links{ display:flex; flex-wrap:wrap; justify-content:center; gap:0 18px; font-size:13px; color:var(--hero-soft); }
+.links a{ display:inline-flex; align-items:center; min-height:40px; color:inherit; text-underline-offset:3px; }
 
-.tabs{ display:flex; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:4px; margin-bottom:24px; }
+.tabs{ display:flex; background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:4px; margin-bottom:16px; }
 .tab{ flex:1; text-align:center; padding:10px; font-size:13.5px; font-weight:600; color:var(--text-muted); border-radius:12px; cursor:pointer; }
 .tab.active{ background:var(--lime); color: var(--on-accent); }
 
 .field{ margin-bottom:14px; }
 .field label{ display:block; font-size:12px; color:var(--text-muted); margin-bottom:7px; font-weight:600; }
 .field input{
-  width:100%; background:var(--surface); border:1px solid var(--line); border-radius:14px;
-  padding:14px; font-size:14px; color:var(--text); font-family:'Work Sans';
+  width:100%; background:var(--bg); border:1px solid var(--line); border-radius:14px;
+  padding:13px 14px; font-size:16px; color:var(--text); font-family:'Work Sans';
 }
 .field-hint{ font-size:11.5px; color:var(--text-muted); line-height:1.5; margin-top:6px; }
 .field input:focus{ outline:none; border-color:var(--lime); }
 
 .submit-btn{
   width:100%; border:none; border-radius:999px; background:var(--lime); color: var(--on-accent);
-  font-family:'Work Sans'; font-weight:700; font-size:14.5px; padding:15px; margin-top:10px;
+  font-family:'Work Sans'; font-weight:700; font-size:16px; padding:15px; margin-top:6px; cursor:pointer;
 }
 .submit-btn:disabled{ opacity:0.6; }
 
 .friend-link-note{ font-size:13px; line-height:1.45; margin:0 0 16px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background: var(--surface-2); color: var(--text); }
-.msg{ font-size:12.5px; margin-top:14px; text-align:center; min-height:16px; }
+.msg{ font-size:14px; line-height:1.45; text-align:center; }
+.msg:not(:empty){ margin-top:14px; }
 .msg.error{ color: var(--flame); }
 .msg.ok{ color: var(--lime); }
 
@@ -75,8 +79,6 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 .legal-check{ display:flex; gap:10px; align-items:flex-start; margin: 4px 0 16px; font-size:12px; color: var(--text-muted); line-height:1.5; cursor:pointer; }
 .legal-check input{ margin-top:2px; flex-shrink:0; width:16px; height:16px; accent-color: var(--lime); }
 .legal-check a{ color: var(--lime); }
-.legal-link{ display:block; text-align:center; margin-top:18px; font-size:11.5px; color: var(--text-muted); }
-.legal-link a{ color: var(--text-muted); }
 
 /* ---------- connexion avec Google ---------- */
 .google-btn{
@@ -86,7 +88,7 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 }
 .google-btn:hover{ background:#F7F8F8; }
 .google-btn:disabled{ opacity:.6; cursor:default; }
-.or-sep{ display:flex; align-items:center; gap:10px; margin:18px 0; color:var(--text-muted); font-size:12px; }
+.or-sep{ display:flex; align-items:center; gap:10px; margin:13px 0; color:var(--text-muted); font-size:12px; }
 .or-sep::before, .or-sep::after{ content:""; flex:1; height:1px; background:var(--line); }
 
 /* Zones cliquables devenues de vrais boutons : on retire l'apparence par défaut du navigateur
@@ -106,13 +108,8 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 /* lien d'action dans un texte (vrai bouton, aspect de lien) */
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Choix de la langue (i18n.js) */
-.lang-switch{ display:flex; justify-content:center; gap:6px; margin-top:10px; flex-wrap:wrap; }
-.lang-switch button{ min-height:44px; padding:0 14px; border-radius:999px; font-size:12.5px; color: var(--text-muted); }
-.lang-switch button.active{ color: var(--text); font-weight:600; background: var(--surface-2, rgba(127,127,127,.12)); }
-
 /* ---------- mot de passe oublié (mot-de-passe.html, lien dans login.html) ---------- */
-.forgot{ margin-top:10px; text-align:right; font-size:13px; }
+.forgot{ margin-top:4px; text-align:right; font-size:13px; }
 .forgot a, .auth-links a{ color: var(--lime); font-weight:600; text-underline-offset:3px; }
 .auth-text{ font-size:14px; line-height:1.55; margin:0 0 14px; color: var(--text); overflow-wrap:anywhere; }
 .auth-text.small{ font-size:12.5px; color: var(--text-muted); margin:18px 0 0; }
@@ -120,3 +117,15 @@ body{ min-height:100vh; display:flex; align-items:center; justify-content:center
 #ask-why{ margin:0 0 16px; }
 #title:focus{ outline:none; }   /* titre visé seulement pour que les lecteurs d'écran l'annoncent */
 .submit-btn.as-link{ display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; min-height:48px; }
+
+/* ---------- ordinateur, tablette couchée : message à gauche, carte à droite ---------- */
+@media (min-width: 860px){
+  .page{ padding-left:32px; padding-right:32px; }
+  .page:not(.narrow) .mid{ display:grid; grid-template-columns:1fr 440px; align-items:center; gap:64px; max-width:none; }
+  .page:not(.narrow) .say h1{ font-size:72px; } .page:not(.narrow) .say .lead{ font-size:19px; margin-top:16px; }
+  .auth-card{ padding:26px; }
+}
+
+.mid > .auth-links{ margin-top:0; }
+.mid > .auth-links a{ color:var(--hero-text); }
+@media (max-width: 350px){ .top{ gap:4px; padding:0; } .top .name{ font-size:17px; gap:7px; } .lang{ margin-right:0; } .auth-card{ padding:14px; } }

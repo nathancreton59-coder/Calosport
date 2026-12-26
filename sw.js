@@ -1,11 +1,12 @@
 // Calosport — service worker (application installable + notifications).
 //
-// Cache : pages « réseau d'abord » ; fichiers numérotés (?v=…) « copie d'abord ». On charge toujours la page en ligne (les mises à jour
-// arrivent donc tout de suite) ; la copie en cache ne sert que si le réseau est coupé.
+// Cache : « copie d'abord », pages comprises, pour que l'appli s'ouvre sans attendre le réseau. À chaque ouverture, la page est
+// relue en arrière-plan : si elle a changé, toutes les pages et leurs nouveaux fichiers sont repris, et la mise à jour
+// apparaît à l'écran suivant. Copie de plus de 7 jours ou absente : « réseau d'abord », comme avant.
 // Seuls les fichiers du site sont mis en cache ici. Les données Supabase sont gardées à part par offline.js
 // (IndexedDB, effacées à la déconnexion) ; jamais Open Food Facts.
 
-const CACHE = "calosport-v15-scanner";
+const CACHE = "calosport-v16-rapide";
 // Pages ouvrables sans réseau (mode hors ligne à la salle). À l'installation, chaque page est lue et
 // tous les fichiers du site qu'elle charge (scripts, styles, polices, images) sont aussi mis en cache :
 // un nouveau fichier .js ajouté à une page est donc pris en compte sans toucher à cette liste.
@@ -20,6 +21,9 @@ const SHELL = [
 ];
 const NAV_TIMEOUT_MS = 6000; // réseau trop lent à la salle : on affiche la copie au bout de 6 s
 
+// Fichiers du site chargés par une page (même nom, avec ?v=)
+const pageAssets = (html) => [...html.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|png|svg|webmanifest)(?:\?[^"]*)?)"/g)].map((m) => m[1]);
+
 async function precache(){
   const c = await caches.open(CACHE);
   await Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {})));
@@ -30,7 +34,7 @@ async function precache(){
       const res = await c.match(p);
       if (!res) continue;
       const html = await res.text();
-      for (const m of html.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|png|svg|webmanifest)(?:\?[^"]*)?)"/g)) assets.add(m[1]);
+      for (const a of pageAssets(html)) assets.add(a);
     } catch (e) {}
   }
   try {
@@ -100,13 +104,53 @@ self.addEventListener("fetch", (event) => {
     }));
     return;
   }
-  const fresh = fetchFresh(event);
   if (req.mode !== "navigate"){
-    event.respondWith(fresh.catch(() => fromCache(req)));
+    event.respondWith(fetchFresh(event).catch(() => fromCache(req)));
     return;
   }
-  // Page : réseau d'abord, mais copie au bout de NAV_TIMEOUT_MS si le réseau traîne
-  event.respondWith(new Promise((resolve) => {
+  event.respondWith(findCopy(req).catch(() => null).then((copy) => {
+    if (!copy || !(Date.now() - Date.parse(copy.headers.get("date")) < PAGE_MAX_MS)) return networkPage(event);
+    event.waitUntil(refreshPage(event, copy.clone()).catch(() => {}));
+    return copy;
+  }));
+});
+
+const PAGE_MAX_MS = 7 * 24 * 3600000;
+const freshPage = (url) => fetch(url, { cache: "no-cache", credentials: "same-origin", redirect: "manual" });
+// Page affichée depuis sa copie : on regarde en arrière-plan si elle a changé
+async function refreshPage(event, copy){
+  const req = event.request, key = pageKey(req.url), c = await caches.open(CACHE), res = await freshPage(key);
+  if (res.type === "opaqueredirect"){   // site déménagé : copie gardée sans date (= réseau d'abord), et la page ouverte suit la redirection
+    await c.put(key, new Response(await copy.blob(), { headers: { "content-type": "text/html; charset=utf-8" } }));
+    const win = event.resultingClientId && await self.clients.get(event.resultingClientId);
+    return win && win.navigate(req.url);
+  }
+  if (!res.ok) return;
+  const [now, before] = await Promise.all([res.clone().text(), copy.text()]);
+  if (now === before) return c.put(key, res);                // même page, date rafraîchie
+  await updateAll();
+}
+// Nouvelle version : d'abord les fichiers qui manquent, puis toutes les pages ensemble (jamais une page sans ses fichiers)
+let updating = null;
+function updateAll(){
+  if (!updating) updating = (async () => {
+    const c = await caches.open(CACHE), pages = [], assets = new Set();
+    await Promise.all(["./", ...PAGES].map(async (p) => {
+      const url = new URL(p, self.registration.scope).href, res = await freshPage(url);
+      if (!res.ok) throw new Error(p);
+      for (const a of pageAssets(await res.clone().text())) assets.add(a);
+      pages.push([url, res]);
+    }));
+    await Promise.all([...assets].map(async (a) => { if (!(await c.match(a))) await c.add(new Request(a, { cache: "no-cache" })); }));
+    await Promise.all(pages.map(([url, res]) => c.put(url, res)));
+  })().finally(() => { updating = null; });
+  return updating;
+}
+
+// Page sans copie récente : réseau d'abord, mais copie au bout de NAV_TIMEOUT_MS si le réseau traîne
+function networkPage(event){
+  const req = event.request, fresh = fetchFresh(event);
+  return new Promise((resolve) => {
     let done = false;
     const timer = setTimeout(async () => {
       const c = await findCopy(req);
@@ -114,8 +158,8 @@ self.addEventListener("fetch", (event) => {
     }, NAV_TIMEOUT_MS);
     fresh.then((res) => { if (!done){ done = true; clearTimeout(timer); resolve(res); } })
       .catch(async () => { clearTimeout(timer); if (!done){ done = true; resolve(await fromCache(req)); } });
-  }));
-});
+  });
+}
 
 // ---------- notifications ----------
 self.addEventListener("push", (event) => {

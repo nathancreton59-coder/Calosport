@@ -65,7 +65,6 @@ i18nAdd({
 
   /* ---------- Bienvenue (bienvenue.html) ---------- */
   "Calosport : calories, repas et séances de sport": "Calosport: calories, meals and workouts",
-  "← Découvrir Calosport": "← Discover Calosport",
   "Mange.": "Eat.",
   "Bouge.": "Move.",
   "Progresse.": "Progress.",
@@ -75,6 +74,9 @@ i18nAdd({
   "Informations": "Information",
 
   /* ---------- Connexion (login.html) ---------- */
+  "Te revoilà.": "Welcome back.", "Bienvenue.": "Welcome.",
+  "Tes repas et tes séances t'attendent.": "Your meals and workouts are waiting.",
+  "Ton compte est gratuit, et sans publicité.": "Your account is free, with no ads.",
   "Bienvenue": "Welcome",
   "Suivi calories & séances de sport": "Track calories & workouts",
   "Se connecter": "Sign in",
