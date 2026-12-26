@@ -78,11 +78,19 @@ body{ display:flex; min-height:100vh; }
 
 /* ---------- groupes de reglages ---------- */
 /* liste courte de rubriques : <details> repliés (page-tabs.js), titre et résumé toujours visibles */
-.settings-group{ display:block; margin-bottom:8px; background: var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
-.settings-group > .settings-group-header{ display:flex; align-items:center; gap:12px; min-height:56px; margin:0; padding:9px 16px; box-sizing:border-box; }
-.settings-group.fold > summary.settings-group-header{ margin:0; border-radius:18px; }
-.settings-group-header > span{ flex:1; min-width:0; }
-.sg-title{ display:block; font-weight:700; font-size:14px; }
+/* Rubriques réunies par thème : un titre, puis une seule carte dont les lignes s'ouvrent */
+.sg-section{ margin:22px 4px 8px; font-family:'Work Sans',sans-serif; font-weight:700; font-size:13px; color: var(--text-muted); }
+.settings-block{ background: var(--surface); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+.settings-block.alone{ margin-top:22px; }
+.settings-group{ display:block; }
+.settings-group + .settings-group{ border-top:1px solid var(--line); }
+.settings-group > .settings-group-header{ display:flex; align-items:center; gap:12px; min-height:60px; margin:0; padding:10px 14px; box-sizing:border-box; }
+.settings-group.fold > summary.settings-group-header{ margin:0; border-radius:0; }
+.settings-group.fold > summary.settings-group-header:focus-visible{ outline-offset:-3px; }
+.settings-group[open] > summary .sg-title{ color: var(--lime); }
+.settings-group-header > .sg-txt{ flex:1; min-width:0; }
+.settings-group.fold > summary > .mi:first-child{ flex:none; }
+.sg-title{ display:block; font-weight:700; font-size:14.5px; }
 .sg-sub{ display:block; margin-top:2px; font-size:12px; line-height:1.35; color: var(--text-muted); }
 .settings-link > .settings-group-header::after{ content:""; flex:none; width:8px; height:8px; margin:0 8px 0 0; border:solid var(--text-muted); border-width:2px 2px 0 0; transform:rotate(45deg); }
 .settings-group > .settings-card{ border-width:1px 0 0; border-radius:0; }
@@ -103,6 +111,16 @@ body{ display:flex; min-height:100vh; }
   width:34px; height:34px; border-radius:11px; background: var(--surface-2); flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
 }
+/* Installer l'appli (en haut), déconnexion et suppression du compte (en bas) : toujours visibles */
+.install-card{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; padding:14px; border:1px solid var(--lime); border-radius:20px; background: var(--lime-dim); }
+.install-card img{ border-radius:12px; flex:none; }
+.install-card .settings-row-body{ flex:1 1 130px; }
+.install-btn{ min-height:44px; padding:0 20px; border:0; border-radius:999px; background: var(--lime); color: var(--on-accent); font:700 14px 'Work Sans',sans-serif; cursor:pointer; }
+.account-actions{ display:grid; gap:10px; margin-top:22px; }
+.account-actions .settings-row{ min-height:60px; padding:10px 14px; border:1px solid var(--line); border-radius:20px; background: var(--surface); }
+.account-actions .settings-row-label{ font-size:14.5px; font-weight:700; }
+.account-actions .danger{ border-color: var(--flame); background: var(--flame-dim); }
+.account-actions .danger .mi{ background: var(--surface); color: var(--flame); }
 .settings-row-body{ flex:1; min-width:0; }
 .settings-row-label{ font-size:13.5px; font-weight:600; }
 .settings-row-sub{ font-size:11.5px; color: var(--text-muted); margin-top:2px; }

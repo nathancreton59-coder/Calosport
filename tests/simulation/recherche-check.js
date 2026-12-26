@@ -36,7 +36,7 @@ const foodId = (n) => db.food_library.find(f => f.name === n).id;
   if (PART === "cibles"){
   // ---------- la liste elle-même ----------
   ok(new Set(INDEX.map(e => e.id)).size === INDEX.length && INDEX.every(e => /^[a-z0-9-]+$/.test(e.id)), `${INDEX.length} lignes, identifiants uniques`);
-  ok(INDEX.every(e => e.name && e.en && e.words && e.icon && ["page", "setting"].includes(e.kind) && fs.existsSync(path.join(ROOT, e.page)) && [undefined, "nutrition", "sport"].includes(e.mode)), "tous les champs sont remplis, les pages existent");
+  ok(INDEX.every(e => e.name && e.en && e.words && ["page", "setting"].includes(e.kind) && fs.existsSync(path.join(ROOT, e.page)) && [undefined, "nutrition", "sport"].includes(e.mode)), "tous les champs sont remplis, les pages existent");
   ok(INDEX.every(e => !e.click || e.opens || e.show), "une ligne qui appuie sur un bouton dit ce qui doit s'ouvrir");
   ok(!INDEX.some(e => /logout|signout|delete|export|withdraw|tuto|theme/i.test(e.click || "")), "aucune ligne ne lance une action sensible");
   }

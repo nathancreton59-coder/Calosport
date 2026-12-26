@@ -9,9 +9,9 @@
 <script>/* Pendant le chargement, un clic sur un bouton ne fait rien (sinon erreur : sa fonction n'est pas encore chargée) */document.addEventListener("click",function(e){if(document.readyState==="loading"&&e.target.closest&&e.target.closest("[onclick]")){e.stopPropagation();e.preventDefault();}},true);</script>
 <title>Réglages — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226g">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261226g">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226g">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226j">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226j">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226j">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,21 +21,21 @@
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261226g"></script>
-<script src="i18n-en.js?v=20261226g"></script>
-<script src="app-mode.js?v=20261226g"></script>
-<script src="names-en.js?v=20261226g"></script>
-<link rel="stylesheet" href="settings.css?v=20261226g">
-<script src="display-prefs.js?v=20261226g"></script>
-<script src="page-tabs.js?v=20261226g"></script>
-<script src="picker.js?v=20261226g"></script>
+<script src="i18n.js?v=20261226j"></script>
+<script src="i18n-en.js?v=20261226j"></script>
+<script src="app-mode.js?v=20261226j"></script>
+<script src="names-en.js?v=20261226j"></script>
+<link rel="stylesheet" href="settings.css?v=20261226j">
+<script src="display-prefs.js?v=20261226j"></script>
+<script src="page-tabs.js?v=20261226j"></script>
+<script src="picker.js?v=20261226j"></script>
 </head>
 <body>
 
 <div class="sidebar">
   <div class="sidebar-brand">
     <div class="brand-mark">
-      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" style="stroke: var(--on-accent)" stroke-width="20" stroke-linecap="round" stroke-dasharray="300 90" transform="rotate(38 100 100)"/><g transform="translate(124,99) scale(2.25)" style="fill: var(--on-accent)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
+      <svg width="20" height="20" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62" fill="none" style="stroke: var(--on-accent)" stroke-width="20" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" style="fill: var(--on-accent)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>
     </div>
     <div class="brand-name">Calosport<span>Calories & sport</span></div>
   </div>
@@ -48,7 +48,7 @@
     </a>
     <a class="sidebar-link cal" href="calories.html">
       <div class="dot"></div>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg>
       Nutrition
     </a>
     <a class="sidebar-link sport" href="sport.html">
@@ -100,7 +100,7 @@
   <a class="bn-item" href="index.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
     Accueil
   </a>
-  <a class="bn-item" href="calories.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+  <a class="bn-item" href="calories.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg>
     Nutrition
   </a>
   <a class="bn-item" href="sport.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg>
@@ -117,12 +117,14 @@
 <div class="more-overlay" id="more-overlay">
   <div class="more-sheet">
     <div class="more-sheet-title">Plus</div>
-    <a class="more-item" href="calendar.html">📅 Calendrier</a>
-    <a class="more-item" href="progress.html">📈 Progression</a>
-    <a class="more-item" href="recettes.html">🍳 Recettes</a>
-    <a class="more-item" href="library.html">📚 Bibliothèques</a>
-    <a class="more-item" href="settings.html">⚙️ Réglages</a>
-    <a class="more-item" href="aide.html">❓ Aide</a>
+    <div class="more-grid">
+      <a class="more-item" href="calendar.html">Calendrier</a>
+      <a class="more-item" href="progress.html">Progression</a>
+      <a class="more-item" href="recettes.html">Recettes</a>
+      <a class="more-item" href="library.html">Bibliothèques</a>
+      <a class="more-item" href="settings.html">Réglages</a>
+      <a class="more-item" href="aide.html">Aide</a>
+    </div>
     <button class="more-close" onclick="closeMoreMenu()">Fermer</button>
   </div>
 </div>
@@ -132,9 +134,23 @@
     <div class="page-title">Réglages</div>
     <div class="page-sub">Ton compte, tes objectifs et tes préférences.</div>
 
+    <!-- Installation : en évidence, seulement si l'appli n'est pas installée (refreshInstallRow) -->
+    <div class="install-card" id="install-row" style="display:none;">
+      <img src="calosport-icon-192.png" alt="" width="48" height="48">
+      <div class="settings-row-body">
+        <div class="settings-row-label">Installer l'application</div>
+        <div class="settings-row-sub" id="install-sub">Ajoute Calosport à ton écran d'accueil, comme une vraie appli.</div>
+      </div>
+      <button type="button" class="install-btn" id="install-btn" onclick="installApp()">Installer</button>
+    </div>
+
+    <!-- ########## MON COMPTE ########## -->
+    <h2 class="sg-section">Compte et données</h2>
+    <div class="settings-block">
+
     <!-- ===== COMPTE ===== -->
     <details class="settings-group fold" data-visit="reglages-compte">
-      <summary class="settings-group-header"><span><span class="sg-title">👤 Compte</span><span class="sg-sub">Profil, mot de passe, déconnexion, suppression</span></span></summary>
+      <summary class="settings-group-header"><span class="mi" data-mi="user"></span><span class="sg-txt"><span class="sg-title">Compte</span><span class="sg-sub">Profil, mot de passe, appareils connectés</span></span></summary>
       <div class="settings-card">
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openEditProfileModal()">
           <div class="settings-row-body">
@@ -147,10 +163,6 @@
           <div class="settings-row-body"><div class="settings-row-label">Modifier mon mot de passe</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="logout()">
-          <div class="settings-row-body"><div class="settings-row-label">Déconnexion</div></div>
-          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
         <button type="button" class="settings-row clickable btn-reset btn-block" id="signout-all-row" onclick="openSignoutAll()">
           <div class="settings-row-body">
             <div class="settings-row-label">Me déconnecter partout</div>
@@ -158,247 +170,12 @@
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <button type="button" class="settings-row clickable danger btn-reset btn-block" onclick="openDeleteAccountModal()">
-          <div class="settings-row-body"><div class="settings-row-label">Supprimer mon compte</div></div>
-          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-      </div>
-    </details>
-
-    <!-- ===== USAGE (chantier 46 : profiles.app_mode, app-mode.js) ===== -->
-    <details class="settings-group fold" id="usage" data-visit="reglages-usage">
-      <summary class="settings-group-header"><span><span class="sg-title">🧭 Mon usage</span><span class="sg-sub">Calories, sport ou les deux</span></span></summary>
-      <div class="settings-card">
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Comment veux-tu utiliser Calosport ?</div></div>
-          <select id="app-mode-pref" aria-label="Comment veux-tu utiliser Calosport ?" onchange="chooseAppMode(this.value)">
-            <option value="both">🌿 Les deux</option>
-            <option value="nutrition">🍽️ Compteur de calories</option>
-            <option value="sport">🏋️ Carnet de sport</option>
-          </select>
-        </div>
-        <div class="settings-note">Seule la partie choisie s'affiche dans les menus, l'accueil et les rappels. Rien n'est effacé : repasse à « Les deux » pour tout retrouver.</div>
-        <div class="save-msg" id="app-mode-msg" style="display:none;" role="status"></div>
-      </div>
-    </details>
-
-    <!-- ===== OBJECTIFS ===== -->
-    <button type="button" class="settings-group settings-link btn-reset btn-block" onclick="window.location.href='objectifs.html'">
-      <span class="settings-group-header"><span><span class="sg-title">🎯 Objectifs</span><span class="sg-sub">Calories, macros, sport & sommeil</span></span></span>
-    </button>
-
-    <!-- ===== ALLERGIES ET RÉGIMES (chantier 24 : profiles.diet_prefs) ===== -->
-    <details class="settings-group fold" id="diet" data-visit="reglages-regimes">
-      <summary class="settings-group-header"><span><span class="sg-title">🛡️ Allergies et régimes</span><span class="sg-sub">Filtrer les recettes</span></span></summary>
-      <div class="settings-card">
-        <div class="settings-row"><div class="settings-row-body">
-          <div class="settings-row-sub">Les recettes et ton plan de la semaine évitent ce que tu coches. C'est une aide, pas une garantie : en cas d'allergie grave, vérifie toujours les étiquettes (traces possibles).</div>
-        </div></div>
-        <div id="diet-rows"></div>
-        <div class="save-msg" id="diet-save-msg" style="display:none;" role="status"></div>
-      </div>
-    </details>
-
-    <!-- ===== NOTIFICATIONS ===== -->
-    <details class="settings-group fold" data-visit="reglages-notifications">
-      <summary class="settings-group-header"><span><span class="sg-title">🔔 Notifications</span><span class="sg-sub">Rappels, heures, cet appareil</span></span></summary>
-      <div class="settings-card">
-        <div class="settings-row" id="install-row" style="display:none;">
-          <div class="settings-row-body">
-            <div class="settings-row-label">📲 Installer l'application</div>
-            <div class="settings-row-sub" id="install-sub">Ajoute Calosport à ton écran d'accueil, comme une vraie appli.</div>
-          </div>
-          <button type="button" class="theme-pill active" id="install-btn" onclick="installApp()">Installer</button>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">Recevoir les rappels sur cet appareil</div>
-            <div class="settings-row-sub" id="push-sub">Vérification…</div>
-          </div>
-          <label class="switch"><input type="checkbox" id="push-device" aria-label="Recevoir les rappels sur cet appareil" onchange="togglePushDevice(this)"><span class="slider"></span></label>
-        </div>
-        <button type="button" class="settings-row clickable btn-reset btn-block" id="push-test-row" style="display:none;" onclick="sendTestPush()">
-          <div class="settings-row-body">
-            <div class="settings-row-label">Envoyer une notification d'essai</div>
-            <div class="settings-row-sub" id="push-test-sub">Pour vérifier que tout fonctionne.</div>
-          </div>
-        </button>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Notifications activées</div></div>
-          <label class="switch"><input type="checkbox" id="notif-master" aria-label="Notifications activées" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">✨ Rappels intelligents</div>
-            <div class="settings-row-sub">Seulement quand c'est utile, 3 par jour au maximum.</div>
-          </div>
-          <label class="switch"><input type="checkbox" id="notif-smart" onchange="setNotifMode(this.checked)" aria-label="Rappels intelligents"><span class="slider"></span></label>
-        </div>
-        <div id="notif-reminders"></div>
-        <div class="settings-note" id="notif-note"></div>
-      </div>
-    </details>
-
-    <!-- ===== MODE PAUSE (pause.js) ===== -->
-    <details class="settings-group fold" id="pause" data-visit="reglages-pause">
-      <summary class="settings-group-header"><span><span class="sg-title">⏸️ Mode pause / vacances</span><span class="sg-sub">Sans rappel, séries protégées</span></span></summary>
-      <div class="settings-card">
-        <div id="pause-box"></div>
-        <div class="settings-note">Pendant la pause : aucun rappel (sauf les compléments si tu le choisis), tes séries de jours et de semaines ne sont pas cassées, et ton objectif calorique n'est pas ajusté automatiquement. Tu peux continuer à noter ce que tu veux. 60 jours au maximum.</div>
-      </div>
-    </details>
-
-    <!-- ===== SUIVI DU CYCLE (cycle.js) : facultatif, coupé au départ, gardé sur l'appareil ===== -->
-    <details class="settings-group fold" id="cycle" data-visit="reglages-cycle">
-      <summary class="settings-group-header"><span><span class="sg-title">🗓️ Suivi du cycle</span><span class="sg-sub">Facultatif, gardé sur ton appareil</span></span></summary>
-      <div class="settings-card">
-        <div id="cycle-box"></div>
-        <input type="file" id="cycle-file" hidden accept=".json,application/json" aria-label="Reprendre mes dates depuis un fichier" onchange="cyImport(this)">
-      </div>
-    </details>
-
-    <!-- ===== SÉANCE ===== -->
-    <details class="settings-group fold" data-visit="reglages-seance">
-      <summary class="settings-group-header"><span><span class="sg-title">🏋️ Séance</span><span class="sg-sub">Son du repos, coach vocal, ma salle</span></span></summary>
-      <div class="settings-card">
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">Son de fin de repos</div>
-            <div class="settings-row-sub">Joué à la fin du minuteur de repos, avec une vibration.</div>
-          </div>
-          <div class="rest-sound-ctrl">
-            <select id="rest-sound-select" onchange="setRestSound(this.value)" aria-label="Son de fin de repos"></select>
-            <button type="button" class="theme-pill" id="rest-sound-play" onclick="restSoundPreview(document.getElementById('rest-sound-select').value)" aria-label="Écouter la sonnerie">▶ Écouter</button>
-          </div>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">Alerte écran éteint</div>
-            <div class="settings-row-sub" id="rest-notif-sub">Vérification…</div>
-          </div>
-          <button type="button" class="theme-pill active" id="rest-notif-btn" style="display:none;" onclick="allowRestNotif()">Autoriser</button>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">🗣️ Coach vocal</div>
-            <div class="settings-row-sub" id="voice-sub">Pendant la séance, la voix du téléphone annonce l'exercice et la série, « 10 secondes » et « C'est reparti » en fin de repos.</div>
-          </div>
-          <label class="switch"><input type="checkbox" id="voice-coach" onchange="toggleVoiceCoach(this.checked)" aria-label="Coach vocal"><span class="slider"></span></label>
-        </div>
-        <button type="button" class="settings-row clickable btn-reset btn-block" id="voice-demo-row" style="display:none;" onclick="voiceDemo()">
-          <div class="settings-row-body">
-            <div class="settings-row-label">▶️ Écouter un exemple</div>
-            <div class="settings-row-sub">Monte le volume du téléphone.</div>
-          </div>
-        </button>
-        <details class="gym-details" id="gym">
-          <summary class="settings-row">
-            <div class="settings-row-body">
-              <div class="settings-row-label">🏋️ Ma salle</div>
-              <div class="settings-row-sub">Barre, disques, haltères et machines de ta salle : les charges proposées sont arrondies à ce que tu peux vraiment mettre.</div>
-            </div>
-            <span class="gym-chev" aria-hidden="true">›</span>
-          </summary>
-          <div id="gym-settings" class="gym-settings"></div>
-        </details>
-        <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos, avec le son de notification du téléphone.</div>
-      </div>
-    </details>
-
-    <!-- ===== SUIVI ===== -->
-    <details class="settings-group fold" data-visit="reglages-suivi">
-      <summary class="settings-group-header"><span><span class="sg-title">📊 Suivi</span><span class="sg-sub">Unités : kg ou lb, km ou miles, kcal ou kJ</span></span></summary>
-      <div class="settings-card">
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Unité de poids</div></div>
-          <select id="unit-weight" aria-label="Unité de poids" onchange="saveUnitPref('weight_unit', this.value)">
-            <option value="kg">Kilogrammes (kg)</option>
-            <option value="lb">Livres (lb)</option>
-          </select>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Unité de distance</div></div>
-          <select id="unit-distance" aria-label="Unité de distance" onchange="saveUnitPref('distance_unit', this.value)">
-            <option value="km">Kilomètres (km)</option>
-            <option value="mi">Miles (mi)</option>
-          </select>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Unité d'énergie</div></div>
-          <select id="unit-energy" aria-label="Unité d'énergie" onchange="saveUnitPref('energy_unit', this.value)">
-            <option value="kcal">Calories (kcal)</option>
-            <option value="kj">Kilojoules (kJ)</option>
-          </select>
-        </div>
-        <div class="save-msg" id="unit-save-msg" style="display:none;">Préférence enregistrée — les pages l'appliqueront à leur prochain chargement.</div>
-      </div>
-    </details>
-
-    <!-- ===== APPARENCE ===== -->
-    <details class="settings-group fold" data-visit="reglages-apparence">
-      <summary class="settings-group-header"><span><span class="sg-title">🎨 Apparence</span><span class="sg-sub">Langue, thème, taille du texte, tuto</span></span></summary>
-      <div class="settings-card">
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">Langue</div>
-            <div class="settings-row-sub">Choisis la langue de l'appli. Les textes légaux restent en français (une traduction est affichée pour information).</div>
-          </div>
-          <select id="lang-pref" aria-label="Langue" onchange="setAppLang(this.value)">
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Thème</div></div>
-          <div class="theme-pill-group">
-            <button type="button" class="theme-pill" id="theme-light" onclick="chooseTheme('light')">☀️ Clair</button>
-            <button type="button" class="theme-pill" id="theme-dark" onclick="chooseTheme('dark')">🌙 Sombre</button>
-            <button type="button" class="theme-pill" id="theme-auto" onclick="chooseTheme('auto')">🖥️ Auto</button>
-          </div>
-        </div>
-        <div class="settings-note">"Auto" suit le réglage clair/sombre de ton appareil.</div>
-        <div class="settings-row dp-size-row" id="text-size-row">
-          <div class="settings-row-body"><div class="settings-row-label">Taille du texte</div><div class="settings-row-sub">Agrandit toute l'appli, sur cet appareil seulement.</div></div>
-          <div class="theme-pill-group" role="group" aria-label="Taille du texte">
-            <button type="button" class="theme-pill" data-size="normal" onclick="chooseTextSize('normal')">Normal</button>
-            <button type="button" class="theme-pill" data-size="large" onclick="chooseTextSize('large')">Grand</button>
-            <button type="button" class="theme-pill" data-size="xlarge" onclick="chooseTextSize('xlarge')">Très grand</button>
-          </div>
-        </div>
-        <div class="settings-row" id="contrast-row">
-          <div class="settings-row-body"><div class="settings-row-label">Contrastes renforcés</div><div class="settings-row-sub">Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.</div></div>
-          <label class="switch"><input type="checkbox" id="contrast-pref" aria-label="Contrastes renforcés" onchange="setContrast(this.checked)"><span class="slider"></span></label>
-        </div>
-        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="restartTuto()">
-          <div class="settings-row-body"><div class="settings-row-label">Revoir le tuto</div><div class="settings-row-sub">La présentation de l'appli, comme à l'inscription</div></div>
-        </button>
-        <div class="settings-row">
-          <div class="settings-row-body">
-            <div class="settings-row-label">Affichage sur cet appareil</div>
-            <div class="settings-row-sub">Si l'appli s'affiche comme sur un ordinateur sur ton téléphone, choisis « Toujours mobile ».</div>
-          </div>
-          <select id="layout-pref" aria-label="Affichage sur cet appareil" onchange="setLayoutPref(this.value)">
-            <option value="auto">Automatique</option>
-            <option value="mobile">Toujours mobile</option>
-          </select>
-        </div>
-      </div>
-    </details>
-
-    <!-- ===== ACCUEIL ===== -->
-    <details class="settings-group fold" data-visit="reglages-accueil">
-      <summary class="settings-group-header"><span><span class="sg-title">🏠 Accueil</span><span class="sg-sub">Blocs affichés et leur ordre</span></span></summary>
-      <div class="settings-card">
-        <div id="home-blocks-list"></div>
-        <div id="steps-settings" hidden></div>
-        <div class="save-msg" id="mood-settings-msg" role="status" style="display:none;"></div>
-        <div class="settings-note">Choisis les blocs affichés sur l'accueil et leur ordre (flèches). Réglage propre à cet appareil.</div>
       </div>
     </details>
 
     <!-- ===== CONFIDENTIALITE ===== -->
     <details class="settings-group fold" id="privacy-group" data-visit="reglages-confidentialite">
-      <summary class="settings-group-header"><span><span class="sg-title">🔒 Confidentialité</span><span class="sg-sub">Ce que voient tes amis, export, import, accord santé</span></span></summary>
+      <summary class="settings-group-header"><span class="mi" data-mi="lock"></span><span class="sg-txt"><span class="sg-title">Confidentialité</span><span class="sg-sub">Ce que voient tes amis, export, import, accord santé</span></span></summary>
       <!-- Ce que mes amis voient (chantier 79, friend-view.js) : affiché seulement si la base connaît ces réglages -->
       <div class="settings-card" id="friend-view" style="display:none; margin-bottom:12px;">
         <div class="settings-row"><div class="settings-row-body"><div class="settings-row-label">👀 Mes amis voient :</div></div></div>
@@ -460,6 +237,10 @@
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPolicyModal()">
+          <div class="settings-row-body"><div class="settings-row-label">Politique de confidentialité</div></div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
         <button type="button" class="settings-row clickable danger btn-reset btn-block" onclick="openDeleteAccountModal()">
           <div class="settings-row-body">
             <div class="settings-row-label">Supprimer mes données</div>
@@ -467,24 +248,257 @@
           </div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openPolicyModal()">
-          <div class="settings-row-body"><div class="settings-row-label">Politique de confidentialité</div></div>
-          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
       </div>
     </details>
 
-    <!-- ===== A PROPOS ===== -->
-    <details class="settings-group fold" data-visit="reglages-a-propos">
-      <summary class="settings-group-header"><span><span class="sg-title">ℹ️ À propos</span><span class="sg-sub">Aide, contact, conditions d'utilisation</span></span></summary>
+    </div>
+
+    <!-- ########## MON SUIVI ########## -->
+    <h2 class="sg-section">Mon suivi</h2>
+    <div class="settings-block">
+
+    <!-- ===== OBJECTIFS ===== -->
+    <button type="button" class="settings-group settings-link btn-reset btn-block" onclick="window.location.href='objectifs.html'">
+      <span class="settings-group-header"><span class="mi" data-mi="target"></span><span class="sg-txt"><span class="sg-title">Objectifs</span><span class="sg-sub">Calories, macros, sport & sommeil</span></span></span>
+    </button>
+
+    <!-- ===== USAGE (chantier 46 : profiles.app_mode, app-mode.js) ===== -->
+    <details class="settings-group fold" id="usage" data-visit="reglages-usage">
+      <summary class="settings-group-header"><span class="mi" data-mi="compass"></span><span class="sg-txt"><span class="sg-title">Mon usage</span><span class="sg-sub">Calories, sport ou les deux</span></span></summary>
       <div class="settings-card">
         <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Version de l'application</div></div>
-          <div class="settings-row-value">1.0.0</div>
+          <div class="settings-row-body"><div class="settings-row-label">Comment veux-tu utiliser Calosport ?</div></div>
+          <select id="app-mode-pref" aria-label="Comment veux-tu utiliser Calosport ?" onchange="chooseAppMode(this.value)">
+            <option value="both">🌿 Les deux</option>
+            <option value="nutrition">🍽️ Compteur de calories</option>
+            <option value="sport">🏋️ Carnet de sport</option>
+          </select>
         </div>
+        <div class="settings-note">Seule la partie choisie s'affiche dans les menus, l'accueil et les rappels. Rien n'est effacé : repasse à « Les deux » pour tout retrouver.</div>
+        <div class="save-msg" id="app-mode-msg" style="display:none;" role="status"></div>
+      </div>
+    </details>
+
+    <!-- ===== ALLERGIES ET RÉGIMES (chantier 24 : profiles.diet_prefs) ===== -->
+    <details class="settings-group fold" id="diet" data-visit="reglages-regimes">
+      <summary class="settings-group-header"><span class="mi" data-mi="shield"></span><span class="sg-txt"><span class="sg-title">Allergies et régimes</span><span class="sg-sub">Filtrer les recettes</span></span></summary>
+      <div class="settings-card">
+        <div class="settings-row"><div class="settings-row-body">
+          <div class="settings-row-sub">Les recettes et ton plan de la semaine évitent ce que tu coches. C'est une aide, pas une garantie : en cas d'allergie grave, vérifie toujours les étiquettes (traces possibles).</div>
+        </div></div>
+        <div id="diet-rows"></div>
+        <div class="save-msg" id="diet-save-msg" style="display:none;" role="status"></div>
+      </div>
+    </details>
+
+    <!-- ===== SÉANCE ===== -->
+    <details class="settings-group fold" data-visit="reglages-seance">
+      <summary class="settings-group-header"><span class="mi" data-mi="sport"></span><span class="sg-txt"><span class="sg-title">Séance</span><span class="sg-sub">Son du repos, coach vocal, ma salle</span></span></summary>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Son de fin de repos</div>
+            <div class="settings-row-sub">Joué à la fin du minuteur de repos, avec une vibration.</div>
+          </div>
+          <div class="rest-sound-ctrl">
+            <select id="rest-sound-select" onchange="setRestSound(this.value)" aria-label="Son de fin de repos"></select>
+            <button type="button" class="theme-pill" id="rest-sound-play" onclick="restSoundPreview(document.getElementById('rest-sound-select').value)" aria-label="Écouter la sonnerie">▶ Écouter</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Alerte écran éteint</div>
+            <div class="settings-row-sub" id="rest-notif-sub">Vérification…</div>
+          </div>
+          <button type="button" class="theme-pill active" id="rest-notif-btn" style="display:none;" onclick="allowRestNotif()">Autoriser</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">🗣️ Coach vocal</div>
+            <div class="settings-row-sub" id="voice-sub">Pendant la séance, la voix du téléphone annonce l'exercice et la série, « 10 secondes » et « C'est reparti » en fin de repos.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="voice-coach" onchange="toggleVoiceCoach(this.checked)" aria-label="Coach vocal"><span class="slider"></span></label>
+        </div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="voice-demo-row" style="display:none;" onclick="voiceDemo()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">▶️ Écouter un exemple</div>
+            <div class="settings-row-sub">Monte le volume du téléphone.</div>
+          </div>
+        </button>
+        <details class="gym-details" id="gym">
+          <summary class="settings-row">
+            <div class="settings-row-body">
+              <div class="settings-row-label">🏋️ Ma salle</div>
+              <div class="settings-row-sub">Barre, disques, haltères et machines de ta salle : les charges proposées sont arrondies à ce que tu peux vraiment mettre.</div>
+            </div>
+            <span class="gym-chev" aria-hidden="true">›</span>
+          </summary>
+          <div id="gym-settings" class="gym-settings"></div>
+        </details>
+        <div class="settings-note">Écran éteint, une notification te prévient à la fin du repos, avec le son de notification du téléphone.</div>
+      </div>
+    </details>
+
+    <!-- ===== SUIVI DU CYCLE (cycle.js) : facultatif, coupé au départ, gardé sur l'appareil ===== -->
+    <details class="settings-group fold" id="cycle" data-visit="reglages-cycle">
+      <summary class="settings-group-header"><span class="mi" data-mi="cycle"></span><span class="sg-txt"><span class="sg-title">Suivi du cycle</span><span class="sg-sub">Facultatif, gardé sur ton appareil</span></span></summary>
+      <div class="settings-card">
+        <div id="cycle-box"></div>
+        <input type="file" id="cycle-file" hidden accept=".json,application/json" aria-label="Reprendre mes dates depuis un fichier" onchange="cyImport(this)">
+      </div>
+    </details>
+
+    </div>
+
+    <!-- ########## L'APPLICATION ########## -->
+    <h2 class="sg-section">L'application</h2>
+    <div class="settings-block">
+
+    <!-- ===== NOTIFICATIONS ===== -->
+    <details class="settings-group fold" data-visit="reglages-notifications">
+      <summary class="settings-group-header"><span class="mi" data-mi="bell"></span><span class="sg-txt"><span class="sg-title">Notifications</span><span class="sg-sub">Rappels, heures, cet appareil</span></span></summary>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Recevoir les rappels sur cet appareil</div>
+            <div class="settings-row-sub" id="push-sub">Vérification…</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="push-device" aria-label="Recevoir les rappels sur cet appareil" onchange="togglePushDevice(this)"><span class="slider"></span></label>
+        </div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" id="push-test-row" style="display:none;" onclick="sendTestPush()">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Envoyer une notification d'essai</div>
+            <div class="settings-row-sub" id="push-test-sub">Pour vérifier que tout fonctionne.</div>
+          </div>
+        </button>
+        <div class="settings-row">
+          <div class="settings-row-body"><div class="settings-row-label">Notifications activées</div></div>
+          <label class="switch"><input type="checkbox" id="notif-master" aria-label="Notifications activées" onchange="saveNotifPref('notifications_enabled', this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">✨ Rappels intelligents</div>
+            <div class="settings-row-sub">Seulement quand c'est utile, 3 par jour au maximum.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="notif-smart" onchange="setNotifMode(this.checked)" aria-label="Rappels intelligents"><span class="slider"></span></label>
+        </div>
+        <div id="notif-reminders"></div>
+        <div class="settings-note" id="notif-note"></div>
+      </div>
+    </details>
+
+    <!-- ===== MODE PAUSE (pause.js) ===== -->
+    <details class="settings-group fold" id="pause" data-visit="reglages-pause">
+      <summary class="settings-group-header"><span class="mi" data-mi="pause"></span><span class="sg-txt"><span class="sg-title">Mode pause / vacances</span><span class="sg-sub">Sans rappel, séries protégées</span></span></summary>
+      <div class="settings-card">
+        <div id="pause-box"></div>
+        <div class="settings-note">Pendant la pause : aucun rappel (sauf les compléments si tu le choisis), tes séries de jours et de semaines ne sont pas cassées, et ton objectif calorique n'est pas ajusté automatiquement. Tu peux continuer à noter ce que tu veux. 60 jours au maximum.</div>
+      </div>
+    </details>
+
+    <!-- ===== ACCUEIL ===== -->
+    <details class="settings-group fold" data-visit="reglages-accueil">
+      <summary class="settings-group-header"><span class="mi" data-mi="home"></span><span class="sg-txt"><span class="sg-title">Accueil</span><span class="sg-sub">Blocs affichés et leur ordre</span></span></summary>
+      <div class="settings-card">
+        <div id="home-blocks-list"></div>
+        <div id="steps-settings" hidden></div>
+        <div class="save-msg" id="mood-settings-msg" role="status" style="display:none;"></div>
+        <div class="settings-note">Choisis les blocs affichés sur l'accueil et leur ordre (flèches). Réglage propre à cet appareil.</div>
+      </div>
+    </details>
+
+    <!-- ===== APPARENCE ===== -->
+    <details class="settings-group fold" data-visit="reglages-apparence">
+      <summary class="settings-group-header"><span class="mi" data-mi="look"></span><span class="sg-txt"><span class="sg-title">Apparence</span><span class="sg-sub">Langue, thème, taille du texte</span></span></summary>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Langue</div>
+            <div class="settings-row-sub">Choisis la langue de l'appli. Les textes légaux restent en français (une traduction est affichée pour information).</div>
+          </div>
+          <select id="lang-pref" aria-label="Langue" onchange="setAppLang(this.value)">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body"><div class="settings-row-label">Thème</div></div>
+          <div class="theme-pill-group">
+            <button type="button" class="theme-pill" id="theme-light" onclick="chooseTheme('light')">☀️ Clair</button>
+            <button type="button" class="theme-pill" id="theme-dark" onclick="chooseTheme('dark')">🌙 Sombre</button>
+            <button type="button" class="theme-pill" id="theme-auto" onclick="chooseTheme('auto')">🖥️ Auto</button>
+          </div>
+        </div>
+        <div class="settings-note">"Auto" suit le réglage clair/sombre de ton appareil.</div>
+        <div class="settings-row dp-size-row" id="text-size-row">
+          <div class="settings-row-body"><div class="settings-row-label">Taille du texte</div><div class="settings-row-sub">Agrandit toute l'appli, sur cet appareil seulement.</div></div>
+          <div class="theme-pill-group" role="group" aria-label="Taille du texte">
+            <button type="button" class="theme-pill" data-size="normal" onclick="chooseTextSize('normal')">Normal</button>
+            <button type="button" class="theme-pill" data-size="large" onclick="chooseTextSize('large')">Grand</button>
+            <button type="button" class="theme-pill" data-size="xlarge" onclick="chooseTextSize('xlarge')">Très grand</button>
+          </div>
+        </div>
+        <div class="settings-row" id="contrast-row">
+          <div class="settings-row-body"><div class="settings-row-label">Contrastes renforcés</div><div class="settings-row-sub">Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.</div></div>
+          <label class="switch"><input type="checkbox" id="contrast-pref" aria-label="Contrastes renforcés" onchange="setContrast(this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Affichage sur cet appareil</div>
+            <div class="settings-row-sub">Si l'appli s'affiche comme sur un ordinateur sur ton téléphone, choisis « Toujours mobile ».</div>
+          </div>
+          <select id="layout-pref" aria-label="Affichage sur cet appareil" onchange="setLayoutPref(this.value)">
+            <option value="auto">Automatique</option>
+            <option value="mobile">Toujours mobile</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <!-- ===== UNITÉS ===== -->
+    <details class="settings-group fold" data-visit="reglages-suivi">
+      <summary class="settings-group-header"><span class="mi" data-mi="ruler"></span><span class="sg-txt"><span class="sg-title">Unités</span><span class="sg-sub">Kg ou lb, km ou miles, kcal ou kJ</span></span></summary>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="settings-row-body"><div class="settings-row-label">Unité de poids</div></div>
+          <select id="unit-weight" aria-label="Unité de poids" onchange="saveUnitPref('weight_unit', this.value)">
+            <option value="kg">Kilogrammes (kg)</option>
+            <option value="lb">Livres (lb)</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body"><div class="settings-row-label">Unité de distance</div></div>
+          <select id="unit-distance" aria-label="Unité de distance" onchange="saveUnitPref('distance_unit', this.value)">
+            <option value="km">Kilomètres (km)</option>
+            <option value="mi">Miles (mi)</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-body"><div class="settings-row-label">Unité d'énergie</div></div>
+          <select id="unit-energy" aria-label="Unité d'énergie" onchange="saveUnitPref('energy_unit', this.value)">
+            <option value="kcal">Calories (kcal)</option>
+            <option value="kj">Kilojoules (kJ)</option>
+          </select>
+        </div>
+        <div class="save-msg" id="unit-save-msg" style="display:none;">Préférence enregistrée — les pages l'appliqueront à leur prochain chargement.</div>
+      </div>
+    </details>
+
+    </div>
+
+    <!-- ########## AIDE ########## -->
+    <div class="settings-block alone">
+
+    <!-- ===== A PROPOS ===== -->
+    <details class="settings-group fold" data-visit="reglages-a-propos">
+      <summary class="settings-group-header"><span class="mi" data-mi="help"></span><span class="sg-txt"><span class="sg-title">Aide et à propos</span><span class="sg-sub">Questions, tuto, contact, conditions</span></span></summary>
+      <div class="settings-card">
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='aide.html'">
           <div class="settings-row-body"><div class="settings-row-label">Aide et questions fréquentes</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="restartTuto()">
+          <div class="settings-row-body"><div class="settings-row-label">Revoir le tuto</div><div class="settings-row-sub">La présentation de l'appli, comme à l'inscription</div></div>
         </button>
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='mailto:contact@calosport.fr'">
           <div class="settings-row-body"><div class="settings-row-label">Nous contacter</div><div class="settings-row-sub" translate="no">contact@calosport.fr</div></div>
@@ -498,8 +512,26 @@
           <div class="settings-row-body"><div class="settings-row-label">Conditions d'utilisation</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
+        <div class="settings-row">
+          <div class="settings-row-body"><div class="settings-row-label">Version de l'application</div></div>
+          <div class="settings-row-value">1.0.0</div>
+        </div>
       </div>
     </details>
+
+    </div>
+
+    <!-- Déconnexion et suppression : toujours visibles, sans rubrique à ouvrir -->
+    <div class="account-actions">
+      <button type="button" class="settings-row clickable btn-reset btn-block logout-row" onclick="logout()">
+        <span class="mi" data-mi="logout"></span>
+        <div class="settings-row-body"><div class="settings-row-label">Déconnexion</div></div>
+      </button>
+      <button type="button" class="settings-row clickable danger btn-reset btn-block" id="delete-account-row" onclick="openDeleteAccountModal()">
+        <span class="mi" data-mi="trash"></span>
+        <div class="settings-row-body"><div class="settings-row-label">Supprimer mon compte</div><div class="settings-row-sub">Définitif : toutes tes données sont effacées</div></div>
+      </button>
+    </div>
 
   </div>
 </div>
@@ -676,27 +708,28 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261226g"></script>
-<script src="config.js?v=20261226g"></script>
-<script src="pwa.js?v=20261226g"></script>
-<script src="legal-texts.js?v=20261226g"></script>
-<script src="legal-texts-en.js?v=20261226g"></script>
-<script src="auth-guard.js?v=20261226g"></script>
-<script src="friend-view.js?v=20261226g"></script>
-<script src="search-index.js?v=20261226g"></script>
-<script src="search.js?v=20261226g"></script>
-<script src="tuto.js?v=20261226g"></script>
-<script src="streaks.js?v=20261226g"></script>
-<script src="import-workouts.js?v=20261226g"></script>
-<script src="import-data.js?v=20261226g"></script>
-<script src="rest-sounds.js?v=20261226g"></script>
-<script src="voice-coach.js?v=20261226g"></script>
-<script src="gym-gear.js?v=20261226g"></script>
-<script src="pause.js?v=20261226g"></script>
-<script src="steps.js?v=20261226g"></script>
-<script src="mood.js?v=20261226g"></script>
-<script src="signout-all.js?v=20261226g"></script>
-<script src="cycle.js?v=20261226g"></script>
+<script src="offline.js?v=20261226j"></script>
+<script src="config.js?v=20261226j"></script>
+<script src="pwa.js?v=20261226j"></script>
+<script src="legal-texts.js?v=20261226j"></script>
+<script src="legal-texts-en.js?v=20261226j"></script>
+<script src="auth-guard.js?v=20261226j"></script>
+<script src="friend-view.js?v=20261226j"></script>
+<script src="menu-icons.js?v=20261226j"></script>
+<script src="search-index.js?v=20261226j"></script>
+<script src="search.js?v=20261226j"></script>
+<script src="tuto.js?v=20261226j"></script>
+<script src="streaks.js?v=20261226j"></script>
+<script src="import-workouts.js?v=20261226j"></script>
+<script src="import-data.js?v=20261226j"></script>
+<script src="rest-sounds.js?v=20261226j"></script>
+<script src="voice-coach.js?v=20261226j"></script>
+<script src="gym-gear.js?v=20261226j"></script>
+<script src="pause.js?v=20261226j"></script>
+<script src="steps.js?v=20261226j"></script>
+<script src="mood.js?v=20261226j"></script>
+<script src="signout-all.js?v=20261226j"></script>
+<script src="cycle.js?v=20261226j"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
