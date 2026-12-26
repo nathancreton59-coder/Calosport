@@ -377,7 +377,19 @@ button.food-result-item{ width:100%; min-height:44px; background:none; border-wi
 
 .times-list{ display:flex; flex-direction:column; gap:8px; }
 .time-row{ display:flex; gap:8px; align-items:center; }
-.time-row input{ flex:1; }
+.time-row input{ flex:1 1 118px; min-width:0; }
+.time-row .time-qty{ flex:1 1 76px; }
+.supp-times{ display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
+.supp-time{ font-size:11.5px; color: var(--text-muted); border:1px solid var(--line); border-radius:999px; padding:3px 9px; white-space:nowrap; }
+.supp-time b{ color: var(--text); font-weight:700; }
+.supp-merge-hint{ font-size:12.5px; color: var(--text-muted); margin:-8px 0 14px; }
+.modal-field .field-label{ font-size:11.5px; color:var(--text-muted); margin-bottom:6px; font-weight:600; }
+.supp-group{ background: var(--volt-dim); border:1px solid var(--volt); border-radius:16px; padding:12px 16px; margin-bottom:12px; }
+.supp-group-title{ font-weight:700; font-size:13.5px; overflow-wrap:anywhere; }
+.supp-group-text{ font-size:12.5px; color: var(--text-muted); margin-top:2px; }
+.supp-group-actions{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin-top:8px; }
+.supp-group-yes{ min-height:44px; padding:0 18px; border:none; border-radius:999px; background: var(--lime); color: var(--on-accent); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.supp-group-no{ min-height:44px; font-size:12.5px; font-weight:600; color: var(--text-muted); cursor:pointer; }
 .time-remove{
   width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background: var(--surface-2);
   color: var(--flame); cursor:pointer; flex-shrink:0;

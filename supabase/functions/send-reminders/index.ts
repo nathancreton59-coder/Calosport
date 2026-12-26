@@ -213,8 +213,22 @@ const SUPP_TEXT = {
 
 const SUPP_MAX = 60;       // compléments lus par personne (même limite en base, schema_v85)
 const SUPP_MAX_SLOTS = 6;  // notifications de compléments par personne et par passage
-const suppLabel = (s: { name: string; dosage?: string | null }) =>
-  String(s.name || "").slice(0, 80) + (s.dosage ? ` (${String(s.dosage).slice(0, 60)})` : "");
+// Quantité propre à chaque horaire (time_doses + dose_unit, schema_v86) ; sinon le texte libre « dosage » d'avant
+const SUPP_UNITS: Record<"fr" | "en", Record<string, [string, string]>> = {
+  fr: { gelules: ["gélule", "gélules"], comprimes: ["comprimé", "comprimés"], g: ["g", "g"], mg: ["mg", "mg"], ml: ["ml", "ml"], gouttes: ["goutte", "gouttes"], doses: ["dose", "doses"] },
+  en: { gelules: ["capsule", "capsules"], comprimes: ["tablet", "tablets"], g: ["g", "g"], mg: ["mg", "mg"], ml: ["ml", "ml"], gouttes: ["drop", "drops"], doses: ["serving", "servings"] },
+};
+type Supp = { name: string; dosage?: string | null; time_doses?: Record<string, unknown> | null; dose_unit?: string | null; stock_dose?: unknown };
+function suppDose(s: Supp, time: string): number {
+  const n = s.time_doses && typeof s.time_doses === "object" ? Number(s.time_doses[time]) : 0;
+  return n > 0 ? n : 0;
+}
+function suppLabel(s: Supp, time: string, lang: "fr" | "en"): string {
+  const n = suppDose(s, time), unit = SUPP_UNITS[lang][s.dose_unit || ""];
+  const qty = n && unit ? `${lang === "en" ? n : String(n).replace(".", ",")} ${unit[(lang === "en" ? n === 1 : n < 2) ? 0 : 1]}` : "";
+  const extra = [qty, String(s.dosage || "").slice(0, 60)].filter(Boolean).join(", ");
+  return String(s.name || "").slice(0, 80) + (extra ? ` (${extra})` : "");
+}
 
 // deno-lint-ignore no-explicit-any
 async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, today: string, hour: number): Promise<number> {
@@ -225,12 +239,13 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
   });
   if (!users.length) return 0;
   const ids = users.map((p) => p.id);
-  const { data: supps } = await eachUser(ids, (id) => admin.from("user_supplements").select("id, user_id, name, dosage, times, active")
+  const { data: supps } = await eachUser(ids, (id) => admin.from("user_supplements").select("id, user_id, name, dosage, times, time_doses, dose_unit, active")
     .eq("user_id", id).neq("active", false).order("created_at").limit(SUPP_MAX));
   if (!supps.length) return 0;
   // Prises de cette heure-ci, regroupées par personne et par horaire
   const slots = new Map<string, { uid: string; time: string; items: { id: string; label: string }[] }>();
   const perUser = new Map<string, number>();
+  const lang = new Map(profileRows.map((p) => [p.id, langOf(p)]));
   for (const s of supps) for (const t of (Array.isArray(s.times) ? s.times : []) as string[]) {
     if (suppSendHour(t) !== hour) continue;
     const k = `${s.user_id}|${t}`;
@@ -240,7 +255,7 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
       perUser.set(s.user_id, n + 1);
       slots.set(k, { uid: s.user_id, time: t, items: [] });
     }
-    slots.get(k)!.items.push({ id: s.id, label: suppLabel(s) });
+    slots.get(k)!.items.push({ id: s.id, label: suppLabel(s, t, lang.get(s.user_id) || "fr") });
   }
   if (!slots.size) return 0;
   const slotIds = [...perUser.keys()];
@@ -250,7 +265,6 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
   ]);
   const taken = new Set((logs.data || []).map((l) => `${l.supplement_id}|${l.scheduled_time}`));
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
-  const lang = new Map(profileRows.map((p) => [p.id, langOf(p)]));
   let total = 0;
   for (const { uid, time, items } of slots.values()) {
     const left = items.filter((i) => !taken.has(`${i.id}|${time}`));
@@ -267,7 +281,8 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
 }
 
 // ---------- stock de compléments (chantier 41) ----------
-// reste = stock_qty − stock_dose × prises cochées depuis stock_since ; jours = reste ÷ (dose × horaires par jour)
+// reste = stock_qty − somme des quantités des prises cochées depuis stock_since ; jours = reste ÷ total d'une journée
+// (quantité de chaque horaire : time_doses, schema_v86 ; à défaut stock_dose)
 const STOCK_HOUR = 10;
 const STOCK_ALERT_DAYS = 7;
 const STOCK_TEXT = {
@@ -285,24 +300,26 @@ async function runSuppStock(profileRows: any[], byUser: Map<string, Sub[]>, toda
   if (!users.length) return 0;
   const ids = users.map((p) => p.id);
   const { data: supps } = await eachUser(ids, (id) => admin.from("user_supplements")
-    .select("id, user_id, name, times, active, stock_pot, stock_qty, stock_dose, stock_since")
+    .select("id, user_id, name, times, time_doses, active, stock_pot, stock_qty, stock_dose, stock_since")
     .eq("user_id", id).neq("active", false).not("stock_qty", "is", null).not("stock_since", "is", null).gt("stock_dose", 0)
     .order("created_at").limit(SUPP_MAX));
   if (!supps.length) return 0;
   const stockIds = [...new Set(supps.map((s) => s.user_id as string))];
   const sinceOf = (id: string) => supps.filter((s) => s.user_id === id).map((s) => s.stock_since as string).sort()[0];
   const [logs, sent] = await Promise.all([
-    eachUser(stockIds, (id) => admin.from("supplement_logs").select("supplement_id, taken_at").eq("user_id", id).gte("taken_at", sinceOf(id)).order("taken_at", { ascending: false }).limit(1000)),
+    eachUser(stockIds, (id) => admin.from("supplement_logs").select("supplement_id, scheduled_time, taken_at").eq("user_id", id).gte("taken_at", sinceOf(id)).order("taken_at", { ascending: false }).limit(1000)),
     eachUser(stockIds, (id) => admin.from("reminder_sends").select("user_id, code").eq("user_id", id).like("code", "stock:%").limit(1000)), // gardé 7 jours (pg_cron)
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const lang = new Map(profileRows.map((p) => [p.id, langOf(p)]));
   let total = 0;
   for (const s of supps) {
-    const dose = Number(s.stock_dose), since = new Date(s.stock_since).getTime();
-    const taken = (logs.data || []).filter((l) => l.supplement_id === s.id && new Date(l.taken_at).getTime() >= since).length;
-    const left = Math.max(0, Number(s.stock_qty) - dose * taken);
-    const days = Math.floor(left / (dose * Math.max(1, (s.times || []).length)) + 1e-9);
+    const since = new Date(s.stock_since).getTime(), dose = (time: string) => suppDose(s, time) || Number(s.stock_dose);
+    const taken = (logs.data || []).filter((l) => l.supplement_id === s.id && new Date(l.taken_at).getTime() >= since)
+      .reduce((sum, l) => sum + dose(l.scheduled_time), 0);
+    const left = Math.max(0, Number(s.stock_qty) - taken);
+    const perDay = (s.times?.length ? s.times as string[] : [""]).reduce((sum, time) => sum + dose(time), 0);
+    const days = Math.floor(left / perDay + 1e-9);
     const code = `stock:${s.id}`;
     if (days > STOCK_ALERT_DAYS || already.has(`${s.user_id}:${code}`)) continue;
     const { error } = await admin.from("reminder_sends").insert({ user_id: s.user_id, code, day: today });

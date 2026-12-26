@@ -156,8 +156,8 @@ const myRow = (page, name) => page.locator("#supp-my-list .supp-row", { hasText:
 
       // Modifier l'Oméga 3 : champs pré-remplis, dose passée à 2 → 30 jours
       await myRow(page, "Oméga 3").locator("button[title='Modifier']").click(); await page.waitForTimeout(300);
-      ok(await page.locator("#supp-stock-on").isChecked() && await page.locator("#supp-stock-left").inputValue() === "120" && await page.locator("#supp-stock-unit").inputValue() === "gelules", "modification : stock pré-rempli");
-      await page.locator("#supp-stock-dose").fill("2");
+      ok(await page.locator("#supp-stock-on").isChecked() && await page.locator("#supp-stock-left").inputValue() === "120" && await page.locator("#supp-unit").inputValue() === "gelules" && await page.locator(".time-qty").first().inputValue() === "1", "modification : stock pré-rempli");
+      for (const q of await page.locator(".time-qty").all()) await q.fill("2");
       await page.locator("#supp-overlay .modal-btn.save").click(); await page.waitForTimeout(1000);
       ok(sup(B).stock_dose === 2 && sup(B).stock_qty === 120, "dose modifiée enregistrée");
       ok(/≈ 30 jours/.test(await txt(page, `#supp-my-list .supp-row:has-text("Oméga 3") .supp-stock`)), "Oméga 3 : 30 jours avec 2 gélules par prise");
@@ -172,10 +172,12 @@ const myRow = (page, name) => page.locator("#supp-my-list .supp-row", { hasText:
       const save = page.locator("#supp-overlay .modal-btn.save");
       await save.click(); await page.waitForTimeout(300);
       ok(/taille du pot/.test(await txt(page, "#supp-msg")), "taille du pot obligatoire");
-      await page.locator("#supp-stock-pot").fill("60"); await page.locator("#supp-stock-unit").selectOption("gelules");
-      await page.locator("#supp-stock-dose").fill("90"); await save.click(); await page.waitForTimeout(300);
+      await page.locator("#supp-stock-pot").fill("60"); await page.locator("#supp-unit").selectOption("gelules");
+      await save.click(); await page.waitForTimeout(300);
+      ok(/quantité de chaque prise/.test(await txt(page, "#supp-msg")), "quantité obligatoire pour suivre le stock");
+      await page.locator(".time-qty").fill("90"); await save.click(); await page.waitForTimeout(300);
       ok(/dépasse/.test(await txt(page, "#supp-msg")), "dose plus grande que le pot refusée");
-      await page.locator("#supp-stock-dose").fill("1,5".replace(",", ".")); await save.click(); await page.waitForTimeout(1000);
+      await page.locator(".time-qty").fill("1.5"); await save.click(); await page.waitForTimeout(1000);
       const m = db.user_supplements.find(s => s.name === "Magnésium");
       ok(m && m.stock_pot === 60 && m.stock_qty === 60 && m.stock_dose === 1.5 && m.stock_unit === "gelules" && m.stock_since, "nouveau pot enregistré (60 gélules, 1,5 par prise)");
       ok(/Reste 60 gélules · ≈ 40 jours/.test(await txt(page, `#supp-my-list .supp-row:has-text("Magnésium") .supp-stock`)), "Magnésium : 40 jours");

@@ -8,10 +8,10 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="gate.js?v=20261226m"></script>
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226m">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261226m">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226m">
+<script src="gate.js?v=20261226o"></script>
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226o">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226o">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226o">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,14 +21,15 @@
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261226m"></script>
-<script src="i18n-en.js?v=20261226m"></script>
-<script src="app-mode.js?v=20261226m"></script>
-<script src="names-en.js?v=20261226m"></script>
-<link rel="stylesheet" href="calories.css?v=20261226m">
-<script src="display-prefs.js?v=20261226m"></script>
-<script src="page-tabs.js?v=20261226m"></script>
-<script src="picker.js?v=20261226m"></script>
+<script src="i18n.js?v=20261226o"></script>
+<script src="i18n-en.js?v=20261226o"></script>
+<script src="app-mode.js?v=20261226o"></script>
+<script src="names-en.js?v=20261226o"></script>
+<link rel="stylesheet" href="calories.css?v=20261226o">
+<script src="display-prefs.js?v=20261226o"></script>
+<script src="side-menu.js?v=20261226o"></script>
+<script src="page-tabs.js?v=20261226o"></script>
+<script src="picker.js?v=20261226o"></script>
 </head>
 <body>
 
@@ -83,7 +84,7 @@
     </a>
     <a class="sidebar-link settings" href="settings.html">
       <div class="dot"></div>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
       Réglages
     </a>
   </div>
@@ -323,6 +324,7 @@
       </div>
 
       <div class="section-title">Mes compléments</div>
+      <div id="supp-groups"></div>
       <div class="card-list" id="supp-my-list">
         <div class="empty-state">Chargement…</div>
       </div>
@@ -530,22 +532,36 @@
 <div class="modal-overlay" id="supp-overlay">
   <div class="modal-sheet">
     <div class="modal-title" id="supp-modal-title">Ajouter un complément</div>
+    <div class="supp-merge-hint" id="supp-merge-hint" hidden>Vérifie les horaires, les quantités et ce qu'il te reste, puis enregistre. Tes prises déjà cochées sont gardées.</div>
     <input type="hidden" id="supp-id">
     <div class="modal-field">
-      <label>Nom</label>
+      <label for="supp-name">Nom</label>
       <input type="text" id="supp-name" maxlength="80" placeholder="Ex. Créatine">
     </div>
-    <div class="modal-field">
-      <label>Dosage (optionnel)</label>
-      <input type="text" id="supp-dosage" maxlength="60" placeholder="Ex. 5g, 2 gélules…">
+    <div class="modal-field" id="supp-dosage-field" hidden>
+      <label for="supp-dosage">Dosage (optionnel)</label>
+      <input type="text" id="supp-dosage" maxlength="60">
     </div>
     <div class="modal-field">
-      <label>Horaires de prise</label>
+      <label for="supp-unit">Unité</label>
+      <select id="supp-unit" onchange="suppUnitChanged()">
+        <option value="gelules">gélules</option>
+        <option value="comprimes">comprimés</option>
+        <option value="g">g</option>
+        <option value="mg">mg</option>
+        <option value="ml">ml</option>
+        <option value="gouttes">gouttes</option>
+        <option value="doses">doses</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <div class="field-label"><span>Horaires et quantités</span> <span class="supp-stock-u"></span></div>
       <div class="times-list" id="times-list"></div>
       <button type="button" class="add-time-link btn-reset" onclick="addTimeRow()">+ Ajouter un horaire</button>
+      <div class="supp-stock-hint">Une ligne par prise dans la journée. La quantité peut changer d'un horaire à l'autre.</div>
     </div>
     <div class="modal-field">
-      <label>Notes (optionnel)</label>
+      <label for="supp-notes">Notes (optionnel)</label>
       <input type="text" id="supp-notes" maxlength="300" placeholder="Ex. à prendre avec un repas">
     </div>
     <div class="modal-field supp-stock-box">
@@ -553,30 +569,15 @@
       <div id="supp-stock-fields" style="display:none;">
         <div class="modal-row">
           <div class="modal-field">
-            <label for="supp-stock-pot">Taille du pot</label>
+            <label for="supp-stock-pot"><span>Taille du pot</span> <span class="supp-stock-u"></span></label>
             <input type="number" id="supp-stock-pot" min="0" step="any" inputmode="decimal" placeholder="Ex. 300">
           </div>
           <div class="modal-field">
-            <label for="supp-stock-unit">Unité</label>
-            <select id="supp-stock-unit">
-              <option value="g">g</option>
-              <option value="gelules">gélules</option>
-              <option value="ml">ml</option>
-              <option value="doses">doses</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-row">
-          <div class="modal-field">
-            <label for="supp-stock-dose">Par prise</label>
-            <input type="number" id="supp-stock-dose" min="0" step="any" inputmode="decimal" placeholder="Ex. 5">
-          </div>
-          <div class="modal-field">
-            <label for="supp-stock-left">Il me reste</label>
+            <label for="supp-stock-left"><span>Il me reste</span> <span class="supp-stock-u"></span></label>
             <input type="number" id="supp-stock-left" min="0" step="any" inputmode="decimal" placeholder="Pot plein">
           </div>
         </div>
-        <div class="supp-stock-hint">Le stock baisse à chaque prise cochée. Tu seras prévenu 7 jours avant la fin.</div>
+        <div class="supp-stock-hint">Un seul stock pour toutes les prises : il baisse de la bonne quantité à chaque prise cochée. Tu seras prévenu 7 jours avant la fin.</div>
       </div>
     </div>
     <div class="modal-actions">
@@ -679,27 +680,28 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261226m"></script>
-<script src="config.js?v=20261226m"></script>
-<script src="pwa.js?v=20261226m"></script>
-<script src="undo.js?v=20261226m"></script>
-<script src="auth-guard.js?v=20261226m"></script>
-<script src="meal-types.js?v=20261226m"></script>
-<script src="menu-icons.js?v=20261226m"></script>
-<script src="search-index.js?v=20261226m"></script>
-<script src="search.js?v=20261226m"></script>
-<script src="day-view.js?v=20261226m"></script>
-<script src="copy-day.js?v=20261226m"></script>
-<script src="day-goal.js?v=20261226m"></script>
-<script src="protein-gap.js?v=20261226m"></script>
-<script src="tuto.js?v=20261226m"></script>
-<script src="recurring-meals.js?v=20261226m"></script>
-<script src="prepared.js?v=20261226m"></script>
-<script src="drinks.js?v=20261226m"></script>
-<script src="caffeine.js?v=20261226m"></script>
-<script src="protein-score.js?v=20261226m"></script>
-<script src="supp-stock.js?v=20261226m"></script>
-<script src="food-report.js?v=20261226m"></script>
+<script src="offline.js?v=20261226o"></script>
+<script src="config.js?v=20261226o"></script>
+<script src="pwa.js?v=20261226o"></script>
+<script src="undo.js?v=20261226o"></script>
+<script src="auth-guard.js?v=20261226o"></script>
+<script src="meal-types.js?v=20261226o"></script>
+<script src="menu-icons.js?v=20261226o"></script>
+<script src="search-index.js?v=20261226o"></script>
+<script src="search.js?v=20261226o"></script>
+<script src="day-view.js?v=20261226o"></script>
+<script src="copy-day.js?v=20261226o"></script>
+<script src="day-goal.js?v=20261226o"></script>
+<script src="protein-gap.js?v=20261226o"></script>
+<script src="tuto.js?v=20261226o"></script>
+<script src="recurring-meals.js?v=20261226o"></script>
+<script src="prepared.js?v=20261226o"></script>
+<script src="drinks.js?v=20261226o"></script>
+<script src="caffeine.js?v=20261226o"></script>
+<script src="protein-score.js?v=20261226o"></script>
+<script src="supp-doses.js?v=20261226o"></script>
+<script src="supp-stock.js?v=20261226o"></script>
+<script src="food-report.js?v=20261226o"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1373,65 +1375,7 @@
   function closeSuppOverlay(){ document.getElementById("supp-overlay").classList.remove("open"); }
   function openSuppOverlay(){ document.getElementById("supp-overlay").classList.add("open"); }
 
-  function addTimeRow(value){
-    const list = document.getElementById("times-list");
-    const row = document.createElement("div");
-    row.className = "time-row";
-    row.innerHTML = `<input type="time" value="${escapeMealHtml(value || "08:00")}"><button aria-label="Retirer cet horaire" type="button" class="time-remove" onclick="this.parentElement.remove()">✕</button>`;
-    list.appendChild(row);
-  }
-
-  function openAddSupplementModal(){
-    document.getElementById("supp-modal-title").textContent = "Ajouter un complément";
-    document.getElementById("supp-id").value = "";
-    document.getElementById("supp-name").value = "";
-    document.getElementById("supp-dosage").value = "";
-    document.getElementById("supp-notes").value = "";
-    document.getElementById("times-list").innerHTML = "";
-    document.getElementById("supp-msg").textContent = "";
-    addTimeRow("08:00");
-    suppStockFormFill(null);
-    openSuppOverlay();
-  }
-
-  function openEditSupplementModal(id){
-    const s = SUPPLEMENTS.find(x => x.id === id);
-    if (!s) return;
-    document.getElementById("supp-modal-title").textContent = "Modifier le complément";
-    document.getElementById("supp-id").value = s.id;
-    document.getElementById("supp-name").value = s.name;
-    document.getElementById("supp-dosage").value = s.dosage || "";
-    document.getElementById("supp-notes").value = s.notes || "";
-    document.getElementById("times-list").innerHTML = "";
-    (s.times && s.times.length ? s.times : ["08:00"]).forEach(t => addTimeRow(t));
-    suppStockFormFill(s);
-    document.getElementById("supp-msg").textContent = "";
-    openSuppOverlay();
-  }
-
-  async function saveSupplement(){
-    const id = document.getElementById("supp-id").value;
-    const name = document.getElementById("supp-name").value.trim();
-    const dosage = document.getElementById("supp-dosage").value.trim();
-    const notes = document.getElementById("supp-notes").value.trim();
-    const times = [...new Set([...document.querySelectorAll("#times-list input[type=time]")].map(i => i.value).filter(Boolean))].sort();
-    const msg = document.getElementById("supp-msg");
-
-    if (!name){ msg.textContent = "Donne un nom à ton complément."; return; }
-    if (!times.length){ msg.textContent = "Ajoute au moins un horaire."; return; }
-    if (times.length > 12){ msg.textContent = "12 horaires au maximum par complément."; return; }   // même limite en base (schema_v85)
-
-    const stock = suppStockFormRead();
-    if (stock.error){ msg.textContent = stock.error; return; }
-    const payload = { user_id: currentUser.id, name, dosage: dosage || null, notes: notes || null, times, active: true, ...stock.fields };
-    const { error } = id
-      ? await supabaseClient.from("user_supplements").update(payload).eq("id", id)
-      : await supabaseClient.from("user_supplements").insert(payload);
-
-    if (error){ msg.textContent = "Erreur : " + error.message; return; }
-    closeSuppOverlay();
-    await loadSupplements();
-  }
+  // Formulaire, quantité par horaire et regroupement : supp-doses.js
 
   async function deleteSupplement(id){
     if (!await appConfirm("Supprimer ce complément et son historique de prise ?", { ok: "Supprimer", danger: true })) return;
@@ -1493,7 +1437,7 @@
             <button type="button" class="dose-check btn-reset ${done ? "done" : ""}" aria-label="${done ? "Prise notée : " : "Noter la prise : "}${escapeMealHtml(s.name)}" aria-pressed="${done}" data-time="${escapeMealHtml(time)}" onclick="toggleDose('${s.id}', this.dataset.time)">${done ? "✓" : ""}</button>
             <div class="dose-body">
               <div class="dose-name ${done ? "done" : ""}">${escapeMealHtml(s.name)}</div>
-              ${s.dosage ? `<div class="dose-dosage">${escapeMealHtml(s.dosage)}</div>` : ""}
+              ${suppDoseLabel(s, time) ? `<div class="dose-dosage">${escapeMealHtml(suppDoseLabel(s, time))}</div>` : ""}
             </div>
           </div>`;
         }).join("")}
@@ -1501,6 +1445,7 @@
   }
 
   function renderSuppMyList(){
+    renderSuppGroups();
     const el = document.getElementById("supp-my-list");
     if (!SUPPLEMENTS.length){
       el.innerHTML = `<div class="empty-state">Aucun complément enregistré pour l'instant.</div>`;
@@ -1510,8 +1455,8 @@
       <div class="supp-row">
         <div class="supp-icon">💊</div>
         <div class="supp-body">
-          <div class="supp-name">${escapeMealHtml(s.name)}${s.dosage ? " · " + escapeMealHtml(s.dosage) : ""}</div>
-          <div class="supp-meta">${escapeMealHtml((s.times || []).join(" · "))}${s.notes ? " — " + escapeMealHtml(s.notes) : ""}</div>
+          <div class="supp-name">${suppNameHtml(s)}</div>
+          ${suppTimesHtml(s)}
           ${suppStockLineHtml(s)}
         </div>
         <div class="supp-actions">
