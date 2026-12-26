@@ -12,15 +12,14 @@ Le détail de chaque étape est en partie 2. Tu peux demander à Claude de t'acc
 - [ ] **3. Google** : cliquer sur « Valider » (jusqu'à 24 h d'attente si ça ne passe pas tout de suite)
 - [ ] **4. Google** : envoyer le plan du site `https://calosport.fr/sitemap.xml`, puis demander l'indexation des pages publiques
 - [ ] **5. www** : ouvrir `www.calosport.fr` et vérifier qu'on arrive sur le site
-- [ ] **6. Relire** les trois nouvelles pages (programmes, chrono, étirements) et dire « mets en ligne » ou non
-- [ ] **7. Plus tard** : faire relire le calculateur et les recettes par un diététicien
+- [ ] **6. Plus tard** : faire relire le calculateur et les recettes par un diététicien
 
 ## 1. Où on en est
 
 - **Partie technique : en ligne (vérifié dans la nuit du 26 au 27 décembre 2026).** Vérifié sur le site : un robot réglé en anglais arrive sur la page de bienvenue en français. La bienvenue pèse 99 Ko au lieu de 190.
 - **Cinq pages publiques : mises en ligne le 27 décembre 2026** avec l'accord de Nathan (partie 4).
-- **Trois pages de plus, prêtes mais pas en ligne** : programmes de musculation, chrono Tabata / HIIT / EMOM, étirements.
-- **Aide** : ses questions sont maintenant lisibles aussi par les robots sans JavaScript (pas encore en ligne).
+- **Trois pages de plus, mises en ligne ensuite** avec son accord : programmes de musculation, chrono Tabata / HIIT / EMOM, étirements.
+- **Aide** : ses questions sont maintenant lisibles aussi par les robots sans JavaScript.
 
 **À décider par Nathan**
 - Faire relire le calculateur et les recettes par un diététicien : prudent, pas obligatoire.
@@ -46,7 +45,7 @@ Tout peut se faire dès maintenant. Les noms des boutons peuvent changer un peu.
 
 ### Étape 3 : donner la liste des pages
 1. Dans Search Console, menu « Sitemaps », entre `https://calosport.fr/sitemap.xml` et envoie.
-2. Dans la barre du haut, colle `https://calosport.fr/bienvenue.html`, puis « Demander une indexation ». Fais pareil pour `calculateur-calories.html`, `recettes-sportives.html`, `calcul-1rm.html`, `allures-course.html` et `carnet-musculation.html`. Une seule fois par page suffit.
+2. Dans la barre du haut, colle `https://calosport.fr/bienvenue.html`, puis « Demander une indexation ». Fais pareil pour `calculateur-calories.html`, `recettes-sportives.html`, `programmes-musculation.html`, `carnet-musculation.html`, `calcul-1rm.html`, `chrono-intervalles.html`, `allures-course.html` et `etirements.html`. Une seule fois par page suffit.
 3. Clique aussi sur « Tester l'URL en direct » et regarde l'image de la page : elle doit être **en français**. C'est le contrôle que je ne peux pas faire d'ici.
 
 ### Étape 4 : vérifier www
@@ -115,9 +114,9 @@ Toutes ces pages s'ouvrent sans compte. Leur texte se lit sans JavaScript. Elles
 | `allures-course.html` | calcul allure course, VMA, temps semi selon 10 km | Allures d'entraînement et temps estimés jusqu'au marathon. |
 | `carnet-musculation.html` | carnet de musculation à imprimer, programme full body débutant | Trois fiches A4 à imprimer et le programme full body de l'appli. |
 
-| `programmes-musculation.html` (à valider) | programme push pull legs, upper lower, 5×5 | Les programmes de l'appli, comment choisir. |
-| `chrono-intervalles.html` (à valider) | chrono tabata, minuteur HIIT, EMOM en ligne | Le chrono de l'appli, utilisable sans compte. |
-| `etirements.html` (à valider) | étirements après musculation, routine mobilité | Les six routines de l'appli, 28 mouvements expliqués. |
+| `programmes-musculation.html` | programme push pull legs, upper lower, 5×5 | Les programmes de l'appli, comment choisir. |
+| `chrono-intervalles.html` | chrono tabata, minuteur HIIT, EMOM en ligne | Le chrono de l'appli, utilisable sans compte. |
+| `etirements.html` | étirements après musculation, routine mobilité | Les six routines de l'appli, 28 mouvements expliqués. |
 
 La page de bienvenue mène au calculateur et aux recettes, et chaque page mène à toutes les autres.
 
