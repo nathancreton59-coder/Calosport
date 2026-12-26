@@ -139,7 +139,7 @@ Application web de suivi des calories (nutrition) et des séances de sport. Prop
 - Gagner de l'argent (rien de mis en place ; **en pause à la demande de Nathan le 16 déc. 2026 : pas de bouton de dons ni de Calosport+ pour l'instant, ne pas le relancer**) : recommandation = gratuit + « Calosport+ » ≈ 19,99 €/an (ou 2,99 €/mois, achat à vie 29-39 €), sans publicité ; commencer par un bouton de dons ; plus tard offre coachs. Prérequis : statut (micro-entreprise), CGV, nom de l'éditeur, TVA, stores (15 %).
 
 **À faire par Nathan**
-- Renseigner le nom et le contact de l'éditeur dans `legal-texts.js` et `docs/registre-des-traitements.md` (hébergeur : GitHub Pages, https://nathancreton59-coder.github.io/Calosport/).
+- Renseigner le nom et le contact de l'éditeur dans `legal-texts.js` et `docs/registre-des-traitements.md` (hébergeur : GitHub Pages, https://calosport.fr/).
 - Tester les notifications sur un vrai téléphone (Android et iPhone).
 - Mots de passe : 12 caractères + minuscule/majuscule/chiffre/symbole déjà réglés dans Supabase ; la protection contre les mots de passe piratés demande l'offre Pro (non activée).
 
