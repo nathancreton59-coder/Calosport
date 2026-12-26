@@ -53,7 +53,7 @@ const DB = JSON.stringify(buildDb()), UID = JSON.parse(DB).profiles[0].id;
 const LIVE = "sport.html?start=1";
 // [nom, page, action (texte JS exécuté dans la page), élément qui doit être affiché]
 const VIEWS = [
-  ["bienvenue", "bienvenue.html"], ["accueil", "index.html"], ["ajout-rapide-accueil", "index.html", "openQuickAdd()", "#quick-overlay.open"],
+  ["bienvenue", "bienvenue.html"], ["calculateur", "calculateur-calories.html"], ["recettes-publiques", "recettes-sportives.html"], ["accueil", "index.html"], ["ajout-rapide-accueil", "index.html", "openQuickAdd()", "#quick-overlay.open"],
   ["menu-plus", "index.html", "openMoreMenu()", "#more-overlay.open"], ["recherche", "index.html", "openSearch()", ".srch[open]"],
   ["bilan-semaine", "index.html?bilan=1", "", ".bilan-card"], ["annee", "index.html?annee=1", "", ".yr-card, .yr-overlay"],
   ["nutrition", "calories.html"], ["aliment", "calories.html", "openModal()", "#modal-overlay.open"],

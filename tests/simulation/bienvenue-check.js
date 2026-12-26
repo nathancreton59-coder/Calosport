@@ -42,7 +42,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
     const { ctx, page } = await open({ w, h, ls: { "calosport-lang": lang, "calosport-theme-resolved": theme } });
     await page.goto(BASE + "bienvenue.html"); await page.waitForTimeout(300);
     const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, scroll: document.documentElement.scrollHeight - innerHeight,
-      small: [...document.querySelectorAll("a,button")].filter(e => e.getBoundingClientRect().height < 43.5).length, text: document.body.innerText + document.title }));
+      small: [...document.querySelectorAll("a,button")].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).length, text: document.body.innerText + document.title }));
     const fr = lang === "en" ? r.text.replace("Français", "").match(/[^\n]*(?:[éèàêç]|\b(?:tes|ton|une|sans|avec|repas|Aide)\b)[^\n]*/g) : null;
     ok(r.over <= 0 && r.scroll <= 0 && !r.small && !fr, `${lang} ${w} × ${h} ${theme} : tout tient sur un écran (${r.scroll}, ${r.over})${fr ? " ; en français : " + fr.join(" | ") : ""}`);
     if (SHOTS && (lang === "fr" || w === 390 && theme === "dark")) await page.screenshot({ path: `${SHOTS}/${lang}-${w}x${h}-${theme}.png`, fullPage: true });

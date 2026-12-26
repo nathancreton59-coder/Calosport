@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Calculateur de calories et de macros gratuit — Calosport</title>
+<meta name="description" content="Calcule tes calories par jour, tes protéines, glucides et lipides pour une sèche, un maintien ou une prise de masse. Gratuit, sans compte.">
+<link rel="canonical" href="https://calosport.fr/calculateur-calories.html">
+<meta property="og:title" content="Calculateur de calories et de macros gratuit — Calosport">
+<meta property="og:description" content="Calcule tes calories par jour, tes protéines, glucides et lipides pour une sèche, un maintien ou une prise de masse. Gratuit, sans compte.">
+<meta property="og:image" content="https://calosport.fr/calosport-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calosport : mange, bouge, progresse">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calosport">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://calosport.fr/calculateur-calories.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226n">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226n">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226n">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="public.css?v=20261226n">
+<script src="display-prefs.js?v=20261226n"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="bienvenue.html"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="var(--gold)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>Calosport</a>
+  <a class="join" href="login.html?inscription=1">Créer mon compte</a>
+</header>
+
+<main>
+  <h1>Calculateur de calories et de macros</h1>
+  <p class="lead">Estime combien de calories manger par jour selon ton corps, ton activité et ton objectif, avec la répartition en protéines, glucides et lipides.</p>
+
+  <form class="panel" id="calc" novalidate onsubmit="return false">
+    <fieldset><legend>Sexe</legend>
+      <div class="choices"><label><input type="radio" name="s" value="femme" checked><span>Femme</span></label><label><input type="radio" name="s" value="homme"><span>Homme</span></label></div>
+    </fieldset>
+    <div class="row">
+      <div><label for="weight">Poids (kg)</label><input id="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="6"></div>
+      <div><label for="height">Taille (cm)</label><input id="height" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+      <div><label for="age">Âge</label><input id="age" type="text" inputmode="numeric" autocomplete="off" maxlength="3"></div>
+    </div>
+    <label for="activity">Activité</label>
+    <select id="activity">
+      <option value="sedentaire">Pas de sport</option>
+      <option value="leger">Légère : 1 à 3 séances par semaine</option>
+      <option value="modere" selected>Modérée : 3 à 5 séances par semaine</option>
+      <option value="eleve">Élevée : 6 à 7 séances par semaine</option>
+      <option value="tres_eleve">Très élevée : sport quotidien et travail physique</option>
+    </select>
+    <fieldset><legend>Objectif</legend>
+      <div class="choices"><label><input type="radio" name="g" value="seche"><span>Sèche</span></label><label><input type="radio" name="g" value="maintien" checked><span>Maintien</span></label><label><input type="radio" name="g" value="prise_masse"><span>Prise de masse</span></label></div>
+    </fieldset>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn main" type="submit">Calculer</button>
+    <p class="note">Le calcul se fait sur ton appareil : rien n'est envoyé ni enregistré.</p>
+    <noscript><p class="err">Le calculateur a besoin de JavaScript. La méthode et des exemples sont expliqués plus bas.</p></noscript>
+  </form>
+
+  <section class="panel result" id="result" tabindex="-1" aria-labelledby="r-title" hidden>
+    <h2 id="r-title"></h2>
+    <p class="big"><b id="r-kcal"></b> kcal par jour</p>
+    <ul class="macros"><li><b id="r-p"></b><span>Protéines</span></li><li><b id="r-g"></b><span>Glucides</span></li><li><b id="r-l"></b><span>Lipides</span></li></ul>
+    <p id="r-detail"></p>
+    <div id="r-warn"></div>
+    <a class="btn main" href="login.html?inscription=1">Suivre mes calories avec Calosport</a>
+    <p class="note">Gratuit et sans publicité. Le même calcul t'est proposé à l'inscription.</p>
+  </section>
+
+  <h2>Comment le calcul est fait</h2>
+  <ol>
+    <li><b>Métabolisme de base</b> : l'énergie que ton corps dépense au repos, estimée avec la formule de Mifflin-St Jeor. 10 × poids (kg) + 6,25 × taille (cm) − 5 × âge, puis + 5 pour un homme ou − 161 pour une femme.</li>
+    <li><b>Dépense de la journée</b> : ce résultat est multiplié selon ton activité, de 1,2 (pas de sport) à 1,9 (sport quotidien et travail physique).</li>
+    <li><b>Objectif</b> : on retire, on garde ou on ajoute des calories.</li>
+  </ol>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Objectif</th><th scope="col">Calories par rapport à ta dépense</th></tr></thead>
+    <tbody><tr><th scope="row">Sèche</th><td>20 % de moins, 700 kcal au plus</td></tr><tr><th scope="row">Maintien</th><td>Autant que ta dépense</td></tr><tr><th scope="row">Prise de masse</th><td>300 kcal de plus</td></tr></tbody>
+  </table></div>
+  <p>Le calcul ne descend jamais sous 1 200 kcal pour une femme et 1 500 kcal pour un homme.</p>
+
+  <h2>Et les macros ?</h2>
+  <p>Les macros sont les protéines, les glucides et les lipides. Le calculateur part de 2 g de protéines et 0,9 g de lipides par kilo, puis donne le reste aux glucides. Un gramme de protéines ou de glucides apporte 4 kcal, un gramme de lipides 9 kcal.</p>
+  <p>Si ton poids dépasse celui d'un IMC de 25, c'est ce poids plus bas qui sert de repère. Et s'il reste moins de 100 g de glucides, les lipides puis les protéines sont réduits.</p>
+
+  <h2>Quelques exemples</h2>
+  <div class="table"><table id="examples" class="num">
+    <caption>En kcal par jour, à 30 ans, avec 3 à 5 séances par semaine</caption>
+    <thead><tr><th scope="col">Profil</th><th scope="col">Sèche</th><th scope="col">Maintien</th><th scope="col">Prise de masse</th></tr></thead>
+    <tbody>
+      <tr data-ex="femme,55,160"><th scope="row">Femme, 55 kg, 160 cm</th><td>1 634</td><td>2 044</td><td>2 344</td></tr>
+      <tr data-ex="femme,65,168"><th scope="row">Femme, 65 kg, 168 cm</th><td>1 832</td><td>2 292</td><td>2 592</td></tr>
+      <tr data-ex="homme,75,178"><th scope="row">Homme, 75 kg, 178 cm</th><td>2 264</td><td>2 834</td><td>3 134</td></tr>
+      <tr data-ex="homme,85,185"><th scope="row">Homme, 85 kg, 185 cm</th><td>2 461</td><td>3 071</td><td>3 371</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Que faire du résultat ?</h2>
+  <p>C'est un point de départ, pas une vérité : deux personnes au même profil peuvent avoir des besoins différents. Garde ton objectif deux à trois semaines, pèse-toi dans les mêmes conditions et regarde la tendance plutôt que le chiffre d'un jour. Ajuste ensuite par petites étapes.</p>
+  <p>Pour des idées de repas, vois nos <a href="recettes-sportives.html">recettes pour sportifs avec calories et macros</a>.</p>
+
+  <h2>Quand ne pas s'y fier</h2>
+  <p>Ce calculateur est prévu pour les adultes. Il ne convient pas pendant une grossesse ou un allaitement, en cas de maladie ou de trouble du comportement alimentaire. Il ne remplace pas l'avis d'un médecin ou d'un diététicien.</p>
+</main>
+
+<footer class="links"><a href="recettes-sportives.html">Recettes pour sportifs</a><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+
+<script src="nutrition-calc.js?v=20261226n"></script>
+<script>
+  const $ = id => document.getElementById(id), picked = n => document.querySelector(`input[name="${n}"]:checked`).value;
+  const nb = x => x.toLocaleString("fr-FR"), num = id => parseFloat($(id).value.replace(",", "."));
+  const LIMITS = [["weight", 30, 300, "Indique ton poids en kilos, entre 30 et 300."], ["height", 120, 230, "Indique ta taille en centimètres, entre 120 et 230."], ["age", 18, 100, "Indique ton âge. Ce calculateur est prévu à partir de 18 ans."]];
+  $("calc").addEventListener("submit", e => {
+    e.preventDefault();
+    LIMITS.forEach(([id]) => $(id).removeAttribute("aria-invalid"));
+    const bad = LIMITS.find(([id, min, max]) => !(num(id) >= min && num(id) <= max));
+    $("err").textContent = bad ? bad[3] : "";
+    if (bad){ $("result").hidden = true; $(bad[0]).setAttribute("aria-invalid", "true"); $(bad[0]).focus(); return; }
+    const p = computeNutritionPlan({ sex: picked("s"), weight: num("weight"), height: num("height"), age: num("age"), activityLevel: $("activity").value, goal: picked("g") });
+    $("r-title").textContent = { seche: "Ton objectif pour une sèche", maintien: "Ton objectif pour garder ton poids", prise_masse: "Ton objectif pour une prise de masse" }[p.goal];
+    $("r-kcal").textContent = nb(p.calorieGoal);
+    $("r-p").textContent = p.proteinG + " g"; $("r-g").textContent = p.carbsG + " g"; $("r-l").textContent = p.fatG + " g";
+    $("r-detail").textContent = `Métabolisme de base : ${nb(p.mb)} kcal. Dépense estimée de la journée : ${nb(p.tdee)} kcal.`;
+    $("r-warn").replaceChildren(...p.warnings.map(w => { const d = document.createElement("p"); d.className = "warn"; d.textContent = w; return d; }));
+    $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView({ block: "start" });
+  });
+</script>
+</body>
+</html>

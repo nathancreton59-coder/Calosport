@@ -3,6 +3,7 @@
 User-agent: *
 Disallow: /docs/
 Disallow: /tests/
+Disallow: /outils/
 Disallow: /supabase/
 Disallow: /CLAUDE
 Disallow: /README

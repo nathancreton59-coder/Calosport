@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", ".."), BASE = "http://localhost:8765/", SITE = "https://calosport.fr/";
-const PUBLIC = ["bienvenue.html", "aide.html", "legal.html"];   // à compléter avec chaque nouvelle page publique
+const PUBLIC = ["bienvenue.html", "calculateur-calories.html", "recettes-sportives.html", "aide.html", "legal.html"];   // à compléter avec chaque nouvelle page publique
 const BOT = "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) fails++; };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -30,6 +30,13 @@ ok(locs.sort().join() === [...PUBLIC].sort().join(), "plan du site = pages publi
 const rob = read("robots.txt"), dis = [...rob.matchAll(/^Disallow: (\S+)/gm)].map(m => m[1]);
 ok(rob.includes("Sitemap: " + SITE + "sitemap.xml") && !fs.readdirSync(ROOT).some(f => /\.(html|js|css|jpg|png|svg)$/.test(f) && dis.some(d => ("/" + f).startsWith(d))), "robots.txt : aucune page ni fichier du site bloqué");
 
+// Pages publiques (calculateur, recettes) : chiffres écrits = chiffres de l'appli
+ok(require("../../outils/recettes-publiques.js").upToDate(), "recettes-sportives.html à jour avec recettes-data.js (sinon : node outils/recettes-publiques.js)");
+const box = {}; require("vm").createContext(box); require("vm").runInContext(read("nutrition-calc.js"), box);
+const digits = s => +s.replace(/\D/g, "");
+const rows = [...read("calculateur-calories.html").matchAll(/data-ex="(\w+),(\d+),(\d+)">.*?<\/th>(.*?)<\/tr>/g)];
+ok(rows.length === 4 && rows.every(m => [...m[4].matchAll(/<td>(.*?)<\/td>/g)].map(x => digits(x[1])).join() === ["seche", "maintien", "prise_masse"].map(goal => box.computeNutritionPlan({ sex: m[1], weight: +m[2], height: +m[3], age: 30, activityLevel: "modere", goal }).calorieGoal).join()), "calculateur : exemples du tableau justes");
+
 (async () => {
   const b = await chromium.launch();
   const visit = async (from, o) => { const c = await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, ...o }), p = await c.newPage(), asked = [];
@@ -43,6 +50,21 @@ ok(rob.includes("Sitemap: " + SITE + "sitemap.xml") && !fs.readdirSync(ROOT).som
     visit("", { locale: "en-US" }).then(r => ok(r.at === "bienvenue.html" && r.lang === "en" && r.dict && !/Mange/.test(r.text) && /free calorie/.test(r.title), "visiteur anglophone : toujours en anglais")),
     visit("bienvenue.html", { locale: "fr-FR" }).then(r => ok(r.lang === "fr" && !r.dict, "visiteur français : dictionnaire anglais non téléchargé")),
   ];
+  const calc = async () => {
+    const c = await b.newContext({ serviceWorkers: "block", locale: "en-US", viewport: { width: 390, height: 844 } }), p = await c.newPage(), asked = [], errs = [];
+    p.on("pageerror", e => errs.push(e.message)); await p.goto(BASE + "calculateur-calories.html"); p.on("request", r => asked.push(r.url()));
+    const run = async (w, h, a, goal, sex) => { await p.fill("#weight", w); await p.fill("#height", h); await p.fill("#age", a); await p.check(`input[value="${goal}"]`); await p.check(`input[value="${sex}"]`); await p.press("#age", "Enter"); return p.evaluate(() => ({ hidden: document.getElementById("result").hidden, kcal: document.getElementById("r-kcal").textContent, title: document.getElementById("r-title").textContent, warn: document.getElementById("r-warn").textContent, err: document.getElementById("err").textContent })); };
+    let r = await run("", "168", "30", "maintien", "femme"); ok(r.hidden && /poids/.test(r.err), "calculateur : poids manquant expliqué");
+    r = await run("65,5", "168", "30", "seche", "femme"); ok(!r.hidden && !r.err && digits(r.kcal) === box.computeNutritionPlan({ sex: "femme", weight: 65.5, height: 168, age: 30, activityLevel: "modere", goal: "seche" }).calorieGoal, "calculateur : même résultat que l'appli, virgule acceptée (" + r.kcal + ")");
+    r = await run("48", "175", "30", "seche", "femme"); ok(/garder/.test(r.title) && /médecin/.test(r.warn), "calculateur : pas de sèche si le poids est déjà bas");
+    r = await run("60", "170", "16", "seche", "homme"); ok(r.hidden && /18 ans/.test(r.err), "calculateur : adultes seulement");
+    ok(!asked.length && !p.url().includes("?") && !errs.length, "calculateur : rien envoyé, rien dans l'adresse, aucune erreur"); await c.close(); };
+  const noJs = async f => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(BASE + f); const n = (await p.locator("main").innerText()).length; ok(n > 2500, `${f} : lisible sans JavaScript (${n} signes)`); await c.close(); };
+  const layout = async (f, w, theme) => { const c = await b.newContext({ serviceWorkers: "block", viewport: { width: w, height: 800 }, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }), p = await c.newPage(); await p.addInitScript(t => localStorage.setItem("calosport-theme-resolved", t), theme); await p.goto(BASE + f);
+    if (f.startsWith("calc")){ await p.fill("#weight", "65"); await p.fill("#height", "168"); await p.fill("#age", "30"); await p.click("button[type=submit]"); }
+    const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll(".table")].map(e => e.scrollWidth - e.clientWidth)]); ok(o.every(x => x <= 0), `${f} ${w} px ${theme} : rien ne dépasse (${o})`);
+    if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${f}-${w}-${theme}.png`, fullPage: true }); await c.close(); };
+  jobs.push(calc()); for (const f of ["calculateur-calories.html", "recettes-sportives.html"]){ jobs.push(noJs(f)); for (const w of [320, 390, 1280]) jobs.push(layout(f, w, w === 1280 ? "light" : "dark")); }
   await Promise.all(jobs); await b.close();
   console.log(fails ? fails + " échec(s)" : "Tout est bon"); process.exit(fails ? 1 : 0);
 })();
