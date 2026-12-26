@@ -170,7 +170,7 @@ if (!process.env.PART){
     await page.goto(BASE + "calosport-icon.svg");
     await page.evaluate(([k, s, p]) => { localStorage.setItem(k, s); localStorage.setItem(p, "{}"); localStorage.setItem("calosport-session-closed", "1"); }, [KEY, JSON.stringify(session(3600)), PKEY]);
     await page.evaluate(k => localStorage.removeItem(k), KEY);
-    await page.goto(BASE + "login.html"); await page.waitForTimeout(1200);
+    await page.goto(BASE + "login.html?connexion=1"); await page.waitForTimeout(1200);
     check(await stored() === null, tag + " prix gardés après une fermeture à distance");
     check(!errs.length, tag + " erreurs JS : " + errs.join(" | "));
     await ctx.close();

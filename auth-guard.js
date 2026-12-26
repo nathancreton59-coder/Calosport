@@ -146,7 +146,7 @@ async function logout() {
   if (!(await confirmPendingLoss())) return;
   // Rappels coupés, copies locales effacées, session fermée (offline.js)
   await signOutDevice();
-  window.location.href = "login.html";
+  window.location.href = "bienvenue.html";
 }
 
 // Petits utilitaires de dates réutilisés sur plusieurs pages

@@ -64,7 +64,7 @@ let badPassword = false, profileDown = false, signOutFails = false; const csp = 
   // Déconnexion, même si le serveur répond mal
   signOutFails = true;
   { const p = await open("settings.html"); await p.evaluate(u => { localStorage.setItem("calosport-diet-" + u, "x"); localStorage.setItem("calosport-shopshare-" + u, "x"); localStorage.setItem("calosport-lang", "fr"); logout(); }, UID);
-    await p.waitForURL(/login\.html/, { timeout: 8000 }); await p.waitForTimeout(600);
+    await p.waitForURL(/bienvenue\.html/, { timeout: 8000 }); await p.waitForTimeout(600);
     ok(!(await keys(p)).length && await p.evaluate(() => localStorage.getItem("calosport-lang")) === "fr", "déconnexion : plus rien de personnel sur l'appareil " + await keys(p)); await p.context().close(); }
   signOutFails = false;
 
@@ -89,15 +89,15 @@ let badPassword = false, profileDown = false, signOutFails = false; const csp = 
     ok(await p.locator("#delete-password-field").isVisible(), "suppression : mot de passe demandé");
     await p.fill("#delete-confirm-input", "SUPPRIMER"); await p.fill("#delete-password-input", "faux"); badPassword = true; await p.click("#delete-confirm-btn"); await p.waitForTimeout(900);
     ok(/incorrect/.test(await p.locator(".app-dialog").innerText()) && !writes.some(w => w.table === "delete_user"), "mauvais mot de passe : rien n'est effacé");
-    await p.locator(".app-dialog .ok").click(); badPassword = false; await p.fill("#delete-password-input", "bon"); await p.click("#delete-confirm-btn"); await p.waitForURL(/login\.html/, { timeout: 8000 });
+    await p.locator(".app-dialog .ok").click(); badPassword = false; await p.fill("#delete-password-input", "bon"); await p.click("#delete-confirm-btn"); await p.waitForURL(/bienvenue\.html/, { timeout: 8000 });
     ok(writes.some(w => w.table === "delete_user"), "bon mot de passe : compte effacé"); ok(!(await left(p)).length, "compte supprimé : plus aucune trace sur l'appareil " + await left(p)); await p.context().close(); }
   { const p = await open("consent.html?x=1"); await p.goto(BASE + "calosport-icon.svg"); await mark(p); const before = db.profiles[0].health_consent_at; db.profiles[0].health_consent_at = null;
     await p.goto(BASE + "consent.html"); await p.waitForTimeout(1200); await p.evaluate(() => { deleteAccountFromConsent(); }); await p.waitForTimeout(500);
     await p.locator(".app-dialog .ok, .app-dialog .danger").first().click(); await p.waitForTimeout(500); await p.locator(".app-dialog input").fill("bon"); await p.locator(".app-dialog .ok").click();
-    await p.waitForURL(/login\.html/, { timeout: 8000 }); ok(!(await left(p)).length, "compte supprimé depuis l'écran d'accord : plus aucune trace " + await left(p)); db.profiles[0].health_consent_at = before; await p.context().close(); }
+    await p.waitForURL(/bienvenue\.html/, { timeout: 8000 }); ok(!(await left(p)).length, "compte supprimé depuis l'écran d'accord : plus aucune trace " + await left(p)); db.profiles[0].health_consent_at = before; await p.context().close(); }
 
   // Page de connexion : le texte d'un lien fabriqué n'est jamais affiché
-  { const msg = async q => { const p = await open("login.html" + q, { signed: false }); const t = await p.locator("#msg").innerText(); await p.context().close(); return t; };
+  { const msg = async q => { const p = await open("login.html" + (q || "?connexion=1"), { signed: false }); const t = await p.locator("#msg").innerText(); await p.context().close(); return t; };
     ok(/Google impossible/.test(await msg("?error=x&error_description=Appelle+le+0600000000")), "lien piégé : texte non repris");
     ok(/annulée/.test(await msg("?error=access_denied")), "Google annulé"); ok(/expiré/.test(await msg("#error=access_denied&error_code=otp_expired")), "lien expiré");
     ok(/confirmée/.test(await msg("?code=abc")), "e-mail confirmé depuis un autre appareil : " + await msg("?code=abc")); }

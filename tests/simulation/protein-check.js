@@ -95,7 +95,7 @@ db.food_library = [
   const browser = await chromium.launch();
   const errors = [];
   // Calcul seul (pas de page)
-  const pg0 = await browser.newPage(); await pg0.goto(BASE + "login.html").catch(() => {});
+  const pg0 = await browser.newPage(); await pg0.goto(BASE + "login.html?connexion=1").catch(() => {});
   await pg0.addScriptTag({ url: BASE + "protein-score.js" });
   const calc = await pg0.evaluate(() => (window.i18nLang = "fr", 0) || [proteinScore(110, 23), proteinScore(145, 12.6), proteinScore(265, 9), proteinScore(89, 1.1), proteinScore(0, 0), proteinScore(5, 1), proteinScoreNum(20.909), proteinScoreNum(8.69)]);
   ok(calc[0].stars === 3 && calc[1].stars === 2 && calc[2].stars === 1 && calc[3].stars === 0, "étoiles : poulet 3, œuf 2, pain 1, banane 0");

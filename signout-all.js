@@ -67,7 +67,7 @@ async function signoutAll(which){
     catch (e){ appAlert("Tes autres appareils sont déconnectés, mais leurs rappels n'ont pas pu être coupés. Recommence dans un moment."); return; }
     if (all){
       await signOutDevice();
-      window.location.href = "login.html";
+      window.location.href = "bienvenue.html";
       return;
     }
     closeModal("signout-all-overlay");

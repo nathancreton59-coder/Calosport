@@ -22,7 +22,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
   };
   const at = p => new URL(p.url()).pathname.split("/").pop();
 
-  for (const [from, to] of [["", "bienvenue.html"], ["index.html?eau=1", "bienvenue.html"], ["sport.html", "login.html"], ["settings.html", "login.html"], ["social.html#ami=K7P4-X92M", "login.html"]]){
+  for (const [from, to] of [["", "bienvenue.html"], ["index.html?eau=1", "bienvenue.html"], ["sport.html", "bienvenue.html"], ["settings.html", "bienvenue.html"], ["login.html", "bienvenue.html"], ["login.html?connexion=1", "login.html"], ["login.html?confirme=1", "login.html"], ["social.html#ami=K7P4-X92M", "login.html"]]){
     const { ctx, page } = await open(); await page.goto(BASE + from).catch(() => {}); await page.waitForTimeout(900);
     ok(at(page) === to && !ctx.seen.length, `sans compte, « ${from || "calosport.fr"} » → ${to}, rien d'autre affiché avant (${ctx.seen.length})`);
     if (/ami/.test(from)) ok(await page.locator("#friend-link-note").isVisible(), "code ami gardé");
@@ -31,6 +31,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
   { const { ctx, page } = await open({ ls: { "calosport-session-closed": JSON.stringify({ at: Date.now() }) } }); await page.goto(BASE); await page.waitForTimeout(900); ok(at(page) === "login.html", "session fermée à distance → connexion"); await ctx.close(); }
   { const { ctx, page } = await open({ signed: true }); await page.goto(BASE + "bienvenue.html").catch(() => {}); await page.waitForTimeout(2500); ok(at(page) === "index.html" && ctx.seen.length > 0, "déjà connecté : la bienvenue mène à l'accueil");
     ok(await page.evaluate(() => localStorage.getItem("calosport-entry-ok")) === UID, "compte retenu sur l'appareil");
+    await page.evaluate(() => { setTimeout(logout, 0); }); await page.waitForURL(/bienvenue|login/, { timeout: 8000 }).catch(() => {}); ok(at(page) === "bienvenue.html", "déconnexion → bienvenue");
+    await page.click(".btn.second"); await page.waitForTimeout(700); ok(at(page) === "login.html", "« J'ai déjà un compte » → connexion"); await page.reload(); await page.waitForTimeout(500); ok(at(page) === "login.html", "recharger la connexion : on y reste");
+    await page.evaluate(([k, s, u]) => { localStorage.setItem(k, s); localStorage.setItem("calosport-entry-ok", u); }, [TOKEN, JSON.stringify(session(360000)), UID]); await page.goto(BASE + "index.html"); await page.waitForTimeout(1500);
     ctx.seen.length = 0; await page.reload({ waitUntil: "commit" }); await page.waitForTimeout(350); ok(ctx.seen.length > 0, "ouvertures suivantes : accueil affiché sans attendre le serveur"); await ctx.close(); }
   { const keep = db.profiles[0].health_consent_at; db.profiles[0].health_consent_at = null; const { ctx, page } = await open({ signed: true }); await page.goto(BASE + "index.html").catch(() => {}); await page.waitForTimeout(2500);
     ok(at(page) === "consent.html" && !ctx.seen.includes("index.html"), "nouveau compte : accord santé sans voir l'accueil avant"); db.profiles[0].health_consent_at = keep; await ctx.close(); }

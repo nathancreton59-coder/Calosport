@@ -63,7 +63,7 @@ const PART = process.env.PART, part = async (n, f) => { if (!PART || PART === n)
   const LINK = "mot-de-passe.html#jeton=" + TOKEN;
 
   await part("demande", async () => {
-    const D = await device(); await D.open("login.html");
+    const D = await device(); await D.open("login.html?connexion=1");
     ok(await D.see("#forgot"), "lien visible à la connexion"); await D.p.evaluate(() => switchTab("signup")); ok(!(await D.see("#forgot")), "caché à l'inscription");
     await D.p.evaluate(() => switchTab("login")); await D.p.fill("#email", MAIL); await D.p.click("#forgot a"); await D.p.waitForURL(/mot-de-passe/); await D.wait();
     ok(await D.p.inputValue("#email") === MAIL, "adresse déjà tapée reprise"); ok(!D.n("recover"), "rien n'est envoyé sans appui");
@@ -134,7 +134,7 @@ const PART = process.env.PART, part = async (n, f) => { if (!PART || PART === n)
       ok(D.calls[0].body.type === "email" && /confirmée/.test(await D.txt("#msg")) && !(await D.see("#confirm-box")), "validée à l'appui"); ok(!(await D.leak()).length && /login/.test(D.p.url()) && await D.p.inputValue("#email") === MAIL, "pas de session gardée, adresse remplie"); await D.end("validation"); }
     { const D = await device({ answers: { verify: ERR(403, "otp_expired") } }); await D.open(L); await D.p.click("#confirm-btn"); await D.wait(); ok(/expiré/.test(await D.txt("#msg")), "validation déjà faite ou expirée"); await D.end("validation expirée"); }
     { const D = await device({ answers: { verify: "net" } }); await D.open(L); await D.p.click("#confirm-btn"); await D.wait(); ok(/internet/.test(await D.txt("#msg")) && await D.see("#confirm-box"), "réseau coupé : bouton gardé"); await D.end("validation sans réseau"); }
-    { const D = await device(); await D.open("login.html"); ok(!(await D.see("#confirm-box")), "connexion normale : pas de bandeau"); await D.end("connexion"); }
+    { const D = await device(); await D.open("login.html?connexion=1"); ok(!(await D.see("#confirm-box")), "connexion normale : pas de bandeau"); await D.end("connexion"); }
     // Les modèles de mail visent bien ces deux pages
     const mail = f => fs.readFileSync(path.join(__dirname, "../../docs/emails", f), "utf8").split("-->").slice(1).join("-->");
     const site = "https://calosport.fr/";
@@ -152,7 +152,7 @@ const PART = process.env.PART, part = async (n, f) => { if (!PART || PART === n)
         ok(!bad.length && (lang === "fr" || !/[éèàç]|mot de passe|lien\b/i.test(text)), `${name} ${step} ${bad.slice(0, 4)}${lang === "en" ? " (anglais complet)" : ""}`);
         if (process.env.SHOTS) await D.p.screenshot({ path: `${process.env.SHOTS}/${step}-${name}.png`, fullPage: true });
       };
-      await D.open("login.html"); await look("connexion"); await D.open("login.html#confirmation=" + TOKEN); await D.p.reload(); await D.p.evaluate(t => { location.hash = "confirmation=" + t; }, TOKEN); await D.wait(); await look("valider");
+      await D.open("login.html?connexion=1"); await look("connexion"); await D.open("login.html#confirmation=" + TOKEN); await D.p.reload(); await D.p.evaluate(t => { location.hash = "confirmation=" + t; }, TOKEN); await D.wait(); await look("valider");
       await D.open("mot-de-passe.html"); await look("demande"); await D.ask("une.adresse.vraiment.tres.longue.pour.un.petit.telephone@exemple-de-domaine.fr"); await look("envoye");
       await D.open("calosport-icon.svg"); await D.open(LINK); await D.save("court"); await look("choisir"); await D.save(GOOD); await look("fait");
       await D.open("calosport-icon.svg"); await D.open("mot-de-passe.html?code=x"); await look("expire"); await D.end(name);

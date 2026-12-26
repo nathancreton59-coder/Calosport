@@ -15,7 +15,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? "OK   " : "ÉCHEC", m); if (
     const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
     const msg = () => p.locator("#msg").innerText();
     const signup = async () => {
-      await p.goto(BASE + "login.html"); await p.evaluate(() => switchTab("signup"));
+      await p.goto(BASE + "login.html?connexion=1"); await p.evaluate(() => switchTab("signup"));
       await p.fill("#full_name", "Test"); await p.fill("#email", "test@exemple.fr"); await p.fill("#password", "Abcdefgh123!x"); await p.check("#accept-terms");
       await p.click("#submit-btn"); await p.waitForTimeout(700);
     };
@@ -27,7 +27,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? "OK   " : "ÉCHEC", m); if (
     await signup();
     ok((await msg()).startsWith(lang === "fr" ? "Le mail de confirmation" : "The confirmation email"), lang + " : envoi raté expliqué");
     answer = { s: 400, b: { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" } };
-    await p.goto(BASE + "login.html"); await p.fill("#email", "a@b.fr"); await p.fill("#password", "x"); await p.click("#submit-btn"); await p.waitForTimeout(700);
+    await p.goto(BASE + "login.html?connexion=1"); await p.fill("#email", "a@b.fr"); await p.fill("#password", "x"); await p.click("#submit-btn"); await p.waitForTimeout(700);
     ok((await msg()) === (lang === "fr" ? "E-mail ou mot de passe incorrect." : "Wrong email or password."), lang + " : mauvais mot de passe");
     await p.goto(BASE + "login.html?code=abc"); await p.waitForTimeout(900);
     ok((await msg()).startsWith(lang === "fr" ? "Adresse confirmée" : "Email confirmed"), lang + " : lien ouvert sur un autre appareil");

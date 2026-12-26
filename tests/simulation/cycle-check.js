@@ -195,13 +195,13 @@ db.weight_logs = [-40, -30, -23, -21, -19, -17, -11, -9, -8, -3, -1].map((n, i) 
     await p.click('.settings-row[onclick="logout()"]');
     ok(/suivi du cycle[\s\S]*efface/.test(await dialog(p, false)) && (await get(p)).p.length === 1 && /settings/.test(p.url()), "déconnexion : prévient, Annuler garde tout");
     await p.click('.settings-row[onclick="logout()"]');
-    await Promise.all([p.waitForURL(/login/), dialog(p)]);
+    await Promise.all([p.waitForURL(/bienvenue/), dialog(p)]);
     eq(await get(p), null, "déconnexion confirmée : dates effacées");
     await p.context().close();
 
     p = await device({ store: { on: true, est: false, p: [] } });
     await settings(p);
-    await Promise.all([p.waitForURL(/login/), p.click('.settings-row[onclick="logout()"]')]);
+    await Promise.all([p.waitForURL(/bienvenue/), p.click('.settings-row[onclick="logout()"]')]);
     eq(await get(p), null, "sans date : pas de question");
     await p.context().close();
 
@@ -222,13 +222,13 @@ db.weight_logs = [-40, -30, -23, -21, -19, -17, -11, -9, -8, -3, -1].map((n, i) 
     p = await device({ store });
     await settings(p);
     await p.evaluate(() => { openDeleteAccountModal(); document.getElementById("delete-confirm-input").value = "SUPPRIMER"; window.checkAccountPassword = async () => {}; });
-    await Promise.all([p.waitForURL(/login/), p.evaluate(() => confirmDeleteAccount()).catch(() => {})]);
+    await Promise.all([p.waitForURL(/bienvenue/), p.evaluate(() => confirmDeleteAccount()).catch(() => {})]);
     eq(await get(p), null, "suppression du compte : dates effacées");
     await p.context().close();
 
     p = await device({ store });
     await p.evaluate(key => { localStorage.setItem("calosport-session-closed", "1"); localStorage.removeItem(key); }, KEY);
-    await p.goto(BASE + "login.html"); await p.waitForTimeout(800);
+    await p.goto(BASE + "login.html?connexion=1"); await p.waitForTimeout(800);
     eq(await get(p), null, "session fermée à distance : dates effacées");
     await p.context().close();
   }

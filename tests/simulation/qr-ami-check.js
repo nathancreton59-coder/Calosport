@@ -134,7 +134,7 @@ let lastQuery = null;
     // Déconnexion : mon code et un code en attente sont effacés
     ok(await D.ls(MINE) === "K7P4-X92M", "mon code gardé sur l'appareil");
     await p.evaluate(k => localStorage.setItem(k, JSON.stringify({ code: "ABCD-EFGH", at: Date.now() })), LINK);
-    await p.evaluate(() => logout()); await p.waitForURL("**/login.html"); await p.waitForTimeout(500);
+    await p.evaluate(() => logout()); await p.waitForURL("**/bienvenue.html"); await p.waitForTimeout(500);
     ok(await D.ls(MINE) === null && await D.ls(LINK) === null, "déconnexion : codes effacés");
     await D.ctx.close();
   }
@@ -148,7 +148,7 @@ let lastQuery = null;
     await p.fill("#email", "test@example.com"); await p.fill("#password", "Motdepasse-123"); await p.click("#submit-btn");
     await p.waitForURL("**/social.html"); await p.waitForTimeout(1500);
     ok((await D.res()).includes("Léa") && await D.ls(LINK) === null, "après la connexion : personne montrée, code oublié (" + lang + ") " + JSON.stringify([await D.res(), await D.ls(LINK)]));
-    await D.go("login.html", 800); ok(/index\.html$/.test(p.url()), "ensuite, connexion → accueil comme avant");
+    await D.go("login.html?connexion=1", 800); ok(/index\.html$/.test(p.url()), "ensuite, connexion → accueil comme avant");
     ok(!D.errs.length, "aucune erreur " + D.errs.join(" | "));
     await D.ctx.close();
   }

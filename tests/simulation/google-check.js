@@ -35,7 +35,7 @@ async function open(browser, opt = {}){
   });
   return { page, log, c };
 }
-const go = async (o, base = "https://calosport.fr") => { await o.page.goto(base + "/login.html"); await o.page.click("#google-btn"); await o.page.waitForURL(/accounts\.google|authorize/); };
+const go = async (o, base = "https://calosport.fr") => { await o.page.goto(base + "/login.html?connexion=1"); await o.page.click("#google-btn"); await o.page.waitForURL(/accounts\.google|authorize/); };
 const hashOf = (o, state) => "https://calosport.fr/login.html#id_token=PREUVE.x.y&state=" + (state || o.log.google.searchParams.get("state"));
 const msg = async (o) => { await o.page.waitForFunction(() => document.getElementById("msg").textContent); return o.page.textContent("#msg"); };
 

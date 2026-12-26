@@ -10,9 +10,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226m">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261226m">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226m">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226n">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226n">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226n">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,13 +21,13 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="email-link.js?v=20261226m"></script>
+<script src="email-link.js?v=20261226n"></script>
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261226m"></script>
-<script src="i18n-en.js?v=20261226m"></script>
-<script src="app-mode.js?v=20261226m"></script>
-<link rel="stylesheet" href="login.css?v=20261226m">
-<script src="display-prefs.js?v=20261226m"></script>
+<script src="i18n.js?v=20261226n"></script>
+<script src="i18n-en.js?v=20261226n"></script>
+<script src="app-mode.js?v=20261226n"></script>
+<link rel="stylesheet" href="login.css?v=20261226n">
+<script src="display-prefs.js?v=20261226n"></script>
 </head>
 <body>
 
@@ -84,19 +84,19 @@
     <p class="auth-text"><b id="done-email" translate="no"></b></p>
     <p class="auth-text" id="done-text"></p>
     <p class="auth-text" id="done-more"></p>
-    <a class="submit-btn as-link" id="done-btn" href="login.html">Se connecter</a>
+    <a class="submit-btn as-link" id="done-btn" href="login.html?connexion=1">Se connecter</a>
   </div>
 
-  <div class="auth-links" id="back"><a href="login.html">Retour à la connexion</a></div>
+  <div class="auth-links" id="back"><a href="login.html?connexion=1">Retour à la connexion</a></div>
   <div class="lang-switch" translate="no" role="group" aria-label="Langue / Language">
     <button type="button" class="btn-reset" id="lang-fr" onclick="setAppLang('fr')">🇫🇷 Français</button>
     <button type="button" class="btn-reset" id="lang-en" onclick="setAppLang('en')">🇬🇧 English</button>
   </div>
 </main>
 
-<script src="offline.js?v=20261226m"></script>
-<script src="config.js?v=20261226m"></script>
-<script src="pwa.js?v=20261226m"></script>
+<script src="offline.js?v=20261226n"></script>
+<script src="config.js?v=20261226n"></script>
+<script src="pwa.js?v=20261226n"></script>
 <script>
   { const b = document.getElementById("lang-" + (window.i18nLang || "fr")); if (b) b.classList.add("active"); }
   const $ = (id) => document.getElementById(id);
@@ -258,7 +258,7 @@
       : "Ton mot de passe est changé. Connecte-toi avec le nouveau.";
     $("done-more").textContent = more; $("done-more").style.display = more ? "" : "none";
     if (ready || (here && !same)){ $("done-btn").href = "index.html"; $("done-btn").textContent = "Ouvrir Calosport"; }
-    else { $("done-btn").href = "login.html"; $("done-btn").textContent = "Se connecter"; $("done-btn").onclick = () => emailCarry(user.email); }
+    else { $("done-btn").href = "login.html?connexion=1"; $("done-btn").textContent = "Se connecter"; $("done-btn").onclick = () => emailCarry(user.email); }
     show("done", "C'est fait !");
     $("title").focus();
   }
