@@ -34,9 +34,8 @@
 <script src="friend-link.js?v=20261226q"></script>
 <script src="email-link.js?v=20261226q"></script>
 <script src="google-login.js?v=20261226q"></script>
-<script src="vendor/supabase.js"></script>
 <script src="i18n.js?v=20261226q"></script>
-<script src="i18n-en.js?v=20261226q"></script>
+<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261226q"><\/script>')</script>
 <script src="app-mode.js?v=20261226q"></script>
 <link rel="stylesheet" href="login.css?v=20261226q">
 <script src="display-prefs.js?v=20261226q"></script>
@@ -104,6 +103,7 @@
   </div>
 </div>
 
+<script src="vendor/supabase.js"></script>
 <script src="offline.js?v=20261226q"></script>
 <script src="config.js?v=20261226q"></script>
 <script src="pwa.js?v=20261226q"></script>
