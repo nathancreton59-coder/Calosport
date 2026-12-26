@@ -27,6 +27,34 @@ async function requireAuth(opts = {}) {
   currentUser = session.user;
   syncProfileLang(session.user.id);
 
+  // Compte déjà entré ici (accord santé vu, inscription finie, unités connues) : la page part tout de suite,
+  // la même vérification se fait pendant ce temps et renvoie vers le bon écran si quelque chose a changé.
+  const units = knownUnits(session.user.id);
+  if (units && !opts.skipConsentCheck){
+    window.userUnits = { ...units };
+    checkAccount(session, opts, units).catch(() => {});
+    document.dispatchEvent(new Event("calosport-auth-ready"));
+    return session.user;
+  }
+  if (!(await checkAccount(session, opts))) return null;
+  document.dispatchEvent(new Event("calosport-auth-ready")); // search.js : compte et unités connus, la page peut ouvrir la cible demandée
+  return session.user;
+}
+
+// Unités gardées sur l'appareil, seulement si l'accord santé y a déjà été vu ; sinon null
+function knownUnits(uid) {
+  try {
+    if (localStorage.getItem("calosport-consent-ok-" + uid) !== "1") return null;
+    const u = JSON.parse(localStorage.getItem("calosport-units-" + uid));
+    return u && u.weight && u.energy && u.distance ? u : null;
+  } catch (e) { return null; }
+}
+function rememberUnits(uid) {
+  try { localStorage.setItem("calosport-units-" + uid, JSON.stringify(window.userUnits)); } catch (e) {}
+}
+
+// Lit le profil, applique ses réglages et vérifie accord santé et inscription. « early » = unités avec lesquelles la page est déjà partie.
+async function checkAccount(session, opts, early) {
   // Accord santé lu en même temps que le profil, vérifié plus bas (rien d'autre n'est lu avant)
   const consentRead = opts.skipConsentCheck ? null : supabaseClient
     .from("profiles").select("health_consent_at").eq("id", session.user.id).single().then(r => r);
@@ -36,11 +64,16 @@ async function requireAuth(opts = {}) {
     .eq("id", session.user.id).single();
 
   if (profile){
-    window.userUnits = {
+    const now = {
       weight: profile.weight_unit || "kg",
       energy: profile.energy_unit || "kcal",
       distance: profile.distance_unit || "km",
     };
+    // Unité changée depuis un autre appareil : la page est déjà dessinée avec l'ancienne, on la relit
+    const stale = early && JSON.stringify(early) === JSON.stringify(window.userUnits) && JSON.stringify(early) !== JSON.stringify(now);
+    window.userUnits = now;
+    if (profile.onboarding_completed) rememberUnits(session.user.id);
+    if (stale) { location.reload(); return null; }
     applyTheme(profile.theme_preference || "dark");
     // Choix de l'usage (app-mode.js, schema_v67) : la valeur du compte remplace la copie locale
     if (typeof appModeFromProfile === "function") appModeFromProfile(session.user.id, profile.app_mode);
@@ -72,8 +105,6 @@ async function requireAuth(opts = {}) {
     window.location.href = "onboarding.html";
     return null;
   }
-
-  document.dispatchEvent(new Event("calosport-auth-ready")); // search.js : compte et unités connus, la page peut ouvrir la cible demandée
   return session.user;
 }
 

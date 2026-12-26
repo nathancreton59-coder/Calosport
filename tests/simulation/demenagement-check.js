@@ -25,7 +25,8 @@ const serve = (port, old) => http.createServer((req, res) => {
     ok(page.url().startsWith("http://localhost:8791/legal.html"), "avant : la page s'ouvre à l'ancienne adresse");
     moved = true;
     for (const p of ["aide.html", "aide.html?x=1#signaler", "legal.html"]){
-      let err = ""; await page.goto("http://localhost:8791/" + p).catch(e => { err = e.message.split("\n")[0]; });
+      let err = ""; await page.goto("http://localhost:8791/" + p).catch(e => { err = /interrupted/.test(e.message) ? "" : e.message.split("\n")[0]; });
+      await page.waitForURL("http://localhost:8792/" + p, { timeout: 5000 }).catch(() => {});   // la copie s'affiche un instant, puis la page suit
       ok(!err && page.url() === "http://localhost:8792/" + p, "après : " + p + " → " + (err || page.url()));
     }
     servers[0].close(); servers[0].closeAllConnections();

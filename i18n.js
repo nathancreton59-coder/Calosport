@@ -9,7 +9,7 @@
 
    - Langue : localStorage "calosport-lang" ("fr" | "en"). Sans choix,
      on suit la langue du navigateur (anglais si elle est anglaise, sinon
-     français).
+     français). Robots des moteurs de recherche : toujours français.
    - Dictionnaire : i18nAdd({ "Texte français": "English text" }).
      Avec des trous : i18nAdd({ "{n} kcal restantes": "{n} kcal left" }) ;
      {n} {a} {b} {c} {g} {h} {r} {s} = nombre, autre nom ({x}, {e}…) = texte libre.
@@ -21,6 +21,9 @@
 
   function detect() {
     try { var s = localStorage.getItem(KEY); if (s === "fr" || s === "en") return s; } catch (e) {}
+    /* Robots des moteurs de recherche : ils n'ont pas de langue à eux et se déclarent souvent en anglais.
+       On leur montre la page telle qu'elle est écrite, en français (une seule adresse pour les deux langues). */
+    if (/Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|Applebot|YandexBot|Qwant/i.test(navigator.userAgent)) return "fr";
     var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "fr"];
     for (var i = 0; i < list.length; i++) {
       var l = String(list[i] || "").toLowerCase();

@@ -1,0 +1,10 @@
+# Calosport : tout le site peut être lu par les moteurs de recherche, sauf les notes de travail du dépôt.
+# Les pages privées ne sont PAS bloquées ici : elles portent « noindex », que les robots doivent pouvoir lire.
+User-agent: *
+Disallow: /docs/
+Disallow: /tests/
+Disallow: /supabase/
+Disallow: /CLAUDE
+Disallow: /README
+
+Sitemap: https://calosport.fr/sitemap.xml
