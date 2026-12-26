@@ -86,7 +86,7 @@ body{ display:flex; min-height:100vh; }
 .sidebar-logout:hover{ background: var(--surface); color: var(--flame); }
 
 /* ---------- main ---------- */
-.main{ flex:1; padding: 48px 56px; min-width:0; }
+.main{ flex:1; padding: 48px 56px 104px; min-width:0; }   /* bas : place du bouton « + » */
 .main-inner{ max-width: 900px; }
 
 .page-head{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:32px; }
@@ -364,7 +364,7 @@ body{ display:flex; min-height:100vh; }
   .score-mini{ gap:4px 6px; flex-wrap:wrap; }
   .score-mini .v{ flex-shrink:0; }
   .score-mini small{ display:none; }   /* pas la place pour « /100 » : le score serait coupé */
-  .main{ padding: 24px 16px 90px; }
+  .main{ padding: 24px 16px calc(160px + env(safe-area-inset-bottom)); }   /* bas : barre du bas + bouton « + » */
   .page-head{ margin: -24px -16px 24px; border-radius: 0 0 32px 32px; padding: calc(30px + env(safe-area-inset-top, 0px)) 22px 26px; }
   .main-inner{ max-width:none; }
   .bottom-nav{ display:flex; }
@@ -497,8 +497,13 @@ body{ display:flex; min-height:100vh; }
   background: var(--lime); color: var(--on-accent);
   display:flex; align-items:center; justify-content:center;
   box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  transition: transform .22s ease, opacity .22s ease;
 }
 .quick-fab:active{ transform: scale(0.95); }
+/* Caché quand on descend dans la page, rendu dès qu'on remonte (script en bas d'index.html) ; toujours visible au clavier et pendant le tuto */
+.quick-fab.away:not(:focus-visible){ transform: translateY(24px) scale(0.8); opacity:0; pointer-events:none; }
+body:has(.tuto-spot) .quick-fab.away{ transform:none; opacity:1; transition:none; }
+@media (prefers-reduced-motion: reduce){ .quick-fab{ transition:none; } }
 .quick-overlay{
   position:fixed; inset:0; background:var(--overlay); z-index:55;
   display:none; align-items:flex-end; justify-content:center;
