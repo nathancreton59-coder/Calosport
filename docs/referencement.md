@@ -3,10 +3,24 @@
 État au 26 décembre 2026. But : que Google comprenne bien https://calosport.fr et puisse le proposer.
 Personne ne peut garantir une position dans Google. Un site tout neuf met du temps à apparaître, et les premières places sont tenues par des sites installés depuis longtemps.
 
+## 0. Nathan : ce que tu dois faire (liste courte)
+
+Le détail de chaque étape est en partie 2. Tu peux demander à Claude de t'accompagner pas à pas.
+
+- [ ] **1. Google** : ouvrir Search Console, choisir « Domaine », taper `calosport.fr`, copier le texte donné (5 min)
+- [ ] **2. OVH** : ajouter une entrée TXT avec ce texte, sans toucher aux autres lignes (5 min)
+- [ ] **3. Google** : cliquer sur « Valider » (jusqu'à 24 h d'attente si ça ne passe pas tout de suite)
+- [ ] **4. Google** : envoyer le plan du site `https://calosport.fr/sitemap.xml`, puis demander l'indexation des pages publiques
+- [ ] **5. www** : ouvrir `www.calosport.fr` et vérifier qu'on arrive sur le site
+- [ ] **6. Relire** les trois nouvelles pages (programmes, chrono, étirements) et dire « mets en ligne » ou non
+- [ ] **7. Plus tard** : faire relire le calculateur et les recettes par un diététicien
+
 ## 1. Où on en est
 
 - **Partie technique : en ligne (vérifié dans la nuit du 26 au 27 décembre 2026).** Vérifié sur le site : un robot réglé en anglais arrive sur la page de bienvenue en français. La bienvenue pèse 99 Ko au lieu de 190.
 - **Cinq pages publiques : mises en ligne le 27 décembre 2026** avec l'accord de Nathan (partie 4).
+- **Trois pages de plus, prêtes mais pas en ligne** : programmes de musculation, chrono Tabata / HIIT / EMOM, étirements.
+- **Aide** : ses questions sont maintenant lisibles aussi par les robots sans JavaScript (pas encore en ligne).
 
 **À décider par Nathan**
 - Faire relire le calculateur et les recettes par un diététicien : prudent, pas obligatoire.
@@ -65,11 +79,12 @@ https://www.bing.com/webmasters propose d'importer le site depuis Search Console
 
 Limites qui restent :
 - La page de bienvenue tient sur un écran : elle contient peu de texte. Elle répondra surtout à la recherche « Calosport ». Pour les autres recherches, il faut des pages dédiées (partie 4).
-- L'aide et les textes légaux sont affichés par du JavaScript. Google sait les lire, d'autres robots non.
+- Les textes légaux sont affichés par du JavaScript. Google sait les lire, d'autres robots non. Sans gravité : personne ne cherche ces pages.
 
 **Pour la coordination**
 - Nouvelle page publique : l'ajouter à `sitemap.xml` et à `PUBLIC` dans `tests/simulation/referencement-check.js`, avec titre, description et `canonical`. Nouvelle page privée : `<meta name="robots" content="noindex">`. Ne jamais bloquer une page privée dans `robots.txt` : le robot ne verrait plus le `noindex`.
 - `_config.yml` : essayé avec Jekyll 3.10. Seuls `CLAUDE.md`, `README.md`, `docs`, `tests`, `supabase` et `outils` disparaissent du site construit. À vérifier après publication : `https://calosport.fr/CLAUDE.md` doit donner une erreur 404, et l'appli doit s'ouvrir.
+- `outils/pages-publiques.js` fabrique les programmes, le chrono, les étirements, le texte de l'aide pour les robots et le menu du bas. Le relancer après une modification de `sport-programs.js`, `mobility.js`, `interval-timer.js`, `aide-data.js` ou des styles `.it-*` de `sport.css`.
 - Une des douze recettes publiques modifiée dans `recettes-data.js` : relancer `node outils/recettes-publiques.js`. Programme full body, calcul des calories ou des allures modifié : corriger les tableaux des pages publiques. `referencement-check.js` échoue tant que ce n'est pas fait.
 - `sport-programs.js` : un programme porte entre parenthèses le nom d'une autre application (« 5×5 (…) »), contraire à la consigne. Les pages publiques n'en parlent pas. À renommer en gardant la reconnaissance des séances déjà enregistrées.
 
@@ -100,7 +115,11 @@ Toutes ces pages s'ouvrent sans compte. Leur texte se lit sans JavaScript. Elles
 | `allures-course.html` | calcul allure course, VMA, temps semi selon 10 km | Allures d'entraînement et temps estimés jusqu'au marathon. |
 | `carnet-musculation.html` | carnet de musculation à imprimer, programme full body débutant | Trois fiches A4 à imprimer et le programme full body de l'appli. |
 
-La page de bienvenue mène au calculateur et aux recettes, et chaque page mène aux quatre autres.
+| `programmes-musculation.html` (à valider) | programme push pull legs, upper lower, 5×5 | Les programmes de l'appli, comment choisir. |
+| `chrono-intervalles.html` (à valider) | chrono tabata, minuteur HIIT, EMOM en ligne | Le chrono de l'appli, utilisable sans compte. |
+| `etirements.html` (à valider) | étirements après musculation, routine mobilité | Les six routines de l'appli, 28 mouvements expliqués. |
+
+La page de bienvenue mène au calculateur et aux recettes, et chaque page mène à toutes les autres.
 
 ### Et ensuite ?
 
@@ -109,7 +128,7 @@ Attendre 2 à 3 mois et regarder dans Search Console quelles recherches font app
 - **le carnet est vu** : d'autres programmes et d'autres fiches ;
 - **une page n'est jamais vue** : l'améliorer avant d'en écrire une autre.
 
-J'ai choisi de m'arrêter à cinq pages. À éviter : des dizaines de pages presque identiques (une par aliment, une par exercice), des textes sans outil ni contenu propre, et des comparatifs d'applications.
+Huit pages suffisent pour commencer : chacune est un outil ou un contenu que l'appli possède déjà. À éviter : des dizaines de pages presque identiques (une par aliment, une par exercice), des textes sans outil ni contenu propre, et des comparatifs d'applications.
 
 ## 5. Sources
 

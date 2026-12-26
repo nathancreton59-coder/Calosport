@@ -3,6 +3,7 @@
 //   node outils/recettes-publiques.js
 // Garde le numéro ?v= de la page existante. referencement-check.js vérifie que la page est à jour.
 const fs = require("fs"), path = require("path"), vm = require("vm");
+const { setNav } = require("./liens.js");
 const ROOT = path.join(__dirname, ".."), OUT = path.join(ROOT, "recettes-sportives.html");
 const GROUPS = [
   ["Petits-déjeuners", ["porridge-banane", "pancakes-proteines", "overnight-oats"]],
@@ -114,7 +115,7 @@ function build(v){
   }
   // Espaces insécables avant « : ; ? ! » et les unités, hors balises
   const nb = h => h.replace(/>[^<]+</g, x => x.replace(/ ([:;?!»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/(\d) (kcal|kg|g|min|ml|%)(?![\wà-ÿ])/g, "$1\u00a0$2"));
-  const html = TEMPLATE.replace("@@TABLE@@", table).replace("@@RECIPES@@", out), cut = html.indexOf("<main>");
+  const html = setNav(TEMPLATE, "recettes-sportives.html").replace("@@TABLE@@", table).replace("@@RECIPES@@", out), cut = html.indexOf("<main>");
   return (html.slice(0, cut) + nb(html.slice(cut))).replace(/\?v=\w+/g, v);
 }
 const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";

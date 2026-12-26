@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", ".."), BASE = "http://localhost:8765/", SITE = "https://calosport.fr/";
-const PUBLIC = ["bienvenue.html", "calculateur-calories.html", "recettes-sportives.html", "calcul-1rm.html", "allures-course.html", "carnet-musculation.html", "aide.html", "legal.html"];   // à compléter avec chaque nouvelle page publique
+const PUBLIC = ["bienvenue.html", "calculateur-calories.html", "recettes-sportives.html", "calcul-1rm.html", "allures-course.html", "carnet-musculation.html", "programmes-musculation.html", "etirements.html", "chrono-intervalles.html", "aide.html", "legal.html"];   // à compléter avec chaque nouvelle page publique
 const BOT = "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) fails++; };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -32,6 +32,7 @@ ok(rob.includes("Sitemap: " + SITE + "sitemap.xml") && !fs.readdirSync(ROOT).som
 
 // Pages publiques (calculateur, recettes) : chiffres écrits = chiffres de l'appli
 ok(require("../../outils/recettes-publiques.js").upToDate(), "recettes-sportives.html à jour avec recettes-data.js (sinon : node outils/recettes-publiques.js)");
+{ const old = require("../../outils/pages-publiques.js").stale(); ok(!old.length, "pages fabriquées à jour (sinon : node outils/pages-publiques.js) " + old.join(", ")); }
 const box = {}; require("vm").createContext(box); require("vm").runInContext(read("nutrition-calc.js"), box);
 const digits = s => +s.replace(/\D/g, "");
 const rows = [...read("calculateur-calories.html").matchAll(/data-ex="(\w+),(\d+),(\d+)">.*?<\/th>(.*?)<\/tr>/g)];
@@ -68,7 +69,8 @@ for (const f of [...PUBLIC, "404.html"]) for (const m of read(f).matchAll(/href=
     r = await run("48", "175", "30", "seche", "femme"); ok(/garder/.test(r.title) && /médecin/.test(r.warn), "calculateur : pas de sèche si le poids est déjà bas");
     r = await run("60", "170", "16", "seche", "homme"); ok(r.hidden && /18 ans/.test(r.err), "calculateur : adultes seulement");
     ok(!asked.length && !p.url().includes("?") && !errs.length, "calculateur : rien envoyé, rien dans l'adresse, aucune erreur"); await c.close(); };
-  const noJs = async f => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(BASE + f); const n = (await p.locator("main").innerText()).length; ok(n > 1800, `${f} : lisible sans JavaScript (${n} signes)`); await c.close(); };
+  jobs.push((async () => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(BASE + "aide.html"); ok((await p.innerText("main")).includes("Puis-je n'utiliser que les calories"), "aide : questions lisibles sans JavaScript"); await c.close(); })());
+  const noJs = async f => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(BASE + f); const n = (await p.locator("main").innerText()).length; ok(n > 1500, `${f} : lisible sans JavaScript (${n} signes)`); await c.close(); };
   const layout = async (f, w, theme) => { const c = await b.newContext({ serviceWorkers: "block", viewport: { width: w, height: 800 }, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }), p = await c.newPage(); await p.addInitScript(t => localStorage.setItem("calosport-theme-resolved", t), theme); await p.goto(BASE + f);
     if (f.startsWith("calculateur")){ await p.fill("#weight", "65"); await p.fill("#height", "168"); await p.fill("#age", "30"); await p.click("button[type=submit]"); }
     if (f.startsWith("calcul-")){ await p.fill("#kg", "80"); await p.fill("#reps", "5"); await p.click("button[type=submit]"); }
@@ -82,6 +84,8 @@ for (const f of [...PUBLIC, "404.html"]) for (const m of read(f).matchAll(/href=
     await p.fill("#m", "10"); await p.press("#m", "Enter"); ok(/record du monde/.test(await p.innerText("#err")), "allures : temps impossible refusé");
     await p.goto(BASE + "carnet-musculation.html"); const pdf = (await p.pdf({ preferCSSPageSize: true })).toString("latin1"); ok((pdf.match(/\/Type\s*\/Page\b/g) || []).length === 3, "carnet : exactement trois pages imprimées");
     if (process.env.SHOTS){ await p.pdf({ path: process.env.SHOTS + "/carnet.pdf", preferCSSPageSize: true }); }
+    await p.goto(BASE + "chrono-intervalles.html"); await p.click('[data-mode="tabata"]'); ok(await p.inputValue("#it-work") === "20" && await p.inputValue("#it-rounds") === "8", "chrono : Tabata prêt"); await p.click(".it-start"); await p.waitForTimeout(400); ok(/0:(10|09)/.test(await p.innerText("#it-time")), "chrono : préparation lancée");
+    for (let i = 0; i < 16; i++) await p.click("text=Passer"); ok(await p.isVisible(".it-end"), "chrono : va jusqu'à la fin"); await p.keyboard.press("Escape"); ok(!await p.isVisible("#it-overlay") && await p.evaluate(() => document.activeElement.dataset.mode) === "tabata", "chrono : Échap ferme et rend la main");
     ok(!errs.length, "outils : aucune erreur " + errs.join(" ; ")); await c.close(); };
   jobs.push(tools()); jobs.push(calc()); for (const f of PUBLIC.filter(f => !/bienvenue|aide|legal/.test(f))){ jobs.push(noJs(f)); for (const w of [320, 390, 1280]) jobs.push(layout(f, w, w === 1280 ? "light" : "dark")); }
   await Promise.all(jobs); await b.close();

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Page fabriquée par outils/pages-publiques.js : modifier là-bas, puis relancer -->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Chrono Tabata, HIIT et EMOM en ligne gratuit — Calosport</title>
+<meta name="description" content="Chrono d'intervalles gratuit en ligne : Tabata 20/10, HIIT 40/20, EMOM ou réglage libre. Plein écran, avec son, sans compte et sans publicité.">
+<link rel="canonical" href="https://calosport.fr/chrono-intervalles.html">
+<meta property="og:title" content="Chrono Tabata, HIIT et EMOM en ligne gratuit — Calosport">
+<meta property="og:description" content="Chrono d'intervalles gratuit en ligne : Tabata 20/10, HIIT 40/20, EMOM ou réglage libre. Plein écran, avec son, sans compte et sans publicité.">
+<meta property="og:image" content="https://calosport.fr/calosport-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calosport : mange, bouge, progresse">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calosport">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://calosport.fr/chrono-intervalles.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261227b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261227b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261227b">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="public.css?v=20261227b">
+<link rel="stylesheet" href="chrono.css?v=20261227b">
+<script src="display-prefs.js?v=20261227b"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="bienvenue.html"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="var(--gold)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>Calosport</a>
+  <a class="join" href="login.html?inscription=1">Créer mon compte</a>
+</header>
+
+<main>
+  <h1>Chrono Tabata, HIIT et EMOM</h1>
+  <p class="lead">Un chrono d'intervalles plein écran, avec un son à chaque changement. Sans compte et sans publicité.</p>
+  <div class="panel">
+    <div class="start" id="start" hidden>
+      <button class="btn main" type="button" data-mode="tabata">Tabata : 20 s / 10 s</button>
+      <button class="btn main" type="button" data-mode="hiit">HIIT : 40 s / 20 s</button>
+      <button class="btn main" type="button" data-mode="emom">EMOM : chaque minute</button>
+      <button class="btn second" type="button" data-mode="perso">Régler mon chrono</button>
+    </div>
+    <p class="note">Tu pourras tout régler avant de démarrer : effort, repos et nombre de tours. Monte le son de ton téléphone et garde la page ouverte.</p>
+    <noscript><p class="err">Le chrono a besoin de JavaScript.</p></noscript>
+  </div>
+
+  <h2>Les trois formats</h2>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Format</th><th scope="col">Effort</th><th scope="col">Repos</th><th scope="col">Tours</th><th scope="col">Durée</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tabata</th><td>20 s</td><td>10 s</td><td>8</td><td>3 min 50</td></tr>
+      <tr><th scope="row">HIIT</th><td>40 s</td><td>20 s</td><td>10</td><td>9 min 40</td></tr>
+      <tr><th scope="row">EMOM</th><td>60 s</td><td>le reste</td><td>10</td><td>10 min</td></tr>
+    </tbody>
+  </table></div>
+  <p>Dix secondes de préparation s'ajoutent au début.</p>
+
+  <h3>Tabata</h3>
+  <p>Huit efforts très courts et très intenses, presque sans repos. C'est bref mais dur : mieux vaut déjà être en forme et choisir un mouvement simple, comme le vélo ou les squats sans charge.</p>
+  <h3>HIIT</h3>
+  <p>L'entraînement par intervalles à haute intensité alterne efforts soutenus et repos. Avec 20 secondes de récupération, tu peux changer d'exercice à chaque tour. Pour débuter, essaie plutôt 20 secondes d'effort et 40 de repos.</p>
+  <h3>EMOM</h3>
+  <p>« Every minute on the minute » : au début de chaque minute, tu fais un nombre fixe de répétitions, puis tu récupères jusqu'à la suivante. Choisis un nombre qui te laisse au moins 15 secondes de repos.</p>
+
+  <h2>Avant de commencer</h2>
+  <ul>
+    <li>Échauffe-toi 5 à 10 minutes, en montant peu à peu.</li>
+    <li>Garde une bonne technique : si elle se dégrade, ralentis ou arrête.</li>
+    <li>Laisse au moins un jour entre deux séances très intenses.</li>
+    <li>Arrête-toi en cas de douleur dans la poitrine, de malaise ou d'essoufflement inhabituel, et demande de l'aide.</li>
+  </ul>
+  <p>Si tu reprends le sport après une longue pause, ou si tu as un problème de santé, demande l'avis d'un médecin avant un effort intense. Pour courir, vois plutôt tes <a href="allures-course.html">allures de course</a>.</p>
+
+  <div class="panel end">
+    <h2>Garde ce chrono dans ta poche</h2>
+    <p>Dans Calosport, le chrono note la durée dans ta séance et marche aussi sans réseau. Gratuit et sans publicité.</p>
+    <a class="btn main" href="login.html?inscription=1">Créer mon compte</a>
+  </div>
+</main>
+
+<nav class="links" aria-label="Autres outils gratuits"><a href="calculateur-calories.html">Calculateur de calories</a><a href="recettes-sportives.html">Recettes pour sportifs</a><a href="programmes-musculation.html">Programmes de musculation</a><a href="carnet-musculation.html">Carnet à imprimer</a><a href="calcul-1rm.html">Calcul du 1RM</a><a href="allures-course.html">Allures de course</a><a href="etirements.html">Étirements</a></nav>
+<footer class="links low"><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+
+<script>
+  // Ce que l'appli fournit d'habitude à interval-timer.js
+  const t = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m), nameEn = x => x;
+  const escHtml = s => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+  const appConfirm = async s => confirm(s), restVibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e){} };
+</script>
+<script src="rest-sounds.js?v=20261227b"></script>
+<script src="interval-timer.js?v=20261227b"></script>
+<script>
+  let opener = null;
+  document.getElementById("start").hidden = false;
+  document.getElementById("start").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; opener = b; openIntervalTimer(); itSetMode(b.dataset.mode); document.querySelector("#it-overlay .it-start").focus(); });
+  { const close = closeIntervalTimer; closeIntervalTimer = () => { close(); if (opener) opener.focus(); }; }   // le clavier revient au bouton d'où il vient
+  addEventListener("keydown", e => { if (e.key === "Escape" && it) itConfirmStop(); });
+</script>
+</body>
+</html>
