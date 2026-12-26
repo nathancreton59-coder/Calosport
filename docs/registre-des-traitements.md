@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
@@ -13,7 +13,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 |---|---|
 | Nom | **[À compléter : nom et prénom de l'éditeur]** |
 | Statut | Personne physique, à titre non professionnel |
-| Contact | calosport.app@gmail.com |
+| Contact | contact@calosport.fr |
 | Délégué à la protection des données (DPO) | Aucun (non obligatoire : pas d'organisme public, pas de traitement à grande échelle) |
 
 ## Sous-traitants et destinataires techniques
@@ -160,10 +160,10 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 |---|---|
 | **Finalité** | Répondre aux personnes qui écrivent et corriger les problèmes signalés |
 | **Base légale** | Intérêt légitime (répondre aux demandes) |
-| **Personnes concernées** | Toute personne qui écrit à calosport.app@gmail.com |
+| **Personnes concernées** | Toute personne qui écrit à contact@calosport.fr (ou à l'ancienne adresse calosport.app@gmail.com, gardée ouverte) |
 | **Données** | Adresse e-mail, contenu du message, informations techniques facultatives (version, page, navigateur, écran, langue), visibles et effaçables avant l'envoi |
-| **Destinataires** | L'éditeur ; Google (hébergement de la boîte Gmail) |
-| **Transferts hors UE** | Possibles (Google) |
+| **Destinataires** | L'éditeur ; OVHcloud (France, hébergement de la boîte contact@calosport.fr) ; Google (ancienne boîte Gmail) |
+| **Transferts hors UE** | Possibles pour l'ancienne boîte seulement (Google) |
 | **Durée de conservation** | Un an au plus après le dernier échange (effacement à la main par l'éditeur) |
 | **Sécurité** | Validation en deux étapes conseillée sur la boîte ; la page d'aide n'envoie rien elle-même |
 
