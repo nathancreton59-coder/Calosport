@@ -31,13 +31,14 @@ function seance(d, h, name, list, completed = true){
     for (let s = 1; s <= sets; s++) db.workout_sets.push({ id: uid("f"), exercise_id: e.id, set_number: s, weight_kg: kg, reps, completed, completed_at: completed ? at(d, h, 32 + s) : null, is_warmup: false, rpe: null, no_rest_before: false, distance_km: null, duration_sec: null }); });
   return w;
 }
+const LEST = process.env.REEL === "karaoke" ? -20 : 0; // karaoké : record à 70 kg, soit 25 de chaque côté comme dans la chanson
 for (const [d, k] of [[20, 0], [13, 1], [6, 2]]){
   seance(d, 18, "Haut du corps", [["Développé couché", 62.5 + 2.5 * k, k === 2 ? 12 : 10, 4], ["Tirage vertical", 50 + 2.5 * k, 10, 4], ["Développé militaire", 35 + k, 10, 3], ["Curl biceps", 12, 12, 3]]);
-  if (d !== 6) seance(d - 2, 18, "Jambes", [["Squat", 80 + 2.5 * k, 8, 4], ["Gainage", null, 1, 3]]);
+  if (d !== 6) seance(d - 2, 18, "Jambes", [["Squat", LEST + 80 + 2.5 * k, 8, 4], ["Gainage", null, 1, 3]]);
 }
-seance(1, 18, "Jambes", [["Squat", 87.5, 8, 5], ["Gainage", null, 1, 3]]);
+seance(1, 18, "Jambes", [["Squat", LEST + 87.5, 8, 5], ["Gainage", null, 1, 3]]);
 seance(3, 18, "Dos et bras", [["Tirage vertical", 55, 10, 6], ["Curl biceps", 14, 12, 4], ["Extension triceps", 25, 12, 4]]);
-const TODAY = process.env.REEL === "disques" ? seance(0, 19, "Jambes", [["Squat", 87.5, 8, 4], ["Gainage", null, 1, 3]], false) : process.env.REEL === "squats" ? seance(0, 19, "Jambes", [["Squat", 40, 10, 3], ["Gainage", null, 1, 3]], false) : seance(0, ["match", "oubli", "vol", "pixel"].includes(process.env.REEL) ? 18 : 19, "Haut du corps", [["sport", "dico"].includes(process.env.REEL) ? ["Développé couché", 67.5, 12, 4] : ["Développé couché", 70, 8, 4], ["Tirage vertical", 57.5, 10, 4], ["Développé militaire", 38, 10, 3]], false);
+const TODAY = process.env.REEL === "karaoke" ? seance(0, 19, "Jambes", [["Squat", 70, 8, 4], ["Gainage", null, 1, 3]], false) : process.env.REEL === "disques" ? seance(0, 19, "Jambes", [["Squat", 87.5, 8, 4], ["Gainage", null, 1, 3]], false) : process.env.REEL === "squats" ? seance(0, 19, "Jambes", [["Squat", 40, 10, 3], ["Gainage", null, 1, 3]], false) : seance(0, ["match", "oubli", "vol", "pixel"].includes(process.env.REEL) ? 18 : 19, "Haut du corps", [["sport", "dico"].includes(process.env.REEL) ? ["Développé couché", 67.5, 12, 4] : ["Développé couché", 70, 8, 4], ["Tirage vertical", 57.5, 10, 4], ["Développé militaire", 38, 10, 3]], false);
 
 function session(){
   const s = Math.floor(NOW.getTime() / 1000), e = 86400 * 30;

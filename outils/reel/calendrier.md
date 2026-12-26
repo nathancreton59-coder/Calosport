@@ -55,3 +55,84 @@ Identifie le spécimen de ta salle.
 Gratuit, lien en bio.
 
 #salledesport #humourmuscu #musculation #documentaire #gymhumour #calosport
+
+
+## bananes — samedi 16 janvier 2027, 11 h
+Test d'attention : combien de bananes ? 🍌
+Dis ton score en commentaire, et sois honnête pour la fin.
+
+Gratuit, lien en bio.
+
+#test #defi #concentration #jeu #fruits #calosport
+
+## vol — mardi 19 janvier 2027, 18 h 30
+Le vol Canapé → Salle a (encore) du retard. ✈️
+Envoie sa carte d'embarquement à ton partenaire.
+
+Gratuit, lien en bio.
+
+#flemme #motivation #salledesport #humoursport #partenairedesport #calosport
+
+## disques — jeudi 21 janvier 2027, 18 h 30
+87,5 kg en 6 secondes, tu l'avais ? 🏋️
+Et 112,5 kg ? Ta réponse en commentaire, sans aide.
+
+Gratuit, lien en bio.
+
+#musculation #squat #salledesport #calculmental #defi #calosport
+
+## crime — dimanche 24 janvier 2027, 18 h
+Trois suspects. Un yaourt. Zéro remords. 🕵️
+Envoie ça au suspect n° 1 de ta maison.
+
+Gratuit, lien en bio.
+
+#enquete #yaourt #frigo #humour #colocation #calosport
+
+## dico — mercredi 27 janvier 2027, 18 h 30
+« Plus qu'une ! » (Il en reste quatre.) 📖
+Il dit quoi d'autre, ton pote de salle ?
+
+Gratuit, lien en bio.
+
+#potedesalle #humourmuscu #musculation #salledesport #gymhumour #calosport
+
+## meteo — samedi 30 janvier 2027, 11 h
+Avis de tempête sur les cuisses. ⛈️ Escaliers fortement déconseillés.
+Envoie ce bulletin à ton pote de séance jambes.
+
+Gratuit, lien en bio.
+
+#legday #courbatures #meteo #humourmuscu #musculation #calosport
+
+## mois — mardi 2 février 2027, 18 h 30
+Ton mois de naissance choisit ta séance. 🎂
+Commente ton mois. Et pardon à ceux de novembre.
+
+Gratuit, lien en bio.
+
+#moisdenaissance #defi #sportalamaison #miniseance #motivation #calosport
+
+## pixel — vendredi 5 février 2027, 18 h 30
+Boss final : le canapé. 🎮
+Joueur 2, à toi : envoie la manette à ton partenaire de salle.
+
+Gratuit, lien en bio.
+
+#retrogaming #pixelart #flemme #motivation #salledesport #calosport
+
+## journee — lundi 8 février 2027, 18 h 30
+Une journée de repas en 20 secondes. ⏱️
+Enregistre la vidéo et essaie demain, dès le petit-déjeuner.
+
+Gratuit, lien en bio.
+
+#journeedansmonassiette #ideerepas #nutrition #porridge #calories #calosport
+
+## karaoke — jeudi 11 février 2027, 18 h 30
+Karaoké de la séance jambes. 🎤 À toi de chanter.
+Envoie ça à la personne qui chante faux entre deux séries.
+
+Gratuit, lien en bio.
+
+#karaoke #legday #squat #humourmuscu #musculation #calosport
