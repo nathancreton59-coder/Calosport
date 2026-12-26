@@ -374,6 +374,10 @@ textes légaux → accord de Nathan.
 - **30 mot de passe oublié** : EN LIGNE le 24 déc. (`mot-de-passe.html`, `email-link.js`, test `mot-de-passe-check.js`) ; Nathan colle `docs/emails/mot-de-passe-oublie.html` dans Supabase (Reset password).
 - **En attente** : 31 protection contre les robots (clés Turnstile).
 
+- **Changement d'adresse vers `calosport.fr`** (domaine acheté par Nathan chez OVH le 26 déc., 3 comptes à ce jour) : `sw.js` laisse le navigateur
+  suivre la redirection (test `node tests/simulation/demenagement-check.js`). Ordre : DNS chez OVH → adresses autorisées dans Supabase →
+  domaine dans GitHub Pages → https → modèles de mail (branche `claude/dazzling-brahmagupta-vmplpd`). Ensuite : bouton Google, clé Turnstile (31, reportée).
+
 ## En attente d'informations de Nathan
 - **Bouton de dons** : il faut un lien de paiement à son nom (PayPal.me, Ko-fi, Stripe, Lydia Pro…).
 - **Parrainage** : dépend de Calosport+ (paiement pas encore en place).
