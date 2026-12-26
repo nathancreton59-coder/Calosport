@@ -2,7 +2,7 @@
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
-const LEGAL_UPDATED = "24 décembre 2026";
+const LEGAL_UPDATED = "26 décembre 2026";
 
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
@@ -50,7 +50,7 @@ const LEGAL_POLICY_HTML = `
     <li><b>L'éditeur</b> a un accès technique à la base de données pour la maintenance. Il s'engage à ne pas consulter tes données sans nécessité.</li>
     <li><b>Supabase</b>, le prestataire qui héberge la base de données et les photos, sur des serveurs situés dans l'Union européenne (Irlande). Supabase est une société américaine qui agit comme sous-traitant.</li>
     <li><b>Brevo</b>, le prestataire français qui envoie les e-mails liés à ton compte (validation de ton inscription, changement de mot de passe) : il reçoit ton adresse e-mail et le contenu de ces messages, jamais tes données de suivi (repas, poids, séances). Ses serveurs sont situés dans l'Union européenne. Brevo agit comme sous-traitant.</li>
-    <li><b>L'hébergeur du site</b> reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
+    <li><b>L'hébergeur du site</b>, GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis), reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
     <li><b>Google</b>, seulement si tu choisis « Continuer avec Google » : Google sait que tu te connectes à Calosport et nous transmet ton nom, ton e-mail et ta photo de profil. Calosport n'envoie aucune de tes données de suivi à Google.</li>
     <li><b>Le service de notifications de ton navigateur</b> (Google pour Chrome et Android, Apple pour Safari et iPhone, Mozilla pour Firefox), si tu actives les rappels : il achemine le texte du rappel jusqu'à ton appareil (par exemple « Pense à noter ton poids »), sans tes chiffres de poids ni tes repas. Seule exception : le rappel de compléments reprend le nom et la dose que tu as saisis (par exemple « Créatine (5 g) »), qui peuvent donc s'afficher sur ton écran verrouillé ; tu peux couper ce rappel dans Réglages → Notifications.</li>
     <li><b>Open Food Facts</b> reçoit le code-barres (et ton adresse IP) lorsque tu scannes un produit, pour en renvoyer les valeurs nutritionnelles. L'image de la caméra est analysée sur ton appareil et n'est pas envoyée.</li>

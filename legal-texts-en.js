@@ -5,8 +5,8 @@
 // l'anglais n'est plus affiché : c'est le français qui s'affiche, avec un avertissement.
 // À faire relire avant une publication sur les stores.
 
-const LEGAL_EN_FOR = "24 décembre 2026";
-const LEGAL_EN_DATE = "December 24, 2026"; // date de LEGAL_EN_FOR, en anglais
+const LEGAL_EN_FOR = "26 décembre 2026";
+const LEGAL_EN_DATE = "December 26, 2026"; // date de LEGAL_EN_FOR, en anglais
 
 const LEGAL_EN_NOTICE = `<p class="legal-translation-note"><b>Translation for information — the French version prevails.</b> In case of any difference, only the French text is legally binding.</p>`;
 const LEGAL_EN_OUTDATED = `<p class="legal-translation-note"><b>The English translation is being updated.</b> The current (and legally binding) French version is shown below.</p>`;
@@ -57,7 +57,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>The publisher</b> has technical access to the database for maintenance and undertakes not to look at your data unless necessary.</li>
     <li><b>Supabase</b>, the provider hosting the database and photos, on servers located in the European Union (Ireland). Supabase is a US company acting as a processor.</li>
     <li><b>Brevo</b>, the French provider that sends the emails related to your account (confirming your sign-up, changing your password): it receives your email address and the content of these messages, never your tracking data (meals, weight, workouts). Its servers are located in the European Union. Brevo acts as a processor.</li>
-    <li><b>The website host</b> receives, as for any website, your IP address when you load the pages.</li>
+    <li><b>The website host</b>, GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States), receives, as for any website, your IP address when you load the pages.</li>
     <li><b>Google</b>, only if you choose “Continue with Google”: Google knows you are signing in to Calosport and sends us your name, email and profile photo. Calosport does not send any of your tracking data to Google.</li>
     <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals. The only exception: the supplement reminder includes the name and dose you entered (for example “Creatine (5 g)”), which may therefore appear on your lock screen; you can turn this reminder off in Settings → Notifications.</li>
     <li><b>Open Food Facts</b> receives the barcode (and your IP address) when you scan a product, to return its nutritional values. The camera image is analysed on your device and is not sent.</li>
