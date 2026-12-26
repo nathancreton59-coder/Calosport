@@ -84,7 +84,7 @@
 
   // ---------- ce qu'on peut trouver ----------
   const pageItems = () => window.SEARCH_INDEX.filter(e => hasMode(e.mode)).map(e => makeItem({
-    group: e.kind, key: "p:" + e.id, page: e.page, icon: e.icon, label: EN ? e.en : e.name, names: [e.name, e.en], words: e.words, top: e.top,
+    group: e.kind, key: "p:" + e.id, page: e.page, icon: e.mi || (e.kind === "setting" ? "settings" : menuIconForPage(e.page)), short: EN ? e.shortEn : e.short, label: EN ? e.en : e.name, names: [e.name, e.en], words: e.words, top: e.top,
   }));
 
   let data = [], loadedAt = 0, loading = null, partial = false, dietHidden = [];
@@ -123,7 +123,7 @@
     }
     return all.filter(f => f.name).map(f => {
       const en = enName(f, "foods");
-      return makeItem({ group: "food", key: "food:" + f.id, page: "calories.html", icon: "🍏", label: EN && en ? en : f.name, names: [f.name, en], own: !!f.user_id,
+      return makeItem({ group: "food", key: "food:" + f.id, page: "calories.html", icon: "food", label: EN && en ? en : f.name, names: [f.name, en], own: !!f.user_id,
         sub: f.calories_per_100g == null ? "" : `${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()} / 100 g` });
     });
   }
@@ -133,7 +133,7 @@
     if (error || !rows){ partial = true; return []; }
     return rows.filter(e => e.name).map(e => {
       const en = enName(e, "exercises");
-      return makeItem({ group: "exo", key: "exo:" + e.id, page: "sport.html", icon: "🏋️", label: EN && en ? en : e.name, names: [e.name, en], own: !!e.user_id,
+      return makeItem({ group: "exo", key: "exo:" + e.id, page: "sport.html", icon: "sport", label: EN && en ? en : e.name, names: [e.name, en], own: !!e.user_id,
         words: `${e.muscle_group || ""} ${e.equipment || ""}`, sub: e.muscle_group ? T(e.muscle_group) : "" });
     });
   }
@@ -143,7 +143,7 @@
     dietHidden = [];
     return (calo ? calo.list : []).map(r => {
       const en = (window.CALO_RECIPES_EN || {})[r.id] || [], fr = r.nomFr || r.nom;
-      const it = makeItem({ group: "rec", key: "rec:" + r.id, page: "recettes.html", icon: r.emoji, label: EN && en[0] ? en[0] : fr, names: [fr, en[0]],
+      const it = makeItem({ group: "rec", key: "rec:" + r.id, page: "recettes.html", icon: "recipes", label: EN && en[0] ? en[0] : fr, names: [fr, en[0]],
         words: [...r.ing.map(i => i[2]), ...(en[1] || [])].join(" "), sub: T("Recette Calosport") });
       if (calo.fits(r, prefs)) return it;
       dietHidden.push(it); // allergies et régimes : même tri que la page Recettes
@@ -155,7 +155,7 @@
     if (error) partial = true;
     return (rows || []).filter(r => r.name).map(r => {
       const rec = r.kind === "recette";
-      return makeItem({ group: "rec", key: rec ? "rec:u-" + r.id : "meal:" + r.id, page: rec ? "recettes.html" : "calories.html", icon: rec ? "⭐" : "🥗", own: true,
+      return makeItem({ group: "rec", key: rec ? "rec:u-" + r.id : "meal:" + r.id, page: rec ? "recettes.html" : "calories.html", icon: rec ? "star" : "nutrition", own: true,
         label: EN && r.name_en ? r.name_en : r.name, names: [r.name, r.name_en], sub: T(rec ? "Ma recette" : "Mes repas") });
     });
   }
@@ -197,13 +197,16 @@
     .srch-group{ padding:14px 10px 6px; font-size:12.5px; font-weight:700; color:var(--text-muted); }
     .srch-opt{ display:flex; align-items:center; gap:12px; min-height:50px; padding:7px 10px; border-radius:14px; cursor:pointer; }
     .srch-opt[aria-selected="true"]{ background:var(--lime-dim); }
-    .srch-ico{ flex-shrink:0; width:26px; text-align:center; font-size:19px; }
+    .srch-tiles{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; padding:0 6px; }
+    .srch-tiles .srch-group{ grid-column:1 / -1; padding:14px 4px 0; }
+    .srch-tiles .srch-opt{ min-height:64px; padding:10px 12px; border:1px solid var(--line); border-radius:18px; background:var(--surface); }
+    .srch-tiles .srch-txt{ font-size:14px; line-height:1.25; }
     .srch-txt{ flex:1; min-width:0; font-size:15px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
     .srch-sub{ display:block; margin-top:2px; font-size:12.5px; font-weight:500; color:var(--text-muted); }
-    .srch-more{ color:var(--lime); font-weight:700; font-size:14px; padding-left:48px; min-height:44px; }
+    .srch-more{ color:var(--lime); font-weight:700; font-size:14px; padding-left:60px; min-height:44px; }
     .srch-empty{ padding:18px 10px; font-size:14.5px; line-height:1.5; color:var(--text-muted); }
     .srch-hit{ outline:3px solid var(--lime) !important; outline-offset:-3px; border-radius:16px; }
-    .more-item.srch-open{ width:100%; background:none; border-width:0 0 1px; font-family:inherit; text-align:left; cursor:pointer; }
+    .more-item.srch-open{ width:100%; font-family:inherit; text-align:left; cursor:pointer; }
     .sidebar-link.srch-open{ width:100%; background:none; border:0; font-family:inherit; text-align:left; cursor:pointer; }
     @media (max-width: 768px){
       .srch{ margin:0; width:100%; height:100%; border:0; border-radius:0; }
@@ -221,7 +224,7 @@
     input = el("input", "srch-input");
     Object.entries({ type: "text", inputmode: "search", id: "srch-input", role: "combobox", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", enterkeyhint: "go", maxlength: "60",
       "aria-label": T("Rechercher dans Calosport"), "aria-autocomplete": "list", "aria-expanded": "true", "aria-controls": "srch-list",
-      placeholder: T(hasMode("sport") ? (hasMode("nutrition") ? "Exercice, recette, aliment, réglage…" : "Exercice, page, réglage…") : "Recette, aliment, réglage…"),
+      placeholder: T("Que cherches-tu ?"),
     }).forEach(([k, v]) => input.setAttribute(k, v));
     const close = el("button", "srch-close", T("Fermer"));
     close.type = "button"; close.onclick = () => dlg.close();
@@ -280,13 +283,13 @@
     let total = 0;
     groups.forEach(({ g, label, list }) => {
       total += list.length;
-      const box = el("div"), title = el("div", "srch-group", T(label));
+      const box = el("div", g === "top" ? "srch-tiles" : ""), title = el("div", "srch-group", T(label));
       title.id = "srch-g-" + g; box.setAttribute("role", "group"); box.setAttribute("aria-labelledby", title.id);
       box.appendChild(title);
       const max = g === "top" ? list.length : shown[g] || PER_GROUP;
       list.slice(0, max).forEach(it => {
-        const row = el("div", "srch-opt"), ico = el("span", "srch-ico", it.icon), txt = el("span", "srch-txt", it.label);
-        ico.setAttribute("aria-hidden", "true");
+        const row = el("div", "srch-opt"), ico = el("span", "mi"), txt = el("span", "srch-txt", g === "top" && it.short || it.label);
+        ico.innerHTML = menuIcon(it.icon); // menu-icons.js
         if (it.sub) txt.appendChild(el("span", "srch-sub", it.sub));
         row.append(ico, txt);
         addOption(box, row, { it });
@@ -448,6 +451,6 @@
     return b;
   }
   const more = document.querySelector(".more-sheet-title"), side = document.querySelector(".sidebar-nav");
-  if (more) more.after(menuButton("more-item", "🔎 Rechercher"));
+  if (more) more.after(menuButton("more-item", `${ICON} Rechercher`));
   if (side) side.prepend(menuButton("sidebar-link", `<div class="dot"></div>${ICON} Rechercher`));
 })();
