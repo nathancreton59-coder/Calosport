@@ -74,10 +74,12 @@ async function fromCache(req){
 const RECHECK_MS = 3600000;
 // cache: "no-cache" : on redemande au site si le fichier a changé (sinon le navigateur
 // peut servir une ancienne feuille de style avec une nouvelle page)
+// redirect: "manual" : si le site change d'adresse, c'est le navigateur qui suit la redirection
+// (une page déjà redirigée, rendue d'ici, est refusée par le navigateur : appli installée bloquée)
 function fetchFresh(event){
   const req = event.request;
   return (req.mode === "navigate"
-    ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+    ? fetch(req.url, { cache: "no-cache", credentials: "same-origin", redirect: "manual" })
     : fetch(req, { cache: "no-cache" })
   ).then((res) => {
     if (res.ok){ const copy = res.clone(); event.waitUntil(caches.open(CACHE).then((c) => c.put(req.mode === "navigate" ? pageKey(req.url) : req, copy)).catch(() => {})); }
