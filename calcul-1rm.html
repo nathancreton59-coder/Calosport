@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Calcul 1RM : estime ta charge maximale — Calosport</title>
+<meta name="description" content="Calcule ta charge maximale (1RM) au développé couché, au squat ou au soulevé de terre à partir d'une série, avec le tableau des charges par nombre de répétitions.">
+<link rel="canonical" href="https://calosport.fr/calcul-1rm.html">
+<meta property="og:title" content="Calcul 1RM : estime ta charge maximale — Calosport">
+<meta property="og:description" content="Calcule ta charge maximale (1RM) au développé couché, au squat ou au soulevé de terre à partir d'une série, avec le tableau des charges par nombre de répétitions.">
+<meta property="og:image" content="https://calosport.fr/calosport-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calosport : mange, bouge, progresse">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calosport">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://calosport.fr/calcul-1rm.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226n">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226n">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226n">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="public.css?v=20261226n">
+<script src="display-prefs.js?v=20261226n"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="bienvenue.html"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="var(--gold)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>Calosport</a>
+  <a class="join" href="login.html?inscription=1">Créer mon compte</a>
+</header>
+
+<main>
+  <h1>Calcul du 1RM : ta charge maximale</h1>
+  <p class="lead">Le 1RM est la charge la plus lourde que tu peux soulever une seule fois. Estime-le à partir d'une série normale, sans tenter un maximum.</p>
+
+  <form class="panel" id="calc" novalidate onsubmit="return false">
+    <div class="row two">
+      <div><label for="kg">Charge soulevée (kg)</label><input id="kg" type="text" inputmode="decimal" autocomplete="off" maxlength="6"></div>
+      <div><label for="reps">Répétitions réussies</label><input id="reps" type="text" inputmode="numeric" autocomplete="off" maxlength="2"></div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn main" type="submit">Calculer</button>
+    <p class="note">Le calcul se fait sur ton appareil : rien n'est envoyé ni enregistré.</p>
+    <noscript><p class="err">Le calculateur a besoin de JavaScript. Le tableau plus bas te permet de faire le calcul à la main.</p></noscript>
+  </form>
+
+  <section class="panel result" id="result" tabindex="-1" aria-labelledby="r-title" hidden>
+    <h2 id="r-title">Ton 1RM estimé</h2>
+    <p class="big"><b id="r-kg"></b> kg</p>
+    <div class="table"><table class="num">
+      <caption>Charges estimées selon le nombre de répétitions</caption>
+      <thead><tr><th scope="col">Répétitions</th><th scope="col">Part du 1RM</th><th scope="col">Charge</th></tr></thead>
+      <tbody id="r-rows"></tbody>
+    </table></div>
+    <p class="note">Charges arrondies à 0,5 kg. Ce sont des repères : ta forme du jour compte aussi.</p>
+  </section>
+
+  <h2>Comment le calcul est fait</h2>
+  <p>On utilise la formule de Brzycki, la même que dans l'appli : charge × 36 ÷ (37 − répétitions).</p>
+  <p>Exemple : 5 répétitions à 80 kg donnent 80 × 36 ÷ 32, soit un 1RM estimé à 90 kg.</p>
+
+  <h2>Tableau des pourcentages</h2>
+  <div class="table"><table class="num" id="percent">
+    <caption>Part du 1RM que l'on peut soulever, d'après cette formule</caption>
+    <thead><tr><th scope="col">Répétitions</th><th scope="col">Part du 1RM</th><th scope="col">Pour un 1RM de 100 kg</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>100 %</td><td>100 kg</td></tr>
+      <tr><th scope="row">2</th><td>97 %</td><td>97 kg</td></tr>
+      <tr><th scope="row">3</th><td>94 %</td><td>94,5 kg</td></tr>
+      <tr><th scope="row">4</th><td>92 %</td><td>91,5 kg</td></tr>
+      <tr><th scope="row">5</th><td>89 %</td><td>89 kg</td></tr>
+      <tr><th scope="row">6</th><td>86 %</td><td>86 kg</td></tr>
+      <tr><th scope="row">8</th><td>81 %</td><td>80,5 kg</td></tr>
+      <tr><th scope="row">10</th><td>75 %</td><td>75 kg</td></tr>
+      <tr><th scope="row">12</th><td>69 %</td><td>69,5 kg</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Quelle série choisir ?</h2>
+  <p>Prends une série de 3 à 8 répétitions, faite avec une bonne technique et presque jusqu'à ta limite. Plus la série est longue, plus l'estimation est incertaine. C'est pourquoi le calculateur s'arrête à 12 répétitions.</p>
+  <p>Le résultat vaut pour l'exercice de ta série. Un 1RM au développé couché ne dit rien de ton squat, et une machine ne se compare pas à une barre.</p>
+
+  <h2>À quoi ça sert ?</h2>
+  <p>À suivre tes progrès même quand le nombre de répétitions change : passer de 80 kg × 5 à 80 kg × 7, c'est progresser. Et à choisir une charge de départ quand un programme parle en pourcentage.</p>
+
+  <h2>Faut-il tester son vrai maximum ?</h2>
+  <p>Ce n'est pas nécessaire pour progresser. Si tu veux essayer, échauffe-toi, règle les sécurités et fais-toi assurer par quelqu'un, surtout au développé couché et au squat. Arrête-toi en cas de douleur.</p>
+
+  <div class="panel end">
+    <h2>Suis ton 1RM sans calculer</h2>
+    <p>Note tes séries dans Calosport : ton 1RM estimé et tes records se mettent à jour à chaque séance. Gratuit et sans publicité.</p>
+    <a class="btn main" href="login.html?inscription=1">Créer mon compte</a>
+  </div>
+</main>
+<nav class="links" aria-label="Autres outils gratuits"><a href="calculateur-calories.html">Calculateur de calories</a><a href="recettes-sportives.html">Recettes pour sportifs</a><a href="allures-course.html">Allures de course</a><a href="carnet-musculation.html">Carnet à imprimer</a></nav>
+<footer class="links low"><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+
+<script>
+  const $ = id => document.getElementById(id), nb = x => x.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+  const REPS = [1, 2, 3, 4, 5, 6, 8, 10, 12], half = x => Math.round(x * 2) / 2;
+  $("calc").addEventListener("submit", e => {
+    e.preventDefault();
+    const kg = parseFloat($("kg").value.replace(",", ".")), reps = Number($("reps").value);
+    const bad = !(kg > 0 && kg <= 600) ? ["kg", "Indique la charge en kilos, entre 1 et 600."] : !(Number.isInteger(reps) && reps >= 1 && reps <= 12) ? ["reps", "Indique un nombre de répétitions entre 1 et 12."] : null;
+    ["kg", "reps"].forEach(id => $(id).removeAttribute("aria-invalid"));
+    $("err").textContent = bad ? bad[1] : "";
+    if (bad){ $("result").hidden = true; $(bad[0]).setAttribute("aria-invalid", "true"); $(bad[0]).focus(); return; }
+    const max = kg * 36 / (37 - reps);   // Brzycki, comme estimated1rm (sport-history.js)
+    $("r-kg").textContent = nb(half(max));
+    $("r-rows").replaceChildren(...REPS.map(r => { const tr = document.createElement("tr"), part = (37 - r) / 36;
+      [["th", r], ["td", Math.round(part * 100) + " %"], ["td", nb(half(max * part)) + " kg"]].forEach(([tag, v]) => { const c = document.createElement(tag); c.textContent = v; if (tag === "th") c.scope = "row"; tr.appendChild(c); }); return tr; }));
+    $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView({ block: "start" });
+  });
+</script>
+</body>
+</html>

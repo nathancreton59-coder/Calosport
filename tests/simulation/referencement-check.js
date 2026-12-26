@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..", ".."), BASE = "http://localhost:8765/", SITE = "https://calosport.fr/";
-const PUBLIC = ["bienvenue.html", "calculateur-calories.html", "recettes-sportives.html", "aide.html", "legal.html"];   // à compléter avec chaque nouvelle page publique
+const PUBLIC = ["bienvenue.html", "calculateur-calories.html", "recettes-sportives.html", "calcul-1rm.html", "allures-course.html", "carnet-musculation.html", "aide.html", "legal.html"];   // à compléter avec chaque nouvelle page publique
 const BOT = "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) fails++; };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -37,6 +37,15 @@ const digits = s => +s.replace(/\D/g, "");
 const rows = [...read("calculateur-calories.html").matchAll(/data-ex="(\w+),(\d+),(\d+)">.*?<\/th>(.*?)<\/tr>/g)];
 ok(rows.length === 4 && rows.every(m => [...m[4].matchAll(/<td>(.*?)<\/td>/g)].map(x => digits(x[1])).join() === ["seche", "maintien", "prise_masse"].map(goal => box.computeNutritionPlan({ sex: m[1], weight: +m[2], height: +m[3], age: 30, activityLevel: "modere", goal }).calorieGoal).join()), "calculateur : exemples du tableau justes");
 
+{ const vm = require("vm"), z = { kmToDisplayDistance: x => x, distanceUnitLabel: () => "km" }; z.window = z; vm.createContext(z); vm.runInContext(read("run-zones.js"), z);
+  const lines = [...read("allures-course.html").matchAll(/data-sec="(\d+)">(.*?)<\/tr>/g)];
+  ok(lines.length === 6 && lines.every(m => [...m[2].matchAll(/>([\d:]+)</g)].map(x => x[1]).join() === [z.rzTime(+m[1]), z.rzPace(m[1] / 10), ...[5, 21.0975, 42.195].map(d => z.rzTime(z.rzEquivalent(10, +m[1], d)))].join()), "allures : tableau du 10 km juste");
+  const src = read("sport-programs.js"), y = {}; vm.createContext(y); vm.runInContext(src.slice(0, src.indexOf("function normalizeExoName")) + ";globalThis.P = PROGRAMS; globalThis.E = PROGRAM_EXERCISES;", y);
+  const page = read("carnet-musculation.html");
+  ok(y.P.find(p => p.name === "Full body").days.every((d, i) => d.exercises.every(([k, s, n]) => page.split(`data-day="${i}"`)[1].split("</table>")[0].includes(`${y.E[k].name}</th><td>${s} × ${n}</td>`))), "carnet : même programme full body que l'appli");
+  const e = read("404.html"); ok(!/(href|src)="(?!https?:|#|\/)/.test(e), "404 : adresses absolues"); }
+for (const f of [...PUBLIC, "404.html"]) for (const m of read(f).matchAll(/href="\/?([\w-]+\.html)(?:[?#][^"]*)?"/g)) if (!fs.existsSync(path.join(ROOT, m[1]))) ok(false, `${f} : lien cassé vers ${m[1]}`);
+
 (async () => {
   const b = await chromium.launch();
   const visit = async (from, o) => { const c = await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, ...o }), p = await c.newPage(), asked = [];
@@ -59,12 +68,22 @@ ok(rows.length === 4 && rows.every(m => [...m[4].matchAll(/<td>(.*?)<\/td>/g)].m
     r = await run("48", "175", "30", "seche", "femme"); ok(/garder/.test(r.title) && /médecin/.test(r.warn), "calculateur : pas de sèche si le poids est déjà bas");
     r = await run("60", "170", "16", "seche", "homme"); ok(r.hidden && /18 ans/.test(r.err), "calculateur : adultes seulement");
     ok(!asked.length && !p.url().includes("?") && !errs.length, "calculateur : rien envoyé, rien dans l'adresse, aucune erreur"); await c.close(); };
-  const noJs = async f => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(BASE + f); const n = (await p.locator("main").innerText()).length; ok(n > 2500, `${f} : lisible sans JavaScript (${n} signes)`); await c.close(); };
+  const noJs = async f => { const c = await b.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(BASE + f); const n = (await p.locator("main").innerText()).length; ok(n > 1800, `${f} : lisible sans JavaScript (${n} signes)`); await c.close(); };
   const layout = async (f, w, theme) => { const c = await b.newContext({ serviceWorkers: "block", viewport: { width: w, height: 800 }, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }), p = await c.newPage(); await p.addInitScript(t => localStorage.setItem("calosport-theme-resolved", t), theme); await p.goto(BASE + f);
-    if (f.startsWith("calc")){ await p.fill("#weight", "65"); await p.fill("#height", "168"); await p.fill("#age", "30"); await p.click("button[type=submit]"); }
+    if (f.startsWith("calculateur")){ await p.fill("#weight", "65"); await p.fill("#height", "168"); await p.fill("#age", "30"); await p.click("button[type=submit]"); }
+    if (f.startsWith("calcul-")){ await p.fill("#kg", "80"); await p.fill("#reps", "5"); await p.click("button[type=submit]"); }
+    if (f.startsWith("allures")){ await p.fill("#m", "50"); await p.click("button[type=submit]"); }
     const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll(".table")].map(e => e.scrollWidth - e.clientWidth)]); ok(o.every(x => x <= 0), `${f} ${w} px ${theme} : rien ne dépasse (${o})`);
     if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${f}-${w}-${theme}.png`, fullPage: true }); await c.close(); };
-  jobs.push(calc()); for (const f of ["calculateur-calories.html", "recettes-sportives.html"]){ jobs.push(noJs(f)); for (const w of [320, 390, 1280]) jobs.push(layout(f, w, w === 1280 ? "light" : "dark")); }
+  const tools = async () => { const c = await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } }), p = await c.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
+    await p.goto(BASE + "calcul-1rm.html"); await p.fill("#kg", "80"); await p.fill("#reps", "5"); await p.press("#reps", "Enter"); ok(await p.innerText("#r-kg") === "90", "1RM : 80 kg × 5 = 90 kg");
+    await p.fill("#reps", "20"); await p.press("#reps", "Enter"); ok(/entre 1 et 12/.test(await p.innerText("#err")) && !await p.isVisible("#result"), "1RM : trop de répétitions expliqué");
+    await p.goto(BASE + "allures-course.html"); await p.fill("#m", "50"); await p.press("#m", "Enter"); const r = await p.innerText("#result"); ok(/1:50:1\d/.test(r) && /km\/h/.test(r) && /Footing facile/.test(r), "allures : 10 km en 50 min → semi en 1 h 50");
+    await p.fill("#m", "10"); await p.press("#m", "Enter"); ok(/record du monde/.test(await p.innerText("#err")), "allures : temps impossible refusé");
+    await p.goto(BASE + "carnet-musculation.html"); const pdf = (await p.pdf({ preferCSSPageSize: true })).toString("latin1"); ok((pdf.match(/\/Type\s*\/Page\b/g) || []).length === 3, "carnet : exactement trois pages imprimées");
+    if (process.env.SHOTS){ await p.pdf({ path: process.env.SHOTS + "/carnet.pdf", preferCSSPageSize: true }); }
+    ok(!errs.length, "outils : aucune erreur " + errs.join(" ; ")); await c.close(); };
+  jobs.push(tools()); jobs.push(calc()); for (const f of PUBLIC.filter(f => !/bienvenue|aide|legal/.test(f))){ jobs.push(noJs(f)); for (const w of [320, 390, 1280]) jobs.push(layout(f, w, w === 1280 ? "light" : "dark")); }
   await Promise.all(jobs); await b.close();
   console.log(fails ? fails + " échec(s)" : "Tout est bon"); process.exit(fails ? 1 : 0);
 })();

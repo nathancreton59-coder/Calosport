@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Calculateur d'allure de course : 5 km, 10 km, semi — Calosport</title>
+<meta name="description" content="À partir d'un temps sur 3, 5, 10 km ou semi-marathon, calcule tes allures d'entraînement, ta VMA estimée et tes temps possibles jusqu'au marathon.">
+<link rel="canonical" href="https://calosport.fr/allures-course.html">
+<meta property="og:title" content="Calculateur d'allure de course : 5 km, 10 km, semi — Calosport">
+<meta property="og:description" content="À partir d'un temps sur 3, 5, 10 km ou semi-marathon, calcule tes allures d'entraînement, ta VMA estimée et tes temps possibles jusqu'au marathon.">
+<meta property="og:image" content="https://calosport.fr/calosport-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calosport : mange, bouge, progresse">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calosport">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://calosport.fr/allures-course.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226n">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226n">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226n">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="public.css?v=20261226n">
+<script src="display-prefs.js?v=20261226n"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="bienvenue.html"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="var(--gold)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>Calosport</a>
+  <a class="join" href="login.html?inscription=1">Créer mon compte</a>
+</header>
+
+<main>
+  <h1>Calculateur d'allures de course</h1>
+  <p class="lead">Un seul temps récent suffit pour estimer tes allures d'entraînement et ce que tu peux viser sur les autres distances.</p>
+
+  <form class="panel" id="calc" novalidate onsubmit="return false">
+    <label for="dist">Distance courue</label>
+    <select id="dist"><option value="3">3 km</option><option value="5">5 km</option><option value="10" selected>10 km</option><option value="21.0975">Semi-marathon</option></select>
+    <fieldset><legend>Ton temps</legend>
+      <div class="row">
+        <div><label for="h">Heures</label><input id="h" type="text" inputmode="numeric" autocomplete="off" maxlength="1"></div>
+        <div><label for="m">Minutes</label><input id="m" type="text" inputmode="numeric" autocomplete="off" maxlength="3"></div>
+        <div><label for="s">Secondes</label><input id="s" type="text" inputmode="numeric" autocomplete="off" maxlength="2"></div>
+      </div>
+    </fieldset>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn main" type="submit">Calculer mes allures</button>
+    <p class="note">Le calcul se fait sur ton appareil : rien n'est envoyé ni enregistré.</p>
+    <noscript><p class="err">Le calculateur a besoin de JavaScript. Les tableaux plus bas donnent des repères pour le 10 km.</p></noscript>
+  </form>
+
+  <section class="panel result" id="result" tabindex="-1" aria-labelledby="r-title" hidden>
+    <h2 id="r-title">Tes allures</h2>
+    <p>VMA estimée : <b id="r-vma"></b></p>
+    <div class="table"><table class="num"><thead><tr><th scope="col">Type de sortie</th><th scope="col">Allure</th></tr></thead><tbody id="r-zones"></tbody></table></div>
+    <h3>Temps possibles</h3>
+    <div class="table"><table class="num"><thead><tr><th scope="col">Distance</th><th scope="col">Temps</th><th scope="col">Allure</th></tr></thead><tbody id="r-times"></tbody></table></div>
+    <p class="note">Le marathon est souvent plus lent que cette estimation sans beaucoup de sorties longues.</p>
+  </section>
+
+  <h2>Les cinq allures</h2>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Type de sortie</th><th scope="col">Part de la VMA</th><th scope="col">Repère</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Footing facile</th><td>65 à 75 %</td><td>Tu peux parler sans être essoufflé : l'essentiel de tes sorties.</td></tr>
+      <tr><th scope="row">Endurance soutenue</th><td>75 à 83 %</td><td>Tu parles par phrases courtes : sorties longues, allure proche du marathon.</td></tr>
+      <tr><th scope="row">Seuil</th><td>83 à 90 %</td><td>Effort soutenu mais régulier, quelques mots seulement : blocs de 5 à 15 min.</td></tr>
+      <tr><th scope="row">Fractionné</th><td>92 à 100 %</td><td>Effort dur : répétitions de 1 à 4 min avec récupération.</td></tr>
+      <tr><th scope="row">Sprint</th><td>105 à 120 %</td><td>Très vite et très court : 10 à 30 s, bien échauffé, longue récupération.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Quel temps au semi et au marathon selon ton 10 km ?</h2>
+  <div class="table"><table class="num" id="examples">
+    <caption>Temps estimés</caption>
+    <thead><tr><th scope="col">10 km</th><th scope="col">Allure</th><th scope="col">5 km</th><th scope="col">Semi</th><th scope="col">Marathon</th></tr></thead>
+    <tbody>
+      <tr data-sec="2400"><th scope="row">40:00</th><td>4:00</td><td>19:11</td><td>1:28:15</td><td>3:04:00</td></tr>
+      <tr data-sec="2700"><th scope="row">45:00</th><td>4:30</td><td>21:35</td><td>1:39:17</td><td>3:27:01</td></tr>
+      <tr data-sec="3000"><th scope="row">50:00</th><td>5:00</td><td>23:59</td><td>1:50:19</td><td>3:50:01</td></tr>
+      <tr data-sec="3300"><th scope="row">55:00</th><td>5:30</td><td>26:23</td><td>2:01:21</td><td>4:13:01</td></tr>
+      <tr data-sec="3600"><th scope="row">1:00:00</th><td>6:00</td><td>28:47</td><td>2:12:23</td><td>4:36:01</td></tr>
+      <tr data-sec="4200"><th scope="row">1:10:00</th><td>7:00</td><td>33:34</td><td>2:34:27</td><td>5:22:01</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Comment le calcul est fait</h2>
+  <p>Les temps sur les autres distances viennent de la formule de Riegel : temps connu × (nouvelle distance ÷ distance connue) puissance 1,06. Plus c'est long, plus l'allure baisse.</p>
+  <p>La VMA, ou vitesse maximale aérobie, est la vitesse que l'on peut tenir environ 6 minutes. Elle est déduite de la même formule. Les allures sont ensuite des pourcentages de cette vitesse.</p>
+
+  <h2>Bien s'en servir</h2>
+  <ul>
+    <li>Prends un temps récent, couru à fond et sur terrain plat.</li>
+    <li>Garde la plus grande partie de tes sorties en footing facile.</li>
+    <li>Avant une séance rapide, cours 10 à 15 minutes tranquillement.</li>
+    <li>Adapte selon la chaleur, le relief et tes sensations. Si le footing facile te paraît trop lent pour courir, alterne marche et course.</li>
+  </ul>
+  <p>Ces allures sont des estimations faites à partir d'un seul temps. Arrête-toi en cas de douleur. Si tu reprends le sport après une longue pause ou un problème de santé, demande d'abord l'avis d'un médecin.</p>
+
+  <div class="panel end">
+    <h2>Retrouve tes allures dans l'appli</h2>
+    <p>Calosport garde tes courses, tes allures et propose des séances à lancer avec le chrono. Gratuit et sans publicité.</p>
+    <a class="btn main" href="login.html?inscription=1">Créer mon compte</a>
+  </div>
+</main>
+<nav class="links" aria-label="Autres outils gratuits"><a href="calculateur-calories.html">Calculateur de calories</a><a href="recettes-sportives.html">Recettes pour sportifs</a><a href="calcul-1rm.html">Calcul du 1RM</a><a href="carnet-musculation.html">Carnet à imprimer</a></nav>
+<footer class="links low"><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+
+<script>
+  // Réglages que l'appli fournit d'habitude à run-zones.js : kilomètres, français
+  const t = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m), kmToDisplayDistance = x => x, distanceUnitLabel = () => "km";
+</script>
+<script src="run-zones.js?v=20261226n"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const row = cells => { const tr = document.createElement("tr"); cells.forEach((v, i) => { const c = document.createElement(i ? "td" : "th"); if (!i) c.scope = "row"; c.textContent = v; tr.appendChild(c); }); return tr; };
+  $("calc").addEventListener("submit", e => {
+    e.preventDefault();
+    const val = id => { const v = $(id).value.trim(); return v === "" ? 0 : /^\d+$/.test(v) ? Number(v) : NaN; };
+    const km = Number($("dist").value), sec = val("h") * 3600 + val("m") * 60 + val("s"), bad = val("s") > 59 ? "Les secondes vont de 0 à 59." : rzCheck(km, sec);
+    $("err").textContent = bad;
+    if (bad){ $("result").hidden = true; $("m").focus(); return; }
+    const vma = rzVma(km, sec);
+    $("r-vma").textContent = rzNum(vma, 1) + " km/h";
+    $("r-zones").replaceChildren(...RZ_ZONES.map(z => row([z.name, rzPaceRange(rzPaces(vma, z))])));
+    $("r-times").replaceChildren(...RZ_TARGETS.map(x => { const s = rzEquivalent(km, sec, x.km); return row([x.label, rzTime(s), rzPace(s / x.km) + " /km"]); }));
+    $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView({ block: "start" });
+  });
+</script>
+</body>
+</html>

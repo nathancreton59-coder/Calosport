@@ -81,7 +81,8 @@ const TEMPLATE = String.raw`<!DOCTYPE html>
   </div>
 </main>
 
-<footer class="links"><a href="calculateur-calories.html">Calculateur de calories</a><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+<nav class="links" aria-label="Autres outils gratuits"><a href="calculateur-calories.html">Calculateur de calories</a><a href="calcul-1rm.html">Calcul du 1RM</a><a href="allures-course.html">Allures de course</a><a href="carnet-musculation.html">Carnet à imprimer</a></nav>
+<footer class="links low"><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
 
 </body>
 </html>
@@ -111,7 +112,10 @@ function build(v){
   </article>\n`;
     }
   }
-  return TEMPLATE.replace("@@TABLE@@", table).replace("@@RECIPES@@", out).replace(/\?v=\w+/g, v);
+  // Espaces insécables avant « : ; ? ! » et les unités, hors balises
+  const nb = h => h.replace(/>[^<]+</g, x => x.replace(/ ([:;?!»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/(\d) (kcal|kg|g|min|ml|%)(?![\wà-ÿ])/g, "$1\u00a0$2"));
+  const html = TEMPLATE.replace("@@TABLE@@", table).replace("@@RECIPES@@", out), cut = html.indexOf("<main>");
+  return (html.slice(0, cut) + nb(html.slice(cut))).replace(/\?v=\w+/g, v);
 }
 const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
 const version = (old || fs.readFileSync(path.join(ROOT, "bienvenue.html"), "utf8")).match(/\?v=\w+/)[0];

@@ -1,0 +1,8 @@
+# Publication GitHub Pages : ces notes et tests ne font pas partie du site.
+exclude:
+  - CLAUDE.md
+  - README.md
+  - docs
+  - tests
+  - supabase
+  - outils
