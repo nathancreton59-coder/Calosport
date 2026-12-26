@@ -47,8 +47,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
     ok(r.over <= 0 && r.scroll <= 0 && !r.small && !fr, `${lang} ${w} × ${h} ${theme} : tout tient sur un écran (${r.scroll}, ${r.over})${fr ? " ; en français : " + fr.join(" | ") : ""}`);
     if (SHOTS && (lang === "fr" || w === 390 && theme === "dark")) await page.screenshot({ path: `${SHOTS}/${lang}-${w}x${h}-${theme}.png`, fullPage: true });
     if (h === 844 && theme === "dark"){ await page.click(".btn.main"); await page.waitForTimeout(700); ok(at(page) === "login.html" && await page.locator("#name-field").isVisible(), lang + " : « Créer mon compte » ouvre l'inscription");
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${lang}-login.png` }); await page.click(".auth-back"); await page.waitForTimeout(300); ok(at(page) === "bienvenue.html", "retour à la bienvenue"); }
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${lang}-login.png` }); await page.click(".top .name"); await page.waitForTimeout(300); ok(at(page) === "bienvenue.html", "retour à la bienvenue"); }
     await ctx.close();
+  }
+  // Connexion : tient sur un écran de téléphone, rien ne déborde
+  for (const lang of ["fr", "en"]) for (const [w, h, theme] of [[390, 844, "dark"], [390, 844, "light"], [320, 568, "dark"], [768, 1024, "light"], [1280, 800, "light"]]) for (const q of ["connexion", "inscription"]){
+    const { ctx, page } = await open({ w, h, ls: { "calosport-lang": lang, "calosport-theme-resolved": theme } }); await page.goto(BASE + "login.html?" + q + "=1"); await page.waitForTimeout(400);
+    const [x, y] = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]);
+    ok(x <= 0 && (y <= 0 || h === 568 || q === "inscription"), `${q} ${lang} ${w} × ${h} ${theme} (${x}, ${y})`);
+    if (SHOTS && lang === "fr") await page.screenshot({ path: `${SHOTS}/${q}-${w}-${theme}.png`, fullPage: true }); await ctx.close();
   }
   ok(!errors.length, "aucune erreur " + errors.slice(0, 3).join(" ; "));
   await b.close(); console.log(fails ? fails + " échec(s)" : "Tout est bon"); process.exit(fails ? 1 : 0);

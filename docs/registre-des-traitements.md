@@ -116,6 +116,8 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 > activés, une notification à 10 h quand il reste 7 jours ou moins (nom du complément + nombre de jours, une fois par pot et
 > par semaine, coupée pendant une pause sauf option « garder les rappels de compléments »). Couvert par « compléments » dans
 > la politique de confidentialité et par l'exception déjà décrite (nom saisi visible dans la notification) : textes légaux inchangés.
+> Depuis le 26 déc. 2026 (`schema_v86`) : la quantité est notée pour chaque horaire (`time_doses`, `dose_unit`) à la place du
+> texte libre « dosage » ; même donnée, mieux rangée, mêmes règles, incluse dans l'export et effacée de la même façon.
 >
 > Rappel « protéines » (17 déc. 2026, chantier 12, sans migration) : le soir (19 h en mode intelligent, ou l'heure choisie),
 > si au moins un repas est noté et que les protéines du jour (`meals.protein_g`) restent sous 80 % de l'objectif
