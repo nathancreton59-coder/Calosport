@@ -3,7 +3,7 @@
 const { chromium } = require("playwright");
 const { BASE, SB, UID, db, api, RPC } = require("../../tests/simulation/fake-api");
 const DAY = 86400000;
-const NOW = new Date(["match", "oubli"].includes(process.env.REEL) ? "2027-01-19T18:10:00+01:00" : "2027-01-19T19:12:00+01:00");           // mardi soir, heure du dîner
+const NOW = new Date(["match", "oubli", "vol", "pixel"].includes(process.env.REEL) ? "2027-01-19T18:10:00+01:00" : "2027-01-19T19:12:00+01:00");           // mardi soir, heure du dîner
 let seq = 0; const uid = p => `${p}0000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
 const at = (days, h, m = 0) => { const d = new Date(NOW.getTime() - days * DAY); return new Date(`${d.toISOString().slice(0, 10)}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+01:00`).toISOString(); };
 
@@ -37,7 +37,7 @@ for (const [d, k] of [[20, 0], [13, 1], [6, 2]]){
 }
 seance(1, 18, "Jambes", [["Squat", 87.5, 8, 5], ["Gainage", null, 1, 3]]);
 seance(3, 18, "Dos et bras", [["Tirage vertical", 55, 10, 6], ["Curl biceps", 14, 12, 4], ["Extension triceps", 25, 12, 4]]);
-const TODAY = process.env.REEL === "squats" ? seance(0, 19, "Jambes", [["Squat", 40, 10, 3], ["Gainage", null, 1, 3]], false) : seance(0, ["match", "oubli"].includes(process.env.REEL) ? 18 : 19, "Haut du corps", [process.env.REEL === "sport" ? ["Développé couché", 67.5, 12, 4] : ["Développé couché", 70, 8, 4], ["Tirage vertical", 57.5, 10, 4], ["Développé militaire", 38, 10, 3]], false);
+const TODAY = process.env.REEL === "disques" ? seance(0, 19, "Jambes", [["Squat", 87.5, 8, 4], ["Gainage", null, 1, 3]], false) : process.env.REEL === "squats" ? seance(0, 19, "Jambes", [["Squat", 40, 10, 3], ["Gainage", null, 1, 3]], false) : seance(0, ["match", "oubli", "vol", "pixel"].includes(process.env.REEL) ? 18 : 19, "Haut du corps", [["sport", "dico"].includes(process.env.REEL) ? ["Développé couché", 67.5, 12, 4] : ["Développé couché", 70, 8, 4], ["Tirage vertical", 57.5, 10, 4], ["Développé militaire", 38, 10, 3]], false);
 
 function session(){
   const s = Math.floor(NOW.getTime() / 1000), e = 86400 * 30;

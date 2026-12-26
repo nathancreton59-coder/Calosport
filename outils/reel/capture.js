@@ -142,6 +142,28 @@ const PLANS = {
     const { browser, page } = await open("calories.html?tab=supplements", { h: 1000 }); await page.evaluate(() => { document.querySelector('[onclick^="toggleDose"]').id = "reel-dose"; });
     const f = await film("creatine", page); await f.frame(24); await f.tap("#reel-dose"); await page.waitForTimeout(500); await f.frame(50); f.end(); await browser.close();
   },
+  // --- Troisième série : crime, disques, journee, bananes ---
+  async yaourt(){
+    const { browser, page } = await open("recettes.html", { h: 900 }); await page.evaluate(() => openRecipe("yaourt-grec-noix")); await page.waitForTimeout(700);
+    await page.evaluate(() => { const b = document.querySelector("#rec-eat-btn"); let p = b.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (p) p.scrollTop += b.getBoundingClientRect().top - 330; }); await page.waitForTimeout(300);
+    const f = await film("yaourt", page); await f.frame(20); await f.tap("#rec-eat-btn"); await page.waitForTimeout(400); await f.frame(30); f.end(); await browser.close();
+  },
+  async barre(){
+    const { browser, page } = await seanceEnCours(1000); await page.evaluate(() => { document.querySelector(".live-tools").open = true; }); await page.waitForTimeout(200);
+    const rect = await cadre(page, ".live-tools"); const f = await film("barre", page); await f.frame(1); f.end({ rect }); await browser.close();
+  },
+  async recup(){   // carte « Récupération » dépliée
+    const { browser, page } = await open("sport.html", { h: 1000 }); await page.evaluate(() => { const d = document.querySelector(".bm-wrap").closest("details"); if (d) d.open = true; }); await page.waitForTimeout(400);
+    await page.evaluate(() => { const e = [...document.querySelectorAll("*")].filter(e => /^Encore en récupération/.test(e.textContent.trim())).at(-1); scrollTo(0, e.getBoundingClientRect().top + scrollY - 60); }); await page.waitForTimeout(700);
+    const f = await film("recup", page); await f.frame(1); f.end(); await browser.close();
+  },
+  async etapes(){   // Nutrition après chaque repas : 0, petit-déj, déjeuner, goûter, dîner
+    const tous = [...db.meals, { ...db.meals[0], id: "a9999999-0000-4000-8000-000000000001", name: "Omelette épinards et feta (1 part)", meal_type: "diner", calories: 374, protein_g: 28, carbs_g: 3, fat_g: 28, logged_at: "2027-01-19T18:12:00.000Z" }];
+    const dir = path.join(OUT, "etapes"); fs.mkdirSync(dir, { recursive: true }); let rect;
+    for (let i = 0; i < 5; i++){ db.meals = tous.slice(0, i); const { browser, page } = await open("calories.html", { h: 1000 }); await page.waitForTimeout(700); rect = await page.evaluate(() => { const e = [...document.querySelectorAll("*")].filter(e => /kcal restantes/.test(e.textContent)).at(-1).getBoundingClientRect(); return { x: e.x, y: e.y, w: e.width, h: e.height }; });
+      await page.screenshot({ path: path.join(dir, `000${i}.jpg`), type: "jpeg", quality: 93 }); await browser.close(); }
+    fs.writeFileSync(path.join(dir, "taps.json"), JSON.stringify({ n: 5, taps: [], h: 1000, rect })); console.log("etapes 5 images");
+  },
   async corps(){
     const { browser, page } = await open("sport.html"); await go(page, await top(page, ".bm-wrap", 85));
     const f = await film("corps", page); await f.frame(2); f.end(); await browser.close();
