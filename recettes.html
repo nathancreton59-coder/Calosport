@@ -8,9 +8,9 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Recettes — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226i">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261226i">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226i">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226j">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226j">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226j">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,13 +20,13 @@
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261226i"></script>
-<script src="i18n-en.js?v=20261226i"></script>
-<script src="app-mode.js?v=20261226i"></script>
-<script src="names-en.js?v=20261226i"></script>
-<link rel="stylesheet" href="recettes.css?v=20261226i">
-<script src="display-prefs.js?v=20261226i"></script>
-<script src="picker.js?v=20261226i"></script>
+<script src="i18n.js?v=20261226j"></script>
+<script src="i18n-en.js?v=20261226j"></script>
+<script src="app-mode.js?v=20261226j"></script>
+<script src="names-en.js?v=20261226j"></script>
+<link rel="stylesheet" href="recettes.css?v=20261226j">
+<script src="display-prefs.js?v=20261226j"></script>
+<script src="picker.js?v=20261226j"></script>
 </head>
 <body>
 
@@ -46,7 +46,7 @@
     </a>
     <a class="sidebar-link cal" href="calories.html">
       <div class="dot"></div>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg>
       Nutrition
     </a>
     <a class="sidebar-link sport" href="sport.html">
@@ -98,7 +98,7 @@
   <a class="bn-item" href="index.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
     Accueil
   </a>
-  <a class="bn-item" href="calories.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.5-2-1-2 .5 2-1 3-2 2 1-2-1-3-1-5 0-1 .5-2 1-3-2 0-3.5 1-3 3-2 0-3 2-3 4a6 6 0 0 0 6 6"/></svg>
+  <a class="bn-item" href="calories.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/></svg>
     Nutrition
   </a>
   <a class="bn-item" href="sport.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="9" width="2.3" height="6" rx="1"/><rect x="4.3" y="7" width="2" height="10" rx="1"/><line x1="7.3" y1="12" x2="16.7" y2="12"/><rect x="17.7" y="7" width="2" height="10" rx="1"/><rect x="20.2" y="9" width="2.3" height="6" rx="1"/></svg>
@@ -115,12 +115,14 @@
 <div class="more-overlay" id="more-overlay">
   <div class="more-sheet">
     <div class="more-sheet-title">Plus</div>
-    <a class="more-item" href="calendar.html">📅 Calendrier</a>
-    <a class="more-item" href="progress.html">📈 Progression</a>
-    <a class="more-item" href="recettes.html">🍳 Recettes</a>
-    <a class="more-item" href="library.html">📚 Bibliothèques</a>
-    <a class="more-item" href="settings.html">⚙️ Réglages</a>
-    <a class="more-item" href="aide.html">❓ Aide</a>
+    <div class="more-grid">
+      <a class="more-item" href="calendar.html">Calendrier</a>
+      <a class="more-item" href="progress.html">Progression</a>
+      <a class="more-item" href="recettes.html">Recettes</a>
+      <a class="more-item" href="library.html">Bibliothèques</a>
+      <a class="more-item" href="settings.html">Réglages</a>
+      <a class="more-item" href="aide.html">Aide</a>
+    </div>
     <button class="more-close" onclick="closeMoreMenu()">Fermer</button>
   </div>
 </div>
@@ -246,23 +248,24 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261226i"></script>
-<script src="config.js?v=20261226i"></script>
-<script src="pwa.js?v=20261226i"></script>
-<script src="auth-guard.js?v=20261226i"></script>
-<script src="meal-types.js?v=20261226i"></script>
-<script src="search-index.js?v=20261226i"></script>
-<script src="search.js?v=20261226i"></script>
-<script src="recettes-data.js?v=20261226i"></script>
-<script src="recettes-data-en.js?v=20261226i"></script>
-<script src="courses.js?v=20261226i"></script>
-<script src="shopping-prices.js?v=20261226i"></script>
-<script src="shopping-share.js?v=20261226i"></script>
-<script src="prepared.js?v=20261226i"></script>
-<script src="frigo-dates.js?v=20261226i"></script>
-<script src="recipe-portions.js?v=20261226i"></script>
-<script src="frigo.js?v=20261226i"></script>
-<script src="shared-recipes.js?v=20261226i"></script>
+<script src="offline.js?v=20261226j"></script>
+<script src="config.js?v=20261226j"></script>
+<script src="pwa.js?v=20261226j"></script>
+<script src="auth-guard.js?v=20261226j"></script>
+<script src="meal-types.js?v=20261226j"></script>
+<script src="menu-icons.js?v=20261226j"></script>
+<script src="search-index.js?v=20261226j"></script>
+<script src="search.js?v=20261226j"></script>
+<script src="recettes-data.js?v=20261226j"></script>
+<script src="recettes-data-en.js?v=20261226j"></script>
+<script src="courses.js?v=20261226j"></script>
+<script src="shopping-prices.js?v=20261226j"></script>
+<script src="shopping-share.js?v=20261226j"></script>
+<script src="prepared.js?v=20261226j"></script>
+<script src="frigo-dates.js?v=20261226j"></script>
+<script src="recipe-portions.js?v=20261226j"></script>
+<script src="frigo.js?v=20261226j"></script>
+<script src="shared-recipes.js?v=20261226j"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
