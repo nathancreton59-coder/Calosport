@@ -83,7 +83,7 @@ tbody th{ font-weight:600; }
   th,td{ padding-right:8px; }
 }
 
-@media (max-width: 350px){ .panel{ padding:16px 14px; } table{ font-size:13.5px; } th,td{ padding-right:6px; } }
+@media (max-width: 350px){ .panel{ padding:16px 14px; } .row{ gap:8px; } form .row label[for]{ font-size:13px; } table{ font-size:13.5px; } th,td{ padding-right:6px; } }
 /* ---------- fiches à imprimer (carnet-musculation.html) ---------- */
 .sheet{ margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:14px; }
 .sheet table{ table-layout:fixed; margin:10px 0; }

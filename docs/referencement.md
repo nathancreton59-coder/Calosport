@@ -3,19 +3,18 @@
 État au 26 décembre 2026. But : que Google comprenne bien https://calosport.fr et puisse le proposer.
 Personne ne peut garantir une position dans Google. Un site tout neuf met du temps à apparaître, et les premières places sont tenues par des sites installés depuis longtemps.
 
-## 1. À décider par Nathan
+## 1. Où on en est
 
-**Quelles pages publiques créer ?** (détail en partie 4, aucune n'est écrite)
+- **Partie technique : en ligne (vérifié dans la nuit du 26 au 27 décembre 2026).** Vérifié sur le site : un robot réglé en anglais arrive sur la page de bienvenue en français. La bienvenue pèse 99 Ko au lieu de 190.
+- **Cinq pages publiques écrites, à relire avant leur mise en ligne** (partie 4).
 
-Mon conseil : commencer par **deux pages**, A (calculateur de calories) et B (recettes), attendre 2 à 3 mois de chiffres dans Search Console, puis choisir la suite.
-
-Autres choix, moins pressés :
-- **Anglais** : aujourd'hui, seul le français peut apparaître dans Google. Pour viser aussi l'anglais, il faudrait des adresses séparées. Conseil : plus tard.
-- **Notes de travail en ligne** : le dossier `docs/` et `CLAUDE.md` s'ouvrent sur calosport.fr. Les robots sont maintenant priés de ne pas les lire. Pour les retirer vraiment du site, voir « Pour la coordination » en partie 3.
+**À décider par Nathan**
+- Relire les cinq pages et dire « mets en ligne ». Le calculateur et les recettes devraient aussi être relus par un diététicien : c'est prudent, pas obligatoire pour publier.
+- Plus tard : viser aussi l'anglais ? Il faudrait des adresses séparées. Conseil : attendre les premiers résultats.
 
 ## 2. À faire par Nathan, pas à pas
 
-À faire **après la mise en ligne** de ce chantier. Les noms des boutons peuvent changer un peu.
+Les étapes 1 et 2 peuvent se faire dès maintenant. Attends que les nouvelles pages soient en ligne pour l'étape 3. Les noms des boutons peuvent changer un peu.
 
 ### Étape 1 : déclarer le site à Google (Search Console, gratuit)
 1. Ouvre https://search.google.com/search-console et connecte-toi avec ton compte Google.
@@ -33,7 +32,7 @@ Autres choix, moins pressés :
 
 ### Étape 3 : donner la liste des pages
 1. Dans Search Console, menu « Sitemaps », entre `https://calosport.fr/sitemap.xml` et envoie.
-2. Dans la barre du haut, colle `https://calosport.fr/bienvenue.html`, puis « Demander une indexation ». Une seule fois suffit.
+2. Dans la barre du haut, colle `https://calosport.fr/bienvenue.html`, puis « Demander une indexation ». Fais pareil pour `calculateur-calories.html`, `recettes-sportives.html`, `calcul-1rm.html`, `allures-course.html` et `carnet-musculation.html`. Une seule fois par page suffit.
 3. Clique aussi sur « Tester l'URL en direct » et regarde l'image de la page : elle doit être **en français**. C'est le contrôle que je ne peux pas faire d'ici.
 
 ### Étape 4 : vérifier www
@@ -60,19 +59,21 @@ https://www.bing.com/webmasters propose d'importer le site depuis Search Console
 | **Données structurées** | Aucune. | Nom du site et type d'application, gratuite. Sans note ni avis, puisqu'il n'y en a pas : Google n'affichera donc pas d'étoiles. |
 | **Vitesse** | Bienvenue : 190 Ko, dont 92 Ko de dictionnaire anglais inutile en français. Texte principal affiché en 1,6 à 1,9 s sur un téléphone lent simulé, sans décalage de l'écran. | Dictionnaire chargé seulement en anglais sur cette page : environ moitié moins à télécharger. |
 | **Ancienne adresse** | `nathancreton59-coder.github.io/Calosport/…` renvoie bien vers la même page de calosport.fr (renvoi définitif 301). | Rien à faire. |
+| **Adresse inexistante** | Page d'erreur de GitHub, en anglais, sans lien. | `404.html` : message en français et liens utiles. |
+| **Notes de travail** | `docs/`, `CLAUDE.md` et les tests s'ouvraient sur calosport.fr. | `_config.yml` les retire du site publié. Le dépôt, lui, reste public. |
 | **http → https** | Renvoi définitif 301. | Rien à faire. |
 
 Limites qui restent :
 - La page de bienvenue tient sur un écran : elle contient peu de texte. Elle répondra surtout à la recherche « Calosport ». Pour les autres recherches, il faut des pages dédiées (partie 4).
 - L'aide et les textes légaux sont affichés par du JavaScript. Google sait les lire, d'autres robots non.
-- Une adresse inexistante affiche la page d'erreur de GitHub, en anglais. Une page `404.html` en français serait un petit plus.
 
 **Pour la coordination**
 - Nouvelle page publique : l'ajouter à `sitemap.xml` et à `PUBLIC` dans `tests/simulation/referencement-check.js`, avec titre, description et `canonical`. Nouvelle page privée : `<meta name="robots" content="noindex">`. Ne jamais bloquer une page privée dans `robots.txt` : le robot ne verrait plus le `noindex`.
-- Proposition non appliquée, car non testable ici : un fichier `_config.yml` contenant `exclude: [CLAUDE.md, README.md, docs, tests, supabase]` retirerait ces fichiers du site publié. Le dépôt resterait public.
-- `sport-programs.js` : un programme porte entre parenthèses le nom d'une autre application (« 5×5 (…) »), contraire à la consigne. À renommer avant toute page publique sur les programmes, en gardant la reconnaissance des séances déjà enregistrées.
+- `_config.yml` : essayé avec Jekyll 3.10. Seuls `CLAUDE.md`, `README.md`, `docs`, `tests`, `supabase` et `outils` disparaissent du site construit. À vérifier après publication : `https://calosport.fr/CLAUDE.md` doit donner une erreur 404, et l'appli doit s'ouvrir.
+- Une des douze recettes publiques modifiée dans `recettes-data.js` : relancer `node outils/recettes-publiques.js`. Programme full body, calcul des calories ou des allures modifié : corriger les tableaux des pages publiques. `referencement-check.js` échoue tant que ce n'est pas fait.
+- `sport-programs.js` : un programme porte entre parenthèses le nom d'une autre application (« 5×5 (…) »), contraire à la consigne. Les pages publiques n'en parlent pas. À renommer en gardant la reconnaissance des séances déjà enregistrées.
 
-## 4. Pages proposées (rien n'est écrit)
+## 4. Les pages publiques
 
 ### Ce que les gens cherchent
 Je n'ai trouvé **aucun volume de recherche fiable** librement accessible : il n'y a donc pas de chiffre ici. J'ai regardé quels types de pages sortent pour chaque recherche. Cela montre qu'une demande existe et ce que les gens attendent, pas combien ils sont. Ces recherches ont été faites avec un outil basé aux États-Unis : l'ordre peut différer en France.
@@ -87,35 +88,28 @@ Je n'ai trouvé **aucun volume de recherche fiable** librement accessible : il n
 | allure de course, VMA, 10 km, semi | Calculateurs de sites de course | Possible, page simple |
 | programme full body débutant, 3 séances | Grandes enseignes, salles, blogs | Plus difficile |
 
-### Pages, par ordre conseillé
+### Ce qui est écrit
 
-**A. Calculateur de calories et de macros** — `calculateur-calories.html`
-- Pour : « calcul besoins caloriques », « calculer ses macros », « calories prise de masse / sèche ».
-- Contenu : le vrai calcul de l'appli, sans compte et sans rien envoyer ; la formule expliquée ; ses limites ; puis « Garder ces objectifs dans Calosport ».
-- Déjà là : `nutrition-calc.js`, avec ses protections (mineurs, poids trop bas, planchers).
-- Attention : rester sur une estimation, jamais un conseil médical. Relecture par un diététicien souhaitable.
+Toutes ces pages s'ouvrent sans compte. Leur texte se lit sans JavaScript. Elles n'envoient rien, ne suivent pas les visiteurs et ont un lien vers l'inscription. Elles sont en français seulement.
 
-**B. Recettes pour sportifs** — `recettes-sportives.html`, puis une adresse par recette si ça prend
-- Pour : « recette protéinée », « recette prise de masse », « petit-déjeuner protéiné ».
-- Contenu : une dizaine de recettes complètes pour commencer, avec calories et macros par part.
-- Déjà là : 52 recettes et leurs calculs dans `recettes-data.js`.
-- Attention : il n'y a pas de photos. Google en exige une pour ses encadrés de recettes ; sans photo, la page apparaît comme un résultat normal. Relecture par un diététicien souhaitable.
+| Page | Recherches visées | Contenu |
+|---|---|---|
+| `calculateur-calories.html` | calcul besoins caloriques, calculer ses macros, calories sèche ou prise de masse | Le vrai calcul de l'appli, la méthode, des exemples, les limites. Adultes seulement. |
+| `recettes-sportives.html` | recette protéinée, recette prise de masse, petit-déjeuner protéiné | Douze recettes complètes, avec calories et macros par part. |
+| `calcul-1rm.html` | calcul 1RM, charge maximale développé couché | Le calcul, le tableau des pourcentages, la sécurité. |
+| `allures-course.html` | calcul allure course, VMA, temps semi selon 10 km | Allures d'entraînement et temps estimés jusqu'au marathon. |
+| `carnet-musculation.html` | carnet de musculation à imprimer, programme full body débutant | Trois fiches A4 à imprimer et le programme full body de l'appli. |
 
-**C. Calculateur de charge maximale (1RM)** — `calcul-1rm.html`
-- Contenu : charge et répétitions → estimation et tableau des pourcentages, avec rappel de sécurité.
-- Déjà là : le calcul de `sport-history.js`. La page la plus rapide à faire.
+La page de bienvenue mène au calculateur et aux recettes, et chaque page mène aux quatre autres.
 
-**D. Allures de course** — `allures-course.html`
-- Contenu : un temps sur 3, 5, 10 km ou semi → allures d'entraînement et temps estimés.
-- Déjà là : `run-zones.js`.
+### Et ensuite ?
 
-**E. Carnet de musculation à imprimer** — `carnet-musculation.html`
-- Contenu : une feuille vierge à imprimer, un programme full body, et la version dans l'appli.
-- Déjà là : `sport-programs.js`. À faire après C.
+Attendre 2 à 3 mois et regarder dans Search Console quelles recherches font apparaître chaque page. Selon le résultat :
+- **les recettes sont vues** : une adresse par recette, avec de vraies photos prises par Nathan. Google en exige une pour ses encadrés de recettes ;
+- **le carnet est vu** : d'autres programmes et d'autres fiches ;
+- **une page n'est jamais vue** : l'améliorer avant d'en écrire une autre.
 
-À éviter : des dizaines de pages presque identiques (une par aliment, une par exercice), des textes sans outil ni contenu propre, et des comparatifs d'applications.
-
-Règles pour chaque page : lisible sans compte et sans JavaScript, un seul sujet, un lien vers l'inscription, un lien discret depuis la bienvenue ou l'aide (à placer sans casser l'écran unique).
+J'ai choisi de m'arrêter à cinq pages. À éviter : des dizaines de pages presque identiques (une par aliment, une par exercice), des textes sans outil ni contenu propre, et des comparatifs d'applications.
 
 ## 5. Sources
 
