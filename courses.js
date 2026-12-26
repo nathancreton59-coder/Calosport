@@ -183,7 +183,7 @@ function renderPlan(){
       // Plan créé avant de choisir ses préférences : on signale le repas qui ne les respecte pas
       const bad = diet.length && !r.own && !recipeFitsDiet(r, diet) ? `<em class="mp-bad">⚠️ ${t("Contient : {x}", { x: allergenText(r, diet) })}</em>` : "";
       return `<div class="mp-meal"><span class="mp-slot">${slot[1]}</span>
-        <button type="button" class="mp-recipe btn-reset" onclick="openRecipe('${r.id}', ${m.portions})"><span aria-hidden="true">${r.emoji}</span> ${escHtml(r.nom)}
+        <button type="button" class="mp-recipe btn-reset" onclick="openRecipe('${escHtml(r.id)}', ${+m.portions || 1})"><span aria-hidden="true">${r.emoji}</span> ${escHtml(r.nom)}
           <small>${fmtDec(m.portions)} part${m.portions > 1 ? "s" : ""} · ${formatEnergy(kcal)}</small>${bad}</button>
         <span class="mp-actions"><button type="button" class="mp-mini" onclick="changeMeal(${d}, '${slot[0]}')" aria-label="Changer ce repas">🔄 Changer</button>
         <button type="button" class="mp-mini" onclick="removeMeal(${d}, '${slot[0]}')" aria-label="Retirer ce repas">✕</button></span></div>`;

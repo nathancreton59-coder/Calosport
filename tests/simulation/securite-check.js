@@ -82,13 +82,19 @@ let badPassword = false, profileDown = false, signOutFails = false; const csp = 
     ok(/consent/.test(p.url()), "écran d'accord : pas sauté en cas d'erreur"); await p.context().close(); }
   profileDown = false;
 
-  // Suppression de compte
-  { const p = await open("settings.html"); await p.evaluate(() => openDeleteAccountModal()); await p.waitForTimeout(500);
+  // Suppression de compte : plus aucune clé (ni valeur) au nom du compte sur l'appareil
+  const mark = (p) => p.evaluate(u => { for (const k of ["prix", "frigo", "gen-program", "badges-seen", "souvenir", "cycle"]) localStorage.setItem("calosport-" + k + "-" + u, "{}"); localStorage.setItem("calosport-entry-ok", u); }, UID);
+  const left = (p) => p.evaluate(u => Object.keys(localStorage).filter(k => k.startsWith("calosport-") && (k + localStorage.getItem(k)).includes(u)), UID);
+  { const p = await open("settings.html"); await mark(p); await p.evaluate(() => openDeleteAccountModal()); await p.waitForTimeout(500);
     ok(await p.locator("#delete-password-field").isVisible(), "suppression : mot de passe demandé");
     await p.fill("#delete-confirm-input", "SUPPRIMER"); await p.fill("#delete-password-input", "faux"); badPassword = true; await p.click("#delete-confirm-btn"); await p.waitForTimeout(900);
     ok(/incorrect/.test(await p.locator(".app-dialog").innerText()) && !writes.some(w => w.table === "delete_user"), "mauvais mot de passe : rien n'est effacé");
     await p.locator(".app-dialog .ok").click(); badPassword = false; await p.fill("#delete-password-input", "bon"); await p.click("#delete-confirm-btn"); await p.waitForURL(/login\.html/, { timeout: 8000 });
-    ok(writes.some(w => w.table === "delete_user"), "bon mot de passe : compte effacé"); await p.context().close(); }
+    ok(writes.some(w => w.table === "delete_user"), "bon mot de passe : compte effacé"); ok(!(await left(p)).length, "compte supprimé : plus aucune trace sur l'appareil " + await left(p)); await p.context().close(); }
+  { const p = await open("consent.html?x=1"); await p.goto(BASE + "calosport-icon.svg"); await mark(p); const before = db.profiles[0].health_consent_at; db.profiles[0].health_consent_at = null;
+    await p.goto(BASE + "consent.html"); await p.waitForTimeout(1200); await p.evaluate(() => { deleteAccountFromConsent(); }); await p.waitForTimeout(500);
+    await p.locator(".app-dialog .ok, .app-dialog .danger").first().click(); await p.waitForTimeout(500); await p.locator(".app-dialog input").fill("bon"); await p.locator(".app-dialog .ok").click();
+    await p.waitForURL(/login\.html/, { timeout: 8000 }); ok(!(await left(p)).length, "compte supprimé depuis l'écran d'accord : plus aucune trace " + await left(p)); db.profiles[0].health_consent_at = before; await p.context().close(); }
 
   // Page de connexion : le texte d'un lien fabriqué n'est jamais affiché
   { const msg = async q => { const p = await open("login.html" + q, { signed: false }); const t = await p.locator("#msg").innerText(); await p.context().close(); return t; };

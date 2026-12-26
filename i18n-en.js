@@ -697,6 +697,7 @@ i18nAdd({
   "Ex. à prendre avec un repas": "E.g. take with a meal",
   "Donne un nom à ton complément.": "Give your supplement a name.",
   "Ajoute au moins un horaire.": "Add at least one time.",
+  "12 horaires au maximum par complément.": "12 times at most per supplement.",
   "Supprimer ce complément et son historique de prise ?": "Delete this supplement and its intake history?",
   "Prise notée : {x}": "Intake logged: {x}",
   "Noter la prise : {x}": "Log intake: {x}",

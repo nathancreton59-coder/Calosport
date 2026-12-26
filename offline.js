@@ -708,13 +708,19 @@
   const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps|letter|cycle|mood)-/;
   // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
   // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
+  // Même règle pour « Mon frigo » (frigo.js) et les réponses du générateur de programme (program-generator.js).
   // Suivi du cycle (cycle.js) : lui aussi seul exemplaire, mais trop sensible pour rester après une déconnexion :
   // il est donc aussi dans PRIVATE_KEYS, et confirmCycleLoss() prévient avant.
   function dropPrices(keepUid){
     try {
-      Object.keys(localStorage).filter(k => /^calosport-(prix|cycle)-/.test(k) && !(keepUid && k.endsWith(keepUid)))
+      Object.keys(localStorage).filter(k => /^calosport-(prix|cycle|frigo|gen-program)-/.test(k) && !(keepUid && k.endsWith(keepUid)))
         .forEach(k => localStorage.removeItem(k));
     } catch (e){}
+  }
+  // Compte supprimé : plus rien à son nom sur l'appareil, même un simple repère
+  function forgetAccount(uid){
+    dropPrices();
+    try { Object.keys(localStorage).filter(k => k.startsWith("calosport-") && uid && (k + localStorage.getItem(k)).includes(uid)).forEach(k => localStorage.removeItem(k)); } catch (e){}
   }
   // Avant une déconnexion : prévient si des dates du suivi du cycle vont être effacées (true = on continue)
   async function confirmCycleLoss(){
@@ -849,6 +855,7 @@
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;
   window.dropPrices = dropPrices;
+  window.forgetAccount = forgetAccount;
   window.confirmCycleLoss = confirmCycleLoss;
   window.signOutDevice = signOutDevice;
   window.sessionClosedNotice = sessionClosedNotice;

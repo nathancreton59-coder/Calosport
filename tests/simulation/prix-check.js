@@ -177,7 +177,8 @@ if (!process.env.PART){
   }
 
   // Suppression du compte : l'effacement est bien appelé avant la déconnexion
-  check(/dropPrices\(\);[^]{0,120}await signOutDevice/.test(require("fs").readFileSync(__dirname + "/../../settings.html", "utf8")), "suppression du compte : prix non effacés");
+  check(/forgetAccount\(currentUser\.id\);[^]{0,120}await signOutDevice/.test(require("fs").readFileSync(__dirname + "/../../settings.html", "utf8"))
+    && /function forgetAccount\(uid\)\{\s*dropPrices\(\);/.test(require("fs").readFileSync(__dirname + "/../../offline.js", "utf8")), "suppression du compte : prix non effacés");
   await browser.close();
   console.log(`Partie ${PART} : ${ok} contrôles OK, ${problems.length} problème(s)`);
   problems.forEach(x => console.log(" - " + x));

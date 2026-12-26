@@ -112,3 +112,5 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/listes-check.js` : listes de choix et repas habituels par repas.
 - `node tests/simulation/courbes-check.js` : graphiques.
 - `node tests/simulation/gouter-check.js` : section Goûter (chantier 84).
+- `node tests/simulation/texte-piege-check.js [page]` : texte piégé dans toutes les tables et toutes les réponses, 17 écrans parcourus, boutons cliqués : aucun code exécuté (`EN=1` pour l'anglais, `ERRS=1` pour voir les erreurs JS).
+- `node tests/simulation/rappels-charge-check.js` : un compte surchargé ne fausse pas les rappels des autres (vrai code de `send-reminders`, sans navigateur).

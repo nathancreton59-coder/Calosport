@@ -76,6 +76,21 @@ function pushEndpointOk(endpoint: string): boolean {
 }
 const MAX_SUBS = 10; // appareils par personne
 
+// Une lecture par personne, 10 à la fois. La base renvoie 1 000 lignes au maximum par réponse : lues toutes ensemble,
+// les lignes d'un seul compte très chargé (ou malveillant) cacheraient celles des autres et fausseraient leurs rappels.
+// deno-lint-ignore no-explicit-any
+async function eachUser(ids: string[], read: (id: string) => PromiseLike<{ data: any[] | null; error: unknown }>): Promise<{ data: any[] }> {
+  // deno-lint-ignore no-explicit-any
+  const data: any[] = [];
+  for (let i = 0; i < ids.length; i += 10) {
+    for (const r of await Promise.all(ids.slice(i, i + 10).map(read))) {
+      if (r.error) console.error("read", r.error);
+      for (const row of r.data || []) data.push(row);
+    }
+  }
+  return { data };
+}
+
 async function sendTo(subs: Sub[], msg: Msg): Promise<number> {
   let ok = 0;
   for (const s of subs.filter((x) => pushEndpointOk(x.endpoint)).slice(0, MAX_SUBS)) {
@@ -186,7 +201,7 @@ const langOf = (p: { lang?: string | null } | null | undefined): "fr" | "en" => 
 // Heure d'envoi d'un horaire « HH:MM » : la tâche passe à HH:05 → arrondi au passage le plus proche
 // (08:00-08:34 → 8 h, 08:35-08:59 → 9 h).
 function suppSendHour(time: string): number | null {
-  const m = /^(\d{1,2}):(\d{2})/.exec(time || "");
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(time || "");
   if (!m) return null;
   const h = Number(m[1]), min = Number(m[2]);
   return min >= 35 && h < 23 ? h + 1 : h; // 23:35-23:59 : à 23 h, pour rester le même jour
@@ -195,6 +210,11 @@ const SUPP_TEXT = {
   fr: { title: "💊 Tes compléments", body: (l: string) => `${l} : c'est l'heure.` },
   en: { title: "💊 Your supplements", body: (l: string) => `${l}: time to take them.` },
 };
+
+const SUPP_MAX = 60;       // compléments lus par personne (même limite en base, schema_v85)
+const SUPP_MAX_SLOTS = 6;  // notifications de compléments par personne et par passage
+const suppLabel = (s: { name: string; dosage?: string | null }) =>
+  String(s.name || "").slice(0, 80) + (s.dosage ? ` (${String(s.dosage).slice(0, 60)})` : "");
 
 // deno-lint-ignore no-explicit-any
 async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, today: string, hour: number): Promise<number> {
@@ -205,21 +225,28 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
   });
   if (!users.length) return 0;
   const ids = users.map((p) => p.id);
-  const { data: supps } = await admin.from("user_supplements").select("id, user_id, name, dosage, times, active")
-    .in("user_id", ids).neq("active", false);
-  if (!supps?.length) return 0;
+  const { data: supps } = await eachUser(ids, (id) => admin.from("user_supplements").select("id, user_id, name, dosage, times, active")
+    .eq("user_id", id).neq("active", false).order("created_at").limit(SUPP_MAX));
+  if (!supps.length) return 0;
   // Prises de cette heure-ci, regroupées par personne et par horaire
   const slots = new Map<string, { uid: string; time: string; items: { id: string; label: string }[] }>();
+  const perUser = new Map<string, number>();
   for (const s of supps) for (const t of (Array.isArray(s.times) ? s.times : []) as string[]) {
     if (suppSendHour(t) !== hour) continue;
     const k = `${s.user_id}|${t}`;
-    if (!slots.has(k)) slots.set(k, { uid: s.user_id, time: t, items: [] });
-    slots.get(k)!.items.push({ id: s.id, label: s.dosage ? `${s.name} (${s.dosage})` : s.name });
+    if (!slots.has(k)) {
+      const n = perUser.get(s.user_id) || 0;
+      if (n >= SUPP_MAX_SLOTS) continue;
+      perUser.set(s.user_id, n + 1);
+      slots.set(k, { uid: s.user_id, time: t, items: [] });
+    }
+    slots.get(k)!.items.push({ id: s.id, label: suppLabel(s) });
   }
   if (!slots.size) return 0;
+  const slotIds = [...perUser.keys()];
   const [logs, sent] = await Promise.all([
-    admin.from("supplement_logs").select("supplement_id, scheduled_time").eq("log_date", today).in("supplement_id", supps.map((s) => s.id)),
-    admin.from("reminder_sends").select("user_id, code").eq("day", today).in("user_id", ids).like("code", "supp:%"),
+    eachUser(slotIds, (id) => admin.from("supplement_logs").select("supplement_id, scheduled_time").eq("user_id", id).eq("log_date", today).limit(1000)),
+    eachUser(slotIds, (id) => admin.from("reminder_sends").select("user_id, code").eq("user_id", id).eq("day", today).like("code", "supp:%").limit(1000)),
   ]);
   const taken = new Set((logs.data || []).map((l) => `${l.supplement_id}|${l.scheduled_time}`));
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
@@ -257,14 +284,16 @@ async function runSuppStock(profileRows: any[], byUser: Map<string, Sub[]>, toda
   });
   if (!users.length) return 0;
   const ids = users.map((p) => p.id);
-  const { data: supps } = await admin.from("user_supplements")
+  const { data: supps } = await eachUser(ids, (id) => admin.from("user_supplements")
     .select("id, user_id, name, times, active, stock_pot, stock_qty, stock_dose, stock_since")
-    .in("user_id", ids).neq("active", false).not("stock_qty", "is", null).not("stock_since", "is", null).gt("stock_dose", 0);
-  if (!supps?.length) return 0;
-  const minSince = supps.map((s) => s.stock_since as string).sort()[0];
+    .eq("user_id", id).neq("active", false).not("stock_qty", "is", null).not("stock_since", "is", null).gt("stock_dose", 0)
+    .order("created_at").limit(SUPP_MAX));
+  if (!supps.length) return 0;
+  const stockIds = [...new Set(supps.map((s) => s.user_id as string))];
+  const sinceOf = (id: string) => supps.filter((s) => s.user_id === id).map((s) => s.stock_since as string).sort()[0];
   const [logs, sent] = await Promise.all([
-    admin.from("supplement_logs").select("supplement_id, taken_at").in("supplement_id", supps.map((s) => s.id)).gte("taken_at", minSince).limit(20000),
-    admin.from("reminder_sends").select("user_id, code").in("user_id", ids).like("code", "stock:%"), // gardé 7 jours (pg_cron)
+    eachUser(stockIds, (id) => admin.from("supplement_logs").select("supplement_id, taken_at").eq("user_id", id).gte("taken_at", sinceOf(id)).order("taken_at", { ascending: false }).limit(1000)),
+    eachUser(stockIds, (id) => admin.from("reminder_sends").select("user_id, code").eq("user_id", id).like("code", "stock:%").limit(1000)), // gardé 7 jours (pg_cron)
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const lang = new Map(profileRows.map((p) => [p.id, langOf(p)]));
@@ -280,7 +309,7 @@ async function runSuppStock(profileRows: any[], byUser: Map<string, Sub[]>, toda
     if (error) continue;
     const tx = STOCK_TEXT[lang.get(s.user_id) || "fr"];
     total += await sendTo(byUser.get(s.user_id) || [], {
-      title: tx.title(s.name), body: tx.body(days), url: "calories.html?tab=supplements", tag: `stock-${s.id}`,
+      title: tx.title(String(s.name || "").slice(0, 80)), body: tx.body(days), url: "calories.html?tab=supplements", tag: `stock-${s.id}`,
     });
   }
   return total;
@@ -359,19 +388,29 @@ async function runCron() {
   }
   if (!subs.length) return { hour, sent: 0 };
   const byUser = new Map<string, Sub[]>();
-  for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
+  for (const s of subs) {
+    const list = byUser.get(s.user_id);
+    if (!list) byUser.set(s.user_id, [s]); else if (list.length < MAX_SUBS * 3) list.push(s);
+  }
 
-  const { data: profileRowsAll } = await admin.from("profiles")
-    .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods, app_mode")
-    .in("id", [...byUser.keys()]);
+  // deno-lint-ignore no-explicit-any
+  const profileRowsAll: any[] = [];
+  const subUsers = [...byUser.keys()];
+  for (let i = 0; i < subUsers.length; i += 100) { // par paquets : adresse de la requête et réponse de taille limitée
+    const { data, error } = await admin.from("profiles")
+      .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods, app_mode")
+      .in("id", subUsers.slice(i, i + 100));
+    if (error) console.error("profiles", error);
+    profileRowsAll.push(...(data || []));
+  }
   // Mode pause / vacances (schema_v55) : aucun rappel les jours de pause (dates de Paris, incluses),
   // sauf les rappels de compléments si la période a « supp: true » (option choisie par l'utilisateur)
   // deno-lint-ignore no-explicit-any
   const pauseOf = (p: any) => Array.isArray(p.pause_periods)
     ? p.pause_periods.find((x: any) => x && typeof x.start === "string" && typeof x.end === "string" && x.start <= today && today <= x.end)
     : undefined;
-  const profileRows = (profileRowsAll || []).filter((p) => !pauseOf(p));
-  const suppRows = (profileRowsAll || []).filter((p) => { const x = pauseOf(p); return !x || x.supp === true; });
+  const profileRows = profileRowsAll.filter((p) => !pauseOf(p));
+  const suppRows = profileRowsAll.filter((p) => { const x = pauseOf(p); return !x || x.supp === true; });
 
   // Qui a un rappel possible à cette heure-ci ?
   const due = new Map<string, Key[]>();
@@ -402,17 +441,15 @@ async function runCron() {
   const since = new Date(now.getTime() - 14 * 24 * 3600 * 1000).toISOString();
   const photoIds = userIds.filter((id) => due.get(id)!.includes("photo"));
   const [meals, water, weights, workouts, sent, photos] = await Promise.all([
-    admin.from("meals").select("user_id, logged_at, meal_type, protein_g").in("user_id", userIds).gte("logged_at", since),
-    admin.from("water_logs").select("user_id, amount_ml, logged_at").in("user_id", userIds).gte("logged_at", since),
-    admin.from("weight_logs").select("user_id, logged_at").in("user_id", userIds).gte("logged_at", since),
-    admin.from("workouts").select("user_id, scheduled_at, completed").in("user_id", userIds)
+    eachUser(userIds, (id) => admin.from("meals").select("user_id, logged_at, meal_type, protein_g").eq("user_id", id).gte("logged_at", since).order("logged_at", { ascending: false }).limit(1000)),
+    eachUser(userIds, (id) => admin.from("water_logs").select("user_id, amount_ml, logged_at").eq("user_id", id).gte("logged_at", since).order("logged_at", { ascending: false }).limit(1000)),
+    eachUser(userIds, (id) => admin.from("weight_logs").select("user_id, logged_at").eq("user_id", id).gte("logged_at", since).order("logged_at", { ascending: false }).limit(1000)),
+    eachUser(userIds, (id) => admin.from("workouts").select("user_id, scheduled_at, completed").eq("user_id", id)
       .gte("scheduled_at", new Date(now.getTime() - 36 * 3600 * 1000).toISOString())
-      .lte("scheduled_at", new Date(now.getTime() + 36 * 3600 * 1000).toISOString()),
-    admin.from("reminder_sends").select("user_id, code").eq("day", today).in("user_id", userIds),
+      .lte("scheduled_at", new Date(now.getTime() + 36 * 3600 * 1000).toISOString()).order("scheduled_at").limit(200)),
+    eachUser(userIds, (id) => admin.from("reminder_sends").select("user_id, code").eq("user_id", id).eq("day", today).limit(1000)),
     // Photos de progression : seulement les dates, jamais l'image ni le poids (chantier 44)
-    photoIds.length
-      ? admin.from("progress_photos").select("user_id, taken_at, created_at").in("user_id", photoIds)
-      : Promise.resolve({ data: [] as { user_id: string; taken_at: string | null; created_at: string | null }[] }),
+    eachUser(photoIds, (id) => admin.from("progress_photos").select("user_id, taken_at, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(300)),
   ]);
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();

@@ -8,10 +8,10 @@
 <script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <title>Calories — Calosport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="gate.js?v=20261226k"></script>
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226k">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261226k">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226k">
+<script src="gate.js?v=20261226m"></script>
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261226m">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261226m">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261226m">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,14 +21,14 @@
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="vendor/supabase.js"></script>
-<script src="i18n.js?v=20261226k"></script>
-<script src="i18n-en.js?v=20261226k"></script>
-<script src="app-mode.js?v=20261226k"></script>
-<script src="names-en.js?v=20261226k"></script>
-<link rel="stylesheet" href="calories.css?v=20261226k">
-<script src="display-prefs.js?v=20261226k"></script>
-<script src="page-tabs.js?v=20261226k"></script>
-<script src="picker.js?v=20261226k"></script>
+<script src="i18n.js?v=20261226m"></script>
+<script src="i18n-en.js?v=20261226m"></script>
+<script src="app-mode.js?v=20261226m"></script>
+<script src="names-en.js?v=20261226m"></script>
+<link rel="stylesheet" href="calories.css?v=20261226m">
+<script src="display-prefs.js?v=20261226m"></script>
+<script src="page-tabs.js?v=20261226m"></script>
+<script src="picker.js?v=20261226m"></script>
 </head>
 <body>
 
@@ -533,11 +533,11 @@
     <input type="hidden" id="supp-id">
     <div class="modal-field">
       <label>Nom</label>
-      <input type="text" id="supp-name" placeholder="Ex. Créatine">
+      <input type="text" id="supp-name" maxlength="80" placeholder="Ex. Créatine">
     </div>
     <div class="modal-field">
       <label>Dosage (optionnel)</label>
-      <input type="text" id="supp-dosage" placeholder="Ex. 5g, 2 gélules…">
+      <input type="text" id="supp-dosage" maxlength="60" placeholder="Ex. 5g, 2 gélules…">
     </div>
     <div class="modal-field">
       <label>Horaires de prise</label>
@@ -546,7 +546,7 @@
     </div>
     <div class="modal-field">
       <label>Notes (optionnel)</label>
-      <input type="text" id="supp-notes" placeholder="Ex. à prendre avec un repas">
+      <input type="text" id="supp-notes" maxlength="300" placeholder="Ex. à prendre avec un repas">
     </div>
     <div class="modal-field supp-stock-box">
       <label class="supp-stock-check"><input type="checkbox" id="supp-stock-on" onchange="suppStockToggle()"> 📦 Suivre mon stock (facultatif)</label>
@@ -679,27 +679,27 @@
   </div>
 </div>
 
-<script src="offline.js?v=20261226k"></script>
-<script src="config.js?v=20261226k"></script>
-<script src="pwa.js?v=20261226k"></script>
-<script src="undo.js?v=20261226k"></script>
-<script src="auth-guard.js?v=20261226k"></script>
-<script src="meal-types.js?v=20261226k"></script>
-<script src="menu-icons.js?v=20261226k"></script>
-<script src="search-index.js?v=20261226k"></script>
-<script src="search.js?v=20261226k"></script>
-<script src="day-view.js?v=20261226k"></script>
-<script src="copy-day.js?v=20261226k"></script>
-<script src="day-goal.js?v=20261226k"></script>
-<script src="protein-gap.js?v=20261226k"></script>
-<script src="tuto.js?v=20261226k"></script>
-<script src="recurring-meals.js?v=20261226k"></script>
-<script src="prepared.js?v=20261226k"></script>
-<script src="drinks.js?v=20261226k"></script>
-<script src="caffeine.js?v=20261226k"></script>
-<script src="protein-score.js?v=20261226k"></script>
-<script src="supp-stock.js?v=20261226k"></script>
-<script src="food-report.js?v=20261226k"></script>
+<script src="offline.js?v=20261226m"></script>
+<script src="config.js?v=20261226m"></script>
+<script src="pwa.js?v=20261226m"></script>
+<script src="undo.js?v=20261226m"></script>
+<script src="auth-guard.js?v=20261226m"></script>
+<script src="meal-types.js?v=20261226m"></script>
+<script src="menu-icons.js?v=20261226m"></script>
+<script src="search-index.js?v=20261226m"></script>
+<script src="search.js?v=20261226m"></script>
+<script src="day-view.js?v=20261226m"></script>
+<script src="copy-day.js?v=20261226m"></script>
+<script src="day-goal.js?v=20261226m"></script>
+<script src="protein-gap.js?v=20261226m"></script>
+<script src="tuto.js?v=20261226m"></script>
+<script src="recurring-meals.js?v=20261226m"></script>
+<script src="prepared.js?v=20261226m"></script>
+<script src="drinks.js?v=20261226m"></script>
+<script src="caffeine.js?v=20261226m"></script>
+<script src="protein-score.js?v=20261226m"></script>
+<script src="supp-stock.js?v=20261226m"></script>
+<script src="food-report.js?v=20261226m"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -1377,7 +1377,7 @@
     const list = document.getElementById("times-list");
     const row = document.createElement("div");
     row.className = "time-row";
-    row.innerHTML = `<input type="time" value="${value || "08:00"}"><button aria-label="Retirer cet horaire" type="button" class="time-remove" onclick="this.parentElement.remove()">✕</button>`;
+    row.innerHTML = `<input type="time" value="${escapeMealHtml(value || "08:00")}"><button aria-label="Retirer cet horaire" type="button" class="time-remove" onclick="this.parentElement.remove()">✕</button>`;
     list.appendChild(row);
   }
 
@@ -1414,11 +1414,12 @@
     const name = document.getElementById("supp-name").value.trim();
     const dosage = document.getElementById("supp-dosage").value.trim();
     const notes = document.getElementById("supp-notes").value.trim();
-    const times = [...document.querySelectorAll("#times-list input[type=time]")].map(i => i.value).filter(Boolean).sort();
+    const times = [...new Set([...document.querySelectorAll("#times-list input[type=time]")].map(i => i.value).filter(Boolean))].sort();
     const msg = document.getElementById("supp-msg");
 
     if (!name){ msg.textContent = "Donne un nom à ton complément."; return; }
     if (!times.length){ msg.textContent = "Ajoute au moins un horaire."; return; }
+    if (times.length > 12){ msg.textContent = "12 horaires au maximum par complément."; return; }   // même limite en base (schema_v85)
 
     const stock = suppStockFormRead();
     if (stock.error){ msg.textContent = stock.error; return; }
@@ -1479,17 +1480,17 @@
       return;
     }
 
-    const byTime = {};
+    const byTime = Object.create(null);
     slots.forEach(sl => { byTime[sl.time] = byTime[sl.time] || []; byTime[sl.time].push(sl.supplement); });
 
     el.innerHTML = Object.keys(byTime).sort().map(time => `
       <div class="time-group">
-        <div class="time-label">${time}</div>
+        <div class="time-label">${escapeMealHtml(time)}</div>
         ${byTime[time].map(s => {
           const done = TODAY_SUPP_LOGS.has(`${s.id}|${time}`);
           return `
           <div class="dose-row">
-            <button type="button" class="dose-check btn-reset ${done ? "done" : ""}" aria-label="${done ? "Prise notée : " : "Noter la prise : "}${escapeMealHtml(s.name)}" aria-pressed="${done}" onclick="toggleDose('${s.id}', '${time}')">${done ? "✓" : ""}</button>
+            <button type="button" class="dose-check btn-reset ${done ? "done" : ""}" aria-label="${done ? "Prise notée : " : "Noter la prise : "}${escapeMealHtml(s.name)}" aria-pressed="${done}" data-time="${escapeMealHtml(time)}" onclick="toggleDose('${s.id}', this.dataset.time)">${done ? "✓" : ""}</button>
             <div class="dose-body">
               <div class="dose-name ${done ? "done" : ""}">${escapeMealHtml(s.name)}</div>
               ${s.dosage ? `<div class="dose-dosage">${escapeMealHtml(s.dosage)}</div>` : ""}
