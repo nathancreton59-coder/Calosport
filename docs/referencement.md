@@ -6,15 +6,15 @@ Personne ne peut garantir une position dans Google. Un site tout neuf met du tem
 ## 1. Où on en est
 
 - **Partie technique : en ligne (vérifié dans la nuit du 26 au 27 décembre 2026).** Vérifié sur le site : un robot réglé en anglais arrive sur la page de bienvenue en français. La bienvenue pèse 99 Ko au lieu de 190.
-- **Cinq pages publiques écrites, à relire avant leur mise en ligne** (partie 4).
+- **Cinq pages publiques : mises en ligne le 27 décembre 2026** avec l'accord de Nathan (partie 4).
 
 **À décider par Nathan**
-- Relire les cinq pages et dire « mets en ligne ». Le calculateur et les recettes devraient aussi être relus par un diététicien : c'est prudent, pas obligatoire pour publier.
+- Faire relire le calculateur et les recettes par un diététicien : prudent, pas obligatoire.
 - Plus tard : viser aussi l'anglais ? Il faudrait des adresses séparées. Conseil : attendre les premiers résultats.
 
 ## 2. À faire par Nathan, pas à pas
 
-Les étapes 1 et 2 peuvent se faire dès maintenant. Attends que les nouvelles pages soient en ligne pour l'étape 3. Les noms des boutons peuvent changer un peu.
+Tout peut se faire dès maintenant. Les noms des boutons peuvent changer un peu.
 
 ### Étape 1 : déclarer le site à Google (Search Console, gratuit)
 1. Ouvre https://search.google.com/search-console et connecte-toi avec ton compte Google.
