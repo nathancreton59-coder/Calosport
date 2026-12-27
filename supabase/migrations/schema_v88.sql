@@ -5,7 +5,7 @@
 -- Trop gros pour être écrit ici : la base lit ce fichier sur GitHub (à un commit fixe) et vérifie son empreinte md5.
 -- DEUX TEMPS obligatoires : une demande de pg_net ne part qu'après la fin de la transaction.
 
--- ===== Temps 1 : lancer à part, noter le numéro rendu (remplacer COMMIT) =====
+-- ===== Temps 1 : lancer à part, noter le numéro rendu (COMMIT = 5899259642d8e9918733b6a4dce96de286639408 le 27 déc.) =====
 -- select net.http_get('https://raw.githubusercontent.com/nathancreton59-coder/calosport/COMMIT/outils/donnees/bibliotheque.json',
 --   timeout_milliseconds := 30000);
 
