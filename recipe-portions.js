@@ -42,6 +42,7 @@ const RP_WORDS = {
     ["biscuit boudoir", "biscuits boudoirs", 1], ["endive", "endives", 1], ["galette de riz", "galettes de riz", 1],
     ["pain burger", "pains burger", 1], ["grande tortilla", "grandes tortillas", 1], ["petite tortilla", "petites tortillas", 1],
     ["pavé", "pavés", 1], ["dos", "dos", 1], ["steak haché", "steaks hachés", 1], ["steak", "steaks", 1], ["blanc", "blancs", 1],
+    ["abricot", "abricots", 1], ["petit-suisse nature", "petits-suisses nature", 1], ["galette de sarrasin", "galettes de sarrasin", 1],
     ["poire", "poires", 0.5], ["orange", "oranges", 0.5], ["kiwi", "kiwis", 0.5], ["pêche", "pêches", 0.5], ["citron", "citrons", 0.5], ["poireau", "poireaux", 0.5], ["pain pita", "pains pita", 0.5], ["gousse d'ail", "gousses d'ail", 1]],
   en: [["tbsp", "tbsp", 0.5], ["tsp", "tsp", 0.5], ["hard-boiled egg", "hard-boiled eggs", 1], ["egg", "eggs", 1],
     ["small banana", "small bananas", 0.5], ["very ripe banana", "very ripe bananas", 0.5], ["banana", "bananas", 0.5],
@@ -54,6 +55,7 @@ const RP_WORDS = {
     ["sponge finger", "sponge fingers", 1], ["head of chicory", "heads of chicory", 1], ["rice cake", "rice cakes", 1],
     ["burger bun", "burger buns", 1], ["large tortilla", "large tortillas", 1], ["small tortilla", "small tortillas", 1],
     ["salmon fillet", "salmon fillets", 1], ["cod loin", "cod loins", 1], ["beef patty", "beef patties", 1], ["white", "whites", 1],
+    ["apricot", "apricots", 1], ["plain petit-suisse", "plain petit-suisses", 1], ["buckwheat galette", "buckwheat galettes", 1],
     ["pear", "pears", 0.5], ["orange", "oranges", 0.5], ["kiwi", "kiwis", 0.5], ["peach", "peaches", 0.5], ["lemon", "lemons", 0.5], ["leek", "leeks", 0.5], ["pitta bread", "pitta breads", 0.5], ["garlic clove", "garlic cloves", 1]],
 };
 const rpEn = () => window.i18nLang === "en";

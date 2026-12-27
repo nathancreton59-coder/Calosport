@@ -32,6 +32,15 @@ function base(){
     ok(sql("select count(*) from food_library where name = 'Burrata'") === "2", "un aliment perso du même nom ne bloque pas l'aliment commun");
     ok(sql("select count(*) from exercise_library where user_id is null") === String(lib.exercises.length), "exercices ajoutés");
     sql(mig); ok(sql("select count(*) from food_library") === String(lib.foods.length + 1), "relancée : aucun doublon");
+    // schema_v89 : portions
+    const pt = read("outils/donnees/portions.json"), P = JSON.parse(pt), mig9 = read("supabase/migrations/schema_v89.sql");
+    sql(`alter table food_library add unit_label text check (char_length(unit_label) <= 40), add unit_label_en text, add unit_g numeric check (unit_g > 0 and unit_g <= 5000);
+      update food_library set unit_label = 'ma part', unit_g = 7 where name = 'Gouda au cumin';`);
+    ok(run(mig9).status !== 0, "portions pas encore reçues : refus");
+    sql(`insert into net._http_response values (2, 200, $q$${pt}$q$)`); sql(mig9);
+    ok(sql("select count(*) from food_library where unit_g > 0 and unit_label_en is not null") === String(Object.keys(P.f).filter(n => n !== "Abondance").length - 1), "portions ajoutées (" + Object.keys(P.f).length + ")");
+    ok(sql("select unit_label || ' ' || unit_g from food_library where name = 'Gouda au cumin'") === "ma part 7", "unité déjà choisie gardée");
+    ok(sql("select count(*) from food_library where unit_g is not null and (user_id is not null or source is distinct from 'ciqual')") === "0", "aliments perso et anciens aliments communs non touchés");
   } finally { try { as(BIN + "/pg_ctl", ["-D", data, "-m", "immediate", "stop"]); } catch (e){} fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -39,10 +48,11 @@ async function screen(){
   const { chromium } = require("playwright");
   const F = require("./fake-api.js"), { db, BASE, SB, api, session } = F;
   const w = {}; new Function("window", read("names-en.js"))(w);
+  const P = JSON.parse(read("outils/donnees/portions.json")), unit = n => P.u[P.f[n]] || [null, null, null];
   const newF = new Set(lib.foods.map(f => f[0])), newE = new Set(lib.exercises.map(e => e[0]));
   const id = () => crypto.randomUUID(), num = { calories_per_100g: 150, protein_per_100g: 10, carbs_per_100g: 10, fat_per_100g: 5 };
   db.food_library = Object.keys(w.NAMES_EN.foods).filter(n => !newF.has(n)).map(name => ({ id: id(), user_id: null, name, name_en: w.NAMES_EN.foods[name], ...num, source: null }))
-    .concat(lib.foods.map(f => ({ id: id(), user_id: null, name: f[0], name_en: f[1], calories_per_100g: f[2], protein_per_100g: f[3], carbs_per_100g: f[4], fat_per_100g: f[5], source: "ciqual" })));
+    .concat(lib.foods.map(f => ({ id: id(), user_id: null, name: f[0], name_en: f[1], calories_per_100g: f[2], protein_per_100g: f[3], carbs_per_100g: f[4], fat_per_100g: f[5], source: "ciqual", unit_label: unit(f[0])[0], unit_label_en: unit(f[0])[1], unit_g: unit(f[0])[2] })));
   db.exercise_library = Object.keys(w.NAMES_EN.exercises).filter(n => !newE.has(n)).map(name => ({ id: id(), user_id: null, name, name_en: w.NAMES_EN.exercises[name], muscle_group: "Jambes", equipment: "Barre" }))
     .concat(lib.exercises.map(e => ({ id: id(), user_id: null, name: e[0], name_en: e[1], muscle_group: e[2], equipment: e[3] })));
   const browser = await chromium.launch();
@@ -61,9 +71,10 @@ async function screen(){
       const r = await top(q); console.log("      ", q, r.n, Math.round(r.ms) + " ms", r.l.join(" / "));
       ok(r.l[0].startsWith("courant") && r.n > 5 && r.ms < 400, L(`« ${q} » : aliments courants d'abord`));
     }
-    await p.evaluate(() => openModal()); await p.fill("#food-search", lang === "fr" ? "burrata" : "burrata cheese");
+    await p.evaluate(() => openModal()); await p.fill("#food-search", "burrata");
     await p.locator("#food-results .food-result-item").first().click();
     ok(await p.locator("#selected-food-source").innerText() === (lang === "fr" ? "Source : Anses, table Ciqual 2025" : "Source: Anses, 2025 Ciqual table"), L("source affichée"));
+    ok(await p.locator("#unit-row-sub").innerText() === "1 portion = 30 g" && await p.inputValue("#m-weight") === "30", L("portion toute prête : 1 portion = 30 g, préremplie (lu : " + (await p.locator("#unit-row-sub").innerText()) + ", " + (await p.inputValue("#m-weight")) + ", " + (await p.locator("#selected-food-name, .selected-food").first().innerText().catch(() => "")) + ")"));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/aliment-" + lang + ".png" });
 
     const r = await open("recettes.html");

@@ -56,6 +56,7 @@ window.NAMES_EN = {
     "Leg extension": "Leg extension"
   },
   units: {
+    "filet": "fillet", "blini": "blini", "pastille": "mint", "bretzel": "pretzel", "brochette": "skewer", "chouquette": "chouquette", "citron vert": "lime", "cracker": "cracker", "feuille": "sheet", "galette soufflée": "rice cake", "gressin": "breadstick", "bouteille (10 cl)": "bottle (10 cl)", "macaron": "macaron", "demi-boule": "half ball", "portion (2 œufs)": "portion (2 eggs)", "œuf de caille": "quail egg", "bagel": "bagel", "aile": "wing", "pilon": "drumstick", "tortilla": "tortilla",
     "abricot": "apricot", "abricot sec": "dried apricot", "banane": "banana", "barre": "bar", "bâtonnet": "stick",
     "biscotte": "rusk", "biscuit": "biscuit", "blanc d'œuf": "egg white", "bol": "bowl", "bolée (20 cl)": "bowl (20 cl)",
     "boîte": "box", "bonbon": "sweet", "boule": "scoop", "bouteille (50 cl)": "bottle (50 cl)", "bucket": "bucket", "burger": "burger",
