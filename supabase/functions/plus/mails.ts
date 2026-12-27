@@ -9,7 +9,7 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"'{}%]/g, (c) => `&#${c
 const day = (ref: string, lang: string) => /^\d{4}-\d{2}-\d{2}$/.test(ref)
   ? new Date(ref + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
 
-type Text = { subject: string; title: string; lines: string[]; list?: string[]; after?: string[]; button: string };
+type Text = { subject: string; title: string; lines: string[]; box?: string; list?: string[]; after?: string[]; button: string };
 
 function text(m: Mail): Text {
   const en = m.lang === "en", d = day(m.ref, m.lang), name = esc(m.name);
@@ -35,13 +35,15 @@ function text(m: Mail): Text {
     subject: `Your Calosport+ subscription renews on ${d}`,
     title: "Your yearly subscription renews soon",
     lines: [hi, `Your yearly Calosport+ subscription renews automatically on <b>${d}</b>, for one year, at €19.99.`,
-      `You want to keep it? There is nothing to do. You would rather stop? You can cancel free of charge until ${d}, on the Calosport+ page of the app, with "Cancel my subscription".`],
+      `You want to keep it? There is nothing to do. You would rather stop? Cancel free of charge on the Calosport+ page of the app, with "Cancel my subscription".`],
+    box: `To avoid being renewed: cancel <b>before ${d}</b>.`,   // encadré demandé par l'article L215-1 du code de la consommation
     button: "Manage my subscription",
   } : {
     subject: `Ton abonnement Calosport+ se renouvelle le ${d}`,
     title: "Ton abonnement annuel se renouvelle bientôt",
     lines: [hi, `Ton abonnement annuel Calosport+ se renouvelle automatiquement le <b>${d}</b>, pour un an, au prix de 19,99 €.`,
-      `Tu veux le garder ? Tu n'as rien à faire. Tu préfères arrêter ? Tu peux le résilier sans frais jusqu'au ${d}, sur la page Calosport+ de l'appli, avec « Résilier mon abonnement ».`],
+      `Tu veux le garder ? Tu n'as rien à faire. Tu préfères arrêter ? Résilie-le sans frais sur la page Calosport+ de l'appli, avec « Résilier mon abonnement ».`],
+    box: `Date limite pour ne pas être renouvelé : résilie <b>avant le ${d}</b>.`,
     button: "Gérer mon abonnement",
   };
   if (m.kind === "withdrawn") {   // accusé de réception : contenu de la déclaration, date et heure (article D221-5)
@@ -84,6 +86,7 @@ function text(m: Mail): Text {
 export function mail(m: Mail): { subject: string; html: string } {
   const t = text(m), en = m.lang === "en";
   const p = (x: string) => `<p style="font-size:15px; line-height:1.6; margin:0 0 16px; color:#555D4E;">${x}</p>`;
+  const box = t.box ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;"><tr><td style="padding:14px 16px; border:2px solid #2F5A3E; border-radius:12px; font-size:15px; line-height:1.5; color:#20291F;">${t.box}</td></tr></table>` : "";
   const list = t.list ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;">${t.list.map((x) =>
     `<tr><td valign="top" style="padding:3px 10px 3px 0; font-size:15px; color:#B8862B;">✦</td><td style="padding:3px 0; font-size:15px; line-height:1.5; color:#20291F;">${x}</td></tr>`).join("")}</table>` : "";
   return {
@@ -96,7 +99,7 @@ export function mail(m: Mail): { subject: string; html: string } {
 <tr><td align="center" style="background:#2F5A3E; padding:28px 24px 22px;"><img src="https://calosport.fr/calosport-icon-192.png" width="64" height="64" alt="" style="display:block; border-radius:16px; border:0;"><div style="font-family:Georgia,'Times New Roman',serif; font-size:24px; font-weight:bold; color:#F5F0E4; margin-top:12px;">Calosport<span style="color:#E9C46A;">+</span></div></td></tr>
 <tr><td style="padding:30px 32px 6px; font-family:Arial,Helvetica,sans-serif;"><h1 style="font-family:Georgia,'Times New Roman',serif; font-size:22px; line-height:1.3; margin:0 0 14px; color:#20291F;">${t.title}</h1>
 ${t.lines.map(p).join("\n")}
-${list}${(t.after || []).map(p).join("\n")}</td></tr>
+${box}${list}${(t.after || []).map(p).join("\n")}</td></tr>
 <tr><td align="center" style="padding:8px 32px 30px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="background:#2F5A3E; border-radius:999px;"><a href="${PLUS_PAGE}" style="display:inline-block; padding:14px 30px; font-family:Arial,Helvetica,sans-serif; font-size:16px; font-weight:bold; color:#F5F0E4; text-decoration:none; border-radius:999px;">${t.button}</a></td></tr></table></td></tr>
 <tr><td style="padding:18px 32px 24px; border-top:1px solid #DDD3BF; font-family:Arial,Helvetica,sans-serif;"><p style="font-size:12px; line-height:1.6; margin:0; color:#555D4E;">${en
       ? "You are receiving this email because you have a Calosport account. A question? Just reply to this email." : "Tu reçois ce mail parce que tu as un compte Calosport. Une question ? Réponds simplement à ce mail."}</p></td></tr>

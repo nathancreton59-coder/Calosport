@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Aperçu de Calosport+</title>
+<meta name="claude:search" content="Aperçu privé de la version payante de Calosport, avant sa mise en ligne. On choisit une formule (gratuit, essai, abonné, à vie, membre fondateur) et un écran, puis on utilise la vraie appli avec des données d'exemple. Liste de vérification à cocher, téléphone ou ordinateur, clair ou sombre, français ou anglais. Vert sapin et crème.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app/vendor/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EFE9DC,#141A15);--card:light-dark(#F8F4EB,#1C241D);--ink:light-dark(#20291F,#EFE9DC);--mute:light-dark(#555D4E,#A9B19E);--line:light-dark(#DDD3BF,#314032);--green:light-dark(#2F5A3E,#A8CC93);--on:light-dark(#F5F0E4,#141A15);--pick:light-dark(#DCE6D3,#2A3A2C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.side{padding:10px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+h1{font:700 20px/1.15 "Fraunces",Georgia,serif;margin:0}
+.note,.hint{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+label.f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+select{font:500 16px "Work Sans",system-ui,sans-serif;width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.wide{display:none}
+.screen{display:grid;min-height:0}
+iframe{width:100%;height:100%;border:0;background:var(--bg)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media(max-height:560px) and (max-width:959px){.note,.hint{display:none}}
+@media(min-width:960px){
+  body{grid-template-columns:400px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .side{padding:26px 24px 30px;gap:16px;align-content:start;overflow-y:auto;border:0;border-right:1px solid var(--line)}
+  h1{font-size:34px}.note{font-size:15px}
+  .picks,.hint{display:none}.wide{display:grid;gap:16px}
+  fieldset{border:0;margin:0;padding:0}legend,h2{font:600 18px/1.3 "Fraunces",Georgia,serif;margin:0 0 8px;padding:0}
+  .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .who label,.opts button{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:500 15px/1.3 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+  .who input{position:absolute;opacity:0}.who label:has(:checked){background:var(--green);color:var(--on);border-color:var(--green)}.who label:has(:focus-visible){outline:3px solid var(--green);outline-offset:2px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;border-top:1px solid var(--line)}
+  li input{width:20px;height:20px;margin:15px 0 0 6px;accent-color:var(--green)}
+  li button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:11px 10px;border-radius:10px}li button:focus-visible{outline:3px solid var(--green)}
+  li button b{display:block;font-weight:600}li button span{color:var(--mute);font-size:14px;line-height:1.4;display:block}
+  li.on button{background:var(--pick)}
+  .screen{padding:24px;place-items:center;background:light-dark(#DDE5D5,#0E130F)}
+  .screen iframe{width:min(402px,100%);height:min(860px,100%);border:6px solid light-dark(#20291F,#3B4A3C);border-radius:34px}
+  .screen.pc iframe{width:100%;height:100%;border-width:1px;border-radius:14px}
+}
+</style>
+</head>
+<body>
+<div class="side">
+  <h1>Aperçu de Calosport+</h1>
+  <p class="note">La vraie appli, avec des données d'exemple. Rien n'est en ligne, payé ni envoyé.</p>
+  <div class="picks">
+    <label class="f">Qui regarde <select id="who"></select></label>
+    <label class="f">Écran <select id="what"></select></label>
+  </div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <div class="wide">
+    <fieldset><legend>Qui regarde</legend><div class="who" id="who-list"></div></fieldset>
+    <div class="opts"><button type="button" id="size">Voir sur ordinateur</button><button type="button" id="theme">Mode sombre</button><button type="button" id="lang">En anglais</button><button type="button" id="again">Tout remettre à zéro</button></div>
+    <section><h2>Ce qu'il faut vérifier</h2><ul id="list"></ul></section>
+  </div>
+</div>
+<main class="screen" id="screen"><iframe id="app" title="Calosport, version d'aperçu"></iframe></main>
+<script>
+{
+const WHO = [["off", "Avant le lancement"], ["free", "Version gratuite"], ["trial", "Essai de 14 jours"], ["sub", "Abonné"], ["life", "Acheté à vie"], ["founder", "Membre fondateur"]];
+const WHAT = [
+  ["plus.html", "L'offre et les prix", "Formules, comparatif, questions. En abonné, les boutons pour résilier et renoncer au contrat."],
+  ["index.html#go=p:coach", "Accueil et coach", "Le coach de la semaine. En gratuit, une proposition qu'on peut masquer."],
+  ["recettes.html", "Recettes", "12 recettes ouvertes en gratuit, les autres avec un cadenas."],
+  ["recettes.html?tab=plan", "Semaine de repas", "En gratuit, une explication à la place du plan. Sinon, le plan complet."],
+  ["sport.html", "Sport et programmes", "Full body gratuit. Lance la séance du jour pour voir les charges proposées."],
+  ["progress.html", "Progression", "Prévision de poids, habitudes, volume par muscle, photos."],
+  ["objectifs.html", "Objectifs", "Calories selon le jour et objectif ajusté."],
+  ["monthly-report.html", "Bilan du mois", "Simple en gratuit, complet avec PDF sinon."],
+  ["settings.html#go=p:calosport-plus", "Réglages", "La ligne Calosport+, et les couleurs dans Apparence."],
+  ["legal.html#vente", "Conditions de vente", "À relire. Les passages [À COMPLÉTER] attendent tes informations."],
+  ["mails/plus-fondateur.html", "Mail aux inscrits actuels", "Celui qui les remercie avec tout gratuit à vie."],
+  ["mails/plus-renouvellement.html", "Mail avant renouvellement", "Envoyé plus d'un mois avant l'échéance annuelle."],
+  ["mails/plus-resiliation.html", "Mail de résiliation", "Confirme l'arrêt et la date de fin."],
+  ["mails/plus-retractation.html", "Mail de rétractation", "L'accusé de réception que la loi demande."],
+];
+const $ = i => document.getElementById(i), mem = { get(k){ try { return JSON.parse(localStorage.getItem("apercu-" + k)); } catch (e){ return null; } }, set(k, v){ try { localStorage.setItem("apercu-" + k, JSON.stringify(v)); } catch (e){} } };
+let who = mem.get("who") || "free", what = Math.min(mem.get("what") || 0, WHAT.length - 1), dark = !!mem.get("dark"), en = !!mem.get("en"), done = mem.get("done") || {}, pc = false;
+
+function open(extra){
+  const [url, , hint] = WHAT[what], mail = url.startsWith("mails/");
+  const [path, hash = ""] = url.split("#"), [file, query = ""] = path.split("?");
+  $("app").src = mail ? (en ? url.replace(".html", "-en.html") : url) : "app/" + file + "?" + [query, "apercu=" + who, "theme=" + (dark ? "dark" : "light"), "langue=" + (en ? "en" : "fr"), extra || "", "n=" + Date.now()].filter(Boolean).join("&") + (hash ? "#" + hash : "");
+  $("hint").textContent = hint; $("who").value = who; $("what").value = what;
+  document.querySelectorAll("#who-list input").forEach(i => { i.checked = i.value === who; });
+  document.querySelectorAll("#list li").forEach((l, i) => { l.classList.toggle("on", i === what); });
+  $("theme").textContent = dark ? "Mode clair" : "Mode sombre"; $("lang").textContent = en ? "En français" : "En anglais"; $("size").textContent = pc ? "Voir sur téléphone" : "Voir sur ordinateur";
+  $("screen").classList.toggle("pc", pc);
+  mem.set("who", who); mem.set("what", what); mem.set("dark", dark); mem.set("en", en);
+}
+WHO.forEach(([v, n]) => {
+  $("who").add(new Option(n, v));
+  const l = document.createElement("label"), i = document.createElement("input"); i.type = "radio"; i.name = "who"; i.value = v; i.onchange = () => { who = v; open(); }; l.append(i, n); $("who-list").append(l);
+});
+WHAT.forEach(([, n, h], k) => {
+  $("what").add(new Option(n, k));
+  const li = document.createElement("li"), c = document.createElement("input"), b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span");
+  c.type = "checkbox"; c.checked = !!done[n]; c.setAttribute("aria-label", "Vérifié : " + n); c.onchange = () => { done[n] = c.checked; mem.set("done", done); };
+  b.type = "button"; t.textContent = n; s.textContent = h; b.append(t, s); b.onclick = () => { what = k; open(); }; li.append(c, b); $("list").append(li);
+});
+$("who").onchange = e => { who = e.target.value; open(); };
+$("what").onchange = e => { what = +e.target.value; open(); };
+$("theme").onclick = () => { dark = !dark; open(); };
+$("lang").onclick = () => { en = !en; open(); };
+$("size").onclick = () => { pc = !pc; open(); };
+$("again").onclick = () => open("neuf=1");
+// Un essai ou un achat fait dans l'appli change la formule affichée ici
+addEventListener("message", e => {
+  if (e.source !== $("app").contentWindow || !e.data || !WHO.some(w => w[0] === e.data.apercu)) return;
+  who = e.data.apercu; $("who").value = who; mem.set("who", who); document.querySelectorAll("#who-list input").forEach(i => { i.checked = i.value === who; });
+});
+open();
+}
+</script>
+</body>
+</html>

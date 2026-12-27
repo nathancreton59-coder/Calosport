@@ -2,6 +2,8 @@
 
 État : **codé, pas en ligne**. Tout est sur une branche. Rien n'est fait dans Supabase, aucun mail n'est parti, aucun compte de paiement n'existe.
 
+Aperçu privé pour vérifier (la vraie appli, avec de fausses données) : https://claude.ai/artifact/LrLh4W2WV77UhYydHpqFSZ, refait par `outils/apercu-plus/build.py`.
+
 ## Ce qui a été décidé (Nathan, 27 déc. 2026)
 
 - Prix : 2,99 € par mois, 19,99 € par an, 49,99 € à vie. Essai de 14 jours, une fois par compte, sans carte bancaire.
