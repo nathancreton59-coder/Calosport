@@ -366,7 +366,7 @@ textarea.rf-input{ resize:vertical; line-height:1.45; }
 .fr-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; font-size:13.5px; color: var(--text-muted); margin:-2px 0 8px; min-height:36px; }
 .fr-rayon{ font-weight:700; font-size:13.5px; margin:12px 2px 6px; }
 .fr-chips{ display:flex; flex-wrap:wrap; gap:6px; }
-.fr-chips .rec-chip{ white-space:normal; text-align:left; }
+.fr-chips .rec-chip{ white-space:normal; text-align:left; max-width:100%; overflow-wrap:anywhere; }
 .fr-title{ margin-top:22px; font-size:16px; }
 .fr-diet{ font-size:13px; color: var(--text-muted); margin:-4px 0 8px; }
 .fr-diet a{ color: var(--lime); font-weight:600; }
