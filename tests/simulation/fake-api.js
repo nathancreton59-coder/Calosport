@@ -50,7 +50,7 @@ async function api(route){
     return json({});
   }
   const m = u.pathname.match(/^\/rest\/v1\/(rpc\/)?(\w+)$/); if (!m) return json([]);
-  if (m[1]){ if (method === "POST") writes.push({ method: "RPC", table: m[2] }); return json(RPC[m[2]] !== undefined ? RPC[m[2]] : m[2] === "award_xp" ? true : []); }
+  if (m[1]){ if (method === "POST" && m[2] !== "my_plus") writes.push({ method: "RPC", table: m[2] }); return json(RPC[m[2]] !== undefined ? RPC[m[2]] : m[2] === "award_xp" ? true : []); }
   const t = m[2]; db[t] = db[t] || []; const P = u.searchParams; const accept = req.headers()["accept"] || ""; const prefer = req.headers()["prefer"] || "";
   if (method === "GET" || method === "HEAD"){
     let rows = embed(t, db[t], P.get("select")).filter(r => match(r, P));

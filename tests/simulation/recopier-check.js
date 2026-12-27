@@ -92,7 +92,7 @@ async function server(route){
   await shot(page, "annuler");
   await page.locator(".undo-btn").click(); await wait(page);
   ok(!fresh().length && db.meals.length === 7 && await bar(page) === "C'est annulé.", "annuler : tout est retiré, rien d'autre");
-  ok(!writes.some(w => w.method === "RPC" && w.table !== "my_plus"), "aucun XP demandé");
+  ok(!writes.some(w => w.method === "RPC"), "aucun XP demandé");
 
   // ---- 2. Un repas seul (« Comme hier »), avec Annuler ----
   await page.locator("#tab-suivi-btn").click(); await page.locator("#meals-container .copy-yesterday-btn").first().click(); await wait(page); await page.locator("#tab-raccourcis-btn").click();
@@ -137,7 +137,7 @@ async function server(route){
   await page.locator("#cd-go").click(); await wait(page);
   f = fresh();
   ok(f.length === 2 && f.map(m => local(m.logged_at)).join() === `${D(2)} 12:30:00,${D(2)} 16:00:00`, "jour passé : heures habituelles locales " + f.map(m => local(m.logged_at)).join());
-  ok(!writes.some(w => w.method === "RPC" && w.table !== "my_plus"), "jour passé : aucun XP");
+  ok(!writes.some(w => w.method === "RPC"), "jour passé : aucun XP");
   // Refus du serveur : rien d'écrit, pas de bandeau
   await wait(page, 5500); await page.locator("#day-prev").click(); await wait(page); refuse = true;
   await page.locator("#copy-day-all").click(); await wait(page); refuse = false;
