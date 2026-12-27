@@ -14,10 +14,10 @@ const JOURS = window.i18nLang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fr
 // Rayons du magasin (ordre d'affichage) et rayon de chaque ingrédient des recettes Calosport
 const RAYONS = ["🥦 Fruits et légumes", "🥩 Viandes, poissons, œufs", "🧀 Crèmerie", "🍞 Pain et céréales", "🥫 Épicerie", "🥤 Boissons", "📝 Autres"];
 const RAYON_OF = {};
-[["🥦 Fruits et légumes", "banane fruits_rouges avocat oignon carotte patate_douce brocoli poivron salade tomate concombre courgette pomme_de_terre epinards pomme haricots_verts champignons aubergine potiron endive"],
- ["🥩 Viandes, poissons, œufs", "oeuf blanc_oeuf poulet boeuf_5 saumon cabillaud thon dinde jambon boeuf_braise"],
- ["🧀 Crèmerie", "lait skyr feta parmesan emmental mozzarella_light fromage_blanc yaourt_grec cottage tofu creme_legere houmous"],
- ["🍞 Pain et céréales", "avoine pain_complet tortilla pain_burger pain_mie_complet galette_riz pain_epices boudoirs"],
+[["🥦 Fruits et légumes", "banane fruits_rouges avocat oignon carotte patate_douce brocoli poivron salade tomate concombre courgette pomme_de_terre epinards pomme haricots_verts champignons aubergine potiron endive poireau chou_fleur chou petits_pois asperges betterave mangue orange citron kiwi poire peche fraises ananas ail dattes"],
+ ["🥩 Viandes, poissons, œufs", "oeuf blanc_oeuf poulet boeuf_5 saumon cabillaud thon dinde jambon boeuf_braise crevettes truite porc_filet boeuf_steak"],
+ ["🧀 Crèmerie", "lait skyr feta parmesan emmental mozzarella_light fromage_blanc yaourt_grec cottage tofu creme_legere houmous ricotta chevre beurre"],
+ ["🍞 Pain et céréales", "avoine pain_complet tortilla pain_burger pain_mie_complet galette_riz pain_epices boudoirs pain_pita"],
  ["🥤 Boissons", "biere"],
 ].forEach(([r, keys]) => keys.split(" ").forEach(k => { RAYON_OF[k] = r; }));
 
@@ -35,10 +35,21 @@ const ING_NAME = {
   creme_legere: "Crème légère", haricots_blancs: "Haricots blancs", banane: "Bananes", avocat: "Avocats", pomme: "Pommes",
   oignon: "Oignons", carotte: "Carottes", tomate: "Tomates", poivron: "Poivrons", courgette: "Courgettes", aubergine: "Aubergines",
   concombre: "Concombres", champignons: "Champignons", brocoli: "Brocolis", avoine: "Flocons d'avoine", riz: "Riz",
+  crevettes: "Crevettes cuites décortiquées", truite: "Truite", maquereau: "Maquereau en boîte",
+  sardine: "Sardines en boîte", porc_filet: "Filet mignon de porc", boeuf_steak: "Rumsteck",
+  lentilles_vertes: "Lentilles vertes", poireau: "Poireaux", chou_fleur: "Chou-fleur", chou: "Chou blanc",
+  petits_pois: "Petits pois surgelés", asperges: "Asperges vertes", betterave: "Betterave cuite", mangue: "Mangue",
+  orange: "Oranges", citron: "Citrons", kiwi: "Kiwis", poire: "Poires", peche: "Pêches", fraises: "Fraises",
+  ananas: "Ananas", ail: "Ail", boulgour: "Boulgour", vermicelles_riz: "Vermicelles de riz", farine: "Farine de blé",
+  polenta: "Polenta", pain_pita: "Pains pita", gnocchis: "Gnocchis", ricotta: "Ricotta", chevre: "Bûche de chèvre",
+  beurre: "Beurre doux", boisson_soja: "Boisson au soja nature", compote: "Compote de pommes sans sucre ajouté",
+  dattes: "Dattes", raisins_secs: "Raisins secs", noisettes: "Noisettes", cajou: "Noix de cajou",
+  tahini: "Tahini (purée de sésame)", moutarde: "Moutarde", coco_rape: "Noix de coco râpée",
 };
 // Liquides (en ml) et poids moyen d'une pièce (pour afficher « ≈ 3 »)
-const ING_ML = new Set(["lait", "lait_coco_leger", "biere", "sauce_soja"]);
-const ING_PIECE = { oeuf: 55, banane: 120, avocat: 140, pomme: 150, oignon: 100, poivron: 150, courgette: 250, concombre: 300, aubergine: 250, tomate: 120, carotte: 100, patate_douce: 200 };
+const ING_ML = new Set(["lait", "boisson_soja", "lait_coco_leger", "biere", "sauce_soja"]);
+const ING_PIECE = { oeuf: 55, banane: 120, avocat: 140, pomme: 150, oignon: 100, poivron: 150, courgette: 250, concombre: 300, aubergine: 250, tomate: 120, carotte: 100, patate_douce: 200,
+  poire: 150, orange: 150, kiwi: 75, peche: 130, citron: 60, poireau: 150, ail: 5 };
 const SKIP_ING = new Set(["eau"]);   // on n'achète pas l'eau du robinet
 
 let MP = { plan: null, shopping: [] };   // plan : { start, veg, days: [{ "petit-dej": { id, portions } , … }] }
