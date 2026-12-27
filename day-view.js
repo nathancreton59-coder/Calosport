@@ -193,6 +193,7 @@ async function dayWaterUndo(){
   try {
     const { error } = await supabaseClient.from("water_logs").delete().eq("id", last.id);
     document.getElementById("day-water-msg").textContent = error ? t("Erreur : {e}", { e: error.message }) : "";
+    if (!error) waterRemoved({ id: last.id, user_id: currentUser.id, amount_ml: last.amount_ml, logged_at: last.logged_at }, dayWaterLoad); // undo.js : « Remettre »
     await dayWaterLoad();
   } finally { dayWaterBusy = false; }
 }

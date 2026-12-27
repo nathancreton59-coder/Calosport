@@ -208,9 +208,10 @@
     paint(state);
   }
   // Annuler un ajout fait en un appui (copy-day.js) : undo() retire les lignes ajoutées et rend { error }
-  function undoableAdd({ label, undo, refresh }){
+  // btn et done : autres textes pour le bouton et la confirmation. Rend une fonction : ce bandeau est-il encore affiché ?
+  function undoableAdd({ label, btn, done, undo, refresh }){
     settle();
-    const state = { text: label, btn: en() ? "Undo" : "Annuler", ms: SHOW_MS };
+    const state = { text: label, btn: btn || (en() ? "Undo" : "Annuler"), ms: SHOW_MS };
     state.act = async () => {
       clearTimeout(timer);
       bar.querySelector(".undo-btn").disabled = true;
@@ -218,10 +219,22 @@
       try { ({ error } = await undo()); } catch (e){ error = e; }
       const mine = !cur || cur.act === state.act;   // un autre bandeau a pu prendre la place
       if (error){ if (mine) paint({ ...state, text: tr("Ça n'a pas marché. Réessaie dans un moment."), btn: tr("Réessayer"), ms: 8000 }); return; }
-      if (mine) note(tr("C'est annulé."));
+      if (mine) note(done || tr("C'est annulé."));
       await refresh();
     };
     paint(state);
+    return () => !!cur && cur.act === state.act;
+  }
+  // Eau retirée avec « Annuler le dernier ajout » (accueil, jour passé) : « Remettre » pendant 5 s.
+  // Plusieurs appuis de suite s'additionnent : tout ce qui vient d'être retiré revient en une fois.
+  let waterGone = [], waterShown = null;
+  function waterRemoved(row, refresh){
+    if (!waterShown || !waterShown()) waterGone = [];
+    waterGone.push(row);
+    const rows = waterGone.slice();
+    const n = rows.reduce((s, w) => s + (w.amount_ml || 0), 0);
+    waterShown = undoableAdd({ label: tr("{n} ml retirés", { n }), btn: tr("Remettre"), done: tr("C'est remis en place."), refresh,
+      undo: () => supabaseClient.from("water_logs").insert(rows) });
   }
   function report(res){
     if (res === "ok") note(tr("C'est remis en place."));
@@ -270,4 +283,5 @@
     : "Supprimer cette séance et tout ce qu'elle contient ?";
   window.undoableDelete = undoableDelete;
   window.undoableAdd = undoableAdd;
+  window.waterRemoved = waterRemoved;
 })();

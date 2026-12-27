@@ -486,6 +486,7 @@ i18nAdd({
   "Autre quantité": "Other amount",
   "ex. 330": "e.g. 330",
   "Annuler le dernier ajout": "Undo last addition",
+  "{n} ml retirés": "{n} ml removed", "Remettre": "Put back",
   "💧 +{n} ml ajoutés": "💧 +{n} ml added",
   "Cette nuit": "Last night",
   "Coucher": "Bedtime",
