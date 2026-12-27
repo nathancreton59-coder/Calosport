@@ -889,6 +889,7 @@ i18nAdd({
   "Dernière fois : {x}": "Last time: {x}",
   "{x} · Dernière fois : {y}": "{x} · Last time: {y}",
   "Aucun exercice ne correspond.": "No matching exercise.",
+  "Source : Anses, table Ciqual 2025": "Source: Anses, 2025 Ciqual table",
   "Pas encore de favori : touche l'étoile ☆ d'un exercice.": "No favourites yet: tap the ☆ star of an exercise.",
   "Aucun exercice fait pour l'instant.": "No exercises done yet.",
   "Aucun exercice.": "No exercises.",

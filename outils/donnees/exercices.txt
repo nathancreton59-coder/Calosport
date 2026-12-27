@@ -1,0 +1,559 @@
+# Exercices communs ajoutés par schema_v88 (outils/bibliotheque.js). Une ligne « # groupe | matériel », puis « nom = nom anglais ».
+# Ne jamais renommer un exercice déjà en ligne : l'historique et les records sont rangés par nom.
+# Pectoraux | Barre
+Développé incliné barre = Incline barbell bench press
+Développé décliné barre = Decline barbell bench press
+Développé couché prise large = Wide-grip bench press
+Développé couché avec pause = Paused bench press
+Développé couché au sol barre = Barbell floor press
+Développé landmine à genoux = Kneeling landmine press
+# Pectoraux | Haltères
+Développé décliné haltères = Decline dumbbell press
+Développé au sol haltères = Dumbbell floor press
+Développé haltères prise neutre = Neutral-grip dumbbell press
+Développé couché unilatéral haltère = Single-arm dumbbell bench press
+Écarté incliné haltères = Incline dumbbell fly
+Écarté décliné haltères = Decline dumbbell fly
+Squeeze press haltères = Dumbbell squeeze press
+# Pectoraux | Haltère
+Pull-over haltère = Dumbbell pullover
+# Pectoraux | Machine
+Développé couché machine = Machine chest press
+Développé incliné machine = Incline machine chest press
+Développé décliné machine = Decline machine chest press
+Pec deck (butterfly) = Pec deck
+Dips pectoraux assistés machine = Assisted chest dips
+Développé couché Smith machine = Smith machine bench press
+Développé incliné Smith machine = Incline Smith machine bench press
+Développé décliné Smith machine = Decline Smith machine bench press
+# Pectoraux | Poulie
+Écarté poulie vis-à-vis = Cable crossover
+Écarté poulie haute = High-pulley cable fly
+Écarté poulie basse = Low-pulley cable fly
+Écarté couché poulie = Lying cable fly
+Écarté poulie unilatéral = Single-arm cable fly
+Développé debout poulie = Standing cable press
+# Pectoraux | Élastique
+Développé debout élastique = Standing band chest press
+Écarté élastique = Band chest fly
+Pompes avec élastique = Banded push-ups
+# Pectoraux | Poids du corps
+Pompes à genoux = Knee push-ups
+Pompes inclinées (mains surélevées) = Incline push-ups
+Pompes déclinées (pieds surélevés) = Decline push-ups
+Pompes prise large = Wide push-ups
+Pompes lestées = Weighted push-ups
+Pompes archer = Archer push-ups
+Pompes claquées = Clapping push-ups
+Pompes à une main = One-arm push-ups
+Pompes hindoues = Hindu push-ups
+Pompes sur poignées = Push-ups on handles
+Pompes avec rotation = T push-ups
+Pompes contre un mur = Wall push-ups
+Pompes pseudo-planche = Pseudo planche push-ups
+Dips lestés = Weighted dips
+# Pectoraux | Poids du corps (anneaux)
+Pompes aux anneaux = Ring push-ups
+Dips aux anneaux = Ring dips
+Écarté aux anneaux = Ring fly
+Pompes aux sangles = Suspension trainer push-ups
+# Dos | Barre
+Rowing Pendlay = Pendlay row
+Rowing Yates = Yates row
+Rowing barre supination = Underhand barbell row
+Rowing T-bar = T-bar row
+Rowing landmine unilatéral = Single-arm landmine row
+Seal row barre = Barbell seal row
+Shrugs barre = Barbell shrugs
+Soulevé de terre sur blocs = Block pull deadlift
+Rack pull = Rack pull
+Good morning = Good morning
+Pull-over barre = Barbell pullover
+# Dos | Haltères
+Rowing haltères buste penché = Bent-over dumbbell row
+Rowing haltères sur banc incliné = Chest-supported dumbbell row
+Rowing renegade = Renegade row
+Shrugs haltères = Dumbbell shrugs
+Seal row haltères = Dumbbell seal row
+# Dos | Kettlebell
+Rowing kettlebell = Kettlebell row
+Rowing gorille = Gorilla row
+Shrugs kettlebell = Kettlebell shrugs
+# Dos | Machine
+Rowing machine convergente = Plate-loaded machine row
+Rowing machine appui poitrine = Chest-supported machine row
+Tirage vertical machine convergente = Plate-loaded lat pulldown
+Rowing T-bar machine = Machine T-bar row
+Tractions assistées machine = Machine-assisted pull-ups
+Extension lombaire machine = Back extension machine
+Pull-over machine = Machine pullover
+Rowing Smith machine = Smith machine row
+Shrugs machine = Machine shrugs
+# Dos | Poulie
+Tirage vertical prise serrée = Close-grip lat pulldown
+Tirage vertical prise large = Wide-grip lat pulldown
+Tirage vertical supination = Underhand lat pulldown
+Tirage vertical prise neutre = Neutral-grip lat pulldown
+Tirage vertical unilatéral = Single-arm lat pulldown
+Tirage horizontal prise large = Wide-grip seated cable row
+Tirage horizontal unilatéral = Single-arm seated cable row
+Tirage bras tendus poulie = Straight-arm pulldown
+Rowing debout poulie basse = Standing low cable row
+Shrugs poulie = Cable shrugs
+# Dos | Élastique
+Tirage vertical élastique = Band lat pulldown
+Tirage horizontal élastique = Band seated row
+Tractions assistées élastique = Band-assisted pull-ups
+Écarté dos élastique (band pull-apart) = Band pull-apart
+Good morning élastique = Band good morning
+# Dos | Poids du corps
+Tractions supination = Chin-ups
+Tractions prise neutre = Neutral-grip pull-ups
+Tractions prise large = Wide-grip pull-ups
+Tractions prise serrée = Close-grip pull-ups
+Tractions lestées = Weighted pull-ups
+Tractions négatives = Negative pull-ups
+Tractions archer = Archer pull-ups
+Tractions explosives = Explosive pull-ups
+Tractions en équerre (L-sit) = L-sit pull-ups
+Tractions australiennes = Australian pull-ups
+Tractions scapulaires = Scapular pull-ups
+Tractions à la serviette = Towel pull-ups
+Muscle-up = Muscle-up
+Rowing inversé = Inverted row
+Superman = Superman
+Nageur au sol = Prone swimmer
+Extension lombaire au banc = Back extension
+Bird dog = Bird dog
+Suspension à la barre = Dead hang
+Front lever groupé = Tuck front lever
+Front lever = Front lever
+Back lever = Back lever
+# Dos | Poids du corps (anneaux)
+Tractions aux anneaux = Ring pull-ups
+Rowing aux anneaux = Ring row
+Rowing aux sangles = Suspension trainer row
+Muscle-up aux anneaux = Ring muscle-up
+# Épaules | Barre
+Développé militaire assis barre = Seated barbell overhead press
+Développé nuque = Behind-the-neck press
+Push press = Push press
+Push jerk = Push jerk
+Rowing menton barre = Barbell upright row
+Élévations frontales barre = Barbell front raises
+Développé landmine unilatéral = Single-arm landmine press
+# Épaules | Haltères
+Développé Arnold = Arnold press
+Développé militaire debout haltères = Standing dumbbell overhead press
+Élévations latérales assis = Seated lateral raises
+Élévations latérales penché = Leaning lateral raises
+Oiseau sur banc incliné = Incline bench rear delt fly
+Rowing menton haltères = Dumbbell upright row
+Élévations en Y haltères = Dumbbell Y raises
+Rotation externe haltère = Dumbbell external rotation
+Développé cubain haltères = Dumbbell Cuban press
+# Épaules | Disque
+Élévations frontales disque = Plate front raises
+# Épaules | Kettlebell
+Développé kettlebell = Kettlebell overhead press
+Push press kettlebell = Kettlebell push press
+Halo kettlebell = Kettlebell halo
+# Épaules | Machine
+Développé épaules machine = Machine shoulder press
+Développé épaules Smith machine = Smith machine shoulder press
+Élévations latérales machine = Machine lateral raises
+Oiseau machine (pec deck inversé) = Reverse pec deck
+# Épaules | Poulie
+Élévations latérales poulie = Cable lateral raises
+Élévations frontales poulie = Cable front raises
+Oiseau poulie = Cable rear delt fly
+Face pull = Face pull
+Rowing menton poulie = Cable upright row
+Rotation externe poulie = Cable external rotation
+Rotation interne poulie = Cable internal rotation
+# Épaules | Élastique
+Développé épaules élastique = Band shoulder press
+Élévations latérales élastique = Band lateral raises
+Élévations frontales élastique = Band front raises
+Face pull élastique = Band face pull
+Rotation externe élastique = Band external rotation
+Rotation interne élastique = Band internal rotation
+Dislocations d'épaules élastique = Band shoulder dislocates
+# Épaules | Poids du corps
+Pompes piquées = Pike push-ups
+Pompes piquées pieds surélevés = Elevated pike push-ups
+Pompes en équilibre (contre un mur) = Wall handstand push-ups
+Équilibre sur les mains (contre un mur) = Wall handstand hold
+Équilibre sur les mains = Handstand hold
+Marche sur les mains = Handstand walk
+Montée au mur (wall walk) = Wall walk
+Pompes scapulaires = Scapular push-ups
+Planche groupée (tuck planche) = Tuck planche
+Toucher d'épaules en planche = Plank shoulder taps
+# Biceps | Barre
+Curl biceps barre EZ = EZ-bar curl
+Curl inversé barre = Reverse barbell curl
+Curl pupitre barre EZ = EZ-bar preacher curl
+Curl araignée barre EZ = EZ-bar spider curl
+Curl 21 = 21s curl
+Drag curl barre = Barbell drag curl
+# Biceps | Haltères
+Curl incliné haltères = Incline dumbbell curl
+Curl biceps alterné haltères = Alternating dumbbell curl
+Curl Zottman = Zottman curl
+Curl marteau croisé = Cross-body hammer curl
+Curl araignée haltères = Dumbbell spider curl
+Curl biceps assis haltères = Seated dumbbell curl
+# Biceps | Haltère
+Curl concentré = Concentration curl
+Curl pupitre haltère = Dumbbell preacher curl
+# Biceps | Kettlebell
+Curl biceps kettlebell = Kettlebell curl
+# Biceps | Machine
+Curl biceps machine = Machine biceps curl
+Curl pupitre machine = Machine preacher curl
+# Biceps | Poulie
+Curl biceps poulie basse = Low cable curl
+Curl marteau corde poulie = Cable rope hammer curl
+Curl bayésien poulie = Bayesian cable curl
+Curl biceps poulie haute = High cable curl
+Curl pupitre poulie = Cable preacher curl
+# Biceps | Élastique
+Curl biceps élastique = Band biceps curl
+Curl marteau élastique = Band hammer curl
+# Biceps | Poids du corps (anneaux)
+Curl biceps aux sangles = Suspension trainer biceps curl
+# Triceps | Barre
+Développé couché prise serrée = Close-grip bench press
+Extension triceps nuque barre EZ = EZ-bar overhead triceps extension
+JM press = JM press
+# Triceps | Haltères
+Extension triceps allongé haltères = Lying dumbbell triceps extension
+Tate press = Tate press
+# Triceps | Haltère
+Kickback triceps haltère = Dumbbell triceps kickback
+Extension triceps nuque à deux mains = Two-hand overhead dumbbell extension
+# Triceps | Machine
+Dips triceps machine = Machine triceps dips
+Extension triceps machine = Machine triceps extension
+Développé serré Smith machine = Smith machine close-grip press
+# Triceps | Poulie
+Extension triceps corde = Rope triceps pushdown
+Extension triceps nuque poulie = Overhead cable triceps extension
+Extension triceps unilatérale poulie = Single-arm cable triceps extension
+Extension triceps supination poulie = Reverse-grip triceps pushdown
+Kickback triceps poulie = Cable triceps kickback
+Barre au front poulie = Cable skull crushers
+# Triceps | Élastique
+Extension triceps élastique = Band triceps pushdown
+Extension triceps nuque élastique = Band overhead triceps extension
+# Triceps | Poids du corps
+Pompes diamant = Diamond push-ups
+Pompes serrées = Close-grip push-ups
+Dips sur banc = Bench dips
+Dips barre droite = Straight bar dips
+Extension triceps au poids du corps = Bodyweight triceps extension
+# Avant-bras | Barre
+Flexion des poignets barre = Barbell wrist curl
+Extension des poignets barre = Barbell reverse wrist curl
+Flexion des poignets dos barre = Behind-the-back wrist curl
+# Avant-bras | Haltères
+Flexion des poignets haltères = Dumbbell wrist curl
+Extension des poignets haltères = Dumbbell reverse wrist curl
+Marche du fermier haltères = Dumbbell farmer's walk
+# Avant-bras | Kettlebell
+Marche du fermier kettlebell = Kettlebell farmer's walk
+# Avant-bras | Poulie
+Flexion des poignets poulie = Cable wrist curl
+# Avant-bras | Autre
+Rouleau de poignet = Wrist roller
+Pince de disques = Plate pinch
+Pince de musculation (gripper) = Hand gripper
+# Abdominaux | Poids du corps
+Crunch inversé = Reverse crunch
+Crunch croisé = Cross-body crunch
+Crunch bicyclette = Bicycle crunch
+Crunch décliné = Decline crunch
+Crunch jambes levées = Legs-up crunch
+Sit-up = Sit-up
+Sit-up papillon = Butterfly sit-up
+V-up = V-up
+Relevé de genoux suspendu = Hanging knee raises
+Relevé de jambes suspendu = Hanging leg raises
+Relevé de jambes à la chaise romaine = Captain's chair leg raises
+Pieds à la barre (toes to bar) = Toes to bar
+Essuie-glaces suspendu = Hanging windshield wipers
+Essuie-glaces au sol = Floor windshield wipers
+Ciseaux = Scissor kicks
+Battements de jambes = Flutter kicks
+Gainage latéral = Side plank
+Gainage latéral dynamique = Side plank hip dips
+Gainage bras tendus = High plank
+Gainage dynamique (up and down) = Plank up-downs
+Gainage lesté = Weighted plank
+Planche inversée = Reverse plank
+Hollow hold = Hollow hold
+Hollow rock = Hollow rock
+L-sit = L-sit
+Dead bug = Dead bug
+Bear crawl = Bear crawl
+Mountain climbers = Mountain climbers
+Drapeau du dragon = Dragon flag
+Drapeau humain = Human flag
+Toucher de talons = Heel touches
+Stomach vacuum = Stomach vacuum
+# Abdominaux | Roue abdominale
+Roue abdominale = Ab wheel rollout
+Roue abdominale debout = Standing ab wheel rollout
+# Abdominaux | Machine
+Crunch machine = Machine crunch
+Rotation du buste machine = Machine torso rotation
+# Abdominaux | Poulie
+Crunch à la poulie = Cable crunch
+Pallof press poulie = Cable Pallof press
+Rotation bûcheron poulie = Cable woodchop
+Flexion latérale poulie = Cable side bend
+# Abdominaux | Élastique
+Pallof press élastique = Band Pallof press
+# Abdominaux | Haltère
+Flexion latérale haltère = Dumbbell side bend
+Crunch lesté = Weighted crunch
+# Abdominaux | Medecine-ball
+Russian twist = Russian twist
+Lancer au sol medecine-ball = Medicine ball slam
+Lancer rotatif medecine-ball = Rotational medicine ball throw
+# Abdominaux | Ballon
+Crunch sur ballon = Stability ball crunch
+Stir the pot sur ballon = Stability ball stir the pot
+# Abdominaux | Kettlebell
+Turkish get-up = Turkish get-up
+Windmill kettlebell = Kettlebell windmill
+Marche valise = Suitcase carry
+# Abdominaux | Barre
+Rotation landmine = Landmine rotation
+# Jambes | Barre
+Squat avant = Front squat
+Squat sumo barre = Barbell sumo squat
+Squat avec pause = Pause squat
+Box squat = Box squat
+Squat overhead = Overhead squat
+Squat Zercher = Zercher squat
+Squat barre basse = Low-bar squat
+Squat landmine = Landmine squat
+Fentes barre = Barbell lunges
+Fentes marchées barre = Barbell walking lunges
+Squat bulgare barre = Barbell Bulgarian split squat
+Thruster barre = Barbell thruster
+Step-up barre = Barbell step-ups
+# Jambes | Haltères
+Fentes marchées haltères = Dumbbell walking lunges
+Fentes arrière haltères = Dumbbell reverse lunges
+Fentes latérales haltères = Dumbbell lateral lunges
+Squat bulgare haltères = Dumbbell Bulgarian split squat
+Squat haltères = Dumbbell squat
+Step-up haltères = Dumbbell step-ups
+Thruster haltères = Dumbbell thruster
+# Jambes | Kettlebell
+Squat avant kettlebell = Kettlebell front squat
+Fentes kettlebell = Kettlebell lunges
+Thruster kettlebell = Kettlebell thruster
+# Jambes | Machine
+Presse à cuisses unilatérale = Single-leg press
+Presse à cuisses horizontale = Horizontal leg press
+Squat Smith machine = Smith machine squat
+Fentes Smith machine = Smith machine lunges
+Belt squat = Belt squat
+Adducteurs machine = Hip adduction machine
+Squat pendulaire = Pendulum squat
+# Jambes | Poulie
+Adduction de hanche poulie = Cable hip adduction
+# Jambes | Élastique
+Squat avec élastique = Banded squat
+# Jambes | Poids du corps
+Squat au poids du corps = Bodyweight squat
+Squat sauté = Jump squat
+Squat sumo au poids du corps = Bodyweight sumo squat
+Squat bulgare au poids du corps = Bodyweight Bulgarian split squat
+Pistol squat = Pistol squat
+Pistol squat assisté = Assisted pistol squat
+Squat cosaque = Cossack squat
+Shrimp squat = Shrimp squat
+Fentes au poids du corps = Bodyweight lunges
+Fentes arrière au poids du corps = Bodyweight reverse lunges
+Fentes latérales au poids du corps = Bodyweight lateral lunges
+Fentes sautées = Jumping lunges
+Fentes croisées = Curtsy lunges
+Step-up au poids du corps = Bodyweight step-ups
+Saut sur box = Box jumps
+Saut en longueur sans élan = Broad jumps
+Copenhagen plank = Copenhagen plank
+# Jambes | Traîneau
+Poussée de traîneau = Sled push
+Tirage de traîneau = Sled pull
+# Jambes / Dos | Barre
+Soulevé de terre sumo = Sumo deadlift
+Soulevé de terre barre hexagonale = Trap bar deadlift
+Soulevé de terre avec déficit = Deficit deadlift
+Épaulé = Clean
+Épaulé-jeté = Clean and jerk
+Épaulé debout (power clean) = Power clean
+Arraché = Snatch
+Arraché debout (power snatch) = Power snatch
+Tirage d'épaulé = Clean pull
+# Jambes / Dos | Haltères
+Soulevé de terre haltères = Dumbbell deadlift
+# Jambes / Dos | Haltère
+Arraché haltère = Dumbbell snatch
+# Jambes / Dos | Kettlebell
+Soulevé de terre kettlebell = Kettlebell deadlift
+Épaulé kettlebell = Kettlebell clean
+Arraché kettlebell = Kettlebell snatch
+Épaulé-jeté kettlebell = Kettlebell clean and jerk
+# Quadriceps | Machine
+Hack squat = Hack squat
+Leg extension unilatérale = Single-leg extension
+# Quadriceps | Haltère
+Squat talons surélevés = Heel-elevated squat
+# Quadriceps | Poids du corps
+Chaise contre un mur = Wall sit
+Sissy squat = Sissy squat
+Nordic curl inversé = Reverse Nordic curl
+# Ischios | Machine
+Leg curl assis = Seated leg curl
+Leg curl allongé = Lying leg curl
+Leg curl debout = Standing leg curl
+# Ischios | Haltères
+Soulevé de terre roumain haltères = Dumbbell Romanian deadlift
+# Ischios | Haltère
+Soulevé de terre roumain une jambe = Single-leg Romanian deadlift
+Leg curl haltère = Dumbbell leg curl
+# Ischios | Barre
+Soulevé de terre jambes tendues = Stiff-leg deadlift
+# Ischios | Élastique
+Leg curl élastique = Band leg curl
+# Ischios | Ballon
+Leg curl sur ballon = Stability ball leg curl
+# Ischios | Poids du corps
+Nordic curl = Nordic hamstring curl
+Glute ham raise = Glute-ham raise
+Leg curl glissé au sol = Sliding leg curl
+# Fessiers | Barre
+Hip thrust barre = Barbell hip thrust
+Pont fessier barre = Barbell glute bridge
+# Fessiers | Haltère
+Hip thrust haltère = Dumbbell hip thrust
+# Fessiers | Kettlebell
+Swing kettlebell = Kettlebell swing
+Swing kettlebell à une main = One-arm kettlebell swing
+# Fessiers | Machine
+Hip thrust machine = Hip thrust machine
+Abducteurs machine = Hip abduction machine
+Extension de hanche machine = Glute kickback machine
+# Fessiers | Poulie
+Kickback fessier poulie = Cable glute kickback
+Abduction de hanche poulie = Cable hip abduction
+Pull-through poulie = Cable pull-through
+# Fessiers | Élastique
+Marche latérale élastique = Banded lateral walk
+Pont fessier élastique = Banded glute bridge
+Abduction de hanche élastique = Band hip abduction
+Kickback fessier élastique = Band glute kickback
+# Fessiers | Poids du corps
+Pont fessier = Glute bridge
+Pont fessier une jambe = Single-leg glute bridge
+Hip thrust au poids du corps = Bodyweight hip thrust
+Hip thrust une jambe = Single-leg hip thrust
+Donkey kick = Donkey kicks
+Fire hydrant = Fire hydrants
+Coquillage (clamshell) = Clamshells
+Abduction de hanche allongé = Side-lying hip abduction
+Frog pump = Frog pumps
+# Mollets | Machine
+Mollets assis = Seated calf raises
+Mollets à la presse = Leg press calf raises
+Mollets Smith machine = Smith machine calf raises
+Mollets donkey machine = Donkey calf raises
+# Mollets | Barre
+Mollets debout barre = Barbell calf raises
+# Mollets | Haltères
+Mollets debout haltères = Dumbbell calf raises
+# Mollets | Poids du corps
+Mollets au poids du corps = Bodyweight calf raises
+Mollets sur une jambe = Single-leg calf raises
+Relevé de pointes (tibial) = Tibialis raises
+Sauts sur pointes (pogo) = Pogo jumps
+# Cardio | Aucun
+Marche = Walking
+Marche rapide = Brisk walking
+Marche nordique = Nordic walking
+Randonnée = Hiking
+Trail = Trail running
+Course fractionnée = Interval running
+Sprint = Sprint
+Course en côte = Hill running
+Montée d'escaliers = Stair climbing
+Danse = Dancing
+Zumba = Zumba
+Aérobic = Aerobics
+Step = Step aerobics
+Football = Football
+Basketball = Basketball
+Handball = Handball
+Volleyball = Volleyball
+Rugby = Rugby
+# Cardio | Poids du corps
+Jumping jacks = Jumping jacks
+Burpees = Burpees
+Montées de genoux = High knees
+Talons-fesses = Butt kicks
+Patineur (skater) = Skater jumps
+Shadow boxing = Shadow boxing
+# Cardio | Machine
+Tapis de course = Treadmill running
+Marche inclinée sur tapis = Incline treadmill walking
+Vélo elliptique = Elliptical trainer
+Vélo d'appartement = Stationary bike
+Vélo semi-allongé = Recumbent bike
+Vélo à air (assault bike) = Air bike
+Simulateur d'escalier = Stair climber
+SkiErg = SkiErg
+Tapis de course incurvé = Curved treadmill
+# Cardio | Vélo
+Vélo de route = Road cycling
+VTT = Mountain biking
+Spinning (RPM) = Indoor cycling class
+# Cardio | Corde
+Double under = Double unders
+Corde ondulatoire = Battle ropes
+# Cardio | Piscine
+Natation = Swimming
+Natation crawl = Front crawl swimming
+Natation brasse = Breaststroke swimming
+Natation dos crawlé = Backstroke swimming
+Natation papillon = Butterfly swimming
+Aquagym = Water aerobics
+Aquabike = Aqua cycling
+# Cardio | Sac de frappe
+Boxe au sac = Heavy bag boxing
+# Cardio | Raquette
+Tennis = Tennis
+Padel = Padel
+Badminton = Badminton
+Squash = Squash
+Tennis de table = Table tennis
+# Cardio | Autre
+Boxe = Boxing
+Judo = Judo
+Escalade = Climbing
+Roller = Inline skating
+Patinage sur glace = Ice skating
+Ski de fond = Cross-country skiing
+Ski alpin = Downhill skiing
+Snowboard = Snowboarding
+Raquettes à neige = Snowshoeing
+Kayak = Kayaking
+Aviron = Rowing on water
+Stand up paddle = Stand-up paddleboarding
+Surf = Surfing
+Golf = Golf
+Équitation = Horse riding

@@ -70,7 +70,7 @@
     const q = norm(query);
     let words = q.split(" ").filter(w => w && !SMALL.has(w));
     if (!words.length) words = q.split(" ").filter(Boolean);
-    const run = (list, fuzzy) => list.map(it => ({ it, s: score(it, q, words, fuzzy) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+    const run = (list, fuzzy) => list.map(it => ({ it, s: score(it, q, words, fuzzy) })).filter(x => x.s > 0).sort((a, b) => b.s - (b.it.low ? 6 : 0) - a.s + (a.it.low ? 6 : 0));
     const by = {};
     GROUPS.forEach(([g]) => { by[g] = run(items.filter(i => i.group === g), false); });
     // Fautes de frappe : seulement si rien ne correspond bien tel quel
@@ -116,14 +116,14 @@
   async function getFoods(){
     const all = [];
     for (let from = 0; ; from += 1000){
-      const { data: rows, error } = await supabaseClient.from("food_library").select("*").order("name", { ascending: true }).range(from, from + 999);
+      const { data: rows, error } = await supabaseClient.from("food_library").select("*").order("name", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
       if (error || !rows){ partial = true; break; }
       all.push(...rows);
       if (rows.length < 1000) break;
     }
     return all.filter(f => f.name).map(f => {
       const en = enName(f, "foods");
-      return makeItem({ group: "food", key: "food:" + f.id, page: "calories.html", icon: "food", label: EN && en ? en : f.name, names: [f.name, en], own: !!f.user_id,
+      return makeItem({ group: "food", key: "food:" + f.id, page: "calories.html", icon: "food", label: EN && en ? en : f.name, names: [f.name, en], own: !!f.user_id, low: f.source === "ciqual", // après les aliments courants
         sub: f.calories_per_100g == null ? "" : `${Math.round(kcalToDisplayEnergy(f.calories_per_100g))} ${energyUnitLabel()} / 100 g` });
     });
   }

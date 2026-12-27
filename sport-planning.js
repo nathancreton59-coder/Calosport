@@ -957,8 +957,10 @@ function drawExoPicker(){
   const words = q.split(/\s+/).filter(Boolean);
   let list;
   if (words.length){
-    list = lib.filter(e => words.every(w => pickerNorm(e.name + " " + (window.i18nLang === "en" && !e.user_id && e.name_en ? e.name_en + " " : "") + (e.muscle_group || "") + (window.i18nLang === "en" ? " " + t(e.muscle_group || "") : "")).includes(w)));
-    list.sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
+    list = lib.filter(e => words.every(w => pickerNorm(e.name + " " + (window.i18nLang === "en" && !e.user_id && e.name_en ? e.name_en + " " : "") + (e.muscle_group || "") + " " + (e.equipment || "") + (window.i18nLang === "en" ? " " + t(e.muscle_group || "") : "")).includes(w)));
+    // Nom exact, puis noms qui commencent par la recherche, puis les autres
+    const rank = e => { const n = pickerNorm(libName(e)); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
+    list.sort((a, b) => rank(a) - rank(b) || libName(a).localeCompare(libName(b), "fr"));
   } else if (pickerFilter === "Récents"){
     list = lib.filter(e => last[pickerNorm(e.name)]).sort((a, b) => last[pickerNorm(b.name)] - last[pickerNorm(a.name)]).slice(0, 15);
   } else if (pickerFilter === "⭐ Favoris"){
