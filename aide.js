@@ -14,8 +14,12 @@
   let signedIn = false;
   try { signedIn = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) {}
 
+  // Calosport+ lancé ? Lu dans la copie gardée par plus.js : le thème n'apparaît pas avant
+  let plusOn = false;
+  try { plusOn = Object.keys(localStorage).some(k => /^calosport-plus-/.test(k) && ((JSON.parse(localStorage.getItem(k)) || {}).s || {}).launched === true); } catch (e) {}
+
   // ---------- questions ----------
-  window.AIDE.forEach(th => {
+  window.AIDE.filter(th => !th.plus || plusOn).forEach(th => {
     const link = el("a", only[th.mode] || "", `${th.icon} ${EN ? th.en : th.name}`);
     link.href = "#" + th.id;
     $("aide-nav").appendChild(link);

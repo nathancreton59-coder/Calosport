@@ -37,7 +37,7 @@
   };
   const HREF = { "calendar.html": "calendar", "progress.html": "progress", "recettes.html": "recipes", "library.html": "library", "settings.html": "settings", "aide.html": "help" };
   // Icône d'une page de l'appli (résultats de la recherche)
-  const PAGE = { "index.html": "home", "calories.html": "nutrition", "sport.html": "sport", "social.html": "social", "objectifs.html": "target", "monthly-report.html": "progress", ...HREF };
+  const PAGE = { "plus.html": "star", "index.html": "home", "calories.html": "nutrition", "sport.html": "sport", "social.html": "social", "objectifs.html": "target", "monthly-report.html": "progress", ...HREF };
 
   window.menuIcon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.star}</svg>`;
   window.menuIconForPage = (page) => PAGE[page] || "star";
@@ -50,6 +50,8 @@
     .more-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
     .more-grid .more-item{ flex-direction:column; justify-content:center; gap:8px; min-height:96px; padding:12px 4px; border:1px solid var(--line); border-radius:18px; background:var(--surface); font-size:13px; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
     .more-grid .more-item:hover{ background:var(--surface-2); }
+    .more-plus{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin-top:10px; border:1.5px solid color-mix(in srgb, var(--plus) 55%, transparent); border-radius:18px; background:color-mix(in srgb, var(--plus) 8%, var(--surface)); color:var(--text); font-size:14px; font-weight:700; text-decoration:none; }
+    .more-plus:focus-visible{ outline:2px solid var(--plus); outline-offset:2px; }
     .more-item.srch-open{ justify-content:flex-start; gap:12px; min-height:50px; margin-bottom:12px; padding:0 18px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--text-muted); }
     .more-item.srch-open svg{ width:18px; height:18px; color:var(--lime); }
     .more-item:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }`;
@@ -60,6 +62,10 @@
     document.querySelectorAll(".more-grid .more-item[href]").forEach(a => {
       const n = HREF[a.getAttribute("href")];
       if (n && !a.querySelector(".mi")) a.insertAdjacentHTML("afterbegin", `<span class="mi">${menuIcon(n)}</span>`);
+    });
+    // Calosport+ : une ligne sous les tuiles, visible seulement une fois lancé (plus.js)
+    document.querySelectorAll(".more-sheet .more-grid").forEach(g => {
+      if (window.plusReady && !g.parentNode.querySelector(".more-plus")) g.insertAdjacentHTML("afterend", '<a class="more-plus plus-only" href="plus.html"><span class="plus-mark" aria-hidden="true">✦</span><span translate="no">Calosport+</span></a>');
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();

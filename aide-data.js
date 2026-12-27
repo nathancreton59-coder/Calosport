@@ -4,6 +4,7 @@
 //   id    nom court unique (aide.html#id ouvre la question)
 //   q, a  question et réponse en français ; qe, ae : les mêmes en anglais (« \n » = nouveau paragraphe)
 //   mode  "nutrition" ou "sport" si elle ne sert qu'à cette partie (choix de l'usage) ; rien = tout le monde
+//   plus  (sur un thème) true = seulement une fois Calosport+ lancé
 //   go    (facultatif) ligne de search-index.js à ouvrir : lien « Me montrer », seulement si la personne est connectée
 // Règles : chaque réponse se vérifie dans le code (un bouton renommé = la réponse à corriger), pas de conseil médical,
 // pas de promesse, aucune autre application nommée. Le nom des boutons est celui affiché dans chaque langue.
@@ -156,6 +157,29 @@ window.AIDE = [
       q: "L'appli semble bloquée sur une ancienne version", qe: "The app seems stuck on an old version",
       a: "Avec du réseau, ferme-la complètement puis rouvre-la : la dernière version est chargée à l'ouverture d'une page.",
       ae: "While online, close it completely and open it again: the latest version loads when a page opens." },
+  ] },
+
+  { id: "plus", icon: "✦", name: "Calosport+", en: "Calosport+", plus: true, list: [
+    { id: "plus-quoi", go: "calosport-plus",
+      q: "Qu'est-ce que Calosport+ ?", qe: "What is Calosport+?",
+      a: "Une formule payante qui ajoute des outils : semaine de repas, charges proposées, programmes, coach de la semaine, bilan complet… La liste et les prix sont dans Réglages → Calosport+.\nNoter tes repas, tes séances et ton poids reste gratuit et sans publicité.",
+      ae: "A paid plan that adds tools: weekly meal plan, suggested weights, programs, coach of the week, full report… The list and the prices are in Settings → Calosport+.\nLogging your meals, your workouts and your weight stays free and ad-free." },
+    { id: "plus-essai", go: "calosport-plus",
+      q: "L'essai gratuit peut-il me coûter quelque chose ?", qe: "Can the free trial cost me anything?",
+      a: "Non. Il ne demande pas de carte bancaire et s'arrête tout seul au bout de 14 jours. Ton compte revient alors à la version gratuite, sauf si tu choisis une formule. Il sert une seule fois par compte.",
+      ae: "No. It doesn't ask for a payment card and stops on its own after 14 days. Your account then goes back to the free version, unless you pick a plan. It can be used once per account." },
+    { id: "plus-resilier", go: "calosport-plus",
+      q: "Comment résilier mon abonnement ?", qe: "How do I cancel my subscription?",
+      a: "Dans Réglages → Calosport+, touche « Résilier mon abonnement ». Tu gardes l'accès jusqu'à la fin de la période déjà payée, et un mail le confirme.\nSi tu supprimes ton compte, l'abonnement s'arrête aussi.",
+      ae: "In Settings → Calosport+, tap “Cancel my subscription”. You keep access until the end of the period you've already paid for, and an email confirms it.\nIf you delete your account, the subscription stops too." },
+    { id: "plus-rembourser",
+      q: "Je change d'avis : puis-je être remboursé ?", qe: "I changed my mind: can I get a refund?",
+      a: "Oui, pendant 14 jours après ton paiement, sans avoir à te justifier. Écris à contact@calosport.fr depuis l'adresse mail de ton compte.",
+      ae: "Yes, for 14 days after your payment, without giving a reason. Write to contact@calosport.fr from your account's email address." },
+    { id: "plus-arret", go: "calosport-plus",
+      q: "Que deviennent mes données si j'arrête Calosport+ ?", qe: "What happens to my data if I stop Calosport+?",
+      a: "Rien n'est supprimé ni caché. Tes repas, tes séances et toutes tes photos restent là. Seuls les outils de Calosport+ se ferment, et ils se rouvrent si tu reviens.",
+      ae: "Nothing is deleted or hidden. Your meals, your workouts and all your photos stay there. Only the Calosport+ tools close, and they open again if you come back." },
   ] },
 
   { id: "compte", icon: "🔒", name: "Compte et données", en: "Account and data", list: [

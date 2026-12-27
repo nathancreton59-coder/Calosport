@@ -148,6 +148,12 @@
       <button type="button" class="install-btn" id="install-btn" onclick="installApp()">Installer</button>
     </div>
 
+    <!-- ===== CALOSPORT+ (plus.js) : seulement une fois lancé ===== -->
+    <a class="plus-row plus-only" id="calosport-plus" href="plus.html">
+      <span class="plus-mark" aria-hidden="true">✦</span>
+      <span class="settings-row-body"><span class="settings-row-label" translate="no">Calosport+</span><span class="settings-row-sub" id="plus-row-sub"></span></span>
+    </a>
+
     <!-- ########## MON COMPTE ########## -->
     <h2 class="sg-section">Compte et données</h2>
     <div class="settings-block">
@@ -434,6 +440,10 @@
           </div>
         </div>
         <div class="settings-note">"Auto" suit le réglage clair/sombre de ton appareil.</div>
+        <div class="settings-row dp-size-row plus-only" id="couleurs">
+          <div class="settings-row-body"><div class="settings-row-label">Couleurs<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></div><div class="settings-row-sub" id="couleurs-sub">En clair comme en sombre. Sur cet appareil seulement.</div></div>
+          <div class="color-group" role="radiogroup" aria-label="Couleurs" id="color-group"></div>
+        </div>
         <div class="settings-row dp-size-row" id="text-size-row">
           <div class="settings-row-body"><div class="settings-row-label">Taille du texte</div><div class="settings-row-sub">Agrandit toute l'appli, sur cet appareil seulement.</div></div>
           <div class="theme-pill-group" role="group" aria-label="Taille du texte">
@@ -444,7 +454,7 @@
         </div>
         <div class="settings-row" id="contrast-row">
           <div class="settings-row-body"><div class="settings-row-label">Contrastes renforcés</div><div class="settings-row-sub">Textes gris plus foncés et bordures plus nettes, en clair comme en sombre. Sur cet appareil seulement.</div></div>
-          <label class="switch"><input type="checkbox" id="contrast-pref" aria-label="Contrastes renforcés" onchange="setContrast(this.checked)"><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="contrast-pref" aria-label="Contrastes renforcés" onchange="setContrast(this.checked); renderColors()"><span class="slider"></span></label>
         </div>
         <div class="settings-row">
           <div class="settings-row-body">
@@ -617,6 +627,7 @@
     <p class="modal-text">
       Cette action est <b style="color:var(--text);">définitive</b>. Toutes tes données (profil, repas, séances, historique, bibliothèques perso) seront supprimées immédiatement et ne pourront pas être récupérées.
     </p>
+    <p class="modal-text" id="delete-plus-note" hidden></p>
     <div class="field" style="margin-bottom:16px;">
       <label for="delete-confirm-input">Tape <b>SUPPRIMER</b> pour confirmer</label>
       <input type="text" id="delete-confirm-input" autocomplete="off">
@@ -1106,7 +1117,30 @@
       b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
     });
     document.getElementById("contrast-pref").checked = contrastOn();
+    if (window.THEME_COLORS) renderColors();
   }
+  // ---------- Calosport+ : couleurs (theme-colors.js) et état du compte (plus.js) ----------
+  function renderColors(){
+    const on = contrastOn() || plusLocked("colors") ? "foret" : themeColorsPref();
+    document.getElementById("color-group").innerHTML = Object.entries(THEME_COLORS).map(([id, c]) => `
+      <button type="button" class="color-pill" role="radio" aria-checked="${id === on}" onclick="setThemeColors('${id}'); renderColors()">
+        <span class="color-dot" aria-hidden="true" style="background:linear-gradient(135deg, ${c.dot[0]} 50%, ${c.dot[1]} 50%)"></span>${t(c.name)}</button>`).join("");
+    document.getElementById("couleurs-sub").textContent = t(contrastOn() ? "Avec « Contrastes renforcés », l'appli garde ses couleurs les plus lisibles." : "En clair comme en sombre. Sur cet appareil seulement.");
+  }
+  function renderPlusRow(){
+    const s = plusState() || {}, x = s.until ? new Date(s.until).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+    const left = s.until ? Math.max(1, Math.ceil((Date.parse(s.until) - Date.now()) / 864e5)) : 0;
+    document.getElementById("plus-row-sub").textContent =
+      s.source === "founder" ? t("Membre fondateur : offert à vie") : s.source === "gift" ? t("Offert à vie") : s.source === "life" ? t("À toi, à vie")
+      : s.source === "sub" ? (s.cancel ? t("Abonnement résilié, ouvert jusqu'au {x}", { x }) : s.status === "past_due" ? t("Paiement à mettre à jour") : t("Abonnement, factures et résiliation"))
+      : s.source === "trial" && plusActive() ? (left > 1 ? t("Essai gratuit : encore {n} jours", { n: left }) : t("Essai gratuit : dernier jour"))
+      : t(s.trial_used ? "Voir les formules" : "14 jours d'essai gratuit, sans carte bancaire");
+  }
+  renderColors(); renderPlusRow();
+  document.addEventListener("calosport-auth-ready", () => { renderPlusRow(); plusRefresh().then(renderPlusRow); });
+  document.addEventListener("calosport-theme", renderColors);
+  document.addEventListener("calosport-plus", (e) => { e.preventDefault(); renderPlusRow(); renderColors(); renderHomeBlocksList(); });
+
   function chooseTextSize(v){
     const row = document.getElementById("text-size-row"), top = row.getBoundingClientRect().top;
     setTextSize(v); markDisplayPrefs();
@@ -1185,6 +1219,13 @@
       const blocked = await supabaseClient.rpc("get_blocked_users");
       if (blocked.error) errors.push("user_blocks : " + blocked.error.message);
       out.user_blocks = blocked.data || [];
+
+      // Calosport+ : ce que la base sait de l'abonnement (table fermée, lue par sa fonction)
+      if (plusReady()){
+        const plus = await supabaseClient.rpc("my_plus");
+        if (plus.error) errors.push("calosport_plus : " + plus.error.message);
+        out.calosport_plus = plus.data || null;
+      }
 
       // Encouragements reçus et envoyés, 7 derniers jours (table fermée, lue par sa fonction)
       const cheers = await supabaseClient.rpc("get_cheers");
@@ -1321,6 +1362,11 @@
     document.getElementById("delete-confirm-input").value = "";
     document.getElementById("delete-confirm-btn").disabled = true;
     document.getElementById("delete-password-input").value = "";
+    // Calosport+ : ce que la suppression change (l'abonnement est arrêté chez Stripe par la fonction « plus »)
+    const s = plusState() || {}, note = document.getElementById("delete-plus-note");
+    note.textContent = s.source === "sub" ? t("Ton abonnement Calosport+ s'arrête aussi : plus aucun paiement ne sera prélevé. Pense à enregistrer tes factures avant.")
+      : ["founder", "gift", "life"].includes(s.source) ? t("Tu perds aussi Calosport+ à vie : il ne pourra pas être rendu à un nouveau compte.") : "";
+    note.hidden = !note.textContent;
     openModal("delete-account-overlay");
     accountHasPassword().then(m => { document.getElementById("delete-password-field").style.display = m ? "" : "none"; }).catch(() => {});
   }
@@ -1495,6 +1541,7 @@
     await loadPausePeriods(user.id, profile);
     renderPauseBox();
     renderCycleSettings();   // cycle.js
+    if (location.hash === "#couleurs") pageReveal(document.getElementById("couleurs")), document.getElementById("couleurs").scrollIntoView();
     if (location.hash === "#cycle") document.getElementById("cycle").scrollIntoView();
     if (location.hash === "#pause") document.getElementById("pause").scrollIntoView();
     if (location.hash === "#diet") document.getElementById("diet").scrollIntoView();

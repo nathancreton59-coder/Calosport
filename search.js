@@ -83,7 +83,7 @@
   }
 
   // ---------- ce qu'on peut trouver ----------
-  const pageItems = () => window.SEARCH_INDEX.filter(e => hasMode(e.mode)).map(e => makeItem({
+  const pageItems = () => window.SEARCH_INDEX.filter(e => hasMode(e.mode) && (!e.plus || (window.plusReady && plusReady()))).map(e => makeItem({
     group: e.kind, key: "p:" + e.id, page: e.page, icon: e.mi || (e.kind === "setting" ? "settings" : menuIconForPage(e.page)), short: EN ? e.shortEn : e.short, label: EN ? e.en : e.name, names: [e.name, e.en], words: e.words, top: e.top,
   }));
 

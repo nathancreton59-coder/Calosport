@@ -13,6 +13,7 @@
 //   opens  (facultatif) fenêtre qui doit alors être ouverte
 //   wait   (facultatif) attendre des données avant de toucher « click » : voir WAITS dans search.js
 //   show   (facultatif) élément à montrer : la page défile jusqu'à lui et il est mis en valeur
+//   plus   (facultatif) true = seulement une fois Calosport+ lancé (plus.js)
 //   top    (facultatif) true = proposé avant de taper quoi que ce soit
 // Ne jamais mettre dans « click » une action qui modifie, envoie ou supprime quelque chose (déconnexion, export,
 // suppression…) : utiliser « show », la personne appuie elle-même.
@@ -25,6 +26,7 @@ window.SEARCH_INDEX = [
   { id: "pas", name: "Nombre de pas du jour", en: "Daily step count", words: "marche marcher podometre montre compteur walk walking pedometer watch", kind: "page", page: "index.html", wait: "steps", show: "#block-steps" },
   { id: "humeur", name: "Humeur du jour", en: "Mood of the day", words: "moral emotion visage smiley sentiment 3114 mental feeling face emotions", kind: "page", page: "index.html", wait: "mood", show: "#block-mood" },
   { id: "semaine-bilan", name: "Bilan de ma semaine", en: "My weekly summary", words: "recap resume hebdo 30 secondes week recap", kind: "page", page: "index.html", show: "#week-recap" },
+  { id: "coach", name: "Coach de la semaine", en: "Coach of the week", words: "conseil conseils ameliorer progresser analyse advice tips improve", kind: "page", page: "index.html", plus: true, show: "#block-coach" },
   { id: "prochaine-seance", name: "Prochaine séance", en: "Next workout", words: "entrainement prevu reporter planned training", kind: "page", page: "index.html", mode: "sport", show: "#block-workout" },
 
   // ---------- Nutrition ----------
@@ -125,6 +127,7 @@ window.SEARCH_INDEX = [
   { id: "unite-energie", name: "Unité d'énergie (kcal ou kJ)", en: "Energy unit (kcal or kJ)", words: "calories kilojoules", kind: "setting", page: "settings.html", show: "#unit-energy" },
   { id: "langue", name: "Langue", en: "Language", words: "francais anglais traduire french english translate", kind: "setting", page: "settings.html", show: "#lang-pref" },
   { id: "theme", name: "Thème clair ou sombre", en: "Light or dark theme", words: "mode nuit couleur apparence noir blanc night color appearance", kind: "setting", page: "settings.html", show: "#theme-dark" },
+  { id: "couleurs", name: "Couleurs de l'appli", en: "App colours", words: "ocean prune terracotta ardoise foret bleu violet rose gris vert personnaliser color theme blue purple", kind: "setting", page: "settings.html", plus: true, show: "#color-group" },
   { id: "taille-texte", name: "Taille du texte", en: "Text size", words: "grand gros agrandir lisible lire vue police zoom loupe large bigger font accessibility accessibilite", kind: "setting", page: "settings.html", show: "#text-size-row" },
   { id: "contrastes", name: "Contrastes renforcés", en: "Higher contrast", words: "contraste gris fonce lisible vue bordures contrast readable accessibility accessibilite", kind: "setting", page: "settings.html", show: "#contrast-row" },
   { id: "tuto", name: "Revoir le tuto", en: "Replay the tour", words: "aide presentation comment ca marche help tutorial how", kind: "setting", page: "settings.html", show: "[onclick=\"restartTuto()\"]" },
@@ -139,6 +142,7 @@ window.SEARCH_INDEX = [
   { id: "accord-sante", name: "Accord sur mes données de santé", en: "Consent for my health data", words: "consentement retirer rgpd withdraw gdpr", kind: "setting", page: "settings.html", show: "[onclick=\"openModal('withdraw-consent-overlay')\"]" },
   { id: "confidentialite", name: "Politique de confidentialité", en: "Privacy policy", words: "legal rgpd donnees gdpr data", kind: "setting", page: "settings.html", click: "[onclick=\"openPolicyModal()\"]", opens: "#policy-overlay" },
   { id: "conditions", name: "Conditions d'utilisation", en: "Terms of use", words: "cgu legal", kind: "setting", page: "settings.html", click: "[onclick=\"openTermsModal()\"]", opens: "#terms-overlay" },
+  { id: "calosport-plus", name: "Calosport+ : formules et abonnement", en: "Calosport+: plans and subscription", words: "premium payant prix tarif essai gratuit abonner resilier facture carte paiement price trial subscribe cancel invoice", kind: "page", page: "plus.html", plus: true },
   { id: "aide", name: "Aide et questions fréquentes", en: "Help and common questions", words: "faq question comment probleme support how help problem", kind: "page", page: "aide.html" },
   { id: "signaler-probleme", name: "Signaler un problème", en: "Report a problem", words: "bug erreur panne marche pas aide mail contact idee suggestion proposer personne commentaire abus insulte harcelement error broken help idea feedback person comment abuse", kind: "setting", page: "settings.html", wait: "settings", click: "[onclick=\"openReport()\"]", opens: "#report-overlay" },
   { id: "contact", name: "Nous contacter", en: "Contact us", words: "aide mail email adresse support help address", kind: "setting", page: "settings.html", show: "[onclick*=\"mailto:\"]" },
