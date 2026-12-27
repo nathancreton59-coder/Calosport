@@ -63,6 +63,23 @@ i18nAdd({
   "un chiffre": "a number",
   "un symbole (par ex. ! ? # @ - _)": "a symbol (e.g. ! ? # @ - _)",
 
+  /* ---------- Modifier la séance en cours (live-edit.js) ---------- */
+  "Ajouter une série": "Add a set",
+  "Modifier les séries": "Edit sets",
+  "Ajouter ou supprimer un exercice": "Add or remove an exercise",
+  "Encore une série": "One more set",
+  "Supprimer cette série déjà faite ?": "Delete this completed set?",
+  "Échauffement supprimé": "Warm-up deleted",
+  "Série supprimée": "Set deleted",
+  "Exercices de la séance": "Workout exercises",
+  "Touche un exercice pour y aller.": "Tap an exercise to go to it.",
+  "Séries faites : {n} sur {a}": "Sets done: {n} of {a}",
+  "Terminé": "Done",
+  "La modification n'a pas pu être enregistrée. Vérifie ta connexion et réessaie.": "Your change couldn't be saved. Check your connection and try again.",
+  "Impossible de créer cet exercice pour le moment. Choisis-en un dans la liste, ou réessaie avec du réseau.": "This exercise can't be created right now. Pick one from the list, or try again when you're online.",
+  "Ajouté à la fin de la séance : {x}": "Added to the end of the workout: {x}",
+  "C'est le seul exercice de la séance. Ajoute d'abord celui que tu veux faire, puis supprime celui-ci.": "This is the only exercise in the workout. Add the one you want first, then delete this one.",
+
   /* ---------- Bienvenue (bienvenue.html) ---------- */
   "Calosport : compteur de calories et carnet de sport gratuit": "Calosport: free calorie counter and workout log",
   "Mange.": "Eat.",

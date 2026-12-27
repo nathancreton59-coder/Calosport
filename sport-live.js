@@ -384,6 +384,7 @@ function stopLiveClock(){
 async function saveSet(exo, setIdx){
   delete exoHistoryCache[normalizeExoName(exo.name)]; // l'historique de cet exercice change
   const s = exo.loggedSets[setIdx];
+  if (live && live.editQ) await live.editQ;   // série en cours d'ajout (live-edit.js) : son numéro en base d'abord
   const vals = { weight_kg: s.weight_kg, reps: s.reps, rpe: s.rpe, completed: true, completed_at: new Date().toISOString() };
   // Colonnes de schema_v34 envoyées seulement pour le cardio
   if (exo.cardio){ vals.distance_km = s.distance_km; vals.duration_sec = s.duration_sec; }
@@ -879,6 +880,7 @@ function renderLiveBody(){
         <h2>Séance terminée !</h2>
         <p>Beau travail. Vérifie les derniers détails avant d'enregistrer.</p>
         ${liveRecordsSummaryHtml()}
+        ${leMoreHtml()}
         <button type="button" class="share-workout-btn" onclick="shareLiveWorkout()">📸 Partager ma séance en image</button>
         ${typeof mobSuggestHtml === "function" ? mobSuggestHtml() : ""}
         <div class="summary-times">
@@ -921,7 +923,8 @@ function renderLiveBody(){
           <button class="rest-btn add" onclick="addRestTime(15)" aria-label="Ajouter 15 secondes">+15s</button>
         </div>
       </div>
-      ${busyBtn}`;
+      ${busyBtn}
+      ${leMoreHtml()}`;
     footer.innerHTML = "";
     return;
   }
@@ -951,11 +954,11 @@ function renderLiveBody(){
         <div class="grp"><span class="u">${weightUnitLabel()}</span><input type="number" class="set-weight" step="0.1" value="${s.weight_kg != null ? kgToDisplayWeight(s.weight_kg).toFixed(1) : ""}" ${s.completed ? "disabled" : ""}></div>
         <div class="grp"><span class="u">reps</span><input type="number" class="set-reps" value="${s.reps ?? ""}" ${s.completed ? "disabled" : ""}></div>
       </div>`}
-      <button type="button" class="set-validate ${s.completed ? "done" : ""}" aria-label="${s.completed ? "Série validée" : "Valider la série"}" onclick="validateSet(${i})" ${s.completed ? "disabled" : ""}>
+      ${live.editing ? leRowBtns(s, i) : `<button type="button" class="set-validate ${s.completed ? "done" : ""}" aria-label="${s.completed ? "Série validée" : "Valider la série"}" onclick="validateSet(${i})" ${s.completed ? "disabled" : ""}>
         ${s.completed
           ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
           : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'}
-      </button>
+      </button>`}
       ${exo.cardio ? `<div class="pace-line" id="pace-${i}">${paceText(s.distance_km, s.duration_sec)}</div>` : ""}
       ${!s.isWarmup ? `
       <div class="rpe-row">
@@ -985,7 +988,8 @@ function renderLiveBody(){
     ${liveWarmupBtnHtml(exo)}
     <button type="button" class="live-it-btn" onclick="openIntervalTimer(true)">⏱ Chrono d'intervalles (Tabata, EMOM, HIIT)</button>
     ${typeof tempoButtonHtml === "function" ? `<div id="tempo-slot">${tempoButtonHtml(exo)}</div>` : ""}
-    ${setsHtml}`;
+    ${setsHtml}
+    ${leSetsHtml()}`;
 
   const isLast = live.currentExoIndex === live.exercises.length - 1;
   footer.innerHTML = `<button class="live-next-btn" onclick="${isLast ? "goToSummary()" : "skipToNextExercise()"}">${isLast ? "Terminer la séance" : "Passer à l'exercice suivant"}</button>`;

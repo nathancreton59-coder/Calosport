@@ -919,8 +919,11 @@ function pickerLibrary(){
   return Object.values(byName);
 }
 
-function openExoPicker(rowId){
+// onPick = { lib(id), create(nom, muscle) } : choix rendu à l'appelant (séance en cours, live-edit.js) au lieu d'une ligne du formulaire
+let pickerOnPick = null;
+function openExoPicker(rowId, onPick){
   pickerRowId = rowId;
+  pickerOnPick = onPick || null;
   pickerNewMuscle = "";
   const q = document.getElementById("exo-picker-q");
   q.value = "";
@@ -937,7 +940,7 @@ function openExoPicker(rowId){
 
 function closeExoPicker(){
   document.getElementById("exo-picker-overlay").classList.remove("open");
-  pickerRowId = null;
+  pickerRowId = null; pickerOnPick = null;
 }
 
 function drawExoPicker(){
@@ -999,6 +1002,7 @@ function drawExoPicker(){
 }
 
 function pickExercise(libId){
+  if (pickerOnPick){ const f = pickerOnPick; closeExoPicker(); f.lib(libId); return; }
   const row = pickerRowId && document.getElementById(pickerRowId);
   if (!row) return closeExoPicker();
   const select = row.querySelector(".exo-select");
@@ -1008,6 +1012,7 @@ function pickExercise(libId){
 }
 
 function pickNewExercise(name, muscle){
+  if (pickerOnPick){ const f = pickerOnPick; closeExoPicker(); f.create(name, muscle); return; }
   const row = pickerRowId && document.getElementById(pickerRowId);
   if (!row) return closeExoPicker();
   const select = row.querySelector(".exo-select");
