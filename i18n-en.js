@@ -1331,7 +1331,7 @@ i18nAdd({
   "Créé avec Calosport, sur l'appareil, sans envoi à un serveur. Ces chiffres sont des estimations et ne remplacent pas l'avis d'un professionnel de santé.": "Created with Calosport, on the device, without sending anything to a server. These figures are estimates and do not replace advice from a health professional.",
   "Courbe de poids": "Weight chart",
 
-  /* ---------- Recettes (recettes.html, courses.js) — le contenu des 52 recettes reste en français ---------- */
+  /* ---------- Recettes (recettes.html, courses.js) — le contenu des recettes reste en français ---------- */
   "Des recettes simples pour sportifs, avec les calories et macros par part. Un clic sur « J'ai mangé ça » l'ajoute à ton journal.": "Simple recipes for athletes, with calories and macros per serving. One click on “I ate this” adds it to your diary.",
   "Recettes, plan et courses": "Recipes, plan and shopping",
   "Ma semaine": "My week", "Courses": "Shopping",

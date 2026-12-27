@@ -5,6 +5,8 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const { setNav } = require("./liens.js");
 const ROOT = path.join(__dirname, ".."), OUT = path.join(ROOT, "recettes-sportives.html");
+const box = {}; box.window = box; vm.createContext(box);
+vm.runInContext(fs.readFileSync(path.join(ROOT, "recettes-data.js"), "utf8") + ";globalThis.LIST = RECIPES;", box);
 const GROUPS = [
   ["Petits-déjeuners", ["porridge-banane", "pancakes-proteines", "overnight-oats"]],
   ["Plats", ["poulet-curry", "chili", "wraps-poulet", "dahl", "poelee-dinde", "saumon-patate-douce"]],
@@ -76,7 +78,7 @@ const TEMPLATE = String.raw`<!DOCTYPE html>
   <p>Elles sont calculées à partir du poids de chaque ingrédient, pesé cru sauf mention contraire, avec des valeurs moyennes. Elles changent un peu selon les marques et la cuisson. Les allergènes indiqués sont une aide, pas une garantie : lis toujours les étiquettes.</p>
 
   <div class="panel end">
-    <h2>Les 52 recettes sont dans l'appli</h2>
+    <h2>Les ${box.LIST.length} recettes sont dans l'appli</h2>
     <p>Adapte les quantités au nombre de personnes, prépare ta semaine et ta liste de courses, puis note ton repas. Gratuit et sans publicité.</p>
     <a class="btn main" href="login.html?inscription=1">Créer mon compte</a>
   </div>
@@ -89,8 +91,6 @@ const TEMPLATE = String.raw`<!DOCTYPE html>
 </html>
 `;
 
-const box = {}; box.window = box; vm.createContext(box);
-vm.runInContext(fs.readFileSync(path.join(ROOT, "recettes-data.js"), "utf8") + ";globalThis.LIST = RECIPES;", box);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const min = n => n < 60 ? n + " min" : Math.floor(n / 60) + " h" + (n % 60 ? " " + n % 60 : "");
 

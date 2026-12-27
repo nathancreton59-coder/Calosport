@@ -133,11 +133,11 @@ const TABS = [
         }
       },
       async () => { // Recettes : 10, puis plus ; un filtre repart à 10
-        const { ctx, page } = await open("recettes.html", { errors }), n = () => page.locator("#rec-list .rec-card").count();
-        ok(await n() === 10 && /52/.test(await page.locator("#rec-count").innerText()), "10 recettes, total affiché"); await page.locator("#rec-more").click();
-        ok(await n() === 20 && /\(32\)/.test(await page.locator("#rec-more").innerText()), "« Voir plus » : 20, il en reste 32");
+        const { ctx, page } = await open("recettes.html", { errors }), n = () => page.locator("#rec-list .rec-card").count(), all = await page.evaluate(() => RECIPES.length);
+        ok(await n() === 10 && (await page.locator("#rec-count").innerText()).includes(all), "10 recettes, total affiché"); await page.locator("#rec-more").click();
+        ok(await n() === 20 && (await page.locator("#rec-more").innerText()).includes(`(${all - 20})`), "« Voir plus » : 20, puis le reste annoncé");
         await page.evaluate(() => setCat("dessert")); const d = await n(); ok(d <= 10, "changer de filtre repart au début (" + d + ")");
-        await page.evaluate(() => setCat("all")); for (let i = 0; i < 5; i++) await page.locator("#rec-more").click(); ok(await n() === 52 && !await vis(page, "#rec-more"), "tout est atteignable, puis le bouton disparaît");
+        await page.evaluate(() => setCat("all")); for (let i = 10; i < all; i += 10) await page.locator("#rec-more").click(); ok(await n() === all && !await vis(page, "#rec-more"), "tout est atteignable, puis le bouton disparaît");
         await page.fill("#rec-search", "chili"); ok(await n() >= 1 && await n() <= 10, "la recherche porte sur toutes les recettes"); await ctx.close();
       },
       async () => { // Objectifs, Accueil
