@@ -26,7 +26,7 @@ Gratuit, lien en bio.
 
 #legday #courbatures #squat #humourmuscu #musculation #calosport
 
-## roulette — mardi 5 janvier 2027, 18 h 30
+## roulette — PUBLIÉ le dimanche 27 décembre 2026 (ne pas republier)
 Mets pause. Pas de triche. 🎰
 Tu es tombé sur quoi ? Dis-le en commentaire.
 
