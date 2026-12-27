@@ -1,9 +1,8 @@
 # Chantier 88 : « Signaler » (messages envoyés depuis l'appli à contact@calosport.fr)
 
-Rien n'est en service tant que les étapes ci-dessous ne sont pas faites. **Les textes légaux de l'appli n'ont pas été modifiés** : les
-phrases de la partie 1 attendent la validation de Nathan.
+En service depuis le 27 décembre 2026 : phrases validées par Nathan et reportées dans les textes légaux, base et fonction en place. Reste la clé Brevo (partie 3), que Nathan ajoute lui-même.
 
-## 1. Phrases légales à valider
+## 1. Phrases légales (validées le 27 décembre 2026)
 
 Fichiers : `legal-texts.js` et `legal-texts-en.js` ; changer en même temps `LEGAL_UPDATED`, `LEGAL_EN_FOR` et `LEGAL_EN_DATE`. Conditions d'utilisation : rien à changer.
 
