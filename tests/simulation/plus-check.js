@@ -125,6 +125,13 @@ const TESTS = {
     ok(/prête en un appui/.test(await txt(o.page, "#tab-plan") || ""), "premier passage après le lancement : la page se met à jour toute seule");
     ok(await o.page.evaluate(u => JSON.parse(localStorage.getItem("calosport-plus-" + u)).s.launched, UID), "l'état est gardé sur l'appareil");
     await o.ctx.close();
+    // Mémoire du navigateur pleine : l'état ne peut pas être gardé, la page ne doit pas se relire sans fin
+    RPC.my_plus = STATE.free; let loads = 0;
+    const z = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fr-FR", serviceWorkers: "block" }); await z.route(SB + "/**", route);
+    await z.addInitScript(([k, s, u]) => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function(n, v){ if (/^calosport-plus-1/.test(n)) throw new DOMException("plein", "QuotaExceededError"); return set.call(this, n, v); };
+      localStorage.setItem(k, s); localStorage.setItem("calosport-entry-ok", u); localStorage.setItem("calosport-consent-ok-" + u, "1"); }, ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), UID]);
+    const y = await z.newPage(); y.on("domcontentloaded", () => loads++); await y.goto(BASE + "recettes.html?tab=plan"); await y.waitForTimeout(6000);
+    ok(loads <= 2, "mémoire du navigateur pleine : la page ne se recharge pas en boucle", loads); await z.close();
   },
 
   // ========== verrous ==========

@@ -175,7 +175,7 @@ window.AIDE = [
     { id: "plus-rembourser",
       q: "Je change d'avis : puis-je être remboursé ?", qe: "I changed my mind: can I get a refund?",
       a: "Oui, en entier, pendant 14 jours après ton premier paiement, sans avoir à te justifier. Sur la page Calosport+, appuie sur « Renoncer au contrat ici », puis sur « Confirmer la rétractation ». Tu reçois un accusé de réception par mail.",
-      ae: "Yes, for 14 days after your payment, without giving a reason. Write to contact@calosport.fr from your account's email address." },
+      ae: "Yes, in full, for 14 days after your first payment, without giving a reason. On the Calosport+ page, tap “Withdraw from contract here”, then “Confirm withdrawal”. You receive an acknowledgement by email." },
     { id: "plus-arret", go: "calosport-plus",
       q: "Que deviennent mes données si j'arrête Calosport+ ?", qe: "What happens to my data if I stop Calosport+?",
       a: "Rien n'est supprimé ni caché. Tes repas, tes séances et toutes tes photos restent là. Seuls les outils de Calosport+ se ferment, et ils se rouvrent si tu reviens.",

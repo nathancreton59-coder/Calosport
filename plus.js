@@ -61,7 +61,15 @@
     document.dispatchEvent(e);
     // La page a été dessinée avec l'ancien état : on la relit, seulement si rien n'est en cours (sinon ce sera à la page suivante)
     if (!e.defaultPrevented && (before === "free") !== (m === "free") && Date.now() - opened < 10000 && !document.querySelector("dialog[open], .modal-overlay.open, .more-overlay.open, [data-plus-stay]")
-        && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") && !(typeof live !== "undefined" && live && live.exercises)) location.reload();
+        && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") && !(typeof live !== "undefined" && live && live.exercises) && onceReload()) location.reload();
+  }
+  // Jamais deux fois de suite : si l'état ne peut pas être gardé (stockage plein ou bloqué), la page se relirait sans fin
+  function onceReload(){
+    try {
+      const k = "calosport-plus-reload", last = +sessionStorage.getItem(k) || 0;
+      if (Date.now() - last < 60e3) return false;
+      sessionStorage.setItem(k, Date.now()); return sessionStorage.getItem(k) !== null;
+    } catch (e){ return false; }
   }
   async function refresh(force){
     if (busy) return busy;
