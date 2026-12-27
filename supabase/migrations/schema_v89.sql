@@ -4,7 +4,7 @@
 -- d'un utilisateur n'est touché. Peut être relancée sans risque. Données : node outils/portions.js.
 --
 -- Comme schema_v88, en deux temps. Temps 1, à part, avec le numéro du commit poussé :
---   select net.http_get('https://raw.githubusercontent.com/nathancreton59-coder/calosport/COMMIT/outils/donnees/portions.json', timeout_milliseconds := 30000);
+--   select net.http_get('https://raw.githubusercontent.com/nathancreton59-coder/calosport/c73ff1c4c63cea9fbd2e92a2b85ab88c58a3ab1a/outils/donnees/portions.json', timeout_milliseconds := 30000);
 -- Temps 2 : le bloc ci-dessous, qui vérifie l'empreinte du fichier reçu.
 do $$
 declare doc jsonb; n int;
