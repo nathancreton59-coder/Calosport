@@ -5,14 +5,14 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 27 décembre 2026 (traitement n° 9, Calosport+, **à partir de son lancement seulement**) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
 | | |
 |---|---|
 | Nom | **[À compléter : nom et prénom de l'éditeur]** |
-| Statut | Personne physique, à titre non professionnel |
+| Statut | Personne physique, à titre non professionnel (à remplacer par le statut choisi au lancement de Calosport+) |
 | Contact | contact@calosport.fr |
 | Délégué à la protection des données (DPO) | Aucun (non obligatoire : pas d'organisme public, pas de traitement à grande échelle) |
 
@@ -21,6 +21,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 | Prestataire | Rôle | Données concernées | Localisation | Garanties |
 |---|---|---|---|---|
 | Supabase Inc. | Base de données, comptes, stockage des photos, fonctions serveur, tâches planifiées | Toutes les données de l'application | Union européenne (Irlande, région eu-west-1) | Contrat de sous-traitance (DPA) Supabase, clauses contractuelles types de la Commission européenne (société américaine) |
+| Stripe Payments Europe, Ltd. (Irlande), au lancement de Calosport+ | Paiement, abonnements, factures, remboursements | Adresse e-mail, identifiant technique du compte, formule, données de paiement saisies sur sa page. Aucune donnée de suivi | UE ; traitement possible aux États-Unis | Contrat de sous-traitance et clauses contractuelles types de Stripe ; responsable de ses propres obligations (fraude, comptabilité) |
 | Brevo (France) | Envoi des e-mails liés au compte (validation de l'inscription, changement de mot de passe) ; transmission à l'éditeur des messages « Signaler » (`schema_v87`) | Compte : adresse e-mail, contenu de ces messages. « Signaler » : texte du message, informations techniques, pseudo ou prénom de la personne signalée et commentaire visé ; adresse de l'auteur seulement s'il demande une réponse | Union européenne (France, Allemagne, Belgique) | Contrat de sous-traitance (DPA) Brevo |
 | Hébergeur du site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
 | Services de notifications des navigateurs (Google FCM, Apple Push, Mozilla) | Acheminement des notifications | Adresse d'abonnement de l'appareil, texte du rappel | Monde (selon le navigateur) | Pas de donnée chiffrée de santé transmise : les textes restent génériques (« Pense à noter ton poids ») et le contenu est chiffré de bout en bout par le protocole Web Push |
@@ -184,6 +185,20 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Durée de conservation** | Base : 90 jours après l'envoi du mail, 6 mois au plus s'il n'a pas pu partir (tâche `calosport-clean-reports`), ou suppression du compte de l'auteur. Suppression du compte de la personne visée : lien et copie du commentaire effacés de la base. Boîte mail : comme le traitement n° 7. Message écrit hors ligne : sur l'appareil jusqu'à l'envoi, effacé à la déconnexion |
 | **Sécurité** | Table fermée, écrite seulement par une fonction qui vérifie longueurs, type, limite (5 par 24 h) et que la personne visée est bien visible par l'auteur ; clé d'envoi dans les secrets de Supabase ; texte neutralisé dans le mail ; rien de personnel dans les journaux |
 | **Droits** | Ses propres messages sont dans l'export des données. Demande d'une personne signalée : traitée à la main, sans révéler l'auteur |
+
+## Traitement n° 9 — Calosport+ : essai, paiement, abonnement (`schema_v90`, à partir de son lancement)
+
+| | |
+|---|---|
+| **Finalité** | Ouvrir les outils de Calosport+, gérer l'essai, le paiement, l'abonnement, la résiliation et la rétractation ; envoyer les mails prévus (membres fondateurs, renouvellement annuel, résiliation, rétractation) |
+| **Base légale** | Exécution du contrat ; obligation légale pour les factures, le rappel de renouvellement et l'accusé de réception d'une rétractation |
+| **Personnes concernées** | Utilisateurs qui essaient, achètent ou reçoivent Calosport+ |
+| **Données** | Table `plus_accounts` : origine de l'accès (fondateur, cadeau), dates d'essai, d'achat, de fin et de rétractation, formule, état et numéros de client, d'abonnement et de paiement Stripe. Table `plus_mails` : sorte de mail, dates, et pour une rétractation la déclaration (nom, adresse e-mail, formule, date et heure). Jamais de numéro de carte. Table `plus_orphans` : numéro d'un abonnement à arrêter après suppression d'un compte, sans lien avec la personne |
+| **Destinataires** | L'éditeur ; Supabase (hébergement) ; Stripe (paiement) ; Brevo (envoi des mails) |
+| **Transferts hors UE** | Possibles chez Stripe, encadrés par ses clauses contractuelles types |
+| **Durée de conservation** | Jusqu'à la suppression du compte ; factures et preuves de paiement : 10 ans chez Stripe (obligation comptable) ; `plus_orphans` : 90 jours après l'arrêt |
+| **Sécurité** | Tables fermées, écrites seulement par le serveur ; prix fixé par le serveur ; messages de Stripe vérifiés par signature ; clés dans les secrets de Supabase ; aucune donnée de santé envoyée à Stripe. Le coach de la semaine est calculé sur l'appareil, rien n'est enregistré |
+| **Droits** | L'état de Calosport+ est dans l'export des données ; factures sur la page Calosport+ |
 
 ## Droits des personnes : comment ils s'exercent
 

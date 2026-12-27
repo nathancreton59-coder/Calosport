@@ -79,7 +79,7 @@ const TEMPLATE = String.raw`<!DOCTYPE html>
 
   <div class="panel end">
     <h2>Les ${box.LIST.length} recettes sont dans l'appli</h2>
-    <p>Adapte les quantités au nombre de personnes, prépare ta semaine et ta liste de courses, puis note ton repas. Gratuit et sans publicité.</p>
+    <p>Adapte les quantités au nombre de personnes, remplis ta liste de courses, puis note ton repas. Gratuit et sans publicité.</p>
     <a class="btn main" href="login.html?inscription=1">Créer mon compte</a>
   </div>
 </main>

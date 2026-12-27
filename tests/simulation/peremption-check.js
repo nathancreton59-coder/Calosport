@@ -79,7 +79,7 @@ const NOON = "2026-12-22T12:00:00+01:00";
     ok(!(await page.locator(".fd-box.bad").count()) && !JSON.stringify(await stored(page)).includes("poulet"), `${tag} « Je l'ai jeté » : aliment et date retirés`);
     await page.locator('.fr-ing[data-k="feta"]').click(); await page.locator('.fr-ing[data-k="feta"]').click();
     ok(!(await states(page)).feta, `${tag} décoché puis recoché : l'ancienne date ne revient pas`);
-    ok(!outgoing.some(u => !/meal_plans|profiles|rpc\/get_/.test(u)), `${tag} rien d'envoyé au serveur`);
+    ok(!outgoing.some(u => !/meal_plans|profiles|rpc\/(get_|my_plus)/.test(u)), `${tag} rien d'envoyé au serveur`);
     await ctx.close();
   }
 

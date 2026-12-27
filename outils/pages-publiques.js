@@ -60,7 +60,7 @@ ${list.map(block).join("\n")}
   <p>Garde-le tant que tu progresses. Changer toutes les deux semaines empêche de voir ce qui marche. Si tu n'avances plus pendant plusieurs séances, une semaine plus légère aide souvent avant de tout changer.</p>
   <p>Fais quelques séries légères avant le premier exercice lourd. Si un mouvement fait mal, arrête-le et remplace-le. Après une blessure ou un problème de santé, demande d'abord l'avis d'un professionnel de santé.</p>
 
-` + cta("Lance ces programmes dans l'appli", "Calosport place les séances dans ton calendrier, lance le repos et retient tes charges. Gratuit et sans publicité."));
+` + cta("Note ces séances dans l'appli", "Dans Calosport, note tes séries, lance le repos et retrouve tes charges d'une séance à l'autre. Gratuit et sans publicité."));
 }
 
 // ---------- étirements ----------
@@ -168,7 +168,7 @@ function chronoCss(){
 
 // ---------- aide : même texte pour les robots sans JavaScript ----------
 function aide(){
-  const { A } = run(read("aide-data.js"), "A: window.AIDE");
+  const A = run(read("aide-data.js"), "A: window.AIDE").A.filter(th => !th.plus);   // Calosport+ : à ajouter ici le jour du lancement
   const text = A.map(t => `<h2>${esc(t.name)}</h2>\n` + t.list.map(x => `<h3>${esc(x.q)}</h3>\n${x.a.split("\n").map(p => `<p>${esc(p)}</p>`).join("\n")}`).join("\n")).join("\n");
   return read("aide.html").replace(/(<div id="aide-themes"[^>]*><\/div>\n)(?:  <!-- Sans JavaScript[\s\S]*?<\/noscript>\n)?/, (m, d) => `${d}  <!-- Sans JavaScript (robots) : copie d'aide-data.js faite par outils/pages-publiques.js -->\n  <noscript class="aide-static">\n${text}\n</noscript>\n`);
 }

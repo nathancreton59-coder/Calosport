@@ -174,7 +174,7 @@ window.AIDE = [
       ae: "In Settings → Calosport+, tap “Cancel my subscription”. You keep access until the end of the period you've already paid for, and an email confirms it.\nIf you delete your account, the subscription stops too." },
     { id: "plus-rembourser",
       q: "Je change d'avis : puis-je être remboursé ?", qe: "I changed my mind: can I get a refund?",
-      a: "Oui, pendant 14 jours après ton paiement, sans avoir à te justifier. Écris à contact@calosport.fr depuis l'adresse mail de ton compte.",
+      a: "Oui, en entier, pendant 14 jours après ton premier paiement, sans avoir à te justifier. Sur la page Calosport+, appuie sur « Renoncer au contrat ici », puis sur « Confirmer la rétractation ». Tu reçois un accusé de réception par mail.",
       ae: "Yes, for 14 days after your payment, without giving a reason. Write to contact@calosport.fr from your account's email address." },
     { id: "plus-arret", go: "calosport-plus",
       q: "Que deviennent mes données si j'arrête Calosport+ ?", qe: "What happens to my data if I stop Calosport+?",

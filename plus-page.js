@@ -1,10 +1,13 @@
 // Page Calosport+ (plus.html) : offre, essai, paiement, gestion de l'abonnement. L'état vient de plus.js (my_plus), relu à chaque ouverture.
 // Tout ce qui touche à l'argent se passe dans la fonction Supabase « plus » et chez Stripe : ici, on n'envoie qu'un choix (month, year, life).
+// « Renoncer au contrat ici » et « Confirmer la rétractation » : mots demandés par la loi (article D221-5), ne pas les changer.
 (function(){
   const $ = (id) => document.getElementById(id), P = PLUS_PRICES, en = window.i18nLang === "en";
   const q = new URLSearchParams(location.search), from = Object.hasOwn(PLUS_FEATURES, q.get("de") || "") ? q.get("de") : null;
   const euro = (n) => en ? "€" + n.toFixed(2) : n.toFixed(2).replace(".", ",") + " €";
   const day = (iso) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+  if (location.hash.startsWith("#go=")) history.replaceState(null, "", location.pathname + location.search);   // arrivée depuis la recherche
 
   // Où aller essayer chaque fonction
   const OPEN = { plan: ["recettes.html?tab=plan", "Voir ma semaine de repas"], recipes: ["recettes.html", "Voir toutes les recettes"], programs: ["sport.html#go=p:programmes", "Voir les programmes"],
@@ -16,7 +19,7 @@
   const TABLE = [
     ["Nutrition"],
     ["Repas, scan des produits, eau, compléments", true, true],
-    ["Recettes avec calories et étapes", "12", "52", "recipes"],
+    ["Recettes avec calories et étapes", "12", t("Plus de {n}", { n: 250 }), "recipes"],
     ["Tes propres recettes", true, true],
     ["Semaine de repas et liste de courses automatique", false, true, "plan"],
     ["Repas enregistrés", "5", "Sans limite", "meals"],
@@ -132,6 +135,8 @@
       lines.push(t(name) + ". " + (s.cancel ? t("Résiliée : elle s'arrête le {x}. Tu ne seras plus débité.", { x }) : s.status === "trialing" ? t("Premier paiement le {x}.", { x }) : t("Prochain renouvellement le {x}.", { x })));
       if (late) lines.push(t("Le dernier paiement n'est pas passé. Mets à jour ta carte pour garder Calosport+."));
     } else lines.push(t("Retrouve ici tes factures et tes paiements."));
+    if (s.withdrawn) lines.push(t("Ta rétractation est enregistrée. Le remboursement est en cours."));
+    else if (s.withdraw) lines.push(t("Tu changes d'avis ? Tu as 14 jours après ton premier paiement pour renoncer et être remboursé en entier."));
     box.innerHTML = lines.map(l => `<p>${escHtml(l)}</p>`).join("") + `<div class="px-row"></div>`;
     const row = box.lastElementChild, add = (text, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "px-line " + (cls || ""); b.textContent = t(text); b.onclick = () => fn(b); row.appendChild(b); };
     add(late ? "Mettre à jour ma carte" : "Factures et moyen de paiement", (b) => working(b, async () => {
@@ -140,11 +145,18 @@
       location.href = url;
       await new Promise(r => setTimeout(r, 8000));
     }));
-    if (sub && !s.cancel) add("Résilier mon abonnement", async (b) => {
+    if (sub && !s.cancel && !s.withdrawn) add("Résilier mon abonnement", async (b) => {
       if (!(await appConfirm(t("Résilier ton abonnement ?") + "\n\n" + t("Tu gardes Calosport+ jusqu'au {x}, puis ton compte repasse à la version gratuite. Aucune de tes données n'est supprimée.", { x: day(s.until) }), { ok: "Résilier", cancel: "Garder Calosport+", danger: true }))) return;
       await working(b, async () => { await call("cancel"); await plusRefresh(true); render(); say("Ton abonnement est résilié. Un mail de confirmation arrive dans quelques minutes."); });
     }, "danger");
-    if (sub && s.cancel) add("Reprendre mon abonnement", (b) => working(b, async () => { await call("resume"); await plusRefresh(true); render(); say("Ton abonnement continue comme avant."); }));
+    if (s.withdraw) add("Renoncer au contrat ici", async (b) => {
+      const mail = currentUser.email || "", name = (currentUser.user_metadata || {}).full_name;
+      const plan = t(s.source === "life" ? "à vie" : s.plan === "year" ? "formule annuelle" : "formule mensuelle");
+      const lines = [name ? t("Nom : {x}", { x: name }) : "", t("Contrat : Calosport+, {x}, achat du {y}", { x: plan, y: day(s.bought) }), t("Accusé de réception envoyé à : {x}", { x: mail })].filter(Boolean);
+      if (!(await appConfirm(t("Renoncer à ton achat ?") + "\n\n" + lines.join("\n") + "\n\n" + t("Tu es remboursé en entier et Calosport+ s'arrête tout de suite. Aucune de tes données n'est supprimée."), { ok: "Confirmer la rétractation", cancel: "Garder Calosport+" }))) return;
+      await working(b, async () => { await call("withdraw"); await plusRefresh(true); render(); say("Ta rétractation est enregistrée. L'accusé de réception arrive par mail dans quelques minutes, et tu es remboursé en entier."); });
+    }, "danger");
+    if (sub && s.cancel && !s.withdrawn) add("Reprendre mon abonnement", (b) => working(b, async () => { await call("resume"); await plusRefresh(true); render(); say("Ton abonnement continue comme avant."); }));
   }
 
   // ---------- retour de la page de paiement ----------

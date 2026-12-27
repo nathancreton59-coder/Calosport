@@ -26,7 +26,7 @@ window.SEARCH_INDEX = [
   { id: "pas", name: "Nombre de pas du jour", en: "Daily step count", words: "marche marcher podometre montre compteur walk walking pedometer watch", kind: "page", page: "index.html", wait: "steps", show: "#block-steps" },
   { id: "humeur", name: "Humeur du jour", en: "Mood of the day", words: "moral emotion visage smiley sentiment 3114 mental feeling face emotions", kind: "page", page: "index.html", wait: "mood", show: "#block-mood" },
   { id: "semaine-bilan", name: "Bilan de ma semaine", en: "My weekly summary", words: "recap resume hebdo 30 secondes week recap", kind: "page", page: "index.html", show: "#week-recap" },
-  { id: "coach", name: "Coach de la semaine", en: "Coach of the week", words: "conseil conseils ameliorer progresser analyse advice tips improve", kind: "page", page: "index.html", plus: true, show: "#block-coach" },
+  { id: "coach", name: "Coach de la semaine", en: "Coach of the week", words: "conseil conseils ameliorer progresser analyse advice tips improve", kind: "page", page: "index.html", plus: true, wait: "coach", show: "#block-coach" },
   { id: "prochaine-seance", name: "Prochaine séance", en: "Next workout", words: "entrainement prevu reporter planned training", kind: "page", page: "index.html", mode: "sport", show: "#block-workout" },
 
   // ---------- Nutrition ----------

@@ -1,8 +1,8 @@
-// Mails de Calosport+ (schema_v90) : remerciement des membres fondateurs, renouvellement annuel, résiliation.
+// Mails de Calosport+ (schema_v90) : remerciement des membres fondateurs, renouvellement annuel, résiliation, rétractation.
 // Français, ou anglais si profiles.lang = 'en'. Tout texte venu de la base passe par esc().
 // Aperçu : node outils/apercu-mails-plus.js écrit docs/emails/plus-*.html
 
-export type Mail = { kind: string; ref: string; name: string; lang: string };
+export type Mail = { kind: string; ref: string; name: string; lang: string; info?: Record<string, string> | null };
 export const PLUS_PAGE = "https://calosport.fr/plus.html";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"'{}%]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\s+/g, " ");
@@ -44,6 +44,28 @@ function text(m: Mail): Text {
       `Tu veux le garder ? Tu n'as rien à faire. Tu préfères arrêter ? Tu peux le résilier sans frais jusqu'au ${d}, sur la page Calosport+ de l'appli, avec « Résilier mon abonnement ».`],
     button: "Gérer mon abonnement",
   };
+  if (m.kind === "withdrawn") {   // accusé de réception : contenu de la déclaration, date et heure (article D221-5)
+    const i = m.info || {}, loc = en ? "en-GB" : "fr-FR", paris = { timeZone: "Europe/Paris" }, at = new Date(i.at);
+    const on = (x: Date) => x.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric", ...paris });
+    const hour = at.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", ...paris }).replace(":", en ? ":" : " h ");
+    const plan = { month: en ? "monthly plan" : "formule mensuelle", year: en ? "yearly plan" : "formule annuelle", life: en ? "for life" : "à vie" }[i.plan] || "";
+    const what = `Calosport+, ${plan}${i.bought ? (en ? `, bought on ${on(new Date(i.bought))}` : `, achat du ${on(new Date(i.bought))}`) : ""}`;
+    return en ? {
+      subject: "Your withdrawal has been received",
+      title: "Your withdrawal has been received",
+      lines: [hi, `We received your withdrawal statement on <b>${on(at)} at ${hour}</b> (Paris time). Here is what it says:`],
+      list: ["“I withdraw from the contract below.”", `Contract: ${what}`, ...(i.name ? [`Name: ${esc(i.name)}`] : []), `Acknowledgement sent to: ${esc(i.email)}`],
+      after: ["You get a full refund on the payment method you used. It usually shows up within 5 to 10 days, depending on your bank.", "Calosport+ has stopped. None of your data is deleted: your account simply goes back to the free version."],
+      button: "Open Calosport",
+    } : {
+      subject: "Ta rétractation est bien enregistrée",
+      title: "Ta rétractation est bien enregistrée",
+      lines: [hi, `Ta déclaration de rétractation a été reçue le <b>${on(at)} à ${hour}</b> (heure de Paris). Voici ce qu'elle contient :`],
+      list: ["« Je renonce au contrat ci-dessous. »", `Contrat : ${what}`, ...(i.name ? [`Nom : ${esc(i.name)}`] : []), `Accusé de réception envoyé à : ${esc(i.email)}`],
+      after: ["Tu es remboursé en entier, sur le moyen de paiement utilisé. Le remboursement apparaît en général sous 5 à 10 jours, selon ta banque.", "Calosport+ s'est arrêté. Aucune de tes données n'est supprimée : ton compte repasse simplement à la version gratuite."],
+      button: "Ouvrir Calosport",
+    };
+  }
   return en ? {
     subject: "Your Calosport+ subscription has been cancelled",
     title: "Your cancellation is confirmed",

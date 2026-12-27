@@ -15,7 +15,7 @@ const LEGAL_POLICY_HTML_EN = `
   <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
 
   <h4>1. Who is responsible for your data</h4>
-  <p>Calosport is published on a non-professional basis by its creator (“the publisher”), who is the controller of your data. For any question or to exercise your rights, write to <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
+  <p>Calosport is published by its creator (“the publisher”), who is the controller of your data. Their identity is given in the <a href="legal.html#vente">terms of sale</a>. For any question or to exercise your rights, write to <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
 
   <h4>2. The data Calosport stores</h4>
   <ul>
@@ -29,6 +29,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>Social</b>: friends list, reactions and comments, challenges between friends (challenge name, type, dates, participants), live workouts together (invited friend, sets completed during the shared workout, erased at the end), workouts and programs sent to or received from a friend (name, exercises, sets, repetitions, weights if you choose to include them), recipes sent to or received from a friend (name, servings, time, ingredients with their quantities and nutritional values, steps), shopping list shared with friends (list items: name, quantity, aisle, ticked or not), cheers sent to or received from a friend (phrase picked from a list, date, seen or not), people you have blocked (their name and username at the time of blocking, and the date; visible only to you, kept until you unblock them or either account is deleted; the person is not notified).</li>
     <li><b>“Report” messages</b>: if you write to us from the app, the type of message, your text, the date and, for a bug, if you leave the box ticked, a few technical details (version, page, browser, screen size, language). If you report a person or a comment from Social, we also store the person concerned and a copy of the comment. The reported person is not notified by Calosport and does not know who reported them.</li>
   </ul>
+  <p><b>Calosport+</b> (optional offer): if you try it, buy it or receive it as a gift, we store your plan, the dates of purchase, end of trial and end of subscription, and your customer number at Stripe, the payment provider. If you withdraw from your purchase, we also keep your statement (name, email address, date and time). Calosport never sees or stores your card number.</p>
   <p>Calosport only stores what you enter yourself. There is no advertising, no advertising tracker and no audience measurement, and your data is never sold or transferred.</p>
 
   <h4>3. Health data</h4>
@@ -39,6 +40,7 @@ const LEGAL_POLICY_HTML_EN = `
     <li>To provide the service: calculating your goals, tracking, history, statistics, in-app reminders and, if you turn them on, notifications on your device (legal basis: performance of the service you requested; for health data: your explicit consent).</li>
     <li>To run the social features, if you add friends (including challenges between friends and their leaderboard, live workouts together, sending workouts, programs or recipes to a friend and the shared shopping list).</li>
     <li>To read the messages you send us with “Report”, fix problems, protect users against abuse and reply to you if you ask us to (legal basis: our legitimate interest in keeping the app working and protecting its users).</li>
+    <li>If you choose Calosport+: to manage your trial, payment, subscription and refund requests (legal basis: performance of the contract), to send you the emails required by law and to keep invoices (legal basis: legal obligation).</li>
     <li>To ensure the security and proper functioning of the app.</li>
   </ul>
   <p>No automated decision with legal effect is made from your data. Suggestions (calorie goal, recommended load) are simple indicative calculations.</p>
@@ -58,7 +60,8 @@ const LEGAL_POLICY_HTML_EN = `
     <li><b>The friends you share your shopping list with</b> (Recipes page → "🛒 Shopping" → "Share with a friend") see the items on that list (name, quantity, aisle, ticked or not) and can tick, add or remove items. The friend who invites you sees your first name or username, and you see theirs; friends invited to the same list don't see the other guests' names, only how many there are. Nothing else is shared: not your meal plan, your goals, your logged meals or your weight. You choose who to invite among your accepted friends, and a friend only sees the list after accepting the invitation. Sharing stops as soon as the person sharing their list decides so (they keep the list), a friend leaves it (they get their own list back, which is never changed), you are no longer friends or one of you deletes their account.</li>
     <li><b>The publisher</b> has technical access to the database for maintenance and undertakes not to look at your data unless necessary.</li>
     <li><b>Supabase</b>, the provider hosting the database and photos, on servers located in the European Union (Ireland). Supabase is a US company acting as a processor.</li>
-    <li><b>Brevo</b>, the French provider that sends the emails related to your account (confirming your sign-up, changing your password) and forwards to us by email the messages you write with “Report”. For account emails, it receives your email address and the content of these messages. For “Report”, it receives the content of your message, the username (or first name) of the reported person and the comment concerned if there is one, and your email address only if you ask for a reply. Calosport never adds your tracking data (meals, weight, workouts). Its servers are located in the European Union. Brevo acts as a processor.</li>
+    <li><b>Stripe</b>, only if you buy Calosport+: this payment provider (Stripe Payments Europe, Ltd., Ireland) receives your email address, a technical identifier of your account, the plan you choose and the payment details you enter on its page. It may also process them outside the European Union, with the safeguards required by law, and it has its own obligations (fraud prevention, accounting). Calosport sends it no tracking data (meals, weight, workouts).</li>
+    <li><b>Brevo</b>, the French provider that sends the emails related to your account (confirming your sign-up, changing your password, Calosport+ emails) and forwards to us by email the messages you write with “Report”. For account emails, it receives your email address and the content of these messages. For “Report”, it receives the content of your message, the username (or first name) of the reported person and the comment concerned if there is one, and your email address only if you ask for a reply. Calosport never adds your tracking data (meals, weight, workouts). Its servers are located in the European Union. Brevo acts as a processor.</li>
     <li><b>The website host</b>, GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States), receives, as for any website, your IP address when you load the pages.</li>
     <li><b>Google</b>, only if you choose “Continue with Google”: Google knows you are signing in to Calosport and sends us your name, email and profile photo. Calosport does not send any of your tracking data to Google.</li>
     <li><b>Your browser's notification service</b> (Google for Chrome and Android, Apple for Safari and iPhone, Mozilla for Firefox), if you turn on reminders: it delivers the reminder text to your device (for example “Remember to log your weight”), without your weight figures or meals. The only exception: the supplement reminder includes the name and dose you entered (for example “Creatine (5 g)”), which may therefore appear on your lock screen; you can turn this reminder off in Settings → Notifications.</li>
@@ -74,6 +77,7 @@ const LEGAL_POLICY_HTML_EN = `
 
   <h4>7. How long it is kept</h4>
   <p>Your data is kept as long as your account exists. When you delete your account, it is permanently erased, photos included. A pain or injury you report is automatically erased after the end date you chose (at the latest two days later), or as soon as you tap “It's gone”. A shared shopping list is erased from the server as soon as sharing stops; the person who shared it keeps it in their own list. A report about a mistake on a food is linked to your account, read only by the publisher to check the food, and deleted after 12 months or with your account. A message sent with “Report” is linked to your account in our database and deleted 90 days after it was forwarded to us by email (6 months at most if it could not be), or with your account. If the reported person deletes their account, the link to them and the copy of their comment are deleted from our database. An account inactive for two years may be deleted by the publisher.</p>
+  <p>If you bought Calosport+, invoices and proofs of payment are kept for 10 years, as required by law, even if you delete your account. Your subscription status in Calosport is erased with your account; only the subscription number, with no link to you, is kept for 90 days at most to check that it has stopped.</p>
 
   <h4>8. Your rights</h4>
   <p>At any time you can:</p>
@@ -100,7 +104,7 @@ const LEGAL_POLICY_HTML_EN = `
 const LEGAL_TERMS_HTML_EN = `
   <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
   <h4>1. What Calosport is</h4>
-  <p>Calosport is an app for tracking diet, workouts and physical progress. It is offered free of charge, on a non-professional basis, by its creator (“the publisher”). By creating an account, you accept these terms.</p>
+  <p>Calosport is an app for tracking diet, workouts and physical progress. It is offered by its creator (“the publisher”). The essentials are free and ad-free. A paid, optional offer, Calosport+, adds tools: if you buy it, the <a href="legal.html#vente">terms of sale</a> also apply. By creating an account, you accept these terms.</p>
 
   <h4>2. Your account</h4>
   <p>You must be at least 15 years old to create an account. You agree to provide a valid email address, keep your password confidential and not share your account. You are responsible for what is done from your account. Let the publisher know if you think someone else has accessed it.</p>
@@ -133,7 +137,7 @@ const LEGAL_TERMS_HTML_EN = `
   <p>The data you enter and the photos you add remain yours. You only authorise the publisher to store and display them in the app to provide the service. The publisher may remove content that does not comply with these terms.</p>
 
   <h4>7. Service availability</h4>
-  <p>Calosport is provided “as is”, with no guarantee of availability or freedom from errors. The app may change, be interrupted for maintenance or be discontinued. Nutritional values come partly from external sources (Open Food Facts) and from your own entries: they may be inaccurate. Remember to export your data if you want to keep a copy.</p>
+  <p>Calosport is provided “as is”, with no guarantee of availability or freedom from errors. The app may change, be interrupted for maintenance or be discontinued. Nutritional values come partly from external sources (Open Food Facts) and from your own entries: they may be inaccurate. Remember to export your data if you want to keep a copy. For Calosport+, these rules in no way reduce the legal guarantee of conformity, explained in the terms of sale.</p>
 
   <h4>8. Liability</h4>
   <p>To the extent permitted by law, the publisher cannot be held liable for any injury, health problem or data loss related to the use of the app or the guidance it provides. Nothing in these terms limits the rights the law grants you as a consumer.</p>
@@ -151,12 +155,63 @@ const LEGAL_TERMS_HTML_EN = `
   <p>These terms are governed by French law. For any question or complaint, write to <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
 `;
 
+const LEGAL_SALE_HTML_EN = `
+  <p class="legal-date">Last updated: ${LEGAL_EN_DATE}</p>
+
+  <h4>1. Who sells Calosport+</h4>
+  <p>Calosport+ is sold by ${LEGAL_SELLER.name}, sole trader, ${LEGAL_SELLER.address}. SIRET: ${LEGAL_SELLER.siret}. Email: <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>. Phone: ${LEGAL_SELLER.phone}. VAT not applicable, article 293 B of the French tax code.</p>
+
+  <h4>2. What you buy</h4>
+  <p>Calosport+ opens extra tools in the Calosport app: weekly meal plan, all the recipes, all the programs and the program made for you, suggested weights, goal adjusted to your results, calories by day, advanced statistics, coach of the week, full monthly report and PDF, unlimited photos and saved meals, app colours. The up-to-date list is on the <a href="plus.html">Calosport+</a> page.</p>
+  <p>Logging your meals, workouts and weight, exporting your data and deleting your account stay free. You need a Calosport account, a recent browser and an internet connection; part of the app also works offline. Calosport+ is not medical advice: the limits set out in the terms of use apply.</p>
+
+  <h4>3. Prices</h4>
+  <ul>
+    <li>Monthly plan: <b>€2.99 a month</b>.</li>
+    <li>Yearly plan: <b>€19.99 a year</b>.</li>
+    <li>For life: <b>€49.99</b>, a single payment.</li>
+  </ul>
+  <p>Prices are in euros, all taxes included, with no other fees. If they change, your current subscription keeps its price.</p>
+
+  <h4>4. Free trial</h4>
+  <p>You can try Calosport+ for 14 days, once per account, without a payment card. The trial stops on its own and never turns into a subscription. If you subscribe during the trial, you keep the remaining days and the first payment is taken at the end; if about two days or less remain, payment is taken right away.</p>
+
+  <h4>5. Order and payment</h4>
+  <p>You choose a plan, check the price, then pay on Stripe's secure page. The contract is concluded when the payment, or the subscription taken during the trial, is confirmed. Calosport+ then opens right away. Your invoices are on the Calosport+ page, under “My subscription”. If you are under 18, ask a parent or legal guardian for permission first.</p>
+
+  <h4>6. Duration, renewal and cancellation</h4>
+  <p>The monthly plan lasts one month and the yearly plan one year. They renew automatically for the same duration. For the yearly plan, an email warns you between three months and one month before the renewal date; if you do not receive it in time, you can stop the subscription at any time after renewal and get a refund for the remaining period.</p>
+  <p>You can cancel whenever you like, free of charge: Calosport+ page → “Cancel my subscription”. You keep access until the end of the paid period and an email confirms the cancellation. If a payment fails, Stripe tries again for a few days, then the subscription stops.</p>
+  <p>“For life” means: as long as the Calosport app exists. If you buy the lifetime plan while subscribed, the subscription stops right away. If you delete your account, Calosport+ stops too, with no refund for the current period: if you are still within the 14 days, withdraw from your purchase first (section 7).</p>
+
+  <h4>7. Changing your mind: 14 days to get a refund</h4>
+  <p>You have 14 days to withdraw from your purchase, without giving a reason and at no cost. This period starts from your first payment. On the Calosport+ page, tap “Withdraw from contract here”, then “Confirm withdrawal”: you receive an acknowledgement by email. You can also write to us, for example with this template:</p>
+  <p>“To ${LEGAL_SELLER.name}, ${LEGAL_SELLER.address}, contact@calosport.fr: I hereby give notice that I withdraw from my contract for Calosport+ ordered on (date). Name, address, account email address, date (and signature if on paper).”</p>
+  <p>You get a full refund, even if you have already used Calosport+, no later than 14 days after your request, on the payment method you used.</p>
+
+  <h4>8. Legal guarantee of conformity</h4>
+  <p>Consumers are entitled to the legal guarantee of conformity if a lack of conformity appears during the whole period in which the digital service is supplied. During this period, consumers only have to establish that the lack of conformity exists, not the date on which it appeared.</p>
+  <p>The guarantee includes the obligation to supply all updates needed to keep the digital service in conformity. It entitles consumers to have the service brought into conformity without undue delay after their request, free of charge and without major inconvenience.</p>
+  <p>Consumers can obtain a price reduction while keeping the digital service, or end the contract and get a full refund in exchange for giving up the service, if: 1° the trader refuses to bring the service into conformity; 2° doing so is unjustifiably delayed; 3° it cannot be done without cost to the consumer; 4° it causes the consumer major inconvenience; 5° the lack of conformity persists despite the trader's attempt. They are also entitled to a price reduction or to end the contract, without first asking for conformity, when the defect is so serious that it justifies this immediately. If the defect is minor, the contract can only be cancelled if it does not provide for payment of a price.</p>
+  <p>Any period during which the service is unavailable in order to be brought back into conformity suspends the remaining guarantee until the service is supplied in conformity again. These rights result from articles L. 224-25-1 to L. 224-25-31 of the French consumer code. A trader who obstructs this guarantee in bad faith faces a civil fine of up to 300,000 euros, which may be raised to 10% of average annual turnover (article L. 242-18-1 of the same code). Consumers also benefit from the legal guarantee against hidden defects (articles 1641 to 1649 of the French civil code), for two years from the discovery of the defect.</p>
+  <p>To use it, write to <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
+
+  <h4>9. If Calosport changes or stops</h4>
+  <p>The Calosport+ tools may evolve, at no cost to you. If a change clearly reduces what you bought, you are told in advance and can stop free of charge, with a refund for the remaining period. If the app had to stop, you would be told at least three months ahead, subscriptions would be refunded for the remaining period, and a lifetime purchase less than twelve months old would be refunded in full.</p>
+
+  <h4>10. Complaints</h4>
+  <p>First write to <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>. If the answer does not suit you, or if there is no answer after two months, you can refer the matter free of charge to the consumer mediator: ${LEGAL_SELLER.mediator}.</p>
+
+  <h4>11. Governing law</h4>
+  <p>These terms are governed by French law. If you live in another European Union country, you keep the protection of your country's mandatory rules. The terms accepted on the day of your purchase apply to it; you can ask for them at any time at contact@calosport.fr.</p>
+`;
+
 /* Texte à afficher selon la langue choisie (i18n.js). En français : inchangé.
    Le bloc est marqué "notranslate" pour que le dictionnaire n'y touche pas. */
 function legalHtml(which){
-  const fr = which === "terms" ? LEGAL_TERMS_HTML : LEGAL_POLICY_HTML;
+  const fr = which === "terms" ? LEGAL_TERMS_HTML : which === "sale" ? LEGAL_SALE_HTML : LEGAL_POLICY_HTML;
   if (window.i18nLang !== "en") return fr;
   if (LEGAL_EN_FOR !== LEGAL_UPDATED) return `<div class="notranslate">${LEGAL_EN_OUTDATED}${fr}</div>`;
-  const en = which === "terms" ? LEGAL_TERMS_HTML_EN : LEGAL_POLICY_HTML_EN;
+  const en = which === "terms" ? LEGAL_TERMS_HTML_EN : which === "sale" ? LEGAL_SALE_HTML_EN : LEGAL_POLICY_HTML_EN;
   return `<div class="notranslate">${LEGAL_EN_NOTICE}${en}</div>`;
 }

@@ -140,7 +140,7 @@ async function route(r){
     await page.locator(".mood-help button").click(); await wait(page, 200); ok(!await helped(page), "facultatif : se ferme"); await page.reload(); await wait(page, 2200); ok(!await helped(page), "fermé : pas remontré");
     await page.evaluate(d => moodLocalSave({ helpClosed: d }), D(7)); await page.reload(); await wait(page, 2200); ok(await helped(page) === 1, "toujours très bas 7 jours plus tard : reproposé");
     await tap(page, 3); ok(!await helped(page), "humeur corrigée : le message disparaît");
-    ok(!writes.some(w => w.method === "RPC" && !/award_xp|streak|month|challenge|get_/.test(w.table)), "personne n'est prévenu"); await ctx.close();
+    ok(!writes.some(w => w.method === "RPC" && !/award_xp|streak|month|challenge|get_|my_plus/.test(w.table)), "personne n'est prévenu"); await ctx.close();
     reset({ ...ON, pause_periods: [{ start: D(5), end: shift(TODAY, 3) }] }); put(D(0), 1); put(D(1), 1); put(D(2), 1);
     ({ ctx, page } = await open("index.html")); ok(await helped(page) === 1, "pendant une pause : le message reste proposé"); await tap(page, 4); ok(of(TODAY)[0].mood === 4, "pendant une pause : on peut noter"); await ctx.close();
     reset(); put(D(0), 1); put(D(1), 1); put(D(2), 1); ({ ctx, page } = await open("index.html")); ok(await page.locator("#block-mood").isHidden() && !await helped(page), "carte coupée : aucun message"); await ctx.close();

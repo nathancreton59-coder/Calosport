@@ -10,9 +10,9 @@
 <meta name="description" content="Politique de confidentialité et conditions d'utilisation de Calosport.">
 <link rel="canonical" href="https://calosport.fr/legal.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261227i">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261227i">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261227i">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261227j">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261227j">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261227j">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,18 +21,18 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="i18n.js?v=20261227i"></script>
-<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261227i"><\/script>')</script>
-<script src="app-mode.js?v=20261227i"></script>
-<link rel="stylesheet" href="legal.css?v=20261227i">
-<script src="display-prefs.js?v=20261227i"></script>
+<script src="i18n.js?v=20261227j"></script>
+<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261227j"><\/script>')</script>
+<script src="app-mode.js?v=20261227j"></script>
+<link rel="stylesheet" href="legal.css?v=20261227j">
+<script src="display-prefs.js?v=20261227j"></script>
 </head>
 <body>
 
 <div class="legal-page">
   <a class="legal-back" href="login.html" id="legal-back">← Retour</a>
   <h1>Calosport</h1>
-  <nav class="legal-nav"><a href="#confidentialite">Politique de confidentialité</a><a href="#conditions">Conditions d'utilisation</a></nav>
+  <nav class="legal-nav"><a href="#confidentialite">Politique de confidentialité</a><a href="#conditions">Conditions d'utilisation</a><a href="#vente">Conditions de vente</a></nav>
 
   <section id="confidentialite">
     <h2>Politique de confidentialité</h2>
@@ -43,14 +43,20 @@
     <h2>Conditions d'utilisation</h2>
     <div class="legal-text" id="terms-text"></div>
   </section>
+
+  <section id="vente">
+    <h2>Conditions de vente de Calosport+</h2>
+    <div class="legal-text" id="sale-text"></div>
+  </section>
 </div>
 
-<script src="legal-texts.js?v=20261227i"></script>
-<script src="legal-texts-en.js?v=20261227i"></script>
+<script src="legal-texts.js?v=20261227j"></script>
+<script src="legal-texts-en.js?v=20261227j"></script>
 <script>
   // Page publique : lisible sans compte, avant l'inscription.
   document.getElementById("policy-text").innerHTML = legalHtml("policy");
   document.getElementById("terms-text").innerHTML = legalHtml("terms");
+  document.getElementById("sale-text").innerHTML = legalHtml("sale");
   if (document.referrer && history.length > 1){
     document.getElementById("legal-back").addEventListener("click", e => { e.preventDefault(); history.back(); });
   }

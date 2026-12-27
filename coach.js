@@ -153,7 +153,9 @@ function coachHide(){
 }
 
 let coachRun = 0;
-async function coachHome(profile){
+let coachReady = false;   // carte dessinée, ou décidée absente (search.js)
+async function coachHome(profile){ await coachDraw(profile); coachReady = true; }
+async function coachDraw(profile){
   const box = document.getElementById("block-coach");
   if (!box || !profile || !currentUser) return;
   const run = ++coachRun, off = () => { box.hidden = true; box.innerHTML = ""; };

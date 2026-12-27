@@ -19,6 +19,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
 const load = (f) => { const w = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, f), "utf8"), w); return w.window; };
 const INDEX = load("search-index.js").SEARCH_INDEX, NAMES = load("names-en.js").NAMES_EN;
 
+// Calosport+ lancé, compte fondateur : toutes les lignes existent
+require("./fake-api.js").RPC.my_plus = { launched: true, active: true, source: "founder", until: null, trial_used: false, cancel: false, billing: false };
 // Vrais noms communs + lignes personnelles, dont des noms piégés (venus d'une recette ou d'une séance d'un ami)
 const BAD = `Piège "><img src=x onerror="window.__hack=1">`;
 const uid = (p, i) => `${p}0000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
@@ -47,7 +49,7 @@ const foodId = (n) => db.food_library.find(f => f.name === n).id;
   async function open(opts = {}){
     const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 800 }, serviceWorkers: opts.sw || "block", locale: "fr-FR" });
     await ctx.route(SB + "/**", (r) => { if (r.request().method() === "GET") reads.push(r.request().url()); return api(r); });
-    await ctx.addInitScript(([k, s, lang]) => { localStorage.setItem(k, s); if (lang) localStorage.setItem("calosport-lang", lang); }, ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), opts.lang]);
+    await ctx.addInitScript(([k, s, lang]) => { localStorage.setItem(k, s); if (lang) localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-plus-" + JSON.parse(s).user.id, JSON.stringify({ s: { launched: true, active: true, source: "founder" }, at: Date.now() })); }, ["sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(session(3600)), opts.lang]);
     const page = await ctx.newPage();
     page.on("pageerror", e => errors.push(page.url() + " : " + e.message));
     page.on("console", m => { if (/Content Security Policy/i.test(m.text())) errors.push(m.text()); });
@@ -65,7 +67,7 @@ const foodId = (n) => db.food_library.find(f => f.name === n).id;
       for (let e; (e = todo.shift()); ){
         const { ctx, page } = await open({ viewport });
         await page.goto(`${BASE}${e.page}#go=p:${e.id}`);
-        const target = e.opens || (e.show && ".srch-hit") || ".page-title, .page-head";
+        const target = e.opens || (e.show && ".srch-hit") || ".page-title, .page-head, #px-title";
         const shown = await page.waitForFunction(s => { const x = document.querySelector(s); return x && x.getClientRects().length; }, target, { timeout: 12000 }).then(() => true, () => false);
         await page.waitForTimeout(e.show ? 700 : 100);
         let inView = false; // la page finit de se remplir : la cible doit revenir à l'écran

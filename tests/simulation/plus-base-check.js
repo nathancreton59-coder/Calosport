@@ -35,6 +35,7 @@ create table profiles (id uuid primary key references auth.users(id) on delete c
 create table progress_photos (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade);
 create table recipes (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, name text, kind text not null default 'repas');
 grant select, insert on progress_photos, recipes to authenticated;
+grant select on profiles to service_role;
 create function public.is_cron_secret(p_secret text) returns boolean language sql stable security definer as $$ select exists (select 1 from vault.decrypted_secrets where name = 'calosport_cron_secret' and decrypted_secret = p_secret) $$;
 revoke all on function public.is_cron_secret(text) from public; grant execute on function public.is_cron_secret(text) to service_role;
 alter default privileges in schema public revoke execute on functions from public;
@@ -85,7 +86,7 @@ ok(!trial(4).ok && many(4, "progress_photos", 1) === 0 && sql(`select count(*) f
 ok(!trial(1).ok, "fondateur : l'essai n'est pas proposé");
 
 // ---------- fausse base et faux Stripe pour la vraie fonction ----------
-const lit = v => v === null || v === undefined ? "null" : typeof v === "number" || typeof v === "boolean" ? String(v) : `$q$${v}$q$`;
+const lit = v => v === null || v === undefined ? "null" : typeof v === "object" ? `$q$${JSON.stringify(v)}$q$::jsonb` : typeof v === "number" || typeof v === "boolean" ? String(v) : `$q$${v}$q$`;
 const srv = s => { const r = raw("set role service_role; " + s); if (r.status) throw new Error(r.stderr + s); return r.stdout.trim(); };
 globalThis.__fake = { createClient: () => ({
   auth: { getUser: async t => { const m = /^jeton-(\d)$/.exec(t); const u = m && sql(`select email from auth.users where id = '${id(m[1])}'`); return u ? { data: { user: { id: id(m[1]), email: u } }, error: null } : { data: { user: null }, error: { code: "bad_jwt" } }; } },
@@ -95,7 +96,7 @@ globalThis.__fake = { createClient: () => ({
     update: o => ({ eq: async (k, v) => { srv(`update ${t} set ${Object.entries(o).map(([a, b]) => `${a} = ${lit(b)}`).join(", ")} where ${k} = ${lit(v)}`); return { error: null }; } }),
     upsert: async (o, { onConflict }) => { srv(`insert into ${t} (${Object.keys(o)}) values (${Object.values(o).map(lit)}) on conflict (${onConflict}) do update set ${Object.keys(o).map(k => `${k} = excluded.${k}`)}`); return { error: null }; },
   }) }) };
-const S = { prices: [], customers: [], subs: [], sessions: [], pis: {}, confs: [], calls: [], down: false }; let seq = 0;
+const S = { prices: [], customers: [], subs: [], sessions: [], pis: {}, charges: [], confs: [], calls: [], down: false }; let seq = 0;
 const now = () => Math.floor(Date.now() / 1000);
 const nest = body => { const o = {}; for (const [k, v] of new URLSearchParams(body)){ const p = k.replace(/\]/g, "").split("["); let c = o; p.slice(0, -1).forEach(x => c = c[x] ??= {}); c[p[p.length - 1]] = v; } return o; };
 const E = { STRIPE_SECRET_KEY: "", STRIPE_WEBHOOK_SECRET: "whsec_test", BREVO_API_KEY: "" }, mails = [], logs = []; let brevo = [];
@@ -123,17 +124,18 @@ globalThis.fetch = async (u, o) => {
   }
   if (p[0] === "payment_intents") return R(S.pis[p[1]]);
   if (p[0] === "disputes") return L([{ status: S.dispute }]);
-  if (p[0] === "charges") return R({ customer: S.customers.at(-1).id });
+  if (p[0] === "charges") return p[1] ? R({ customer: S.customers.at(-1).id }) : L(S.charges.filter(c => c.customer === q.customer && c.created >= +q.created.gte));
+  if (p[0] === "refunds"){ const c = S.charges.find(c => c.id === q.charge); if (c.refunded) return R({ error: { code: "charge_already_refunded" } }, 400); c.refunded = true; return R({ id: "re_1" }); }
   if (p[0] === "billing_portal"){ if (p[1] === "configurations") return o.method === "GET" ? L(S.confs) : (S.confs.push({ id: "bpc_1", ...q }), R(S.confs[0])); return R({ url: "https://billing.stripe.com/p/" + q.customer }); }
   throw new Error("appel inattendu : " + o.method + " " + u);
 };
 console.error = (...a) => logs.push(a.join(" "));
 // La personne paie sur la page de Stripe
 const pay = (n) => { const x = S.sessions.filter(x => x.client_reference_id === id(n) && x.status === "open").at(-1); x.status = "complete";
-  if (x.mode === "payment"){ x.payment_status = "paid"; x.payment_intent = "pi_" + ++seq; S.pis[x.payment_intent] = { id: x.payment_intent, status: "succeeded", created: now(), latest_charge: { refunded: false, disputed: false } }; }
+  if (x.mode === "payment"){ x.payment_status = "paid"; x.payment_intent = "pi_" + ++seq; const ch = { id: "ch_" + seq, customer: x.customer, created: now(), paid: true, refunded: false, disputed: false }; S.charges.push(ch); S.pis[x.payment_intent] = { id: x.payment_intent, status: "succeeded", created: now(), latest_charge: ch }; }
   else { const pr = S.prices.find(y => y.id === x.line_items["0"].price), t = +x.subscription_data.trial_end || 0;
     S.subs.push({ id: "sub_" + ++seq, customer: x.customer, created: now() + seq, status: t ? "trialing" : "active", cancel_at_period_end: false, cancel_at: null, metadata: x.subscription_data.metadata,
-      items: { data: [{ price: pr, current_period_end: t || now() + (pr.recurring.interval === "year" ? 365 : 30) * 86400 }] } }); }
+      items: { data: [{ price: pr, current_period_end: t || now() + (pr.recurring.interval === "year" ? 365 : 30) * 86400 }] }, trial_end: t || null }); if (!t) S.charges.push({ id: "ch_" + seq, customer: x.customer, created: now(), paid: true, refunded: false, disputed: false }); }
   return x; };
 const call = async (n, body, h = {}) => { const r = await __h(new Request("http://x", { method: "POST", headers: { ...(n ? { authorization: "Bearer jeton-" + n } : {}), ...h }, body: JSON.stringify(body) })); return { status: r.status, ...(await r.json()) }; };
 const sign = (t, at = now(), key = E.STRIPE_WEBHOOK_SECRET) => `t=${at},v1=${crypto.createHmac("sha256", key).update(`${at}.${t}`).digest("hex")}`;
@@ -197,6 +199,23 @@ const cus = n => acc(n).stripe_customer, sub = n => S.subs.filter(x => x.custome
   S.dispute = "won"; await event("charge.dispute.closed", { charge: "ch_1" }); ok(!x && mine(7).source === "life", "paiement contesté : l'accès s'arrête, puis revient si la contestation est rejetée");
   c7.refunded = true; await event("charge.refunded", { customer: cus(7) }); ok(!mine(7).active, "remboursé : l'accès s'arrête");
 
+  // ---------- « Renoncer au contrat ici » ----------
+  add(9, "Eva Petit", "fr"); await call(9, { action: "checkout", plan: "year" }); pay(9); await event("checkout.session.completed", { customer: cus(9) }); s = mine(9);
+  ok(s.withdraw && Math.abs(Date.parse(s.bought) - Date.now()) < 6e4 && !mine(1).withdraw && !mine(4).withdraw, "rétractation proposée après un achat, pas à un fondateur ni sans achat", s);
+  S.charges.push({ id: "ch_vieux", customer: cus(9), created: now() - 40 * 86400, paid: true, refunded: false });
+  S.down = true; r = await call(9, { action: "withdraw" }); S.down = false; s = mine(9);
+  ok(r.ok && s.withdrawn && !s.withdraw && sql(`select info ->> 'name' || '|' || (info ->> 'plan') || '|' || (info ->> 'email') from plus_mails where user_id = '${id(9)}' and kind = 'withdrawn'`) === "Eva Petit|year|p9@exemple.test", "Stripe en panne : la déclaration est quand même enregistrée, avec son accusé de réception", [r, s]);
+  sql("delete from net.calls"); raw(sql("select command from cron.job")); const woke = sql("select count(*) from net.calls") === "1"; sql("delete from net.calls");
+  r = await call(null, {}, { "x-cron-secret": "le-secret" }); const mine9 = S.charges.filter(c => c.customer === cus(9));
+  ok(woke && r.refunded === 1 && sub(9).status === "canceled" && mine9.filter(c => c.refunded).length === 1 && !mine9.find(c => c.id === "ch_vieux").refunded && !mine(9).active && !mine(9).withdrawn, "la tâche reprend : abonnement arrêté, ce paiement remboursé en entier, pas les anciens", [r, mine9]);
+  r = await call(9, { action: "withdraw" }); ok(r.status === 409, "une deuxième fois : plus rien à rembourser");
+  await call(9, { action: "checkout", plan: "life" }); pay(9); await call(9, { action: "sync" }); r = mine(9); await call(9, { action: "withdraw" });
+  ok(r.source === "life" && r.withdraw && !mine(9).active && S.charges.filter(c => c.customer === cus(9)).filter(c => c.refunded).length === 2, "achat à vie : remboursé et arrêté tout de suite");
+  await call(9, { action: "checkout", plan: "month" }); pay(9); sub(9).created -= 19 * 86400; await call(9, { action: "sync" }); r = await call(9, { action: "withdraw" });
+  ok(mine(9).active && !mine(9).withdraw && r.status === 409 && sub(9).status === "active", "délai passé : refusé, l'abonnement continue", r);
+  sub(9).trial_end = now() - 86400; await call(9, { action: "sync" }); ok(mine(9).withdraw, "abonnement pris pendant l'essai : les 14 jours partent du premier paiement");
+  ok((await call(4, { action: "withdraw" })).status === 409 || (await call(4, { action: "withdraw" })).status === 404, "sans achat : refusé");
+
   // ---------- compte supprimé, pannes ----------
   await call(8, { action: "checkout", plan: "year" }); pay(8); await event("checkout.session.completed", { customer: cus(8) });
   S.down = true; r = await call(8, { action: "cancel" }); ok(r.status === 502 && /Réessaie/.test(r.error) && !mine(8).cancel, "Stripe en panne : message clair, rien de changé"); S.down = false;
@@ -218,6 +237,8 @@ const cus = n => acc(n).stripe_customer, sub = n => S.subs.filter(x => x.custome
   const f1 = mails.find(m => m.to[0].email === "p1@exemple.test"), f2 = mails.find(m => m.to[0].email === "p2@exemple.test"), c5 = mails.find(m => m.to[0].email === "p5@exemple.test");
   ok(/membre fondateur/.test(f1.htmlContent) && /à vie/.test(f1.subject) && !/<b>Dupont/.test(f1.htmlContent) && /Bonjour Ana,/.test(f1.htmlContent), "mail des fondateurs en français, nom neutralisé", f1.subject);
   ok(/founding member/.test(f2.htmlContent) && /Hi Bob,/.test(f2.htmlContent) && /cancel/i.test(c5.subject), "mails en anglais pour un compte en anglais");
+  const w9 = mails.find(m => m.to[0].email === "p9@exemple.test" && /annuelle/.test(m.htmlContent));
+  ok(/rétractation/.test(w9.subject) && /Je renonce au contrat/.test(w9.htmlContent) && /Nom : Eva Petit/.test(w9.htmlContent) && /reçue le <b>\d+ \S+ 20\d\d à \d\d h \d\d<\/b>/.test(w9.htmlContent), "accusé de réception : contenu de la déclaration, date et heure", w9.htmlContent.slice(900, 2600));
   ok(!/\{\{|undefined|null|NaN|Invalid/.test(mails.map(m => m.subject + m.htmlContent).join(" ")), "aucun trou dans les textes");
   sql(`update plus_accounts set sub_plan = 'year', sub_status = 'active', sub_cancel = false, sub_until = now() + interval '40 days' where user_id = '${id(5)}'`); sql("delete from net.calls"); raw(cron);
   ok(sql("select count(*) from net.calls") === "1", "renouvellement annuel dans 40 jours : la tâche se réveille"); mails.length = 0;

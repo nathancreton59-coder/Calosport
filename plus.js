@@ -12,7 +12,7 @@
 (function(){
   const F = window.PLUS_FEATURES = {
     plan:        { t: "Ta semaine de repas, prête en un appui", d: "Sept jours de repas ajustés à ton objectif, et la liste de courses qui se remplit toute seule." },
-    recipes:     { t: "Cette recette fait partie de Calosport+", d: "Les 12 recettes de base et toutes tes recettes restent gratuites. Avec Calosport+, tu ouvres les 40 autres." },
+    recipes:     { t: "Cette recette fait partie de Calosport+", d: "Les 12 recettes de base et toutes tes recettes restent gratuites. Avec Calosport+, tu ouvres toutes les autres." },
     programs:    { t: "Ce programme fait partie de Calosport+", d: "Le programme Full body reste gratuit. Avec Calosport+, tu ouvres tous les autres." },
     generator:   { t: "Un programme créé pour toi", d: "Réponds à 4 questions : tes séances des 4 à 8 prochaines semaines se planifient toutes seules." },
     progression: { t: "La bonne charge, à chaque série", d: "Calosport+ te propose les charges et les répétitions à viser, d'après ta dernière séance." },

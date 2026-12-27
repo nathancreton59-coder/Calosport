@@ -10,6 +10,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const load = (f) => { const w = { window: {} }; vm.runInNewContext(read(f), w); return w.window; };
 const AIDE = load("aide-data.js").AIDE, INDEX = load("search-index.js").SEARCH_INDEX;
 const ALL = AIDE.flatMap(t => t.list.map(x => ({ ...x, mode: x.mode || t.mode })));
+const SHOWN = ALL.filter(x => !AIDE.find(t => t.plus && t.list.some(y => y.id === x.id)));   // Calosport+ : caché tant qu'il n'est pas lancé (plus-check.js)
 const MAIL = "contact@calosport.fr";
 
 (async () => {
@@ -54,7 +55,7 @@ const MAIL = "contact@calosport.fr";
 
   // ---------- sans compte ----------
   let { ctx, page } = await open("aide.html");
-  ok(page.url().endsWith("aide.html") && await page.locator(".aide-q").count() === ALL.length, "sans compte : la page s'affiche, toutes les questions");
+  ok(page.url().endsWith("aide.html") && await page.locator(".aide-q").count() === SHOWN.length, "sans compte : la page s'affiche, toutes les questions");
   ok(!(await page.locator("#aide-app").isVisible()) && await page.locator("#aide-mail").isVisible() && !(await page.locator("#aide-bymail-title").isVisible()), "sans compte : seulement le mail");
   ok(await page.locator(".aide-a a").count() === 0, "sans compte : pas de lien « Me montrer »");
   await page.locator(".aide-q summary").first().focus(); await page.keyboard.press("Enter");
@@ -84,7 +85,7 @@ const MAIL = "contact@calosport.fr";
   await page.keyboard.press("Escape"); await page.locator(".settings-row", { hasText: "Aide et questions" }).click(); await page.waitForURL(/aide\.html/, { timeout: 5000 }); await page.waitForTimeout(500);
   ok(await page.locator("#aide-app").isVisible() && !(await page.locator("#aide-mail").isVisible()), "connecté : « Écrire mon message » d'abord, le mail replié");
   ok(!/secret|settings/.test(await body(page)), "l'adresse de la page d'avant n'est pas reprise");
-  ok(await page.locator(".aide-a a").count() === ALL.filter(x => x.go).length, "connecté : liens « Me montrer »");
+  ok(await page.locator(".aide-a a").count() === SHOWN.filter(x => x.go).length, "connecté : liens « Me montrer »");
   await page.click("#aide-report"); await page.waitForSelector("#report-overlay.open", { timeout: 9000 }).catch(() => {});
   ok(/settings\.html/.test(page.url()) && await page.locator("#report-overlay.open").count() === 1, "« Écrire mon message » ouvre la fenêtre « Signaler »");
   await page.goto(BASE + "aide.html"); await page.waitForTimeout(400);
@@ -157,7 +158,7 @@ const MAIL = "contact@calosport.fr";
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(800);
   await ctx.setOffline(true);
   await page.goto(BASE + "aide.html").catch(() => {}); await page.waitForTimeout(500);
-  ok(await page.locator(".aide-q").count() === ALL.length && await page.locator("#aide-mail").evaluate(e => getComputedStyle(e).borderRadius) === "999px", "hors ligne, jamais ouverte avant : la page s'affiche avec son style");
+  ok(await page.locator(".aide-q").count() === SHOWN.length && await page.locator("#aide-mail").evaluate(e => getComputedStyle(e).borderRadius) === "999px", "hors ligne, jamais ouverte avant : la page s'affiche avec son style");
   await ctx.close();
 
   ok(!outside.length, "la page d'aide n'envoie rien et ne contacte aucun serveur " + [...new Set(outside)].join(", "));

@@ -25,6 +25,7 @@ const STATE = {
   canceled: { launched: true, active: true, source: "sub", plan: "month", status: "active", until: day(12), trial_used: true, cancel: true, billing: true },
   founder: { launched: true, active: true, source: "founder", until: null, trial_used: false, cancel: false, billing: false },
   life: { launched: true, active: true, source: "life", until: null, trial_used: true, cancel: false, billing: true },
+  fresh: { launched: true, active: true, source: "sub", plan: "year", status: "active", until: day(363), trial_used: true, cancel: false, billing: true, withdraw: true, withdrawn: false, bought: day(-2) },
 };
 
 // ---------- cinq semaines de données ----------
@@ -96,7 +97,7 @@ async function screens(w, theme){
     for (const [url, st] of SCREENS){ const { ctx, page } = await open(url, st, { w, theme, wait: 1100 }); await openAll(page); await page.waitForTimeout(150);
       const o = await page.evaluate(() => { const W = document.documentElement.clientWidth; const out = [...document.querySelectorAll(".plus-lock, .plus-row, .coach-card, .plus-line, .plus-go, .px-btn, .px-line, .color-pill, .more-plus, .px-table, .plus-count")].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 1 || b.left < -1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline")); }).map(e => e.className);
         return { x: document.documentElement.scrollWidth > W + 1, out, small: [...document.querySelectorAll(".plus-go, .px-btn, .px-line, .color-pill, .plus-line, .coach-card a, .coach-x")].filter(e => { const b = e.getBoundingClientRect(); return b.height && b.height < 35.5; }).map(e => e.className + e.textContent) }; });
-      if (o.x || o.out.length || o.smSCREENS.length) bad.push([url, st, o]); await ctx.close(); }
+      if (o.x || o.out.length || o.small.length) bad.push([url, st, o]); await ctx.close(); }
     ok(!bad.length, `${w} px, ${theme} : rien ne déborde, boutons assez grands (${SCREENS.length} écrans)`, bad);
 }
 
@@ -132,7 +133,7 @@ const TESTS = {
       ["semaine de repas", "recettes.html?tab=plan", p => shown(p, "#tab-plan .plus-lock"), async p => await shown(p, "#mp-days .mp-day") && !(await shown(p, "#mp-days .mp-mini"))],
       ["prévision (Progression)", "progress.html", p => shown(p, "#forecast-sub .plus-line"), async p => /71/.test(await txt(p, "#forecast-main")) && await shown(p, "#target-weight, [id*=target]")],
       ["volume par muscle", "progress.html?tab=sport", p => shown(p, "#muscle-card .plus-lock"), p => shown(p, "#prog-sport cal-chart, #prog-sport svg")],
-      ["poids et habitudes", "progress.html?tab=habitudes", async p => { await openAll(p); await p.waitForTimeout(500); return shown(p, "#habit-card .plus-lock"); }, async () => true],
+      ["poids et habitudes", "progress.html?tab=habitudes", async p => { await openAll(p); await p.evaluate(() => document.getElementById("habit-card").scrollIntoView()); await p.waitForTimeout(500); return shown(p, "#habit-card .plus-lock"); }, async () => true],
       ["objectif ajusté, calories selon le jour", "objectifs.html", async p => await shown(p, "#adaptive-body .plus-lock") && await p.evaluate(() => document.getElementById("pill-cycle-off").classList.contains("active")), async p => /23|24|2\s?\d{3}/.test(await txt(p, "main, .main"))],
       ["bilan du mois", "monthly-report.html", async p => await shown(p, "#report-lock .plus-lock") && !(await shown(p, "#report-improve, #report-muscles")), async p => +(await txt(p, "#stat-sets")).replace(/\D/g, "") > 0],
       ["photos : 7 gardées, plus d'ajout", "progress.html", async p => { await openAll(p); return /7 photos sur 5/.test(await txt(p, "#photo-count")); }, p => p.evaluate(() => document.querySelectorAll("#photo-select-a option").length === 7)],
@@ -157,8 +158,8 @@ const TESTS = {
     // Recettes
     let { ctx, page } = await open("recettes.html", "free");
     const r = await page.evaluate(() => { const l = RECIPES.map(recipeLocked); return { n: RECIPES.length, locked: l.filter(Boolean).length, free: [...FREE_RECIPES].every(id => RECIPES.some(r => r.id === id)), first: [...document.querySelectorAll("#rec-list .rec-card")].every(c => !c.querySelector(".plus-tag")) }; });
-    ok(r.n === 52 && r.locked === 40 && r.free && r.first, "12 recettes gratuites, affichées en premier, 40 dans Calosport+", r);
-    const pub = read("recettes-sportives.html"), freeIds = vm.runInNewContext(read("recettes-data.js") + ";[...FREE_RECIPES].map(id => RECIPES.find(r => r.id === id).nom)");
+    ok(r.n - r.locked === 12 && r.n > 250 && r.free && r.first, `12 recettes gratuites sur ${r.n}, affichées en premier`, r);
+    const pub = read("recettes-sportives.html"), freeIds = vm.runInNewContext(read("recettes-data.js") + ";[...FREE_RECIPES].map(id => RECIPES.find(r => r.id === id).nom)", { window: {} });
     ok(freeIds.every(n => pub.includes(n)), "les recettes gratuites sont celles de la page publique", freeIds.filter(n => !pub.includes(n)));
     await page.evaluate(() => openRecipe(RECIPES.find(recipeLocked).id));
     ok(await shown(page, "#rec-detail .plus-lock") && await shown(page, "#rec-detail .rec-macros") && await shown(page, "#rec-detail .rec-allergens") && !(await shown(page, "#rec-detail .rec-steps, #rec-eat-btn")), "recette fermée : calories, macros et allergènes visibles, pas les étapes");
@@ -242,9 +243,19 @@ const TESTS = {
     await page.click("text=Résilier mon abonnement"); await page.waitForTimeout(250);
     ok(!calls.length && /jusqu'au/.test(await page.evaluate(() => document.body.innerText)), "résilier : une seule confirmation, avec la date de fin");
     await page.evaluate(() => { [...document.querySelectorAll("button")].filter(b => b.textContent.trim() === "Résilier" && b.getClientRects().length).pop().click(); }); await page.waitForTimeout(500);
-    ok(calls.some(c => c.action === "cancel") && /est résilié/.test(await txt(page, "main")) && await shown(page, "text=Reprendre mon abonnement".replace("text=", "#px-manage button")), "résilié : l'accès reste jusqu'à la date");
+    ok(calls.some(c => c.action === "cancel") && /est résilié/.test(await txt(page, "main")) && /Reprendre mon abonnement/.test(await txt(page, "#px-manage")), "résilié : l'accès reste jusqu'à la date");
     await page.click("text=Reprendre mon abonnement"); await page.waitForTimeout(500);
     ok(calls.some(c => c.action === "resume") && /continue comme avant/.test(await txt(page, "#px-msg")), "reprise possible avant la fin");
+    // Renoncer au contrat : libellés demandés par la loi, contrat rappelé, une confirmation
+    ok(!(await page.getByText("Renoncer au contrat ici", { exact: true }).count()), "délai de rétractation passé : pas de bouton");
+    RPC.my_plus = STATE.fresh; await page.reload(); await page.waitForTimeout(1200); calls.length = 0;
+    edge = async () => { RPC.my_plus = { ...STATE.ended, billing: true }; return [200, { ok: true }]; };
+    await page.getByRole("button", { name: "Renoncer au contrat ici" }).click(); await page.waitForTimeout(250); const dlg = await txt(page, "dialog.app-dialog[open]");
+    ok(!calls.length && /formule annuelle, achat du \d+/.test(dlg) && /Accusé de réception envoyé à : \S+@/.test(dlg) && /remboursé en entier/.test(dlg), "renoncer : contrat, date et adresse rappelés avant de confirmer", dlg);
+    await page.getByRole("button", { name: "Confirmer la rétractation" }).click(); await page.waitForTimeout(500);
+    ok(calls.length === 1 && calls[0].action === "withdraw" && /rétractation est enregistrée/.test(await txt(page, "#px-msg")) && await page.evaluate(() => plusLocked("coach")) && await shown(page, "#px-manage"), "rétractation envoyée : dit, version gratuite, factures toujours là");
+    RPC.my_plus = { ...STATE.fresh, withdraw: false, withdrawn: true }; await page.reload(); await page.waitForTimeout(1200);
+    ok(/remboursement est en cours/.test(await txt(page, "#px-manage")) && !/Résilier|Renoncer au contrat/.test(await txt(page, "#px-manage")), "remboursement en cours : dit, plus de bouton");
     await ctx.setOffline(true); await page.click("text=Factures et moyen de paiement"); await page.waitForTimeout(200);
     ok(/connexion internet/.test(await txt(page, "#px-msg")), "sans réseau : message clair");
     await ctx.close(); edge = null;
@@ -339,7 +350,7 @@ const TESTS = {
   async anglais(){
     // Anglais : aucun mot français dans ce qui appartient à Calosport+
     const FR = /[éèêàçùœ]|\b(le|la|les|des|une|tes|ton|ta|pour|avec|sur|jours|séances|repas|dans|par|est|sans|vie)\b/i, bad = [];
-    for (const [url, st] of [...SCREENS, ["plus.html", "off"], ["plus.html", "late"], ["plus.html", "life"], ["plus.html?de=stats", "free"], ["plus.html?paiement=annule", "free"], ["progress.html?tab=habitudes", "free"]]){
+    for (const [url, st] of [...SCREENS, ["plus.html", "off"], ["plus.html", "late"], ["plus.html", "life"], ["plus.html", "fresh"], ["plus.html?de=stats", "free"], ["plus.html?paiement=annule", "free"], ["progress.html?tab=habitudes", "free"]]){
       const { ctx, page } = await open(url, st, { lang: "en", wait: 1300 }); await openAll(page); await page.waitForTimeout(300);
       const lines = await page.evaluate(u => (u.startsWith("plus.html") ? [document.querySelector("main")] : [...document.querySelectorAll(".plus-lock, .plus-line, .plus-count, .plus-row, #block-coach, #couleurs, .home-block-row[data-key=coach]")]).filter(e => e && e.getClientRects().length).flatMap(e => e.innerText.split("\n")), url);
       lines.filter(l => FR.test(l.replace(/Calosport\S*/g, ""))).forEach(l => bad.push([url, st, l])); await ctx.close();

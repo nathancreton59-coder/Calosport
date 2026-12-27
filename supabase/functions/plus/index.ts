@@ -1,8 +1,8 @@
 // Calosport — fonction « plus » (schema_v90) : paiement de Calosport+ avec Stripe. À déployer sans vérification JWT :
 // elle fait ses propres contrôles. Trois usages, reconnus à leur en-tête :
-//  - l'appli (Authorization: Bearer …) : { action: "checkout" (+ plan) | "portal" | "cancel" | "resume" | "sync" } ;
+//  - l'appli (Authorization: Bearer …) : { action: "checkout" (+ plan) | "portal" | "cancel" | "resume" | "withdraw" | "sync" } ;
 //  - Stripe (stripe-signature) : un paiement, un abonnement ou un remboursement a changé ;
-//  - la tâche planifiée calosport-plus (x-cron-secret) : mails à envoyer, abonnements de comptes supprimés à arrêter.
+//  - la tâche planifiée calosport-plus (x-cron-secret) : mails à envoyer, abonnements de comptes supprimés à arrêter, remboursements à reprendre.
 //
 // Règles : le prix vient d'ici, jamais de la page ; l'accès n'est donné qu'après relecture de l'état réel chez Stripe (refresh),
 // jamais d'après ce que dit la page ni l'ordre des messages reçus ; aucune donnée de santé n'est envoyée à Stripe.
@@ -30,6 +30,8 @@ const OFFERS: Record<string, { amount: number; interval?: string; name: string }
   year: { amount: 1999, interval: "year", name: "Calosport+ (annuel)" },
   life: { amount: 4999, name: "Calosport+ à vie" },
 };
+// Rétractation : 14 jours, demandés par la loi. Quelques jours de marge, sans le dire : le délai s'allonge s'il finit un week-end ou un jour férié.
+const WITHDRAW = 18 * 86400;
 const LIVE = ["active", "trialing", "past_due", "unpaid", "incomplete"];   // abonnement qui peut encore débiter la personne
 
 class Refus extends Error {
@@ -66,7 +68,7 @@ async function priceId(plan: string): Promise<string> {
   return made.id;
 }
 
-const SELECT = "user_id, gift, trial_until, life_at, life_payment, stripe_customer, sub_id, sub_plan, sub_status, sub_until, sub_cancel";
+const SELECT = "user_id, gift, trial_until, life_at, life_payment, stripe_customer, sub_id, sub_plan, sub_status, sub_until, sub_cancel, bought_at, withdraw_until, withdraw_at";
 async function account(uid: string): Promise<Obj | null> {
   const { data, error } = await admin.from("plus_accounts").select(SELECT).eq("user_id", uid).maybeSingle();
   if (error) throw new Error("plus_accounts " + error.code);
@@ -104,7 +106,10 @@ async function refresh(customer: string) {
   }
   if (life) for (const s of live) await stripe("DELETE", "subscriptions/" + s.id);   // à vie : l'abonnement s'arrête tout de suite
   const s = (life ? null : live.find((x) => ["active", "trialing", "past_due"].includes(x.status))) || subs[0] || null;
+  // Achat en cours, et jusqu'à quand on peut y renoncer (compté depuis le premier paiement, donc après l'essai)
+  const deal = life ? { at: life.created, from: life.created } : s && LIVE.includes(s.status) ? { at: s.created, from: Math.max(s.created, s.trial_end || 0) } : null;
   await save(acc.user_id, {
+    bought_at: iso(deal?.at), withdraw_until: iso(deal && deal.from + WITHDRAW),
     life_at: life ? iso(life.created) : null, life_payment: life ? life.id : null,
     ...(s ? {
       sub_id: s.id, sub_plan: s.items?.data?.[0]?.price?.recurring?.interval === "year" ? "year" : "month",
@@ -183,6 +188,38 @@ async function setCancel(uid: string, acc: Obj, on: boolean) {
   return { ok: true };
 }
 
+// ---------- « Renoncer au contrat ici » : rétractation en ligne (articles L221-21 et D221-5 du code de la consommation) ----------
+// La déclaration est d'abord enregistrée, avec son accusé de réception ; le remboursement suit, et la tâche planifiée le reprend s'il échoue.
+const PLAN_NAME = (a: Obj) => a.life_at ? "life" : a.sub_plan;
+async function withdraw(user: Obj, acc: Obj) {
+  if (acc.withdraw_at) return { ok: true };
+  if (acc.gift || !(acc.life_at || subLive(acc)) || !(Date.parse(acc.withdraw_until || "") > Date.now())) {
+    throw new Refus("late", "Le délai de 14 jours est passé. Écris à contact@calosport.fr si tu as un souci.", 409);
+  }
+  const { data: p } = await admin.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  const at = new Date().toISOString();
+  const { error } = await admin.from("plus_mails").upsert({ user_id: user.id, kind: "withdrawn", ref: acc.bought_at || at, created_at: at, next_try_at: at, sent_at: null, attempts: 0,
+    info: { at, plan: PLAN_NAME(acc), bought: acc.bought_at, name: String(p?.full_name || "").slice(0, 120), email: user.email || "" } }, { onConflict: "user_id,kind,ref" });
+  if (error) throw new Error("plus_mails " + error.code);
+  await save(user.id, { withdraw_at: at });
+  await refund(user.id).catch((e) => console.error("plus : remboursement à reprendre", e instanceof Error ? e.message : ""));
+  return { ok: true };
+}
+// Arrête l'abonnement et rembourse en entier ce qui a été payé dans le délai. Peut être rejoué : Stripe ne rembourse pas deux fois.
+async function refund(uid: string) {
+  const acc = await account(uid);
+  if (!acc?.withdraw_at || !acc.stripe_customer) return;
+  if (subLive(acc)) {
+    const s = await stripe("GET", "subscriptions/" + acc.sub_id);
+    if (LIVE.includes(s.status)) await stripe("DELETE", "subscriptions/" + acc.sub_id);
+  }
+  const since = Math.floor(Date.parse(acc.withdraw_at) / 1000) - WITHDRAW;
+  const charges = (await stripe("GET", "charges", { customer: acc.stripe_customer, "created[gte]": since, limit: 100 })).data as Obj[];
+  for (const c of charges) if (c.paid && !c.refunded && !c.disputed) await stripe("POST", "refunds", { charge: c.id, reason: "requested_by_customer", "metadata[app]": APP }, "refund-" + c.id);
+  await refresh(acc.stripe_customer);
+  await save(uid, { withdraw_at: null });
+}
+
 async function fromApp(req: Request, token: string) {
   const { data, error } = await admin.auth.getUser(token);
   const user = data?.user as Obj | null;
@@ -197,6 +234,7 @@ async function fromApp(req: Request, token: string) {
   if (body.action === "portal") return await portal(acc, lang);
   if (body.action === "cancel") return await setCancel(user.id, acc, true);
   if (body.action === "resume") return await setCancel(user.id, acc, false);
+  if (body.action === "withdraw") return await withdraw(user, acc);
   throw new Refus("action", "Demande inconnue.");
 }
 
@@ -232,7 +270,7 @@ async function jobs() {
   const brevo = env("BREVO_API_KEY");
   const { data, error } = await admin.rpc("claim_plus_jobs", { p_limit: 20, p_mails: !!brevo });
   if (error) throw new Error("claim_plus_jobs " + error.code);
-  let sent = 0, failed = 0, stopped = 0;
+  let sent = 0, failed = 0, stopped = 0, refunded = 0;
   for (const m of (data?.mails || []) as Obj[]) {
     const { subject, html } = mail(m as never);
     let status = 0, dup = false;
@@ -258,7 +296,10 @@ async function jobs() {
       stopped++;
     } catch (e) { console.error("plus : abonnement pas arrêté", e instanceof Error ? e.message : ""); }
   }
-  return { sent, failed, stopped };
+  if (env("STRIPE_SECRET_KEY")) for (const uid of (data?.withdrawals || []) as string[]) {
+    try { await refund(uid); refunded++; } catch (e) { console.error("plus : remboursement à reprendre", e instanceof Error ? e.message : ""); }
+  }
+  return { sent, failed, stopped, refunded };
 }
 
 Deno.serve(async (req) => {

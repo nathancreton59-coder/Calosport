@@ -1,14 +1,23 @@
-// Calosport — textes légaux (politique de confidentialité et conditions d'utilisation).
+// Calosport — textes légaux (politique de confidentialité, conditions d'utilisation, conditions de vente de Calosport+).
 // Source unique : affichés dans les réglages, sur legal.html et sur l'écran d'accord.
 // Pour modifier un texte, c'est ici, et il faut mettre à jour LEGAL_UPDATED.
 
 const LEGAL_UPDATED = "27 décembre 2026";
 
+// Vendeur de Calosport+ : la loi demande ces informations. À REMPLIR AVANT LE LANCEMENT (docs/calosport-plus.md), pour les deux langues.
+const LEGAL_SELLER = {
+  name: "[À COMPLÉTER : nom et prénom]",
+  address: "[À COMPLÉTER : adresse postale]",
+  siret: "[À COMPLÉTER : numéro SIRET]",
+  phone: "[À COMPLÉTER : téléphone]",
+  mediator: "[À COMPLÉTER : nom, adresse et site du médiateur de la consommation]",
+};
+
 const LEGAL_POLICY_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
 
   <h4>1. Qui est responsable de tes données</h4>
-  <p>Calosport est édité à titre non professionnel par son créateur (« l'éditeur »), qui est le responsable du traitement de tes données. Pour toute question ou pour exercer tes droits, écris à <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
+  <p>Calosport est édité par son créateur (« l'éditeur »), qui est le responsable du traitement de tes données. Son identité figure dans les <a href="legal.html#vente">conditions de vente</a>. Pour toute question ou pour exercer tes droits, écris à <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
 
   <h4>2. Les données que Calosport enregistre</h4>
   <ul>
@@ -22,6 +31,7 @@ const LEGAL_POLICY_HTML = `
     <li><b>Social</b> : liste d'amis, réactions et commentaires, défis entre amis (nom du défi, type, dates, participants), séances à deux en direct (ami invité, séries validées pendant la séance commune, effacées à la fin), séances et programmes envoyés à un ami ou reçus d'un ami (nom, exercices, séries, répétitions, charges si tu choisis de les inclure), recettes envoyées à un ami ou reçues d'un ami (nom, parts, temps, ingrédients avec leurs quantités et valeurs nutritionnelles, étapes), liste de courses partagée avec des amis (articles de la liste : nom, quantité, rayon, coché ou non), encouragements envoyés à un ami ou reçus d'un ami (phrase choisie dans une liste, date, vu ou non), personnes que tu as bloquées (leur nom et leur pseudo au moment du blocage, la date ; visibles par toi seul, gardés jusqu'au déblocage ou à la suppression de l'un des deux comptes ; la personne n'est pas prévenue).</li>
     <li><b>Messages « Signaler »</b> : si tu nous écris depuis l'application, le type de message, ton texte, la date et, pour un bug, si tu laisses la case cochée, quelques informations techniques (version, page, navigateur, taille de l'écran, langue). Si tu signales une personne ou un commentaire depuis Social, nous enregistrons aussi la personne concernée et une copie du commentaire. La personne signalée n'est pas prévenue par Calosport et ne sait pas qui l'a signalée.</li>
   </ul>
+  <p><b>Calosport+</b> (offre facultative) : si tu l'essaies, l'achètes ou le reçois en cadeau, nous enregistrons ta formule, les dates d'achat, de fin d'essai et de fin d'abonnement, et ton numéro de client chez Stripe, le prestataire de paiement. Si tu renonces à ton achat, nous gardons aussi ta déclaration (nom, adresse e-mail, date et heure). Calosport ne voit et n'enregistre jamais ton numéro de carte.</p>
   <p>Calosport n'enregistre que ce que tu saisis toi-même. Il n'y a ni publicité, ni traceur publicitaire, ni mesure d'audience, et tes données ne sont ni vendues ni cédées.</p>
 
   <h4>3. Des données de santé</h4>
@@ -32,6 +42,7 @@ const LEGAL_POLICY_HTML = `
     <li>Te fournir le service : calcul de tes objectifs, suivi, historique, statistiques, rappels dans l'application et, si tu les actives, notifications sur ton appareil (base : exécution du service que tu as demandé ; pour les données de santé : ton accord explicite).</li>
     <li>Faire fonctionner les fonctions sociales, si tu ajoutes des amis (dont les défis entre amis et leur classement, les séances à deux en direct, l'envoi de séances, de programmes ou de recettes à un ami et la liste de courses partagée).</li>
     <li>Lire les messages que tu nous envoies avec « Signaler », corriger les problèmes, protéger les utilisateurs contre les abus et te répondre si tu le demandes (base : notre intérêt légitime à faire fonctionner l'application et à protéger ses utilisateurs).</li>
+    <li>Si tu choisis Calosport+ : gérer ton essai, ton paiement, ton abonnement et tes demandes de remboursement (base : exécution du contrat), t'envoyer les e-mails prévus par la loi et garder les factures (base : obligation légale).</li>
     <li>Assurer la sécurité et le bon fonctionnement de l'application.</li>
   </ul>
   <p>Aucune décision automatisée produisant un effet juridique n'est prise à partir de tes données. Les suggestions (objectif calorique, charge conseillée) sont de simples calculs indicatifs.</p>
@@ -51,7 +62,8 @@ const LEGAL_POLICY_HTML = `
     <li><b>Les amis avec qui tu partages ta liste de courses</b> (page Recettes → « 🛒 Courses » → « Partager avec un ami ») voient les articles de cette liste (nom, quantité, rayon, coché ou non) et peuvent en cocher, en ajouter ou en retirer. L'ami qui t'invite voit ton prénom ou ton pseudo, et tu vois le sien ; les amis invités à une même liste ne voient pas les noms des autres invités, seulement leur nombre. Rien d'autre n'est partagé : ni ton plan de repas, ni tes objectifs, ni tes repas notés, ni ton poids. Tu choisis les amis invités parmi tes amis acceptés, et un ami ne voit la liste qu'après avoir accepté l'invitation. Le partage s'arrête dès que celui qui partage sa liste le décide (il garde la liste), qu'un ami la quitte (il retrouve sa propre liste, qui n'est jamais modifiée), que vous n'êtes plus amis ou que l'un de vous supprime son compte.</li>
     <li><b>L'éditeur</b> a un accès technique à la base de données pour la maintenance. Il s'engage à ne pas consulter tes données sans nécessité.</li>
     <li><b>Supabase</b>, le prestataire qui héberge la base de données et les photos, sur des serveurs situés dans l'Union européenne (Irlande). Supabase est une société américaine qui agit comme sous-traitant.</li>
-    <li><b>Brevo</b>, le prestataire français qui envoie les e-mails liés à ton compte (validation de ton inscription, changement de mot de passe) et qui nous transmet par e-mail les messages que tu écris avec « Signaler ». Pour les e-mails du compte, il reçoit ton adresse e-mail et le contenu de ces messages. Pour « Signaler », il reçoit le contenu de ton message, le pseudo (ou le prénom) de la personne signalée et le commentaire concerné s'il y en a, et ton adresse e-mail seulement si tu demandes une réponse. Calosport n'y ajoute jamais tes données de suivi (repas, poids, séances). Ses serveurs sont situés dans l'Union européenne. Brevo agit comme sous-traitant.</li>
+    <li><b>Stripe</b>, seulement si tu achètes Calosport+ : ce prestataire de paiement (Stripe Payments Europe, Ltd., Irlande) reçoit ton adresse e-mail, un identifiant technique de ton compte, la formule choisie et les informations de paiement que tu saisis sur sa page. Il peut les traiter aussi hors de l'Union européenne, avec les garanties prévues par la loi, et il a ses propres obligations (lutte contre la fraude, comptabilité). Calosport ne lui envoie aucune donnée de suivi (repas, poids, séances).</li>
+    <li><b>Brevo</b>, le prestataire français qui envoie les e-mails liés à ton compte (validation de ton inscription, changement de mot de passe, e-mails de Calosport+) et qui nous transmet par e-mail les messages que tu écris avec « Signaler ». Pour les e-mails du compte, il reçoit ton adresse e-mail et le contenu de ces messages. Pour « Signaler », il reçoit le contenu de ton message, le pseudo (ou le prénom) de la personne signalée et le commentaire concerné s'il y en a, et ton adresse e-mail seulement si tu demandes une réponse. Calosport n'y ajoute jamais tes données de suivi (repas, poids, séances). Ses serveurs sont situés dans l'Union européenne. Brevo agit comme sous-traitant.</li>
     <li><b>L'hébergeur du site</b>, GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis), reçoit, comme pour tout site web, ton adresse IP lorsque tu charges les pages.</li>
     <li><b>Google</b>, seulement si tu choisis « Continuer avec Google » : Google sait que tu te connectes à Calosport et nous transmet ton nom, ton e-mail et ta photo de profil. Calosport n'envoie aucune de tes données de suivi à Google.</li>
     <li><b>Le service de notifications de ton navigateur</b> (Google pour Chrome et Android, Apple pour Safari et iPhone, Mozilla pour Firefox), si tu actives les rappels : il achemine le texte du rappel jusqu'à ton appareil (par exemple « Pense à noter ton poids »), sans tes chiffres de poids ni tes repas. Seule exception : le rappel de compléments reprend le nom et la dose que tu as saisis (par exemple « Créatine (5 g) »), qui peuvent donc s'afficher sur ton écran verrouillé ; tu peux couper ce rappel dans Réglages → Notifications.</li>
@@ -67,6 +79,7 @@ const LEGAL_POLICY_HTML = `
 
   <h4>7. Combien de temps elles sont conservées</h4>
   <p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte, elles sont effacées de façon définitive, photos comprises. Une douleur ou blessure que tu signales est effacée automatiquement après la date de fin que tu as choisie (au plus tard le surlendemain), ou dès que tu appuies sur « C'est passé ». Une liste de courses partagée est effacée du serveur dès que le partage s'arrête ; celui qui l'a partagée la garde dans sa propre liste. Un signalement d'erreur sur un aliment est lié à ton compte, lu seulement par l'éditeur pour vérifier l'aliment, et effacé au bout de 12 mois ou avec ton compte. Un message envoyé avec « Signaler » est lié à ton compte dans notre base et effacé 90 jours après nous avoir été transmis par e-mail (6 mois au plus s'il n'a pas pu l'être), ou avec ton compte. Si la personne signalée supprime son compte, le lien avec elle et la copie de son commentaire sont effacés de notre base. Un compte resté inactif pendant deux ans pourra être supprimé par l'éditeur.</p>
+  <p>Si tu as acheté Calosport+, les factures et les preuves de paiement sont gardées 10 ans, comme la loi l'impose, même si tu supprimes ton compte. L'état de ton abonnement dans Calosport est effacé avec ton compte ; seul le numéro de l'abonnement, sans lien avec toi, est gardé 90 jours au plus pour vérifier qu'il est bien arrêté.</p>
 
   <h4>8. Tes droits</h4>
   <p>Tu peux à tout moment :</p>
@@ -93,7 +106,7 @@ const LEGAL_POLICY_HTML = `
 const LEGAL_TERMS_HTML = `
   <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
   <h4>1. Ce qu'est Calosport</h4>
-  <p>Calosport est une application de suivi de l'alimentation, des séances de sport et de la progression physique. Elle est proposée gratuitement, à titre non professionnel, par son créateur (« l'éditeur »). En créant un compte, tu acceptes les présentes conditions.</p>
+  <p>Calosport est une application de suivi de l'alimentation, des séances de sport et de la progression physique. Elle est proposée par son créateur (« l'éditeur »). L'essentiel est gratuit et sans publicité. Une offre payante et facultative, Calosport+, ajoute des outils : si tu l'achètes, les <a href="legal.html#vente">conditions de vente</a> s'appliquent aussi. En créant un compte, tu acceptes les présentes conditions.</p>
 
   <h4>2. Ton compte</h4>
   <p>Tu dois avoir au moins 15 ans pour créer un compte. Tu t'engages à fournir une adresse e-mail valide, à garder ton mot de passe confidentiel et à ne pas partager ton compte. Tu es responsable de ce qui est fait depuis ton compte. Préviens l'éditeur si tu penses que quelqu'un d'autre y a eu accès.</p>
@@ -126,7 +139,7 @@ const LEGAL_TERMS_HTML = `
   <p>Les données que tu saisis et les photos que tu ajoutes restent les tiennes. Tu autorises seulement l'éditeur à les stocker et à les afficher dans l'application pour te fournir le service. L'éditeur peut supprimer un contenu qui ne respecte pas ces conditions.</p>
 
   <h4>7. Disponibilité du service</h4>
-  <p>Calosport est fourni « en l'état », sans garantie de disponibilité ni d'absence d'erreur. L'application peut évoluer, être interrompue pour maintenance ou être arrêtée. Les valeurs nutritionnelles viennent en partie de sources extérieures (Open Food Facts) et de tes propres saisies : elles peuvent être inexactes. Pense à exporter tes données si tu veux en garder une copie.</p>
+  <p>Calosport est fourni « en l'état », sans garantie de disponibilité ni d'absence d'erreur. L'application peut évoluer, être interrompue pour maintenance ou être arrêtée. Les valeurs nutritionnelles viennent en partie de sources extérieures (Open Food Facts) et de tes propres saisies : elles peuvent être inexactes. Pense à exporter tes données si tu veux en garder une copie. Pour Calosport+, ces règles ne réduisent en rien la garantie légale de conformité, expliquée dans les conditions de vente.</p>
 
   <h4>8. Responsabilité</h4>
   <p>Dans les limites permises par la loi, l'éditeur ne peut pas être tenu responsable d'une blessure, d'un problème de santé ou d'une perte de données liés à l'utilisation de l'application ou aux indications qu'elle fournit. Rien dans ces conditions ne limite les droits que la loi te reconnaît en tant que consommateur.</p>
@@ -143,4 +156,56 @@ const LEGAL_TERMS_HTML = `
   <h4>12. Droit applicable et contact</h4>
   <p>Ces conditions sont soumises au droit français. Pour toute question ou réclamation, écris à <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
     
+`;
+
+// Conditions de vente de Calosport+. Prix : les mêmes que dans plus.js (PLUS_PRICES) et supabase/functions/plus/index.ts (OFFERS).
+const LEGAL_SALE_HTML = `
+  <p class="legal-date">Dernière mise à jour : ${LEGAL_UPDATED}</p>
+
+  <h4>1. Qui vend Calosport+</h4>
+  <p>Calosport+ est vendu par ${LEGAL_SELLER.name}, entrepreneur individuel, ${LEGAL_SELLER.address}. SIRET : ${LEGAL_SELLER.siret}. E-mail : <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>. Téléphone : ${LEGAL_SELLER.phone}. TVA non applicable, article 293 B du code général des impôts.</p>
+
+  <h4>2. Ce que tu achètes</h4>
+  <p>Calosport+ ouvre des outils en plus dans l'application Calosport : semaine de repas, toutes les recettes, tous les programmes et le programme créé pour toi, charges proposées, objectif ajusté à tes résultats, calories selon le jour, statistiques avancées, coach de la semaine, bilan du mois complet et PDF, photos et repas enregistrés sans limite, couleurs de l'application. La liste à jour est sur la page <a href="plus.html">Calosport+</a>.</p>
+  <p>Noter tes repas, tes séances et ton poids, exporter tes données et supprimer ton compte restent gratuits. Il te faut un compte Calosport, un navigateur récent et une connexion internet ; une partie de l'application marche aussi hors ligne. Calosport+ n'est pas un avis médical : les limites données dans les conditions d'utilisation s'appliquent.</p>
+
+  <h4>3. Prix</h4>
+  <ul>
+    <li>Formule mensuelle : <b>2,99 € par mois</b>.</li>
+    <li>Formule annuelle : <b>19,99 € par an</b>.</li>
+    <li>À vie : <b>49,99 €</b>, un seul paiement.</li>
+  </ul>
+  <p>Les prix sont en euros, toutes taxes comprises, sans autre frais. S'ils changent, ton abonnement en cours garde son prix.</p>
+
+  <h4>4. Essai gratuit</h4>
+  <p>Tu peux essayer Calosport+ pendant 14 jours, une fois par compte, sans carte bancaire. L'essai s'arrête tout seul et ne se transforme jamais en abonnement. Si tu t'abonnes pendant l'essai, tu gardes les jours qui restent et le premier paiement a lieu à la fin ; s'il reste environ deux jours ou moins, le paiement a lieu tout de suite.</p>
+
+  <h4>5. Commande et paiement</h4>
+  <p>Tu choisis une formule, tu vérifies le prix, puis tu paies sur la page sécurisée de Stripe. Le contrat est conclu quand le paiement, ou l'abonnement pris pendant l'essai, est confirmé. Calosport+ s'ouvre alors tout de suite. Tes factures sont sur la page Calosport+, dans « Mon abonnement ». Si tu as moins de 18 ans, demande d'abord l'accord d'un parent ou de ton responsable légal.</p>
+
+  <h4>6. Durée, renouvellement et résiliation</h4>
+  <p>La formule mensuelle dure un mois et la formule annuelle un an. Elles se renouvellent toutes seules pour la même durée. Pour la formule annuelle, un e-mail te prévient entre trois mois et un mois avant la date de renouvellement ; si tu ne le reçois pas à temps, tu peux arrêter l'abonnement à tout moment après le renouvellement et être remboursé de la période restante.</p>
+  <p>Tu peux résilier quand tu veux, gratuitement : page Calosport+ → « Résilier mon abonnement ». Tu gardes l'accès jusqu'à la fin de la période payée et un e-mail confirme la résiliation. Si un paiement échoue, Stripe réessaie pendant quelques jours, puis l'abonnement s'arrête.</p>
+  <p>« À vie » veut dire : tant que l'application Calosport existe. Si tu prends la formule à vie alors que tu es abonné, l'abonnement s'arrête tout de suite. Si tu supprimes ton compte, Calosport+ s'arrête aussi, sans remboursement de la période en cours : si tu es encore dans les 14 jours, renonce d'abord à ton achat (point 7).</p>
+
+  <h4>7. Changer d'avis : 14 jours pour être remboursé</h4>
+  <p>Tu as 14 jours pour renoncer à ton achat, sans donner de raison et sans frais. Ce délai part de ton premier paiement. Sur la page Calosport+, appuie sur « Renoncer au contrat ici », puis sur « Confirmer la rétractation » : tu reçois un accusé de réception par e-mail. Tu peux aussi nous écrire, par exemple avec ce modèle :</p>
+  <p>« À l'attention de ${LEGAL_SELLER.name}, ${LEGAL_SELLER.address}, contact@calosport.fr : je vous notifie ma rétractation du contrat Calosport+ commandé le (date). Nom, adresse, adresse e-mail du compte, date (et signature si le message est sur papier). »</p>
+  <p>Tu es remboursé en entier, même si tu as déjà utilisé Calosport+, au plus tard 14 jours après ta demande, sur le moyen de paiement utilisé.</p>
+
+  <h4>8. Garantie légale de conformité</h4>
+  <p>Le consommateur a droit à la mise en œuvre de la garantie légale de conformité en cas d'apparition d'un défaut de conformité durant toute la période de fourniture du service numérique. Durant ce délai légal, le consommateur n'est tenu d'établir que l'existence du défaut de conformité et non la date d'apparition de celui-ci.</p>
+  <p>La garantie légale de conformité emporte obligation de fournir toutes les mises à jour nécessaires au maintien de la conformité du service numérique. Elle donne au consommateur droit à la mise en conformité du service sans retard injustifié suivant sa demande, sans frais et sans inconvénient majeur pour lui.</p>
+  <p>Le consommateur peut obtenir une réduction du prix en conservant le service numérique, ou mettre fin au contrat en se faisant rembourser intégralement contre renoncement au service, si : 1° le professionnel refuse de mettre le service en conformité ; 2° la mise en conformité est retardée de manière injustifiée ; 3° elle ne peut intervenir sans frais imposés au consommateur ; 4° elle lui occasionne un inconvénient majeur ; 5° la non-conformité persiste malgré la tentative de mise en conformité du professionnel. Il a aussi droit à une réduction du prix ou à la fin du contrat, sans demander d'abord la mise en conformité, quand le défaut est si grave qu'il le justifie immédiatement. Si le défaut est mineur, le contrat ne peut être annulé que s'il ne prévoit pas le paiement d'un prix.</p>
+  <p>Toute période d'indisponibilité du service en vue de sa remise en conformité suspend la garantie qui restait à courir jusqu'à la fourniture du service de nouveau conforme. Ces droits résultent des articles L. 224-25-1 à L. 224-25-31 du code de la consommation. Le professionnel qui fait obstacle de mauvaise foi à la mise en œuvre de cette garantie encourt une amende civile d'un montant maximal de 300 000 euros, qui peut être porté jusqu'à 10 % du chiffre d'affaires moyen annuel (article L. 242-18-1 du même code). Le consommateur bénéficie également de la garantie légale des vices cachés (articles 1641 à 1649 du code civil), pendant deux ans à compter de la découverte du défaut.</p>
+  <p>Pour la faire jouer, écris à <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>.</p>
+
+  <h4>9. Si Calosport change ou s'arrête</h4>
+  <p>Les outils de Calosport+ peuvent évoluer, sans frais pour toi. Si un changement réduit nettement ce que tu as acheté, tu es prévenu à l'avance et tu peux arrêter sans frais, avec le remboursement de la période restante. Si l'application devait s'arrêter, tu serais prévenu au moins trois mois avant, les abonnements seraient remboursés pour la période restante, et un achat à vie de moins de douze mois serait remboursé en entier.</p>
+
+  <h4>10. Une réclamation</h4>
+  <p>Écris d'abord à <a href="mailto:contact@calosport.fr">contact@calosport.fr</a>. Si la réponse ne te convient pas, ou sans réponse au bout de deux mois, tu peux saisir gratuitement le médiateur de la consommation : ${LEGAL_SELLER.mediator}.</p>
+
+  <h4>11. Droit applicable</h4>
+  <p>Ces conditions sont soumises au droit français. Si tu habites dans un autre pays de l'Union européenne, tu gardes la protection des règles obligatoires de ton pays. Les conditions acceptées le jour de ton achat s'appliquent à celui-ci ; tu peux les demander à tout moment à contact@calosport.fr.</p>
 `;

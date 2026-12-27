@@ -46,7 +46,7 @@ function seed(full, p = {}){
   let counts = [];
   for (const [name, [full, p, lang]] of Object.entries(CASES)){
     seed(full, p); const a = await open({ lang }); const ta = await text(a.page); await a.ctx.close(); counts.push(a.log.length);
-    ok(!/NaN|undefined|Chargement/.test(ta) && a.log.length <= 37, `${name} : affiché en entier, ${a.log.length} appels, score à ${a.score} ms`);
+    ok(!/NaN|undefined|Chargement/.test(ta) && a.log.length <= 41, `${name} : affiché en entier, ${a.log.length} appels, score à ${a.score} ms`);
     if (REF){ seed(full, p); const b = await open({ lang, base: REF }); const tb = await text(b.page); await b.ctx.close(); ok(ta === tb, `${name} : identique à l'autre version (${b.log.length} appels, score à ${b.score} ms)`); if (ta !== tb){ const x = ta.split("\n"), y = tb.split("\n"); x.forEach((l, i) => l !== y[i] && console.log("   ", l, "|", y[i])); } }
   }
   // enchaînement : l'accueil visible (avant score, rappels, semaine) tient en peu d'allers-retours

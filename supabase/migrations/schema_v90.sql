@@ -30,6 +30,9 @@ create table public.plus_accounts (
   sub_status text,                                      -- état donné par Stripe : active, trialing, past_due, canceled…
   sub_until timestamptz,                                -- fin de la période payée
   sub_cancel boolean not null default false,            -- résilié : s'arrête à sub_until
+  bought_at timestamptz,                                -- date de l'achat en cours (abonnement ou à vie)
+  withdraw_until timestamptz,                           -- « Renoncer au contrat ici » : 14 jours après le premier paiement, plus une marge
+  withdraw_at timestamptz,                              -- rétractation reçue, remboursement pas encore fait
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -37,12 +40,13 @@ alter table public.plus_accounts enable row level security;
 revoke all on public.plus_accounts from public, anon, authenticated;
 grant select, insert, update on public.plus_accounts to service_role;
 
--- § 3. Mails à envoyer (remerciement des fondateurs, renouvellement annuel, résiliation) : même principe que « Signaler »
+-- § 3. Mails à envoyer (remerciement des fondateurs, renouvellement annuel, résiliation, rétractation) : même principe que « Signaler »
 create table public.plus_mails (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('founder', 'renewal', 'canceled')),
+  kind text not null check (kind in ('founder', 'renewal', 'canceled', 'withdrawn')),
   ref text not null default '',                         -- date concernée : un seul mail par personne, sorte et date
+  info jsonb,                                           -- accusé de réception d'une rétractation : ce que la personne a déclaré
   created_at timestamptz not null default now(),
   sent_at timestamptz,
   attempts int not null default 0,
@@ -108,7 +112,9 @@ begin
     'until', case when v_source = 'sub' then a.sub_until when v_source = 'trial' then a.trial_until end,
     'cancel', v_sub and a.sub_cancel,
     'trial_until', a.trial_until, 'trial_used', a.trial_until is not null or a.sub_id is not null,
-    'billing', a.stripe_customer is not null);
+    'billing', a.stripe_customer is not null,
+    'bought', a.bought_at, 'withdrawn', a.withdraw_at is not null,
+    'withdraw', a.withdraw_at is null and a.gift is null and (v_sub or a.life_at is not null) and coalesce(a.withdraw_until > now(), false));
 end; $$;
 
 -- § 7. Essai de 14 jours : une fois par compte, sans carte bancaire, s'arrête tout seul
@@ -172,15 +178,16 @@ end; $$;
 create function public.plus_is_launched() returns boolean
 language sql stable security definer set search_path to '' as $$ select private.plus_launched(); $$;
 
--- Travail en attente : mails et abonnements à arrêter. Chacun est réservé avant l'envoi, et retenté s'il échoue.
+-- Travail en attente : mails, abonnements à arrêter, rétractations dont le remboursement n'a pas pu se faire. Chacun est réservé avant l'envoi, et retenté s'il échoue.
 -- Renouvellement annuel : la loi demande de prévenir entre 3 mois et 1 mois avant ; on le fait environ 45 jours avant.
 -- 100 mails par 24 h au plus : le service d'envoi sert aussi aux inscriptions et aux mots de passe.
 -- p_mails = false (service d'envoi pas réglé) : aucun mail n'est pris, ils attendent.
 create function public.claim_plus_jobs(p_limit int default 10, p_mails boolean default true) returns json
 language plpgsql security definer set search_path to '' as $$
-declare v_mails json; v_orphans json; v_left int;
+declare v_mails json; v_orphans json; v_back json; v_left int;
 begin
   perform pg_advisory_xact_lock(hashtextextended('claim_plus_jobs', 0));
+  delete from public.plus_orphans o where o.done_at < now() - interval '90 days';
   insert into public.plus_mails (user_id, kind, ref)
     select a.user_id, 'renewal', to_char(a.sub_until at time zone 'Europe/Paris', 'YYYY-MM-DD') from public.plus_accounts a
      where a.sub_plan = 'year' and a.sub_status = 'active' and not a.sub_cancel and a.life_at is null and a.gift is null
@@ -193,7 +200,7 @@ begin
                      order by x.created_at limit greatest(0, least(p_limit, v_left)) for update skip locked)
     returning m.*
   )
-  select coalesce(json_agg(json_build_object('id', g.id, 'kind', g.kind, 'ref', g.ref, 'email', u.email,
+  select coalesce(json_agg(json_build_object('id', g.id, 'kind', g.kind, 'ref', g.ref, 'info', g.info, 'email', u.email,
       'name', left(split_part(btrim(coalesce(p.full_name, '')), ' ', 1), 40), 'lang', case when p.lang = 'en' then 'en' else 'fr' end)), '[]'::json) into v_mails
     from pris g join auth.users u on u.id = g.user_id left join public.profiles p on p.id = g.user_id;
   with pris as (
@@ -201,7 +208,8 @@ begin
      where o.done_at is null and o.next_try_at <= now() returning o.sub_id
   )
   select coalesce(json_agg(g.sub_id), '[]'::json) into v_orphans from pris g;
-  return json_build_object('mails', v_mails, 'orphans', v_orphans);
+  select coalesce(json_agg(a.user_id), '[]'::json) into v_back from public.plus_accounts a where a.withdraw_at is not null;
+  return json_build_object('mails', v_mails, 'orphans', v_orphans, 'withdrawals', v_back);
 end; $$;
 
 -- § 11. Toutes les 15 minutes, seulement s'il y a quelque chose à faire
@@ -213,6 +221,7 @@ select cron.schedule('calosport-plus', '*/15 * * * *', $$
     body := '{}'::jsonb)
   where exists (select 1 from public.plus_mails m where m.sent_at is null and m.next_try_at <= now() and m.attempts < 20)
      or exists (select 1 from public.plus_orphans o where o.done_at is null and o.next_try_at <= now())
+     or exists (select 1 from public.plus_accounts a where a.withdraw_at is not null)
      or exists (select 1 from public.plus_accounts a where a.sub_plan = 'year' and a.sub_status = 'active' and not a.sub_cancel
                   and a.life_at is null and a.gift is null and a.sub_until between now() + interval '31 days' and now() + interval '45 days'
                   and not exists (select 1 from public.plus_mails m where m.user_id = a.user_id and m.kind = 'renewal'

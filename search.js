@@ -360,6 +360,7 @@
   const WAITS = {
     steps: () => typeof stepsReady !== "undefined" && stepsReady, // carte affichée seulement une fois le compte lu (steps.js)
     mood: () => typeof moodReady !== "undefined" && moodReady, // carte affichée seulement une fois le compte lu (mood.js)
+    coach: () => typeof coachReady !== "undefined" && coachReady,
     foods: () => typeof FOOD_LIBRARY !== "undefined" && FOOD_LIBRARY.length > 0,
     settings: () => document.getElementById("profile-name-preview").textContent.trim() !== "—",
   };
