@@ -28,7 +28,7 @@ const out = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3, io = t => { t = Mat
 const mix = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const VERT = "#234A32", CREME = "#EFE9DC", BLEU = "#2E4A62", ENCRE = "#20291F";
 const FIN = 660, PX = 510;                                   // 22 s ; centre de la zone sûre
-let TAPS = {};
+let TAPS = {}, COUPES = null, TEL = null;                 // COUPES : montage court (montage.json) ; TEL : haut du téléphone affiché
 const JOURS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const div = (cls, css, html = "") => `<div class="${cls}" style="${css}">${html}</div>`;
 // Légende : les mots arrivent l'un après l'autre ; « *mot* » = doré
@@ -40,7 +40,7 @@ function cap(txt, t){
 const HAUT = 535;
 function phone(plan, n, sc, off, { Y = HAUT, dy = 0, or = 0, r = null } = {}){
   const k = Math.round(cl(n, 0, TAPS[plan].n - 1)), b = 14, x = PX - 195 * sc, y = Y + b - off * sc;
-  let h = `<img src="${CAP}${plan}/${String(k).padStart(4, "0")}.jpg" style="left:${b}px;top:${b - off * sc}px;width:${390 * sc}px;height:${(TAPS[plan].h || 720) * sc}px">`;
+  TEL = Y + dy; let h = `<img src="${CAP}${plan}/${String(k).padStart(4, "0")}.jpg" style="left:${b}px;top:${b - off * sc}px;width:${390 * sc}px;height:${(TAPS[plan].h || 720) * sc}px">`;
   if (or && !r){ const q = TAPS[plan].taps.at(-1); r = { x: q.x - q.w / 2 - 17, y: q.y - q.h / 2 - 17, w: q.w + 34, h: q.h + 34 }; }   // carte du plat trouvé, entourée d'or
   if (or) h += `<div style="position:absolute;left:${b + r.x * sc}px;top:${b + (r.y - off) * sc}px;width:${r.w * sc}px;height:${r.h * sc}px;border:9px solid var(--or);border-radius:54px;opacity:${or};transform:scale(${mix(1.08, 1, or)})"></div>`;
   h = div("phone", `transform:translate(${x - b}px,${Y + dy}px);width:${390 * sc + 2 * b}px;height:${((TAPS[plan].h || 720) - off) * sc + 2 * b}px;`, `<div style="position:absolute;inset:${b}px;border-radius:60px;overflow:hidden"><div style="position:absolute;left:-${b}px;top:-${b}px;width:100%;height:100%">${h}</div></div>`);
@@ -116,13 +116,18 @@ const punch0 = (f, a) => mix(1.05, 1, out((f - a) / 9));
 const coverSport = () => [BLEU, oubli("top:255px;font-size:202px") + phone("memoire", 0, 2.42, 276, { Y: 985, or: 1, r: bord(TAPS.memoire.rect.avant) })];
 const cover = () => [VERT, div("big", "top:232px;font-size:236px", "<div>On</div><div>mange</div><div>quoi\u00a0?</div>") + phone("frigo", 112, 2.42, 8, { Y: 1010, or: 1 })];
 const nom = new URLSearchParams(location.search).get("reel"), choisi = () => typeof REELS !== "undefined" && REELS[nom];
-const duree = () => choisi() ? choisi().fin : FIN;
+const duree = () => COUPES ? COUPES.reduce((s, [a, b]) => s + b - a, 0) : choisi() ? choisi().fin : FIN;
+// Étiquette Calosport, présente dès la première image ; sur le bord du téléphone quand l'appli est à l'écran. « r1395 » = à droite, « g1450 » = à gauche.
+const etiquette = (pos = "g1430") => { const d = TEL !== null || pos[0] === "r", y = TEL !== null ? TEL - 42 : +pos.slice(1);
+  return `<div style="position:absolute;${d ? "right:120px" : "left:60px"};top:${y}px;height:76px;padding:0 28px 0 10px;border-radius:38px;background:#F8F4EB;color:#20291F;display:flex;align-items:center;gap:16px;font:800 46px/1 var(--titre);letter-spacing:-.01em;box-shadow:0 8px 26px rgba(0,0,0,.35)"><img src="/calosport-icon.svg" style="width:58px;height:58px;border-radius:29px">Calosport</div>`; };
 async function draw(f){
+  let pos; if (COUPES && f !== "cover") for (const [a, b, p] of COUPES){ if (f < b - a){ f += a; pos = p; break; } f -= b - a; }
+  TEL = null;
   const [bg, html] = choisi() ? (f === "cover" ? choisi().cover() : choisi().scene(f)) : f === "cover" ? (SPORT ? coverSport() : cover()) : (SPORT ? sport(f) : scene(f));
-  S.style.background = bg; S.innerHTML = html;
+  S.style.background = bg; S.innerHTML = html + (COUPES && f !== "cover" && !html.includes('class="logo"') ? etiquette(pos) : "");
   await Promise.all([...S.querySelectorAll("img")].map(i => i.decode()));
 }
-async function init(){ for (const p of (choisi() ? choisi().plans : SPORT ? ["memoire","record","horsligne","corps"] : ["frigo","mange","anneau","seance","corps"])) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
+async function init(){ COUPES = (await (await fetch("/outils/reel/montage.json")).json())[nom] || null; for (const p of (choisi() ? choisi().plans : SPORT ? ["memoire","record","horsligne","corps"] : ["frigo","mange","anneau","seance","corps"])) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
   await Promise.all(["800 90px Fraunces","700 44px 'Work Sans'","600 44px 'Work Sans'"].map(x => document.fonts.load(x, "Énœ?")));
   if (!document.fonts.check("800 90px Fraunces")) throw new Error("police absente"); }
 </script>

@@ -1,5 +1,7 @@
 # Publication des Reels sur Instagram (compte calosport.fr, 17841409351237382)
 
+Versions courtes (10 à 15 s) depuis le 27 déc. 2026 : `montage.json`. Publier uniquement celles-ci (contrôler la durée avec ffprobe : moins de 16 s).
+
 Marche à suivre pour chaque Reel (`NOM`) :
 1. Vérifier avec `get_action_history` et `get_data` (media_caption, media_permalink) qu'il n'est PAS déjà publié. S'il l'est : ne rien faire.
 2. Vidéo et couverture : `<dossier de travail>/neuf/NOM/calosport-reel-NOM.mp4` et `-couverture.png`. Absentes ? Les refaire : serveur local
@@ -74,7 +76,7 @@ Gratuit, lien en bio.
 #flemme #motivation #salledesport #humoursport #partenairedesport #calosport
 
 ## disques — jeudi 21 janvier 2027, 18 h 30
-87,5 kg en 6 secondes, tu l'avais ? 🏋️
+87,5 kg en 3 secondes, tu l'avais ? 🏋️
 Et 112,5 kg ? Ta réponse en commentaire, sans aide.
 
 Gratuit, lien en bio.
@@ -122,7 +124,7 @@ Gratuit, lien en bio.
 #retrogaming #pixelart #flemme #motivation #salledesport #calosport
 
 ## journee — lundi 8 février 2027, 18 h 30
-Une journée de repas en 20 secondes. ⏱️
+Une journée de repas en 13 secondes. ⏱️
 Enregistre la vidéo et essaie demain, dès le petit-déjeuner.
 
 Gratuit, lien en bio.

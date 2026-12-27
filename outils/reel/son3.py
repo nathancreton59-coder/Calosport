@@ -136,8 +136,8 @@ elif REEL == "sms":
         if b % 2: put(bande(clap(), 300, 3500), t0, .5)
         put(tss(), t0, .12); put(tss(), t0+B*.58, .09)
         if b >= 13: put(boite((76, 79, 84, 81, 77, 76, 72, 74)[b % 8], .9), t0+B*.58, .15)
-    for s, q in ((0, 'j'), (34, 'm'), (60, 'j'), (102, 'm'), (138, 'j'), (172, 'j'), (208, 'm'), (244, 'j'), (516, 'j'), (540, 'j'), (562, 'm')): put(pop(64, 83) if q == 'j' else pop(74, 60), f(s), .6)
-    for i, m in enumerate((67, 63, 58)): put(boite(m, .7), f(284)+i*.16, .4)
+    for s, q in ((0, 'j'), (18, 'm'), (34, 'j'), (62, 'm'), (86, 'j'), (112, 'j'), (516, 'j'), (540, 'j'), (562, 'm')): put(pop(64, 83) if q == 'j' else pop(74, 60), f(s), .6)
+    for i, m in enumerate((67, 63, 58)): put(boite(m, .7), f(136)+i*.16, .4)
     for i, m in enumerate((60, 64, 67)): put(boite(m+7, .7), f(499)+i*.1, .3)
     put(tic(), f(376), .3)
 else:

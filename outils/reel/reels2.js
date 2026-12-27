@@ -37,7 +37,7 @@ const roulette = {
       const h = f < 130 ? `Mets pause.` : f < 260 ? "Pas de triche." : "Capture" + N + "!", b = f < 130 ? "C'est ton dîner<br>de ce soir." : f < 260 ? "Le premier plat<br>compte." : "Et tu cuisines<br>vraiment.";
       const a = f < 130 ? 0 : f < 260 ? 130 : 260;
       return [TERRE, txt(0, 262, 128, h, { s: pop(f, a, a ? 1.15 : 1) || 1, w: 1000 }) + txt(0, 412, 84, b, { c: OR }) + carte(plat(n), 670 + (t === 0 ? 10 : 0)) +
-        `<div style="position:absolute;left:60px;top:1390px;width:900px;height:22px;border-radius:11px;background:rgba(0,0,0,.25)"><div style="width:${100 - d * 100}%;height:100%;border-radius:11px;background:${OR}"></div></div>` + txt(0, 1436, 42, "recettes Calosport, par part", { ...TX })]; }
+        `<div style="position:absolute;left:60px;top:1390px;width:900px;height:22px;border-radius:11px;background:rgba(0,0,0,.25)"><div style="width:${100 - d * 100}%;height:100%;border-radius:11px;background:${OR}"></div></div>` + txt(0, 1436, 42, "recettes Calosport", { ...TX })]; }
     if (f < 435){ const t = f - 390; return [TERRE, txt(0, 262, 128, "Trop tard" + N + "?", { s: pop(t, 0, 1.2) }) + txt(0, 412, 84, "Celui-là est<br>pour toi.", { c: OR, o: R0(t, 4) }) + carte(plat(97), 670, pop(t, 0, 1.08, 9), true)]; }
     if (f < 520) return [VERT, cap("Ou laisse faire" + N + ":\n*7 *jours *choisis.", f - 436) + phone("semaine", f - 435, 2.42, f < 435 + TAPS.semaine.taps[0].f + 3 ? 150 : mix(150, 380, io((f - 453) / 14)), { dy: entre(f, 435) })];
     const t = f - 520;
@@ -81,7 +81,7 @@ const docu = {
 };
 
 // ---------- 8. Les messages de tes jambes ----------
-const MSG = [[0, "j", "Faut qu'on parle."], [34, "m", "Quoi" + N + "?"], [60, "j", "Hier. 5 séries de squats."], [102, "m", "C'était bien, non" + N + "?"], [138, "j", "On vient de voir l'escalier."], [172, "j", "C'est non."], [208, "m", "Et les toilettes" + N + "?"], [244, "j", "Encore moins."], [284, "s", "Tes jambes ont quitté la conversation."]];
+const MSG = [[0, "j", "Faut qu'on parle."], [18, "m", "Quoi" + N + "?"], [34, "j", "Hier. 5 séries de squats."], [62, "m", "C'était bien, non" + N + "?"], [86, "j", "On vient de voir l'escalier."], [112, "j", "C'est non."], [136, "s", "Tes jambes ont quitté la conversation."]];
 const MSG2 = [[499, "s", "Tes jambes sont de retour."], [516, "j", "Bon. On te pardonne."], [540, "j", "Mais plus jamais."], [562, "m", "À jeudi" + N + "!"]];
 const jambes = `<svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="52" fill="${OR}"/><path d="M40 22 L36 56 L40 84" fill="none" stroke="#2E4A62" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 22 L68 56 L62 84" fill="none" stroke="#2E4A62" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function fil(f, liste){
@@ -91,7 +91,7 @@ function fil(f, liste){
     if (q === "s") return `<div style="position:absolute;left:0;top:${y + 22 - decal}px;width:900px;text-align:center;font:600 42px/1.3 var(--texte);color:#8C4A2F;opacity:${o}">${tx}</div>`;
     return `<div style="position:absolute;${q === "j" ? "left:0" : "right:0"};top:${y - decal}px;padding:28px 40px;border-radius:44px;border-bottom-${q === "j" ? "left" : "right"}-radius:12px;background:${q === "j" ? "#fff" : "#2F5A3E"};color:${q === "j" ? ENCRE : CREME};font:600 54px/1.18 var(--texte);white-space:nowrap;opacity:${o};transform:scale(${s});transform-origin:${q === "j" ? "0" : "100%"} 100%;box-shadow:0 6px 18px rgba(32,41,31,.09)">${tx}</div>`; }).join("");
   if (suiv) h += `<div style="position:absolute;left:0;top:${y - decal}px;padding:36px 40px;border-radius:44px;border-bottom-left-radius:12px;background:#fff;display:flex;gap:16px">${[0, 1, 2].map(i => `<div style="width:20px;height:20px;border-radius:50%;background:#A9B19E;transform:translateY(${-Math.max(0, Math.sin(f / 2.6 - i * .9)) * 12}px)"></div>`).join("")}</div>`;
-  const parti = lignes.some(l => l.m[0] === 284);
+  const parti = lignes.some(l => l.m[2] === "Tes jambes ont quitté la conversation.");
   return `<div style="position:absolute;left:0;top:0;width:1080px;height:430px;background:#F8F4EB;border-bottom:3px solid #DDD3BF"></div><div style="position:absolute;left:60px;top:272px">${jambes}</div>` + txt(134, 270, 62, "Tes jambes", { c: ENCRE }) + txt(134, 342, 36, parti ? "parties" : "en ligne, malheureusement", { ...TX, c: "#8C4A2F" }) + `<div style="position:absolute;left:60px;top:476px;width:900px;height:1010px;overflow:hidden">${h}</div>`;
 }
 const sms = {
