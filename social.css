@@ -368,6 +368,7 @@ body{ display:flex; min-height:100vh; }
 .qr-dialog .qr-code{ font-weight:700; font-size:22px; letter-spacing:.08em; margin:12px 0 6px; }
 .qr-dialog p{ margin:0 0 16px; font-size:13px; line-height:1.45; color: var(--text-muted); }
 .qr-dialog .search-btn{ width:100%; min-height:44px; }
+.comment-report{ border:none; background:none; color: var(--text-muted); cursor:pointer; font:600 12px 'Work Sans'; text-decoration:underline; min-height:32px; padding:4px 8px; }
 .comment-del{ border:none; background:none; color: var(--text-muted); cursor:pointer; font-size:13px; min-width:44px; min-height:32px; padding:4px 8px; }
 
 /* ---------- encourager un ami (cheers.js, chantier 77) ---------- */
@@ -382,7 +383,7 @@ body{ display:flex; min-height:100vh; }
 .cheer-cancel{ width:100%; min-height:44px; }
 
 /* ---------- bloquer une personne ---------- */
-.pbtn.block{ background: transparent; color: var(--text-muted); border:1px solid var(--line); }
+.pbtn:is(.block, .report){ background: transparent; color: var(--text-muted); border:1px solid var(--line); }
 .blocked-box{ margin-top:26px; }
 .blocked-box summary{ cursor:pointer; font-weight:700; font-size:13.5px; color: var(--text-muted); min-height:44px; display:flex; align-items:center; gap:8px; list-style:none; }
 .blocked-box summary::-webkit-details-marker{ display:none; }
@@ -392,7 +393,7 @@ body{ display:flex; min-height:100vh; }
 .person-name, .person-sub{ overflow-wrap:anywhere; }
 /* téléphone : les boutons passent sous le nom quand il y a « Bloquer » */
 @media (max-width: 520px){
-  .person-row:has(.pbtn.block){ flex-wrap:wrap; row-gap:10px; }
-  .person-row:has(.pbtn.block) .person-body{ flex-basis: calc(100% - 60px); }
-  .person-row:has(.pbtn.block) .person-actions{ width:100%; padding-left:56px; flex-wrap:wrap; }
+  .person-row:has(.pbtn.report){ flex-wrap:wrap; row-gap:10px; }
+  .person-row:has(.pbtn.report) .person-body{ flex-basis: calc(100% - 60px); }
+  .person-row:has(.pbtn.report) .person-actions{ width:100%; padding-left:56px; flex-wrap:wrap; }
 }

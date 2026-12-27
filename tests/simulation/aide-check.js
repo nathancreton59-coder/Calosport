@@ -55,6 +55,7 @@ const MAIL = "contact@calosport.fr";
   // ---------- sans compte ----------
   let { ctx, page } = await open("aide.html");
   ok(page.url().endsWith("aide.html") && await page.locator(".aide-q").count() === ALL.length, "sans compte : la page s'affiche, toutes les questions");
+  ok(!(await page.locator("#aide-app").isVisible()) && await page.locator("#aide-mail").isVisible() && !(await page.locator("#aide-bymail-title").isVisible()), "sans compte : seulement le mail");
   ok(await page.locator(".aide-a a").count() === 0, "sans compte : pas de lien « Me montrer »");
   await page.locator(".aide-q summary").first().focus(); await page.keyboard.press("Enter");
   ok(await page.locator(".aide-q").first().evaluate(d => d.open), "clavier : Entrée ouvre la réponse");
@@ -78,10 +79,15 @@ const MAIL = "contact@calosport.fr";
   // ---------- connecté : chemins et « Me montrer » ----------
   ({ ctx, page } = await open("settings.html?secret=123", { signed: true })); await page.waitForTimeout(1200);
   await page.locator(".settings-group", { hasText: "À propos" }).locator("summary").click();
-  await page.locator(".settings-row", { hasText: "Signaler un problème" }).click(); await page.waitForURL(/aide\.html/); await page.waitForTimeout(500);
-  ok(await page.evaluate(() => document.activeElement.closest("section").id === "signaler"), "Réglages → « Signaler un problème » : arrivée sur le formulaire");
+  await page.locator(".settings-row", { hasText: "Signaler un problème" }).click(); await page.waitForTimeout(300);
+  ok(await page.locator("#report-overlay.open").count() === 1, "Réglages → « Signaler un problème » : la fenêtre de l'appli s'ouvre");
+  await page.keyboard.press("Escape"); await page.locator(".settings-row", { hasText: "Aide et questions" }).click(); await page.waitForURL(/aide\.html/, { timeout: 5000 }); await page.waitForTimeout(500);
+  ok(await page.locator("#aide-app").isVisible() && !(await page.locator("#aide-mail").isVisible()), "connecté : « Écrire mon message » d'abord, le mail replié");
   ok(!/secret|settings/.test(await body(page)), "l'adresse de la page d'avant n'est pas reprise");
   ok(await page.locator(".aide-a a").count() === ALL.filter(x => x.go).length, "connecté : liens « Me montrer »");
+  await page.click("#aide-report"); await page.waitForSelector("#report-overlay.open", { timeout: 9000 }).catch(() => {});
+  ok(/settings\.html/.test(page.url()) && await page.locator("#report-overlay.open").count() === 1, "« Écrire mon message » ouvre la fenêtre « Signaler »");
+  await page.goto(BASE + "aide.html"); await page.waitForTimeout(400);
   await page.locator("#regler-rappels summary").click(); await page.locator("#regler-rappels a").click(); await page.waitForSelector(".srch-hit", { timeout: 8000 }).catch(() => {});
   ok(/settings\.html/.test(page.url()) && await page.locator(".srch-hit").count() === 1, "« Me montrer » ouvre le bon réglage");
   await page.goto(BASE + "calories.html"); await page.waitForTimeout(1200);
@@ -100,6 +106,7 @@ const MAIL = "contact@calosport.fr";
 
   // ---------- signaler ----------
   ({ ctx, page } = await open("aide.html", { signed: true, permissions: ["clipboard-read", "clipboard-write"] }));
+  await page.click("#aide-bymail-title");
   let text = await page.locator("#aide-message").inputValue();
   const version = read("aide.html").match(/aide\.js\?v=(\w+)/)[1];
   const tech = text.split("---\n")[1].split("\n");
@@ -150,7 +157,7 @@ const MAIL = "contact@calosport.fr";
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(800);
   await ctx.setOffline(true);
   await page.goto(BASE + "aide.html").catch(() => {}); await page.waitForTimeout(500);
-  ok(await page.locator(".aide-q").count() === ALL.length && await page.locator(".aide-btn.main").evaluate(e => getComputedStyle(e).borderRadius) === "999px", "hors ligne, jamais ouverte avant : la page s'affiche avec son style");
+  ok(await page.locator(".aide-q").count() === ALL.length && await page.locator("#aide-mail").evaluate(e => getComputedStyle(e).borderRadius) === "999px", "hors ligne, jamais ouverte avant : la page s'affiche avec son style");
   await ctx.close();
 
   ok(!outside.length, "la page d'aide n'envoie rien et ne contacte aucun serveur " + [...new Set(outside)].join(", "));

@@ -140,6 +140,6 @@ window.SEARCH_INDEX = [
   { id: "confidentialite", name: "Politique de confidentialité", en: "Privacy policy", words: "legal rgpd donnees gdpr data", kind: "setting", page: "settings.html", click: "[onclick=\"openPolicyModal()\"]", opens: "#policy-overlay" },
   { id: "conditions", name: "Conditions d'utilisation", en: "Terms of use", words: "cgu legal", kind: "setting", page: "settings.html", click: "[onclick=\"openTermsModal()\"]", opens: "#terms-overlay" },
   { id: "aide", name: "Aide et questions fréquentes", en: "Help and common questions", words: "faq question comment probleme support how help problem", kind: "page", page: "aide.html" },
-  { id: "signaler-probleme", name: "Signaler un problème", en: "Report a problem", words: "bug erreur panne marche pas aide mail contact error broken help", kind: "page", page: "aide.html", show: "#signaler" },
+  { id: "signaler-probleme", name: "Signaler un problème", en: "Report a problem", words: "bug erreur panne marche pas aide mail contact idee suggestion proposer personne commentaire abus insulte harcelement error broken help idea feedback person comment abuse", kind: "setting", page: "settings.html", wait: "settings", click: "[onclick=\"openReport()\"]", opens: "#report-overlay" },
   { id: "contact", name: "Nous contacter", en: "Contact us", words: "aide mail email adresse support help address", kind: "setting", page: "settings.html", show: "[onclick*=\"mailto:\"]" },
 ];

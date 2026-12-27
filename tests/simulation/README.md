@@ -101,6 +101,7 @@ Serveur local sur le port 8765, puis :
 - `node tests/simulation/accueil-rapide-check.js` : accueil, lectures lancées ensemble, même affichage.
 - `node tests/simulation/barre-du-bas-check.js` : barre du bas sur téléphone, les 5 boutons sur chaque page.
 - `node tests/simulation/prix-check.js` : prix de la liste de courses (chantier 69).
+- `node tests/simulation/signaler-check.js` : « Signaler » dans l'appli (chantier 88) ; `signaler-base-check.js` : migration v87 dans un Postgres local et fonction d'envoi, avec un faux service de mail.
 - `node tests/simulation/signaler-aliment-check.js` : signaler un aliment faux (chantier 71).
 - `node tests/simulation/pas-check.js` : nombre de pas (chantier 64).
 - `node tests/simulation/humeur-check.js` : humeur du jour (chantier 72).

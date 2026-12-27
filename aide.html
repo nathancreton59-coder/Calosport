@@ -117,6 +117,9 @@
 <h3>Comment bloquer quelqu'un ou supprimer un commentaire ?</h3>
 <p>Dans Social → Amis, touche « Bloquer » à côté de son nom : vous ne pouvez plus vous trouver, et l'amitié s'arrête. Tu peux débloquer la personne plus tard, dans « Personnes bloquées ».</p>
 <p>Tu peux supprimer tes commentaires, et ceux reçus sur tes séances.</p>
+<h3>Comment signaler une personne ou un commentaire ?</h3>
+<p>Dans Social, touche « Signaler » à côté de son nom (onglet Amis) ou sous son commentaire, puis explique en quelques mots. Tu peux la bloquer en même temps.</p>
+<p>La personne n'est pas prévenue et ne saura pas que c'est toi. En cas de danger, préviens d'abord la police ou les secours.</p>
 <h2>Notifications</h2>
 <h3>Je ne reçois pas de rappels</h3>
 <p>Dans Réglages → Notifications, active « Recevoir les rappels sur cet appareil » (à faire sur chaque appareil), puis touche « Envoyer une notification d'essai ».</p>
@@ -135,6 +138,8 @@
 <h3>L'appli semble bloquée sur une ancienne version</h3>
 <p>Avec du réseau, ferme-la complètement puis rouvre-la : la dernière version est chargée à l'ouverture d'une page.</p>
 <h2>Compte et données</h2>
+<h3>Comment signaler un bug ou proposer une idée ?</h3>
+<p>Réglages → Aide et à propos → « Signaler un problème ». Coche « Je veux une réponse par mail » si tu veux qu'on te réponde. Sans réseau, le message est gardé et part plus tard.</p>
 <h3>Comment changer mon mot de passe ?</h3>
 <p>Réglages → Compte → « Modifier mon mot de passe ». Ton mot de passe actuel est demandé, sauf si ton compte Google n'en a pas encore.</p>
 <h3>J'ai perdu mon téléphone</h3>
@@ -149,6 +154,13 @@
 
   <section id="signaler">
     <h2 tabindex="-1">✉️ Signaler un problème</h2>
+    <!-- Connecté : fenêtre « Signaler » de l'appli (report.js), affichée par aide.js -->
+    <div id="aide-app" hidden>
+      <p class="aide-text">Un bug, une personne ou un contenu, une idée : écris ton message dans l'appli, il nous arrive directement.</p>
+      <a class="aide-btn main" id="aide-report" href="settings.html#go=p:signaler-probleme">Écrire mon message</a>
+    </div>
+    <details class="aide-bymail" id="aide-bymail" open>
+    <summary id="aide-bymail-title" hidden>Je préfère envoyer un mail</summary>
     <p class="aide-text">Le message est préparé ici, puis ton logiciel de mail s'ouvre : c'est toi qui l'envoies. Relis-le et efface ce que tu veux. N'y mets ni mot de passe ni information de santé.</p>
     <div class="aide-field">
       <label for="aide-page">Page concernée</label>
@@ -170,11 +182,13 @@
     </div>
     <div class="aide-status" id="aide-status" role="status"></div>
     <p class="aide-text">Comme pour tout mail, nous verrons l'adresse depuis laquelle tu écris. La page elle-même n'envoie rien.</p>
+    </details>
   </section>
 </main>
 
 <script src="search-index.js?v=20261227d"></script>
 <script src="aide-data.js?v=20261227d"></script>
+<script src="tech-info.js?v=20261227d"></script>
 <script src="aide.js?v=20261227d"></script>
 </body>
 </html>

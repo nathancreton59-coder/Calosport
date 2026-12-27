@@ -40,3 +40,5 @@
 .aide-status{ min-height:22px; margin:10px 0; font-size:14px; font-weight:600; color:var(--lime); }
 .srch-hit{ outline:3px solid var(--lime); outline-offset:6px; border-radius:10px; }
 .aide .legal-back{ padding:6px 0; }
+.aide-bymail summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--lime); font-size:14px; font-weight:700; }
+.aide-bymail summary[hidden], #aide-app[hidden]{ display:none; }

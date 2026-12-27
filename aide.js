@@ -1,12 +1,10 @@
 // Page d'aide (chantier 81, aide.html) : questions fréquentes (aide-data.js) et « Signaler un problème ».
 // Page publique, lisible sans compte et hors ligne : elle ne charge ni Supabase ni auth-guard.js et n'envoie rien.
 // Le signalement ouvre seulement le logiciel de mail avec un texte que la personne voit et modifie avant d'envoyer.
-// N'y ajouter que des informations techniques : jamais l'adresse complète de la page (elle peut contenir un identifiant),
-// le compte, une donnée notée ou un texte tapé ailleurs.
+// Informations techniques : tech-info.js. Connecté, un bouton mène d'abord à la fenêtre « Signaler » de l'appli (report.js).
 (function(){
   const EN = window.i18nLang === "en";
   const MAIL = "contact@calosport.fr";
-  const VERSION = (document.currentScript.src.match(/\?v=([0-9a-z]+)/) || [])[1] || "?";
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const target = (id) => (window.SEARCH_INDEX || []).find(e => e.id === id && (!e.mode || appModeHas(e.mode)));
@@ -74,39 +72,23 @@
   addEventListener("pageshow", fromHash);
 
   // ---------- retour ----------
-  let from = "";   // nom de la page d'où l'on vient, sans ses paramètres
-  try { const r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname.split("/").pop() || "index.html"; } catch (e) {}
+  const from = techInfo.fromPage();   // nom de la page d'où l'on vient, sans ses paramètres
   $("aide-back").href = signedIn ? "index.html" : "login.html";
   if (from && from !== "aide.html" && history.length > 1) $("aide-back").addEventListener("click", e => { e.preventDefault(); history.back(); });
 
   // ---------- signaler un problème ----------
-  const PAGES = [["", "Je ne sais pas"], ["index.html", "Accueil"], ["calories.html", "Nutrition", "nutrition"], ["recettes.html", "Recettes", "nutrition"], ["sport.html", "Sport", "sport"],
-    ["calendar.html", "Calendrier", "sport"], ["progress.html", "Progression"], ["objectifs.html", "Objectifs"], ["social.html", "Social"], ["library.html", "Bibliothèques"],
-    ["monthly-report.html", "Bilan mensuel"], ["settings.html", "Réglages"], ["login.html", "Connexion"], ["onboarding.html", "Inscription"]];
+  // Connecté : la fenêtre de l'appli d'abord, le mail en second choix
+  if (signedIn){ $("aide-app").hidden = $("aide-bymail-title").hidden = false; $("aide-bymail").open = false; }
   const sel = $("aide-page"), msg = $("aide-message");
-  PAGES.filter(p => !p[2] || appModeHas(p[2])).forEach(([v, name]) => { const o = el("option", "", t(name)); o.value = v; sel.appendChild(o); });
-  // Page d'où l'on vient, sauf les Réglages : ils ne sont le plus souvent que le chemin vers l'aide
-  sel.value = from !== "settings.html" && [...sel.options].some(o => o.value === from) ? from : "";
-
-  // Nom et numéro du navigateur seulement, pas la description complète envoyée aux sites
-  function browser(){
-    const u = navigator.userAgent, find = (list) => { for (const [re, n] of list){ const m = u.match(re); if (m) return n + (m[1] ? " " + m[1].replace(/_/g, ".") : ""); } return ""; };
-    const name = find([[/(?:Edg|EdgA|EdgiOS)\/(\d+)/, "Edge"], [/SamsungBrowser\/(\d+)/, "Samsung Internet"], [/OPR\/(\d+)/, "Opera"], [/(?:Firefox|FxiOS)\/(\d+)/, "Firefox"],
-      [/(?:Chrome|CriOS)\/(\d+)/, "Chrome"], [/Version\/(\d+)[\d.]* .*Safari/, "Safari"]]);
-    const os = find([[/iPhone OS (\d+)/, "iPhone, iOS"], [/iPad.* OS (\d+)/, "iPad, iOS"], [/Android (\d+)/, "Android"], [/Windows/, "Windows"], [/CrOS/, "ChromeOS"], [/Mac OS X/, "Mac"], [/Linux/, "Linux"]]);
-    return [name || t("inconnu"), os].filter(Boolean).join(" · ");
-  }
+  techInfo.fillPages(sel, from);
+  const tech = () => techInfo.lines(sel.value, false);
   const colon = EN ? ": " : " : ";
-  const pageLine = () => "Page" + colon + sel.options[sel.selectedIndex].text;
+  const pageLine = () => tech()[1];
   msg.value = [
     t("Ce que je faisais") + colon, "", "",
     t("Ce qui s'est passé") + colon, "", "",
     `--- ${t("Informations techniques (tu peux les effacer)")} ---`,
-    t("Version") + colon + VERSION,
-    pageLine(),
-    t("Navigateur") + colon + browser(),
-    t("Écran") + colon + `${screen.width} × ${screen.height}`,
-    t("Langue") + colon + (EN ? "English" : "français"),
+    ...tech(),
   ].join("\n");
   let lastPage = pageLine();
 

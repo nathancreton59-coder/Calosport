@@ -54,6 +54,7 @@ const LIVE = "sport.html?start=1";
 // [nom, page, action (texte JS exécuté dans la page), élément qui doit être affiché]
 const VIEWS = [
   ["bienvenue", "bienvenue.html"], ["calculateur", "calculateur-calories.html"], ["recettes-publiques", "recettes-sportives.html"], ["1rm", "calcul-1rm.html"], ["allures", "allures-course.html"], ["carnet", "carnet-musculation.html"], ["programmes", "programmes-musculation.html"], ["etirements", "etirements.html"], ["chrono-public", "chrono-intervalles.html"], ["introuvable", "404.html"], ["accueil", "index.html"], ["ajout-rapide-accueil", "index.html", "openQuickAdd()", "#quick-overlay.open"],
+  ["signaler", "settings.html", "openReport(); document.querySelector(\"[name=rep-kind]\").click()", "#report-overlay.open"], ["signaler-personne", "social.html", "openReport({ userId: \"x\", name: \"Léa\" })", "#report-overlay.open"],
   ["menu-plus", "index.html", "openMoreMenu()", "#more-overlay.open"], ["recherche", "index.html", "openSearch()", ".srch[open]"],
   ["bilan-semaine", "index.html?bilan=1", "", ".bilan-card"], ["annee", "index.html?annee=1", "", ".yr-card, .yr-overlay"],
   ["nutrition", "calories.html"], ["aliment", "calories.html", "openModal()", "#modal-overlay.open"],

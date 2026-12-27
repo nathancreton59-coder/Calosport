@@ -299,6 +299,8 @@
 <script src="shared-recipes.js?v=20261227d"></script>
 <script src="friend-qr.js?v=20261227d"></script>
 <script src="cheers.js?v=20261227d"></script>
+<script src="tech-info.js?v=20261227d"></script>
+<script src="report.js?v=20261227d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -437,6 +439,7 @@
         <b>${escapeHtml(c.full_name || c.username)}</b> ${escapeHtml(c.body)}
         <span class="comment-time">${new Date(c.created_at).toLocaleDateString("fr-FR")}</span>
         ${currentUser && (c.user_id === currentUser.id || owner === currentUser.id) ? `<button type="button" class="comment-del" aria-label="Supprimer ce commentaire" onclick="deleteComment('${escapeHtml(c.id)}', '${workoutId}')">✕</button>` : ""}
+        ${currentUser && c.user_id !== currentUser.id ? `<button type="button" class="comment-report" aria-label="Signaler ce commentaire" data-id="${escapeHtml(c.id)}" data-name="${escapeHtml(c.full_name || c.username || "")}" data-body="${escapeHtml(c.body)}" onclick="reportComment(this)">Signaler</button>` : ""}
       </div>`).join("");
   }
 
@@ -542,6 +545,7 @@
         <div class="person-actions">
           ${friendshipNote(u.id) ? "" : `<button class="pbtn add" data-u="${escapeHtml(q)}" onclick="sendRequest(this.dataset.u, this)">Ajouter</button>`}
           ${blockBtn(u.id, u.full_name || u.username, q)}
+          ${reportBtn(u.id, u.full_name || u.username, q)}
         </div>
       </div>`).join("") + `</div>`;
     return true;
@@ -586,6 +590,23 @@
   // query : code ou pseudo tapé, demandé par le serveur pour bloquer quelqu'un trouvé par la recherche
   function blockBtn(id, name, query){
     return `<button type="button" class="pbtn block" data-id="${escapeHtml(id)}" data-name="${escapeHtml(name || "")}"${query ? ` data-q="${escapeHtml(query)}"` : ""} onclick="blockUser(this)">Bloquer</button>`;
+  }
+
+  // ---------- signaler (report.js, schema_v87) : la personne n'est jamais prévenue ----------
+  function reportBtn(id, name, query, blocked){
+    return `<button type="button" class="pbtn report" data-id="${escapeHtml(id)}" data-name="${escapeHtml(name || "")}"${query ? ` data-q="${escapeHtml(query)}"` : ""}${blocked ? " data-blocked" : ""} onclick="reportUser(this)">Signaler</button>`;
+  }
+  function reportUser(btnEl){
+    const { id, name, q, blocked } = btnEl.dataset;
+    openReport({ userId: id, name, query: q, blocked: blocked !== undefined, done: afterReportBlock });
+  }
+  function reportComment(btnEl){
+    const { id, name, body } = btnEl.dataset;
+    openReport({ commentId: id, name, comment: body, done: afterReportBlock });
+  }
+  function afterReportBlock(){
+    document.getElementById("search-results").innerHTML = "";
+    return refreshAfterBlock();
   }
 
   async function blockUser(btnEl){
@@ -639,6 +660,7 @@
         </div>
         <div class="person-actions">
           <button type="button" class="pbtn decline" data-id="${escapeHtml(b.user_id)}" data-name="${escapeHtml(b.name || b.username || "")}" onclick="unblockUser(this)">Débloquer</button>
+          ${reportBtn(b.user_id, b.name || b.username, "", true)}
         </div>
       </div>`).join("");
   }
@@ -673,6 +695,7 @@
             <button class="pbtn accept" onclick="acceptRequest('${f.friendship_id}')">Accepter</button>
             <button class="pbtn decline" onclick="removeFriendship('${f.friendship_id}')">Refuser</button>
             ${blockBtn(f.friend_id, f.full_name || f.username)}
+            ${reportBtn(f.friend_id, f.full_name || f.username)}
           </div>
         </div>`).join("");
     } else {
@@ -706,6 +729,7 @@
             ${cheerBtn(f.friend_id, f.full_name || f.username)}
             <button class="pbtn remove" onclick="removeFriendship('${f.friendship_id}')">Retirer</button>
             ${blockBtn(f.friend_id, f.full_name || f.username)}
+            ${reportBtn(f.friend_id, f.full_name || f.username)}
           </div>
         </div>`).join("");
       fvStreaks();

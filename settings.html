@@ -493,7 +493,7 @@
 
     <!-- ===== A PROPOS ===== -->
     <details class="settings-group fold" data-visit="reglages-a-propos">
-      <summary class="settings-group-header"><span class="mi" data-mi="help"></span><span class="sg-txt"><span class="sg-title">Aide et à propos</span><span class="sg-sub">Questions, tuto, contact, conditions</span></span></summary>
+      <summary class="settings-group-header"><span class="mi" data-mi="help"></span><span class="sg-txt"><span class="sg-title">Aide et à propos</span><span class="sg-sub">Questions, signaler, tuto, contact, conditions</span></span></summary>
       <div class="settings-card">
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='aide.html'">
           <div class="settings-row-body"><div class="settings-row-label">Aide et questions fréquentes</div></div>
@@ -506,8 +506,8 @@
           <div class="settings-row-body"><div class="settings-row-label">Nous contacter</div><div class="settings-row-sub" translate="no">contact@calosport.fr</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="window.location.href='aide.html#signaler'">
-          <div class="settings-row-body"><div class="settings-row-label">Signaler un problème</div></div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openReport()">
+          <div class="settings-row-body"><div class="settings-row-label">Signaler un problème</div><div class="settings-row-sub">Un bug, une personne, une idée…</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
         <button type="button" class="settings-row clickable btn-reset btn-block" onclick="openTermsModal()">
@@ -732,6 +732,8 @@
 <script src="steps.js?v=20261227d"></script>
 <script src="mood.js?v=20261227d"></script>
 <script src="signout-all.js?v=20261227d"></script>
+<script src="tech-info.js?v=20261227d"></script>
+<script src="report.js?v=20261227d"></script>
 <script src="cycle.js?v=20261227d"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
@@ -1185,6 +1187,11 @@
       const cheers = await supabaseClient.rpc("get_cheers");
       if (cheers.error) errors.push("cheers : " + cheers.error.message);
       out.cheers = { received: (cheers.data && cheers.data.received) || [], sent: (cheers.data && cheers.data.sent) || [] };
+
+      // Messages envoyés avec « Signaler » (table fermée, lue par sa fonction)
+      const reports = await supabaseClient.rpc("get_my_reports");
+      if (reports.error) errors.push("reports : " + reports.error.message);
+      out.reports = reports.data || [];
 
       out.challenges = await own("challenges", "creator_id");
       out.shopping_shares = await own("shopping_shares", "owner_id");

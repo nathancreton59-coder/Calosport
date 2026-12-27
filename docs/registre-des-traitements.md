@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
@@ -21,7 +21,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 | Prestataire | Rôle | Données concernées | Localisation | Garanties |
 |---|---|---|---|---|
 | Supabase Inc. | Base de données, comptes, stockage des photos, fonctions serveur, tâches planifiées | Toutes les données de l'application | Union européenne (Irlande, région eu-west-1) | Contrat de sous-traitance (DPA) Supabase, clauses contractuelles types de la Commission européenne (société américaine) |
-| Brevo (France) | Envoi des e-mails liés au compte (validation de l'inscription, changement de mot de passe) | Adresse e-mail, contenu de ces messages | Union européenne (France, Allemagne, Belgique) | Contrat de sous-traitance (DPA) Brevo |
+| Brevo (France) | Envoi des e-mails liés au compte (validation de l'inscription, changement de mot de passe) ; transmission à l'éditeur des messages « Signaler » (`schema_v87`) | Compte : adresse e-mail, contenu de ces messages. « Signaler » : texte du message, informations techniques, pseudo ou prénom de la personne signalée et commentaire visé ; adresse de l'auteur seulement s'il demande une réponse | Union européenne (France, Allemagne, Belgique) | Contrat de sous-traitance (DPA) Brevo |
 | Hébergeur du site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
 | Services de notifications des navigateurs (Google FCM, Apple Push, Mozilla) | Acheminement des notifications | Adresse d'abonnement de l'appareil, texte du rappel | Monde (selon le navigateur) | Pas de donnée chiffrée de santé transmise : les textes restent génériques (« Pense à noter ton poids ») et le contenu est chiffré de bout en bout par le protocole Web Push |
 | Google (Google Ireland Ltd) | Connexion « Continuer avec Google », si l'utilisateur la choisit | Google sait que la personne se connecte à Calosport ; Calosport reçoit nom, e-mail et photo de profil | UE / monde | Connexion standard OAuth (OpenID Connect) ; aucune donnée de suivi envoyée à Google |
@@ -168,6 +168,22 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Transferts hors UE** | Possibles pour l'ancienne boîte seulement (Google) |
 | **Durée de conservation** | Un an au plus après le dernier échange (effacement à la main par l'éditeur) |
 | **Sécurité** | Validation en deux étapes conseillée sur la boîte ; la page d'aide n'envoie rien elle-même |
+
+---
+
+## Traitement n° 8 — Messages « Signaler » écrits dans l'appli (chantier 88, `schema_v87`)
+
+| | |
+|---|---|
+| **Finalité** | Corriger les bugs, étudier les idées, traiter les abus entre utilisateurs, répondre si la personne le demande |
+| **Base légale** | Intérêt légitime (bon fonctionnement de l'application, protection des utilisateurs) |
+| **Personnes concernées** | Utilisateurs connectés qui écrivent un message ; personnes signalées |
+| **Données** | Table `reports` : compte de l'auteur, type, texte (1 500 caractères au plus), date, demande de réponse oui / non ; pour un bug, informations techniques (version, page, navigateur, écran, langue) si la case reste cochée ; pour un signalement fait depuis Social, compte de la personne visée et copie du commentaire. Aucune donnée de santé ajoutée automatiquement ; la fenêtre demande de ne pas en écrire. L'adresse e-mail n'est pas copiée dans la table |
+| **Destinataires** | L'éditeur ; Supabase (hébergement) ; Brevo (envoi du mail) ; OVHcloud (boîte contact@calosport.fr). Jamais la personne signalée ni les amis |
+| **Transferts hors UE** | Aucun |
+| **Durée de conservation** | Base : 90 jours après l'envoi du mail, 6 mois au plus s'il n'a pas pu partir (tâche `calosport-clean-reports`), ou suppression du compte de l'auteur. Suppression du compte de la personne visée : lien et copie du commentaire effacés de la base. Boîte mail : comme le traitement n° 7. Message écrit hors ligne : sur l'appareil jusqu'à l'envoi, effacé à la déconnexion |
+| **Sécurité** | Table fermée, écrite seulement par une fonction qui vérifie longueurs, type, limite (5 par 24 h) et que la personne visée est bien visible par l'auteur ; clé d'envoi dans les secrets de Supabase ; texte neutralisé dans le mail ; rien de personnel dans les journaux |
+| **Droits** | Ses propres messages sont dans l'export des données. Demande d'une personne signalée : traitée à la main, sans révéler l'auteur |
 
 ## Droits des personnes : comment ils s'exercent
 

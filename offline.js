@@ -22,7 +22,7 @@
   // Heure remplie par la base à la réception : on la fixe au moment où l'utilisateur note la ligne
   // (un repas noté hors ligne à midi et envoyé le soir garde l'heure de midi)
   const TIME_COLS = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", workouts: "created_at" };
-  const QUEUE_RPC = ["award_xp"]; // sans effet si rejoué (une seule fois par clé)
+  const QUEUE_RPC = ["award_xp", "send_report"]; // sans effet si rejoué (une seule fois par clé)
   const MAX_READS = 400;          // nombre de réponses gardées
   const SLOW_MS = 8000;           // réseau trop lent : on sert la copie (le réseau continue de la mettre à jour)
   const realFetch = window.fetch.bind(window);
@@ -401,6 +401,10 @@
           window.dispatchEvent(new CustomEvent("calosport-restore-failed", { detail: { batch: it.batch } }));
           continue;
         }
+        if (it.rpc && it.table === "send_report" && await stashReport(it, res)){
+          failedCount++;
+          continue;
+        }
         if (!res.ok && res.status !== 409){
           failedCount++;
           try { console.error("Hors ligne : envoi refusé", it.method, it.table, res.status, await res.text()); } catch (e){}
@@ -419,6 +423,24 @@
     flushing = Promise.resolve().then(locked).catch(e => console.error("Hors ligne : envoi", e)).finally(() => { flushing = null; updateBanner(); });
     return flushing;
   }
+
+  // ---------- « Signaler » (report.js) ----------
+  // Message refusé par le serveur au retour du réseau (limite du jour, commentaire disparu…) : mis de côté avec la raison
+  // au lieu d'être perdu, et rendu dans la fenêtre « Signaler » à la prochaine ouverture. Rend false s'il a été accepté.
+  const REPORT = "report-refused:";
+  async function stashReport(it, res){
+    let why = "Le serveur l'a refusé.";
+    try { const b = await res.clone().json(); if (res.ok && b && b.ok) return false; if (b && b.ok === false && b.error) why = b.error; } catch (e){ if (res.ok) return false; }
+    const args = JSON.parse(it.body);
+    await tx2((q, meta) => { meta.put({ k: REPORT + args.p_id, uid: it.uid, at: it.at, args, why }); q.delete(it.seq); });
+    return true;
+  }
+  const offlineReports = {
+    async list(){
+      try { const uid = currentUserId(); return (await tx("meta", "readonly", s => req2p(s.getAll()))).filter(x => String(x.k).startsWith(REPORT) && x.uid === uid).sort((a, b) => a.at - b.at); } catch (e){ return []; }
+    },
+    async drop(k){ try { await tx("meta", "readwrite", s => { s.delete(k); }); } catch (e){} },
+  };
 
   // ---------- annuler une suppression (undo.js) ----------
   const HOLD_MAX = 30000;
@@ -861,6 +883,7 @@
   window.sessionClosedNotice = sessionClosedNotice;
   window.offlinePendingCount = queueCount;
   window.offlineFlush = flushQueue;
+  window.offlineReports = offlineReports;
   window.offlineUndo = { ready: undoReady, copiesServed: () => copiesServed, holdDelete, cancelHold, releaseHold, releaseAllHolds,
     restore: restoreRows, retry: retryRestore, drop: dropRestore, stashed: stashedRestores, uuid };
 })();

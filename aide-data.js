@@ -118,6 +118,10 @@ window.AIDE = [
       q: "Comment bloquer quelqu'un ou supprimer un commentaire ?", qe: "How do I block someone or delete a comment?",
       a: "Dans Social → Amis, touche « Bloquer » à côté de son nom : vous ne pouvez plus vous trouver, et l'amitié s'arrête. Tu peux débloquer la personne plus tard, dans « Personnes bloquées ».\nTu peux supprimer tes commentaires, et ceux reçus sur tes séances.",
       ae: "In Social → Friends, tap “Block” next to their name: you can no longer find each other, and the friendship ends. You can unblock the person later, in “Blocked people”.\nYou can delete your own comments, and those left on your workouts." },
+    { id: "signaler-personne", go: "amis",
+      q: "Comment signaler une personne ou un commentaire ?", qe: "How do I report a person or a comment?",
+      a: "Dans Social, touche « Signaler » à côté de son nom (onglet Amis) ou sous son commentaire, puis explique en quelques mots. Tu peux la bloquer en même temps.\nLa personne n'est pas prévenue et ne saura pas que c'est toi. En cas de danger, préviens d'abord la police ou les secours.",
+      ae: "In Social, tap “Report” next to their name (Friends tab) or below their comment, then explain in a few words. You can block them at the same time.\nThe person isn't notified and won't know it was you. If you're in danger, contact the police or emergency services first." },
   ] },
 
   { id: "notifications", icon: "🔔", name: "Notifications", en: "Notifications", list: [
@@ -151,6 +155,10 @@ window.AIDE = [
   ] },
 
   { id: "compte", icon: "🔒", name: "Compte et données", en: "Account and data", list: [
+    { id: "signaler-bug", go: "signaler-probleme",
+      q: "Comment signaler un bug ou proposer une idée ?", qe: "How do I report a bug or suggest an idea?",
+      a: "Réglages → Aide et à propos → « Signaler un problème ». Coche « Je veux une réponse par mail » si tu veux qu'on te réponde. Sans réseau, le message est gardé et part plus tard.",
+      ae: "Settings → Help and about → “Report a problem”. Tick “I'd like a reply by email” if you want an answer. Without a connection, the message is kept and sent later." },
     { id: "changer-mot-de-passe", go: "mot-de-passe",
       q: "Comment changer mon mot de passe ?", qe: "How do I change my password?",
       a: "Réglages → Compte → « Modifier mon mot de passe ». Ton mot de passe actuel est demandé, sauf si ton compte Google n'en a pas encore.",
