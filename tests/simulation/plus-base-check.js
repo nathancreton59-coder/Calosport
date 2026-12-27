@@ -1,4 +1,4 @@
-// Calosport+, côté serveur : vraie migration schema_v89.sql dans un Postgres local jetable, puis vraie fonction « plus »
+// Calosport+, côté serveur : vraie migration schema_v90.sql dans un Postgres local jetable, puis vraie fonction « plus »
 // avec un faux Stripe (en mémoire) et un faux service de mail. Aucun accès à la vraie base, à Stripe ni à Brevo.
 // Lancer : node tests/simulation/plus-base-check.js (Node 22+, PostgreSQL installé, lancé en root)
 const fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
@@ -43,7 +43,7 @@ const id = n => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
 const add = (n, name, lang, conf = true) => sql(`insert into auth.users values ('${id(n)}', 'p${n}@exemple.test', ${conf ? "now()" : "null"}); insert into profiles values ('${id(n)}', ${name === null ? "null" : `$q$${name}$q$`}, '${lang}')`);
 add(1, "Ana <b>Dupont</b>", "fr"); add(2, "Bob Martin", "en"); add(3, "", "fr", false);
 sql(`insert into recipes (user_id, name) select '${id(1)}', 'r' || g from generate_series(1, 7) g`);
-sql(read("supabase/migrations/schema_v89.sql"));
+sql(read("supabase/migrations/schema_v90.sql"));
 ok(true, "la migration passe, même avec 7 repas déjà enregistrés");
 
 const me = (n, s, role = "authenticated") => { const r = raw(`set app.uid = '${n ? id(n) : ""}'; set role ${role}; ${s};`); return r.status ? { err: r.stderr } : r.stdout.trim(); };

@@ -1,4 +1,4 @@
-// Calosport — fonction « plus » (schema_v89) : paiement de Calosport+ avec Stripe. À déployer sans vérification JWT :
+// Calosport — fonction « plus » (schema_v90) : paiement de Calosport+ avec Stripe. À déployer sans vérification JWT :
 // elle fait ses propres contrôles. Trois usages, reconnus à leur en-tête :
 //  - l'appli (Authorization: Bearer …) : { action: "checkout" (+ plan) | "portal" | "cancel" | "resume" | "sync" } ;
 //  - Stripe (stripe-signature) : un paiement, un abonnement ou un remboursement a changé ;

@@ -1,4 +1,4 @@
--- schema_v89 : Calosport+ (offre payante)
+-- schema_v90 : Calosport+ (offre payante)
 -- PAS ENCORE EXÉCUTÉE : attend l'accord de Nathan. Aucune donnée existante n'est modifiée par la migration.
 --
 -- Tant que l'interrupteur private.plus_config.launched_at est vide, RIEN n'est bloqué : tout le monde a tout, comme avant.
