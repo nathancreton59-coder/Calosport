@@ -1,6 +1,6 @@
 # Publication des Reels sur Instagram (compte calosport.fr, 17841409351237382)
 
-Versions courtes (10 à 15 s) depuis le 27 déc. 2026 : `montage.json`. Publier uniquement celles-ci (contrôler la durée avec ffprobe : moins de 16 s).
+Versions du 27 déc. 2026 (12 à 18 s) : plans dans `montage.json`, musique `musique.py` (Python avec le paquet `earshot`, voir `fabriquer.sh`). Publier uniquement celles-ci, jamais les versions d'avant.
 
 Marche à suivre pour chaque Reel (`NOM`) :
 1. Vérifier avec `get_action_history` et `get_data` (media_caption, media_permalink) qu'il n'est PAS déjà publié. S'il l'est : ne rien faire.
@@ -124,7 +124,7 @@ Gratuit, lien en bio.
 #retrogaming #pixelart #flemme #motivation #salledesport #calosport
 
 ## journee — lundi 8 février 2027, 18 h 30
-Une journée de repas en 13 secondes. ⏱️
+Une journée de repas en accéléré. ⏱️
 Enregistre la vidéo et essaie demain, dès le petit-déjeuner.
 
 Gratuit, lien en bio.
