@@ -105,7 +105,7 @@ function renderFrigoResults(){
       <button type="button" class="fr-open btn-reset" onclick="openRecipe('${r.id}')">
         <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>
         <span class="rec-body">
-          <span class="rec-name">${escHtml(r.nom)}</span>
+          <span class="rec-name">${escHtml(r.nom)}${recipeLocked(r) ? plusTag() : ""}</span>
           <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"}</span>
           ${miss}${fdBadge(x)}
         </span>
@@ -119,6 +119,7 @@ function renderFrigoResults(){
 function frigoAddMissing(id){
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
+  if (recipeLocked(r)) return plusAsk("recipes");
   const { missing } = frigoMissing(r);
   if (!missing.length) return;
   rpForHabit(r).ing.forEach(([key, g]) => {

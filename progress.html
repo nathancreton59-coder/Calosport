@@ -28,6 +28,8 @@
 <link rel="stylesheet" href="progress.css?v=20261227g">
 <link rel="stylesheet" href="self-letter.css?v=20261227g">
 <script src="display-prefs.js?v=20261227g"></script>
+<script src="plus.js?v=20261227g"></script>
+<script src="theme-colors.js?v=20261227g"></script>
 <script src="side-menu.js?v=20261227g"></script>
 <script src="page-tabs.js?v=20261227g"></script>
 <script src="picker.js?v=20261227g"></script>
@@ -251,6 +253,7 @@
         <button class="ghost-btn" id="photo-delete-btn" onclick="deleteProgressPhoto()" style="display:none;">Supprimer la photo de droite</button>
       </div>
       <div class="card-delta" id="photo-status" style="margin-top:8px;"></div>
+      <div id="photo-count" hidden></div>
     </details>
 
     <!-- Lettre à moi-même (self-letter.js) -->
@@ -317,7 +320,7 @@
       <div class="chart-wrap" id="exo-chart"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="muscle-card">
       <div class="card-top">
         <div>
           <div class="card-title">Volume par muscle</div>
@@ -771,7 +774,16 @@
       selB.value = (keepSelection && has(prevB)) ? prevB : progressPhotos[progressPhotos.length - 1].id;
     }
     document.getElementById("photo-delete-btn").style.display = progressPhotos.length ? "inline-block" : "none";
+    showPhotoCount();
     await renderPhotoCompare();
+  }
+
+  // Version gratuite : « 3 photos sur 5 » sous le bouton. Rien n'est jamais caché ni supprimé au-delà.
+  function showPhotoCount(){
+    const el = document.getElementById("photo-count");
+    el.hidden = !plusLocked("photos") || !progressPhotos.length;
+    if (!el.hidden) el.innerHTML = `<div class="plus-count">${escHtml(t("Version gratuite : {n} photos sur {a}", { n: progressPhotos.length, a: PLUS_FREE_LIMIT }))}</div>`
+      + (progressPhotos.length >= PLUS_FREE_LIMIT ? plusLockHtml("photos", { small: true, text: "Garder toutes mes photos, avec Calosport+" }) : "");
   }
 
   async function signedPhotoUrl(p){
@@ -887,6 +899,7 @@
   async function uploadProgressPhoto(input){
     const file = input.files && input.files[0];
     if (!file) return;
+    if (plusLocked("photos") && progressPhotos.length >= PLUS_FREE_LIMIT){ input.value = ""; plusAsk("photos"); return; }   // vérifié aussi par la base
     const status = document.getElementById("photo-status");
     status.textContent = "Envoi de la photo…";
     try {
@@ -914,7 +927,8 @@
       status.textContent = "Photo ajoutée.";
       await loadProgressPhotos(false);
     } catch (err){
-      status.textContent = "Échec de l'envoi (schema_v22.sql a-t-il été exécuté dans Supabase ?) : " + (err.message || err);
+      if (/plus_limit/.test(err.hint || "")){ status.textContent = ""; plusRefresh(true); plusAsk("photos"); }   // refusé par la base (schema_v89)
+      else status.textContent = "Échec de l'envoi (schema_v22.sql a-t-il été exécuté dans Supabase ?) : " + (err.message || err);
     }
     input.value = "";
   }
@@ -1069,6 +1083,10 @@
     : ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 
   async function loadMuscleProgress(){
+    if (plusLocked("stats")){   // réservé à Calosport+ (plus.js)
+      document.getElementById("muscle-card").innerHTML = `<div class="card-title" style="margin-bottom:12px;">Volume par muscle</div>` + plusLockHtml("stats", { title: "Quels muscles travailles-tu vraiment ?", text: "Le volume de chaque muscle, mois après mois, pour repérer ceux que tu oublies." });
+      return;
+    }
     const { data: workouts } = await supabaseClient
       .from("workouts").select("id, scheduled_at")
       .eq("user_id", currentUser.id).eq("completed", true);

@@ -27,6 +27,8 @@
 <script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261227g"><\/script>')</script>
 <link rel="stylesheet" href="objectifs.css?v=20261227g">
 <script src="display-prefs.js?v=20261227g"></script>
+<script src="plus.js?v=20261227g"></script>
+<script src="theme-colors.js?v=20261227g"></script>
 <script src="side-menu.js?v=20261227g"></script>
 <script src="page-tabs.js?v=20261227g"></script>
 <script src="picker.js?v=20261227g"></script>
@@ -258,7 +260,7 @@
           <div class="card-title">Calories selon le jour</div>
           <div class="pill-group cycle-pills">
             <button type="button" class="pill btn-reset" id="pill-cycle-off" onclick="setCycling(false)">Même objectif chaque jour</button>
-            <button type="button" class="pill btn-reset" id="pill-cycle-on" onclick="setCycling(true)">Séance / repos</button>
+            <button type="button" class="pill btn-reset" id="pill-cycle-on" onclick="setCycling(true)">Séance / repos<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></button>
           </div>
           <div class="hint cycle-hint" id="cycle-hint">Plus de calories les jours où une séance est prévue ou faite, un peu moins les jours de repos. Sur la semaine, la moyenne ne change pas si tu fais le nombre de séances visé. Seuls les glucides bougent : protéines et lipides restent les mêmes.</div>
         </div>
@@ -331,10 +333,13 @@
   let goal = "maintien";
   let calorieCycling = false; // calories selon le jour (séance / repos), coupé par défaut
 
-  function setCycling(on){
+  // Version gratuite (plus.js) : le choix enregistré est gardé, mais l'objectif reste le même chaque jour
+  function setCycling(on, loading){
+    if (on && !loading && plusLocked("daycal")) return plusAsk("daycal");
     calorieCycling = !!on;
-    document.getElementById("pill-cycle-off").classList.toggle("active", !calorieCycling);
-    document.getElementById("pill-cycle-on").classList.toggle("active", calorieCycling);
+    const shown = calorieCycling && !plusLocked("daycal");
+    document.getElementById("pill-cycle-off").classList.toggle("active", !shown);
+    document.getElementById("pill-cycle-on").classList.toggle("active", shown);
     recompute();
   }
 
@@ -440,7 +445,7 @@
     const hint = document.getElementById("cycle-hint");
     if (calorieCycling && !pct) hint.textContent = t("Avec 7 séances ou plus par semaine, chaque jour est un jour de séance : l'objectif reste le même tous les jours.");
     else hint.textContent = t("Plus de calories les jours où une séance est prévue ou faite, un peu moins les jours de repos. Sur la semaine, la moyenne ne change pas si tu fais le nombre de séances visé. Seuls les glucides bougent : protéines et lipides restent les mêmes.");
-    if (!calorieCycling || !pct || !plan){ box.hidden = true; return; }
+    if (!calorieCycling || !pct || !plan || plusLocked("daycal")){ box.hidden = true; return; }
     const prof = { calorie_goal: plan.calorieGoal, protein_goal_g: plan.proteinG, carbs_goal_g: plan.carbsG, fat_goal_g: plan.fatG,
       calorie_cycling: true, weekly_workout_goal: sessions, sex };
     const tr = dayGoalFor(prof, true), re = dayGoalFor(prof, false);
@@ -527,7 +532,7 @@
 
     document.getElementById("water-goal").value = ((profile.water_goal_ml || 2000) / 1000).toFixed(1);
     document.getElementById("weekly-goal").value = profile.weekly_workout_goal || 4;
-    setCycling(!!profile.calorie_cycling);
+    setCycling(!!profile.calorie_cycling, true);
     document.getElementById("sleep-goal").value = profile.sleep_goal_hours || 8;
     document.getElementById("protein-range").value = profile.protein_per_kg || 2.0;
     document.getElementById("fat-range").value = profile.fat_per_kg || 0.9;
@@ -558,6 +563,7 @@
   async function loadAdaptiveGoal(){
     const body = document.getElementById("adaptive-body");
     if (!body || !currentUser) return;
+    if (plusLocked("autogoal")){ body.innerHTML = plusLockHtml("autogoal"); return; }
     const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).single();
     let r = await analyzeAdaptiveGoal(profile);
     const unit = energyUnitLabel();

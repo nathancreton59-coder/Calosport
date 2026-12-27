@@ -32,6 +32,7 @@
   }
 
   window.openPdfDialog = function(){
+    if (plusLocked("report")) return plusAsk("report");
     const box = document.getElementById("pdf-periods");
     box.innerHTML = ["month", "3", "6", "12"].map(p =>
       `<button type="button" class="pdf-period btn-reset${p === pdfPeriod ? " active" : ""}" aria-pressed="${p === pdfPeriod}" onclick="setPdfPeriod('${p}')">${esc(periodOptionLabel(p))}</button>`).join("");

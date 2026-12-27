@@ -492,3 +492,7 @@ body:has(#fd-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-ins
 .rec-portions small{ display:block; font-size:12px; color: var(--text-muted); margin-top:2px; }
 .rp-day{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:13px; background: var(--volt-dim); border-radius:14px; padding:10px 12px; }
 .rp-day select{ border:1px solid var(--line); border-radius:10px; background: var(--bg); color: var(--text); padding:8px 10px; min-height:40px; font:600 13px 'Work Sans'; }
+
+/* « Ma semaine » en version gratuite (plus.js) : le plan déjà créé reste lisible, sans les outils */
+.mp-locked :is(.mp-bar, .mp-actions, .mp-meal.empty .mp-mini, .mp-note){ display:none; }
+.mp-locked .mp-intro{ background:none; border:0; padding:0; margin-bottom:16px; }

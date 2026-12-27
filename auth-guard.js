@@ -439,6 +439,7 @@ if (window.matchMedia){
 const HOME_BLOCKS = [
   { key: "reminders", label: "Rappels" },
   { key: "week",      label: "Ta semaine" },
+  { key: "coach",     label: "Coach de la semaine" },   // Calosport+ (coach.js), absent tant qu'il n'est pas lancé
   { key: "today",     label: "Aujourd'hui (calories, activité, score)" },
   { key: "workout",   label: "Prochaine séance" },
   { key: "water",     label: "Hydratation" },
@@ -450,7 +451,8 @@ const HOME_BLOCKS_KEY = "calosport-home-blocks";
 function homeBlocksPref(){
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(HOME_BLOCKS_KEY) || "null"); } catch (e) {}
-  const known = HOME_BLOCKS.map(b => b.key);
+  const plus = typeof plusReady === "function" && plusReady();   // Calosport+ pas lancé : le coach n'existe pas
+  const known = HOME_BLOCKS.map(b => b.key).filter(k => k !== "coach" || plus);
   const order = (saved && Array.isArray(saved.order) ? saved.order.filter(k => known.includes(k)) : []);
   for (const k of known) if (!order.includes(k)) order.push(k);   // bloc ajouté plus tard : à la fin
   const hidden = (saved && Array.isArray(saved.hidden) ? saved.hidden.filter(k => known.includes(k)) : []);

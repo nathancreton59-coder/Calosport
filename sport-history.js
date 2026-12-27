@@ -152,7 +152,7 @@ function refreshExoLastLines(){
       }
       const filled = applyProgressionToRow(row, past, name);
       el.innerHTML = `Dernière fois (${histShortDate(past[0].date)}) : <b>${histSetsSummary(past[0])}</b>
-        ${filled ? `<span class="prog-hint">${(document.getElementById("w-deload") || {}).checked ? "🔵 Séries allégées (semaine de décharge) :" : "↗ Séries proposées pour progresser :"} ${escHtml(filled)}</span>` : ""}
+        ${filled && plusLocked("progression") && !(document.getElementById("w-deload") || {}).checked ? `<span class="prog-hint">${escHtml(t("Séries de la dernière fois reprises."))}</span>` : filled ? `<span class="prog-hint">${(document.getElementById("w-deload") || {}).checked ? "🔵 Séries allégées (semaine de décharge) :" : "↗ Séries proposées pour progresser :"} ${escHtml(filled)}</span>` : ""}
         <span class="more">Historique (${past.length}) ›</span>`;
     });
   });
@@ -162,7 +162,7 @@ function refreshExoLastLines(){
 function liveLastHtml(exo){
   const last = live && live.lastByName ? live.lastByName[exo.name] : null;
   const attr = `type="button" class="live-last btn-reset" data-name="${histEsc(exo.name)}" onclick="openExerciseHistory(this.dataset.name)"`;
-  if (!last) return `<button ${attr}>Première fois sur cet exercice : note tes séries, une progression te sera proposée la prochaine fois.</button>`;
+  if (!last) return `<button ${attr}>Première fois sur cet exercice : ${plusLocked("progression") ? "note tes séries, tu les retrouveras ici la prochaine fois." : "note tes séries, une progression te sera proposée la prochaine fois."}</button>`;
   const prefill = exo.lightened ? `<span class="prefill">${exo.lightened === "sets" ? "Forme basse : 1 série de moins aujourd'hui." : "Forme basse : charges allégées de 10 % aujourd'hui."}</span>`
     : !exo.prefilled ? ""
     : `<span class="prefill">${live.workout.is_deload ? "Séries allégées pour la semaine de décharge." : "Charges pré-remplies à partir de cette séance."}</span>`;
@@ -323,7 +323,7 @@ function spreadReps(total, n, high){
 }
 
 // sessions : historique de l'exercice, la plus récente en premier. Renvoie null si jamais fait.
-// Résultat : { type: up | down | keep | reps, kg, reps[], sets[{kg, reps}], total, lastTotal, step, topKg, text }
+// Résultat : { type: up | down | keep | reps | same (version gratuite : séries de la dernière fois), kg, reps[], sets[{kg, reps}], total, lastTotal, step, topKg, text }
 // planned : nombre de séries prévues dans la séance (on le garde), sinon celui de la dernière séance.
 // name : nom de l'exercice, pour arrondir les charges au matériel de la salle (gym-gear.js, Réglages → Ma salle).
 function computeProgression(sessions, muscle, planned, name){
@@ -341,6 +341,11 @@ function computeProgression(sessions, muscle, planned, name){
   const n = Math.min(6, Math.max(1, planned > 0 ? planned : all.length));
   const [low, high] = repRange(Math.max(...all.map(s => s.reps)));
   const doneAtKg = sumReps(top);                  // reps faites à cette charge la dernière fois
+  // Version gratuite (plus.js) : on reprend exactement les séries de la dernière fois, sans rien proposer
+  if (plusLocked("progression")){
+    const sets = Array.from({ length: n }, (_, i) => { const s = all[Math.min(i, all.length - 1)]; return { kg: s.kg || 0, reps: s.reps }; });
+    return { type: "same", kg, reps: sets.map(s => s.reps), sets, total: sumReps(sets), lastTotal: doneAtKg, topKg: kg, range: [low, high], text: "" };
+  }
   const unit = weightUnitLabel();
   const load = kg > 0 ? t("à {w} {u}", { w: histWeight(kg), u: unit }) : t("au poids du corps");
   const lastTxt = t("dernière fois : {r} reps {x}", { r: doneAtKg, x: load })
@@ -504,5 +509,5 @@ function renderRecords(){
         <div class="item"><div class="v gold">${r.e1rm > 0 ? Math.round(kgToDisplayWeight(r.e1rm)) + " " + unit : "—"}</div><div class="k">1RM estimé${r.e1rmSet ? `<br>${histWeight(r.e1rmSet.kg)} × ${r.e1rmSet.reps}` : ""}</div></div>
         <div class="item"><div class="v">${r.volume > 0 ? Math.round(kgToDisplayWeight(r.volume)).toLocaleString("fr-FR") + " " + unit : "—"}</div><div class="k">Volume max<br>${r.volumeDate ? histShortDate(r.volumeDate) : ""}</div></div>
       </div>`}
-    </button>${repRecordsHtml(r)}</div>`).join("") : `<div class="detail-empty">Aucun exercice ne correspond.</div>`);
+    </button>${repRecordsHtml(r)}</div>`).join("") + (plusLocked("stats") ? plusLockHtml("stats", { title: "Ton meilleur poids à 1, 3, 5, 8, 10 et 12 répétitions", text: "Pour chaque exercice, sans estimation : seulement ce que tu as vraiment soulevé." }) : "") : `<div class="detail-empty">Aucun exercice ne correspond.</div>`);
 }

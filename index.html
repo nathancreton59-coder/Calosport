@@ -43,6 +43,8 @@
 <link rel="stylesheet" href="index.css?v=20261227g">
 <link rel="stylesheet" href="self-letter.css?v=20261227g">
 <script src="display-prefs.js?v=20261227g"></script>
+<script src="plus.js?v=20261227g"></script>
+<script src="theme-colors.js?v=20261227g"></script>
 <script src="side-menu.js?v=20261227g"></script>
 <script src="page-tabs.js?v=20261227g"></script>
 <script src="picker.js?v=20261227g"></script>
@@ -210,6 +212,7 @@
     <div class="home-blocks" id="home-blocks">
       <section class="home-block wide" data-block="reminders"><div id="reminders"></div></section>
       <section class="home-block wide" data-block="week"><div id="week-recap"></div></section>
+      <section class="home-block wide" data-block="coach" id="block-coach" hidden></section>
       <section class="home-block wide only-nut" data-block="today">
         <div class="today-card">
           <div class="today-main">
@@ -459,6 +462,7 @@
 <script src="protein-gap.js?v=20261227g"></script>
 <script src="steps.js?v=20261227g"></script>
 <script src="mood.js?v=20261227g"></script>
+<script src="coach.js?v=20261227g"></script>
 <script src="reschedule.js?v=20261227g"></script>
 <script src="tuto.js?v=20261227g"></script>
 <script>
@@ -472,6 +476,7 @@
       const el = box.querySelector(`[data-block="${key}"]`);
       if (!el) continue;
       box.appendChild(el);
+      if (key === "coach") continue;   // affiché par coachHome (coach.js)
       el.hidden = key === "steps" ? !stepsOn() : key === "mood" ? !moodOn() : pref.hidden.includes(key);
     }
   }
@@ -622,7 +627,10 @@
     stepsHome(profile);
     moodHome(profile);
     letterHome(profile);
+    coachHome(profile);
   }
+  // Calosport+ activé, terminé ou lancé pendant que la page est ouverte (plus.js) : tout redessiner
+  document.addEventListener("calosport-plus", e => { if (weekRecapCtx) { e.preventDefault(); applyHomeBlocks(); loadHome(); } });
 
   // ---------- séries (streaks.js) : pastilles sous « Bonjour » + paliers fêtés ----------
   async function loadStreaks(user, profile){

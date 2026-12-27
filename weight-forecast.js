@@ -121,7 +121,7 @@ function computeWeightForecast(profile, logs, meals){
   return { status: "forecast", ...out, days, minDays, maxDays: maxDays && maxDays <= FORECAST_MAX_DAYS ? maxDays : null, tooFast };
 }
 
-// Textes affichés : { main, lines: [] } (déjà traduits)
+// Textes affichés : { main, lines: [], lock } (déjà traduits)
 function weightForecastTexts(r){
   const unit = weightUnitLabel();
   const fw = kg => formatWeight(kg);
@@ -141,6 +141,12 @@ function weightForecastTexts(r){
     return side;
   };
 
+  // Version gratuite (plus.js) : objectif et kilos restants ; la tendance et la date sont dans Calosport+. Les messages de santé restent affichés.
+  if (["stable", "wrong-way", "too-far", "forecast"].includes(r.status) && plusLocked("stats")){
+    return { main: goalMain(), lock: true, lines: !r.tooFast ? [] : [r.remaining < 0
+      ? t("Ce rythme est rapide (plus de 1 % de ton poids par semaine) : il est difficile à tenir et peut coûter du muscle.")
+      : t("Ce rythme est rapide (plus de 0,5 kg par semaine) : une partie sera du gras plutôt que du muscle.")] };
+  }
   switch (r.status){
     case "no-target":
       return { main: t("🎯 Prévision d'objectif"), lines: [t("Indique ton poids objectif pour estimer la date à laquelle tu l'atteindras.")] };
@@ -203,4 +209,5 @@ function renderWeightForecastInto(mainEl, subEl, r){
     d.textContent = l;
     subEl.appendChild(d);
   });
+  if (txt.lock) subEl.insertAdjacentHTML("beforeend", plusLockHtml("stats", { small: true, text: "Voir à quelle date tu l'atteindras, avec Calosport+" }));
 }

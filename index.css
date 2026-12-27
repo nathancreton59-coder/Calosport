@@ -798,12 +798,27 @@ body:has(.tuto-spot) .quick-fab.away{ transform:none; opacity:1; transition:none
 .home-fold[open] > summary{ margin-bottom:12px; }
 .home-fold .wr-verdict{ margin:2px 0 0; }
 .home-fold .wr-head{ margin-bottom:12px; }
+/* ---------- coach de la semaine (coach.js) ---------- */
+.coach-card{ background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:20px 22px; }
+.coach-list{ list-style:none; margin:0; padding:0; }
+.coach-list li{ display:flex; gap:12px; padding:14px 0; border-top:1px solid var(--line); }
+.coach-i{ font-size:20px; line-height:1.2; }
+.coach-t{ font-weight:700; font-size:14.5px; line-height:1.35; }
+.coach-card p{ margin:4px 0 0; font-size:13.5px; line-height:1.5; color: var(--text-muted); }
+.coach-card .coach-good{ margin:0 0 14px; color: var(--text); font-weight:600; }
+.coach-card .coach-note{ font-size:12px; }
+.coach-card a{ display:inline-flex; align-items:center; min-height:40px; color: var(--lime); font-weight:700; font-size:13.5px; text-underline-offset:3px; }
+.coach-offer{ display:flex; gap:12px; align-items:flex-start; border:1.5px dashed color-mix(in srgb, var(--plus) 60%, transparent); }
+.coach-offer .plus-mark{ font-size:18px; line-height:1.2; }
+.coach-offer-body{ flex:1; min-width:0; }
+.coach-offer a{ color: var(--text); text-decoration-color: var(--plus); }
+.coach-x{ width:40px; height:40px; margin:-8px -10px 0 0; color: var(--text-muted); font-size:15px; }
 .pg-more > summary{ font-size:13px; color: var(--text-muted); margin:0 0 -8px; }
 .pg-more[open] > summary{ margin-bottom:4px; }
 
 /* ---------- accueil plus court sur téléphone (chantier 86) ---------- */
 @media (max-width: 768px){
-  .water-card, .sleep-card, .steps-card, .mood-card, .workout-card{ padding:16px; border-radius:20px; }
+  .water-card, .sleep-card, .steps-card, .mood-card, .coach-card, .workout-card{ padding:16px; border-radius:20px; }
   .home-block > .section-title{ margin-bottom:8px; }
   .water-top{ margin-bottom:10px; }
   .wr-tile{ padding:10px 12px; }

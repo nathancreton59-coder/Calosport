@@ -143,6 +143,7 @@ async function renderDeloadCard(user){
     return;
   }
   box.innerHTML = "";
+  if (plusLocked("progression")) return;   // proposition réservée à Calosport+ ; une semaine déjà acceptée va jusqu'au bout
   const st = deloadRead(deloadKey());
   // Décharge finie il y a moins de 4 semaines, ou refus il y a moins de 2 semaines : pas de nouvelle proposition
   if (st && st.end && Date.now() - new Date(st.end + "T12:00:00") < 28 * 86400000) return;

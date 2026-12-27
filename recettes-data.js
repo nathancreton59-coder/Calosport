@@ -258,5 +258,11 @@ function dietPrefsText(prefs){
   return DIET_KEYS.filter(k => prefs.includes(k)).map(k => _tr(DIET_LABELS[k][0].replace(/^\S+\s/, ""))).join(", ");
 }
 
+// Version gratuite (plus.js) : ces 12 recettes, les mêmes que la page publique recettes-sportives.html (outils/recettes-publiques.js).
+// Les autres montrent leurs calories, macros et allergènes ; ingrédients et étapes sont dans Calosport+. « Mes recettes » : toujours ouvertes.
+const FREE_RECIPES = new Set(["porridge-banane", "pancakes-proteines", "overnight-oats", "poulet-curry", "chili", "wraps-poulet", "dahl", "poelee-dinde",
+  "saumon-patate-douce", "energy-balls", "fromage-blanc-cacao", "banana-bread"]);
+function recipeLocked(r){ return !r.own && !FREE_RECIPES.has(r.id) && typeof plusLocked === "function" && plusLocked("recipes"); }
+
 // Pour la recherche partout (search.js), qui charge ce fichier à part sur les autres pages
 window.CALO_RECIPES = { list: RECIPES, fits: recipeFitsDiet };

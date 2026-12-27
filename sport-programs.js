@@ -28,6 +28,7 @@ const PROGRAM_EXERCISES = {
 };
 
 // Chaque exercice : [clé, séries, répétitions, repos en secondes]
+// free : utilisable en version gratuite (plus.js) ; les autres se lisent en entier, « Utiliser » est réservé à Calosport+
 const PROGRAMS = [
   {
     name: "Push / Pull / Legs", short: "PPL", level: "Intermédiaire", freq: "3 ou 6 séances / semaine", goal: "Prise de muscle",
@@ -47,7 +48,7 @@ const PROGRAMS = [
     ]
   },
   {
-    name: "Full body", short: "Full body", level: "Débutant", freq: "3 séances / semaine", goal: "Remise en forme / prise de muscle",
+    name: "Full body", short: "Full body", free: true, level: "Débutant", freq: "3 séances / semaine", goal: "Remise en forme / prise de muscle",
     desc: "Tout le corps à chaque séance. Alterne A et B avec au moins un jour de repos entre deux séances.",
     days: [
       { name: "Séance A", exercises: [["squat",3,8,120],["bench",3,8,120],["row",3,8,120],["ohp",2,10,90],["curl",2,12,60],["crunch",3,15,45]] },
@@ -100,28 +101,28 @@ function renderProgramList(){
   document.getElementById("programs-title").textContent = "Programmes préconstruits";
   document.getElementById("programs-body").innerHTML = `
     <button type="button" class="prog-card pg-card btn-reset btn-block" onclick="openProgramGenerator()">
-      <div class="prog-name">✨ Créer mon programme</div>
+      <div class="prog-name">✨ Créer mon programme${plusTag()}</div>
       <div class="prog-meta">4 questions (objectif, jours, matériel, niveau) : un programme sur mesure de 4 à 8 semaines, placé dans ton calendrier.</div>
     </button>` + PROGRAMS.map((p, pi) => `
     <button type="button" class="prog-card btn-reset btn-block" onclick="renderProgramDetail(${pi})">
-      <div class="prog-name">${p.name}</div>
+      <div class="prog-name">${p.name}${p.free ? "" : plusTag()}</div>
       <div class="prog-meta">${p.desc}</div>
       <span class="prog-tag">${p.level}</span><span class="prog-tag">${p.freq}</span><span class="prog-tag">${p.goal}</span>
     </button>`).join("");
 }
 
 function renderProgramDetail(pi){
-  const p = PROGRAMS[pi];
+  const p = PROGRAMS[pi], locked = !p.free && plusLocked("programs");
   document.getElementById("programs-title").textContent = p.name;
   document.getElementById("programs-body").innerHTML = `
     <button type="button" class="prog-back" onclick="renderProgramList()">← Tous les programmes</button>
-    <button type="button" class="share-workout-btn sw-share-btn" onclick="swShareProgram(${pi})">👥 Envoyer ce programme à un ami</button>
-    <div class="prog-meta" style="margin:0 0 12px;">${p.desc}<br>Choisis une séance : elle s'ouvre déjà remplie, tu n'as plus qu'à régler la date et tes charges.</div>
+    ${locked ? `<div style="margin:0 0 14px;">${plusLockHtml("programs")}</div>` : `<button type="button" class="share-workout-btn sw-share-btn" onclick="swShareProgram(${pi})">👥 Envoyer ce programme à un ami</button>`}
+    <div class="prog-meta" style="margin:0 0 12px;">${p.desc}${locked ? "" : "<br>Choisis une séance : elle s'ouvre déjà remplie, tu n'as plus qu'à régler la date et tes charges."}</div>
     ${p.days.map((d, di) => `
       <div class="prog-day">
         <div class="prog-day-head">
           <div class="prog-day-name">${d.name}<div class="prog-meta" style="margin-top:2px;">${d.exercises.length} exercices · environ ${programDayDuration(d)} min</div></div>
-          <button type="button" class="prog-day-add" onclick="applyProgramDay(${pi}, ${di})">Utiliser</button>
+          ${locked ? "" : `<button type="button" class="prog-day-add" onclick="applyProgramDay(${pi}, ${di})">Utiliser</button>`}
         </div>
         ${d.exercises.map(([key, sets, reps, rest]) => `
           <div class="prog-exo"><span>${PROGRAM_EXERCISES[key].name}</span><span>${sets} × ${reps} · ${rest}s</span></div>`).join("")}

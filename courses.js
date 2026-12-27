@@ -136,6 +136,7 @@ function generatePlan(){
   saveMealPlan(); renderPlan();
 }
 async function newPlan(){
+  if (plusLocked("plan")) return plusAsk("plan");
   if (MP.plan && !await appConfirm("Remplacer ton plan actuel par un nouveau plan de 7 jours ?", { ok: "Nouveau plan" })) return;
   generatePlan();
 }
@@ -157,9 +158,16 @@ function renderPlan(){
   const head = document.getElementById("mp-head");
   if (!mpLoaded){ el.innerHTML = `<div class="empty-state">Chargement…</div>`; return; }
   const diet = planDiet(MP.plan && MP.plan.veg);
+  // Version gratuite (plus.js) : un plan déjà créé reste lisible, sans les outils ; la liste de courses reste gratuite
+  const locked = plusLocked("plan");
+  document.getElementById("tab-plan").classList.toggle("mp-locked", locked);
+  if (locked){
+    head.innerHTML = plusLockHtml("plan");
+    if (!MP.plan){ el.innerHTML = ""; return; }
+  }
   const vb = document.getElementById("mp-veg");
   if (vb && typeof DIET_PREFS !== "undefined" && DIET_PREFS.includes("vegetarien")){ vb.checked = true; vb.disabled = true; }
-  head.innerHTML = `Objectif : <b>${formatEnergy(dayGoal())}</b> par jour · réparti 25 % petit-déj, 35 % déjeuner, 10 % collation, 30 % dîner.`
+  if (!locked) head.innerHTML = `Objectif : <b>${formatEnergy(dayGoal())}</b> par jour · réparti 25 % petit-déj, 35 % déjeuner, 10 % collation, 30 % dîner.`
     + (diet.length ? `<div class="mp-diet">🛡️ ${t("Recettes choisies selon tes préférences : {x}.", { x: dietPrefsText(diet) })} <a href="settings.html#diet">${t("Modifier")}</a></div>` : "");
   if (!MP.plan){
     el.innerHTML = `<div class="empty-state">Pas encore de plan. Appuie sur « ✨ Créer mon plan de la semaine » : Calosport choisit des recettes adaptées à ton objectif, avec le bon nombre de parts.</div>`;
@@ -280,7 +288,7 @@ function renderShopping(){
   if (prices) spRenderTotal(prices);
   if (!mpLoaded){ el.innerHTML = `<div class="empty-state">Chargement…</div>`; return; }
   if (!MP.shopping.length){
-    el.innerHTML = `<div class="empty-state">Ta liste est vide. Crée ton plan de la semaine puis « 🛒 Faire ma liste de courses », ou ouvre une recette et appuie sur « 🛒 Ajouter à ma liste ».</div>`;
+    el.innerHTML = `<div class="empty-state">${plusLocked("plan") ? "Ta liste est vide. Ajoute un article, ou ouvre une recette et appuie sur « 🛒 Ajouter à ma liste de courses »." : "Ta liste est vide. Crée ton plan de la semaine puis « 🛒 Faire ma liste de courses », ou ouvre une recette et appuie sur « 🛒 Ajouter à ma liste »."}</div>`;
     return;
   }
   el.innerHTML = RAYONS.map(r => {

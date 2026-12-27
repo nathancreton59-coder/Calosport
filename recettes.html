@@ -27,6 +27,8 @@
 <script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261227g"><\/script>')</script>
 <link rel="stylesheet" href="recettes.css?v=20261227g">
 <script src="display-prefs.js?v=20261227g"></script>
+<script src="plus.js?v=20261227g"></script>
+<script src="theme-colors.js?v=20261227g"></script>
 <script src="side-menu.js?v=20261227g"></script>
 <script src="picker.js?v=20261227g"></script>
 </head>
@@ -137,7 +139,7 @@
     <div class="rec-tabs" role="tablist" aria-label="Recettes, plan et courses">
       <button type="button" class="rec-tab" id="tabbtn-recettes" role="tab" aria-selected="true" onclick="showTab('recettes')">🍳 Recettes</button>
       <button type="button" class="rec-tab" id="tabbtn-frigo" role="tab" aria-selected="false" onclick="showTab('frigo')">🧊 Mon frigo</button>
-      <button type="button" class="rec-tab" id="tabbtn-plan" role="tab" aria-selected="false" onclick="showTab('plan')">📅 Ma semaine</button>
+      <button type="button" class="rec-tab" id="tabbtn-plan" role="tab" aria-selected="false" onclick="showTab('plan')">📅 Ma semaine<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></button>
       <button type="button" class="rec-tab" id="tabbtn-courses" role="tab" aria-selected="false" onclick="showTab('courses')">🛒 Courses<span id="tab-courses-count"></span></button>
     </div>
 
@@ -347,6 +349,7 @@
       const hay = norm(r.nom + " " + (r.nomAlt || "") + " " + r.ing.map(i => i[2]).join(" "));
       return words.every(w => hay.includes(w));
     });
+    if (plusLocked("recipes")) list.sort((a, b) => recipeLocked(a) - recipeLocked(b));   // recettes ouvertes d'abord
     document.getElementById("rec-count").textContent = `${list.length} recette${list.length > 1 ? "s" : ""}`;
     const key = [curCat, dietShowAll, ...curTags, "", ...words].join("|");
     if (key !== recKey){ recKey = key; recShown = REC_STEP; }
@@ -358,7 +361,7 @@
       return `<button type="button" class="rec-card btn-reset" onclick="openRecipe('${r.id}')">
         <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>
         <span class="rec-body">
-          <span class="rec-name">${escHtml(r.nom)}</span>
+          <span class="rec-name">${escHtml(r.nom)}${recipeLocked(r) ? plusTag() : ""}</span>
           <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"} (≈ ${m.plate} g)</span>
           <span class="rec-tags">${r.own ? '<span class="mine">Ma recette</span>' : ""}${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
           ${allergenText(r) ? `<span class="rec-contains${recipeFitsDiet(r, DIET_PREFS) ? "" : " bad"}">${t("Contient : {x}", { x: allergenText(r) })}</span>` : ""}
@@ -383,7 +386,7 @@
     if (!base) return;
     const r = rpScale(base, RP.cook);   // quantités pour le nombre de personnes choisi
     const m = perPortion(r);
-    const k = n => Math.round(n * portions);
+    const k = n => Math.round(n * portions), locked = recipeLocked(base);
     document.getElementById("rec-detail").innerHTML = `
       <div class="rec-d-head"><span class="rec-emoji big" aria-hidden="true">${r.emoji}</span>
         <div><div class="rec-d-title" id="rec-title">${escHtml(r.nom)}</div>
@@ -392,6 +395,7 @@
       <div class="rec-macros">
         <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
       </div>
+      ${locked ? dietDetailHtml(r) + `<div style="margin-top:16px;">${plusLockHtml("recipes")}</div>` : `
       ${rpCookHtml(base)}
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
       ${rpIngHtml(r)}
@@ -412,7 +416,7 @@
         <button type="button" class="rec-shop-btn" onclick="addRecipeToShopping()">🛒 Ajouter à ma liste de courses</button>
         <button type="button" class="rec-shop-btn" id="rec-prep-btn" onclick="prepareRecipe()">${rpPrepLabel()}</button>
         <div class="rec-msg" id="rec-msg" role="status"></div>
-      </div>`;
+      </div>`}`;
   }
 
   // Mention « Contient » + avertissement (aide, pas une garantie)

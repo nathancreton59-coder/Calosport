@@ -302,6 +302,7 @@ let hlSeen = false, hlRun = 0;
 async function renderHabitLink(){
   const body = document.getElementById("habit-body");
   if (!body || !currentUser) return;
+  if (plusLocked("stats")){ body.innerHTML = plusLockHtml("stats", { title: "Ce qui fait vraiment bouger ton poids", text: "Tes semaines sont comparées entre elles : repas notés, séances, protéines, sommeil, eau." }); return; }
   const run = ++hlRun;
   body.setAttribute("aria-busy", "true");
   let html;

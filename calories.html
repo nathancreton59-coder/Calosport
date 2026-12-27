@@ -27,6 +27,8 @@
 <script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261227g"><\/script>')</script>
 <link rel="stylesheet" href="calories.css?v=20261227g">
 <script src="display-prefs.js?v=20261227g"></script>
+<script src="plus.js?v=20261227g"></script>
+<script src="theme-colors.js?v=20261227g"></script>
 <script src="side-menu.js?v=20261227g"></script>
 <script src="page-tabs.js?v=20261227g"></script>
 <script src="picker.js?v=20261227g"></script>
@@ -271,6 +273,7 @@
           <button class="recipe-create-btn" onclick="openCreateRecipeModal()">+ Enregistrer un repas du jour</button>
         </div>
         <a class="recipe-ideas-link" href="recettes.html" onclick="this.href = 'recettes.html' + (dayIsPast() ? '?jour=' + dayViewKey() : '')">🍳 Des idées ? Voir les recettes pour sportifs ›</a>
+        <div class="plus-count" id="recipes-count" hidden></div>
         <div class="card-list" id="recipes-list">
           <div class="empty-state">Chargement…</div>
         </div>
@@ -1730,6 +1733,7 @@
   }
 
   function openCreateRecipeModal(){
+    if (plusLocked("meals") && RECIPES.length >= PLUS_FREE_LIMIT) return plusAsk("meals");   // vérifié aussi par la base (schema_v89)
     EDIT_RECIPE_ID = null;
     setRecipeMode(false);
     document.getElementById("recipe-name").value = "";
@@ -1773,6 +1777,7 @@
 
     const { data: recipe, error: e1 } = await supabaseClient
       .from("recipes").insert({ user_id: currentUser.id, name, name_en: nameEn }).select().single();
+    if (e1 && /plus_limit/.test(e1.hint || "")){ closeRecipeOverlay(); plusRefresh(true); plusAsk("meals"); return; }
     if (e1){ msg.textContent = "Erreur : " + e1.message; return; }
 
     const rows = items.map(m => ({
@@ -1810,6 +1815,9 @@
   }
 
   function renderRecipes(){
+    const count = document.getElementById("recipes-count");   // version gratuite : rien n'est caché au-delà de la limite
+    count.hidden = !plusLocked("meals") || !RECIPES.length;
+    if (!count.hidden) count.textContent = t("Version gratuite : {n} repas sur {a}", { n: RECIPES.length, a: PLUS_FREE_LIMIT });
     const el = document.getElementById("recipes-list");
     if (!RECIPES.length){
       el.innerHTML = `<div class="empty-state">Aucun repas enregistré pour l'instant — regroupe les aliments d'une journée (ex. ton petit-déjeuner habituel) pour le réutiliser en un clic.</div>`;

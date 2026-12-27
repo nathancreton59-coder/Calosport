@@ -78,7 +78,7 @@ function repMaxStatHtml(r){
 
 // Partie dépliable sous la carte d'un exercice
 function repRecordsHtml(r){
-  if (!r.repSets) return "";
+  if (!r.repSets || plusLocked("stats")) return "";   // une seule mention en bas de la liste (renderRecords)
   const unit = weightUnitLabel();
   const cells = REP_TARGETS.map((n, i) => {
     const s = r.repSets[i];

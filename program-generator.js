@@ -179,6 +179,7 @@ function pgSave(){
 }
 
 function openProgramGenerator(){
+  if (plusLocked("generator")) return plusAsk("generator");
   const saved = pgLoadSaved();
   if (saved) pgAnswers = Object.assign({}, pgAnswers, saved.answers);
   renderProgramGenerator();

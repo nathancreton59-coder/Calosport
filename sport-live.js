@@ -266,6 +266,8 @@ function liveToolsHtml(exo){
 function liveSuggestHtml(exo){
   const sug = live.suggestions ? live.suggestions[exo.name] : null;
   if (!sug) return "";
+  // Version gratuite : « Dernière fois » est déjà affiché au-dessus et repris dans les séries ; la proposition est dans Calosport+
+  if (sug.type === "same") return live.workout.completed ? "" : plusLockHtml("progression", { small: true, text: "La charge à viser aujourd'hui, avec Calosport+" });
   const cls = sug.type === "up" ? " up" : "";
   const title = sug.type === "up" ? `💡 On monte : ${progressionSummary(sug)}`
     : sug.type === "down" ? `💡 On allège : ${progressionSummary(sug)}`
