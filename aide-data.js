@@ -105,8 +105,8 @@ window.AIDE = [
       ae: "Tap “Machine taken”: the exercise moves after the next one. The sets you've already logged don't change." },
     { id: "son-repos", go: "son-repos",
       q: "Je n'entends rien à la fin du repos", qe: "I don't hear anything when the rest ends",
-      a: "Vérifie le volume du téléphone, puis Réglages → Séance : le son ne doit pas être sur « Muet », et « ▶ Écouter » permet de l'essayer. Écran éteint, c'est une notification qui te prévient : elle doit être autorisée (« Alerte écran éteint »).",
-      ae: "Check your phone's volume, then Settings → Workout: the sound must not be set to “Mute”, and “▶ Play” lets you try it. With the screen off, a notification alerts you: it must be allowed (“Screen-off alert”)." },
+      a: "Vérifie le volume du téléphone, puis Réglages → Séance : le son ne doit pas être sur « Muet », et « ▶ Écouter » permet de l'essayer. Sur iPhone, le mode silencieux coupe ce son. Écran éteint, c'est une notification qui te prévient : elle doit être autorisée (« Alerte écran éteint »).",
+      ae: "Check your phone's volume, then Settings → Workout: the sound must not be set to “Mute”, and “▶ Play” lets you try it. On iPhone, silent mode turns this sound off. With the screen off, a notification alerts you: it must be allowed (“Screen-off alert”)." },
   ] },
 
   { id: "amis", icon: "🤝", name: "Amis et confidentialité", en: "Friends and privacy", list: [

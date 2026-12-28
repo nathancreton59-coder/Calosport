@@ -9,7 +9,7 @@ const OLD = `Crunch|Abdominaux|Poids du corps;Gainage (planche)|Abdominaux|Poids
 const LIB = OLD.concat(JSON.parse(read("outils/donnees/bibliotheque.json")).exercises.map(e => [e[0], e[2], e[3]]))
   .map(([name, muscle_group, equipment]) => ({ id: crypto.randomUUID(), user_id: null, name, name_en: w.NAMES_EN.exercises[name], muscle_group, equipment }));
 const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const M = new Function("normalizeExoName", read("exo-match.js") + ";return { closeExercises, exoFamily, muscleParts };")(norm);
+const M = new Function("normalizeExoName", read("exercise-search.js") + read("exo-match.js") + ";return { closeExercises, exoFamily, muscleParts: exoMuscles };")(norm);
 const top = (name, n = 6, o = {}) => { const e = LIB.find(x => x.name === name) || o.self; return M.closeExercises(o.lib || LIB, name, { muscle: e.muscle_group, equipment: e.equipment, ...o }).slice(0, n); };
 
 function calcul(){
@@ -34,6 +34,7 @@ function calcul(){
   ok(top(mine.name, 3, { self: mine }).every(e => e.muscle_group === "Biceps"), "exercice perso : le muscle choisi l'emporte sur le nom");
   const fav = LIB.find(e => e.name === "Belt squat");
   ok(top("Squat", 1, { favs: new Set([fav.id]) })[0] === fav, "favori du même mouvement en premier");
+  ok(top("Extension triceps corde", 9).some(e => e.name === "Dips"), "« Autres idées » : Dips vite proposé pour les triceps");
   ok(!top("Squat", 99, { exclude: new Set(["presse a cuisses"]) }).some(e => e.name === "Presse à cuisses"), "exercice déjà dans la séance écarté");
 }
 
@@ -62,7 +63,7 @@ async function ecran(){
       const d = document.createElement("div"); d.id = "essai"; d.style.cssText = "position:fixed;inset:0;z-index:99999;background:var(--bg,#fff);padding:16px"; d.innerHTML = replacePanelHtml(live.exercises[0]); document.body.append(d); return true; });
     await p.waitForTimeout(400);
     const txt = await p.locator("#essai").innerText(); console.log("       " + txt.replace(/\n+/g, " / "));
-    ok(box && await p.locator("#essai .replace-choice").count() === 3 && !/(du même mouvement|Autres idées)/.test(lang === "en" ? txt : ""), L("panneau Remplacer : 3 idées, traduit"));
+    ok(box && await p.locator("#essai .replace-sub").count() === 3 && !/(du même mouvement|Autres idées)/.test(lang === "en" ? txt : ""), L("panneau Remplacer : 3 idées, traduit"));
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), L("pas de débordement"));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/remplacer-" + lang + ".png" });
     ok(!errors.length, L("aucune erreur " + errors.join(" ; ")));

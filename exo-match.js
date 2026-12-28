@@ -1,10 +1,7 @@
-// Calosport — exercices proches d'un autre (bouton « 🔄 Remplacer » de la séance en cours) et groupes musculaires doubles.
+// Calosport — exercices proches d'un autre (bouton « 🔄 Remplacer » de la séance en cours). exoMuscles : exercise-search.js.
 // Chaque exercice est rangé dans une famille de mouvement d'après son nom : on propose d'abord la même famille
 // (squat → squat avant, presse…), puis les familles voisines, et seulement à défaut le reste du groupe musculaire.
 // Nouvel exercice commun : vérifier que sa famille est la bonne (node tests/simulation/remplacer-check.js).
-
-// « Pectoraux / Triceps » compte pour Pectoraux et pour Triceps
-function muscleParts(group){ return String(group || "").split("/").map(s => s.trim()).filter(Boolean); }
 
 // Première règle qui correspond (noms sans accents ni ponctuation, en minuscules)
 const EXO_FAMILIES = [
@@ -47,7 +44,7 @@ const EXO_FAMILIES = [
 ];
 
 // Familles voisines, de la plus proche à la moins proche
-const EXO_NEAR = {
+const EXO_NEAR_MOVES = {
   squat: ["lunge", "quadiso"], lunge: ["squat"], quadiso: ["squat", "lunge"], thruster: ["squat", "vpress"], jump: ["lunge"], sled: ["squat"],
   adduct: ["sidelunge"], sidelunge: ["lunge", "adduct"], legcurl: ["hinge"], hinge: ["legcurl", "deadlift"], deadlift: ["hinge", "hipthrust"], olympic: ["swing", "deadlift"],
   hipthrust: ["glutekick", "hinge"], glutekick: ["hipthrust", "abduct"], abduct: ["glutekick", "hipthrust"], swing: ["hipthrust", "hinge"], calf: [], tibial: ["calf"],
@@ -60,7 +57,7 @@ const EXO_NEAR = {
 };
 
 // Exercices courants des salles, proposés avant les variantes rares ; et exercices difficiles, proposés en dernier
-const EXO_COMMON = new Set(["developpe couche", "developpe couche halteres", "developpe couche machine", "developpe incline halteres", "developpe incline barre", "developpe incline machine", "pompes", "dips", "dips pectoraux assistes machine", "dips triceps machine", "dips sur banc", "pec deck butterfly", "ecarte couche halteres", "ecarte poulie vis a vis",
+const EXO_USUAL = new Set(["developpe couche", "developpe couche halteres", "developpe couche machine", "developpe incline halteres", "developpe incline barre", "developpe incline machine", "pompes", "dips", "dips pectoraux assistes machine", "dips triceps machine", "dips sur banc", "pec deck butterfly", "ecarte couche halteres", "ecarte poulie vis a vis",
   "tractions", "tractions assistees machine", "tirage vertical", "tirage vertical prise large", "tirage vertical prise serree", "tirage horizontal", "tirage horizontal unilateral", "rowing barre", "rowing haltere", "rowing machine appui poitrine", "pull over machine", "tirage bras tendus poulie", "extension lombaire au banc", "shrugs halteres", "shrugs barre",
   "developpe militaire", "developpe epaules halteres", "developpe epaules machine", "elevations laterales", "elevations laterales poulie", "elevations laterales machine", "oiseau halteres", "oiseau machine pec deck inverse", "face pull", "elevations frontales", "elevations frontales poulie", "rotation externe poulie",
   "curl biceps barre", "curl biceps halteres", "curl marteau", "curl biceps poulie basse", "curl pupitre machine", "curl incline halteres", "curl marteau corde poulie", "extensions triceps poulie", "extension triceps corde", "barre au front", "extension triceps haltere", "extension triceps nuque poulie", "developpe couche prise serree", "pompes serrees",
@@ -72,11 +69,7 @@ function exoFamily(name){
   const n = normalizeExoName(name), r = EXO_FAMILIES.find(([, re]) => re.test(n));
   return r ? r[0] : "";
 }
-// Autres noms tapés dans la recherche d'exercice (nom de l'exercice → mots en plus)
-const EXO_ALIASES = [[/^dips/, "repulsions barres paralleles dip"], [/^tractions/, "pull up chin up"], [/^tirage vertical/, "lat pulldown poulie haute"], [/^souleve de terre/, "deadlift sdt"], [/^developpe couche/, "bench press dc"], [/^developpe militaire/, "overhead press ohp"],
-  [/^pompes/, "push up"], [/^presse a cuisses/, "leg press"], [/^extension des jambes/, "leg extension"], [/^barre au front/, "skull crusher"], [/^elevations laterales/, "lateral raise"], [/^pec deck/, "machine a pectoraux"], [/^fentes/, "lunges"], [/^gainage/, "plank"]];
-function exoAliases(name){ const n = normalizeExoName(name); return EXO_ALIASES.filter(([re]) => re.test(n)).map(a => a[1]).join(" "); }
-const sameMuscle = (a, b) => muscleParts(a).some(m => muscleParts(b).includes(m));
+const sameMuscle = (a, b) => exoMuscles(a).some(m => exoMuscles(b).includes(m));
 
 // Exercices proposés à la place de `name`. opts : { muscle, equipment, exclude: Set de noms normalisés, favs: Set d'id, done(e) }
 function closeExercises(library, name, opts){
@@ -84,7 +77,7 @@ function closeExercises(library, name, opts){
   let fam = exoFamily(name);
   // Exercice créé par la personne : son muscle choisi passe avant ce que son nom laisse croire
   if (fam && o.muscle && !library.some(e => !e.user_id && exoFamily(e.name) === fam && sameMuscle(e.muscle_group, o.muscle))) fam = "";
-  const near = fam ? EXO_NEAR[fam] || [] : [], light = eq => /poids du corps|elastique|ballon/.test(normalizeExoName(eq));
+  const near = fam ? EXO_NEAR_MOVES[fam] || [] : [], light = eq => /poids du corps|elastique|ballon/.test(normalizeExoName(eq));
   const list = [];
   library.forEach(e => {
     const n = normalizeExoName(e.name);
@@ -95,11 +88,13 @@ function closeExercises(library, name, opts){
     let s = tier * 100;
     if (o.favs && o.favs.has(e.id)) s -= 8;
     if (o.done && o.done(e)) s -= 4;
-    if (EXO_COMMON.has(n)) s -= 6;
+    if (EXO_USUAL.has(n)) s -= 6;
     if (EXO_HARD.test(n)) s += 10;
     if (o.equipment && e.equipment && light(o.equipment) !== light(e.equipment)) s += fam === "vpull" || fam === "dip" ? 3 : 8; // chez soi : sans matériel d'abord
-    list.push({ e, s, tier });
+    // Après les 3 premières idées : les exercices courants d'un mouvement voisin (Dips pour les triceps) passent avant les variantes rares
+    list.push({ e, s, tier, later: tier > 0 && tier < 9 && EXO_USUAL.has(n) ? tier - 5 : s });
   });
-  const close = list.filter(x => x.tier < 9);
-  return (close.length >= 3 ? close : list).sort((a, b) => a.s - b.s || (a.e.name || "").localeCompare(b.e.name || "", "fr")).map(x => x.e);
+  const close = list.filter(x => x.tier < 9), by = k => (a, b) => a[k] - b[k] || (a.e.name || "").localeCompare(b.e.name || "", "fr");
+  const all = (close.length >= 3 ? close : list).sort(by("s"));
+  return all.slice(0, 3).concat(all.slice(3).sort(by("later"))).map(x => x.e);
 }

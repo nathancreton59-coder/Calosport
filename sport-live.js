@@ -643,8 +643,9 @@ function autoAskRestNotif(){
 }
 document.addEventListener("visibilitychange", () => {
   if (!live || live.phase !== "rest") return;
-  if (document.hidden) restNotifySchedule();
-  else { restNotifyCancel(); restTick(); }
+  // Page cachée (écran éteint, musique ouverte) : le son est programmé d'avance, il sort même si la page est ralentie
+  if (document.hidden){ restSoundSchedule((live.restEndAt - Date.now()) / 1000); restNotifySchedule(); }
+  else { restSoundCancel(); restNotifyCancel(); restTick(); }
 });
 
 function startRest(seconds, justCompletedSetIdx){
@@ -719,7 +720,8 @@ function skipToNextExercise(){
 }
 
 // ---------- remplacer un exercice (machine prise, douleur…) ----------
-// Propose 3 exercices du même mouvement, puis de mouvements voisins (exo-match.js), sauf ceux déjà dans la séance.
+// Propose 3 exercices du même mouvement, puis de mouvements voisins (closeExercises, exo-match.js), en évitant ceux déjà dans la séance ;
+// « Chercher un autre exercice » ouvre toute la bibliothèque.
 // Les séries prévues sont gardées ; possible tant qu'aucune série de l'exercice n'est validée.
 function libEntryOf(exo){
   return EXERCISE_LIBRARY.find(e => e.id === exo.libId)
@@ -739,6 +741,7 @@ function replacePanelHtml(exo){
   const all = replaceCandidates(exo);
   if (!all.length){
     return `<div class="replace-panel"><div class="replace-title">Aucun autre exercice de ce muscle dans ta bibliothèque.</div>
+      <button type="button" class="replace-choice" onclick="replaceFromPicker()">🔍 <span>Chercher un autre exercice</span></button>
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Fermer</button></div>`;
   }
   const start = (live.replaceOffset || 0) % all.length;
@@ -747,6 +750,7 @@ function replacePanelHtml(exo){
   return `<div class="replace-panel">
     <div class="replace-title">Exercices proches, à faire à la place :</div>
     ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}<span class="replace-sub">${escHtml(e.muscle_group || "Autre")}</span></button>`).join("")}
+    <button type="button" class="replace-choice" onclick="replaceFromPicker()">🔍 <span>Chercher un autre exercice</span></button>
     <div class="replace-foot">
       ${all.length > 3 ? '<button type="button" class="replace-cancel" onclick="moreReplaceChoices()">Autres idées</button>' : ""}
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Annuler</button>
@@ -757,7 +761,13 @@ function replacePanelHtml(exo){
 function toggleReplacePanel(){
   live.replacing = !live.replacing;
   live.replaceOffset = 0;
+  if (live.replacing && !EXO_LAST_DONE) loadExoLastDone().then(() => { if (live && live.replacing && !live.replaceOffset) renderLiveBody(); }).catch(() => {});
   renderLiveBody();
+}
+function replaceFromPicker(){
+  const exo = live.exercises[live.phase === "rest" ? live.nextExoIdx : live.currentExoIndex];
+  const lib = exo && libEntryOf(exo), muscle = exo && (lib ? lib.muscle_group : muscleOfExercise(exo.name));
+  openExoPicker(null, { muscle, lib: replaceLiveExercise, create: async (name, m) => { const e = await leCreateLib(name, m); if (e) replaceLiveExercise(e.id); } });
 }
 function moreReplaceChoices(){
   live.replaceOffset = (live.replaceOffset || 0) + 3;

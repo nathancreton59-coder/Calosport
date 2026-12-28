@@ -919,7 +919,7 @@ function pickerLibrary(){
   return Object.values(byName);
 }
 
-// onPick = { lib(id), create(nom, muscle) } : choix rendu à l'appelant (séance en cours, live-edit.js) au lieu d'une ligne du formulaire
+// onPick = { lib(id), create(nom, muscle), muscle : filtre de départ } : choix rendu à l'appelant (séance en cours, live-edit.js) au lieu d'une ligne du formulaire
 let pickerOnPick = null;
 function openExoPicker(rowId, onPick){
   pickerRowId = rowId;
@@ -927,7 +927,7 @@ function openExoPicker(rowId, onPick){
   pickerNewMuscle = "";
   const q = document.getElementById("exo-picker-q");
   q.value = "";
-  pickerFilter = EXO_LAST_DONE && !Object.keys(EXO_LAST_DONE).length ? "Tous" : "Récents";
+  pickerFilter = onPick && onPick.muscle || (EXO_LAST_DONE && !Object.keys(EXO_LAST_DONE).length ? "Tous" : "Récents");
   document.getElementById("exo-picker-overlay").classList.add("open");
   drawExoPicker();
   loadExoLastDone().then(() => {
@@ -946,9 +946,7 @@ function closeExoPicker(){
 function drawExoPicker(){
   const lib = pickerLibrary();
   const last = EXO_LAST_DONE || {};
-  // « Pectoraux / Triceps » se trouve sous Pectoraux et sous Triceps (muscleParts, exo-match.js)
-  const groupsOf = e => { const m = muscleParts(e.muscle_group); return m.length ? m : ["Autre"]; };
-  const present = new Set(lib.flatMap(groupsOf));
+  const present = new Set(lib.flatMap(e => exoMuscles(e.muscle_group)));
   const muscles = [...MUSCLE_GROUPS.filter(m => present.has(m)), ...[...present].filter(m => !MUSCLE_GROUPS.includes(m)).sort()];
   const filters = ["Récents", "⭐ Favoris", "Tous", ...muscles];
   document.getElementById("exo-picker-filters").innerHTML = filters.map(f =>
@@ -959,9 +957,9 @@ function drawExoPicker(){
   const words = q.split(/\s+/).filter(Boolean);
   let list;
   if (words.length){
-    list = lib.filter(e => words.every(w => pickerNorm(e.name + " " + (window.i18nLang === "en" && !e.user_id && e.name_en ? e.name_en + " " : "") + (e.muscle_group || "") + " " + (e.equipment || "") + " " + exoAliases(e.name) + (window.i18nLang === "en" ? " " + t(e.muscle_group || "") : "")).includes(w)));
+    list = lib.filter(e => exoMatches(e, words));   // autres noms compris (exercise-search.js)
     // Nom exact, puis noms qui commencent par la recherche, puis les autres
-    const rank = e => { const n = pickerNorm(libName(e)); return n === q ? 0 : n.startsWith(q) ? 1 : n.startsWith(words[0]) ? 2 : 3; };
+    const rank = e => { const n = pickerNorm(libName(e)); return n === q ? 0 : n.startsWith(q) ? 1 : n.startsWith(words[0]) && EXO_COMMON.has(e.name) ? 2 : EXO_COMMON.has(e.name) ? 3 : 4; };
     list.sort((a, b) => rank(a) - rank(b) || libName(a).localeCompare(libName(b), "fr"));
   } else if (pickerFilter === "Récents"){
     list = lib.filter(e => last[pickerNorm(e.name)]).sort((a, b) => last[pickerNorm(b.name)] - last[pickerNorm(a.name)]).slice(0, 15);
@@ -970,7 +968,7 @@ function drawExoPicker(){
   } else if (pickerFilter === "Tous"){
     list = lib.slice().sort((a, b) => (a.muscle_group || "").localeCompare(b.muscle_group || "", "fr") || libName(a).localeCompare(libName(b), "fr"));
   } else {
-    list = lib.filter(e => groupsOf(e).includes(pickerFilter)).sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
+    list = lib.filter(e => exoIsMuscle(e, pickerFilter)).sort((a, b) => libName(a).localeCompare(libName(b), "fr"));
   }
 
   const currentVal = pickerRowId ? (document.querySelector(`#${pickerRowId} .exo-select`) || {}).value : "";
