@@ -71,6 +71,7 @@ const VIEWS = [
   ["chrono", "sport.html", "openIntervalTimer()", "#it-overlay"], ["chrono-lance", "sport.html", "openIntervalTimer(); document.querySelector('#it-overlay .it-start, #it-overlay [onclick*=\"Start\"]').click()", "#it-overlay .it-time"],
   ["etirements", "sport.html", "openMobility()", "#mob-overlay"], ["etirements-lance", "sport.html", "openMobility(); document.querySelector('.mob-routine').click()", "#mob-overlay"],
   ["seance", LIVE, "", "#live-overlay.open"], ["seance-repos", LIVE, "document.querySelector('.set-row.current .set-validate').click()", "#live-overlay.open"],
+  ["fiche-exercice", LIVE, "openGuide('Squat')", ".eg-dialog .eg-draw"], ["choisir-exercice", "sport.html", "openExoPicker(null, {}); pickerFilter = 'Tous'; drawExoPicker()", "#exo-picker-overlay .eg-pick"],
   ["tempo", LIVE, "document.querySelector('[onclick^=\"openTempo\"], [onclick^=\"tempoOpen\"]').click()", "#tempo-overlay"],
   ["tests-forme", "sport.html", "openFitnessTests()", "#ft-overlay"], ["test-forme", "sport.html", "openFitnessTests(); document.querySelector('[data-test]').click()", "#ft-overlay"],
   ["test-forme-noter", "sport.html", "openFitnessTests(); document.querySelector('[data-test]').click(); ftForm()", "#ft-overlay"],

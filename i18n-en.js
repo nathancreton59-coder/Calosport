@@ -3056,4 +3056,10 @@ i18nAdd({
   "La personne n'a pas pu être bloquée. Utilise « Bloquer » dans Social → Amis.": "The person couldn't be blocked. Use “Block” in Social → Friends.",
   "Un bug, une personne ou un contenu, une idée : écris ton message dans l'appli, il nous arrive directement.": "A bug, a person or content, an idea: write your message in the app, it reaches us directly.",
   "Écrire mon message": "Write my message", "Je préfère envoyer un mail": "I'd rather send an email",
+  // « Comment faire ? » : fiches d'exercices (exercise-guide.js ; les fiches ont leurs deux langues dans exercise-guide-data.js)
+  "Comment faire ?": "How to do it?", "Comment faire : {x}": "How to do it: {x}", "Repos : {x}": "Rest: {x}",
+  "Position de départ": "Starting position", "Le mouvement": "The movement", "À éviter": "Avoid", "Bon à savoir": "Good to know",
+  "Départ": "Start", "Arrivée": "Finish",
+  "Conseils généraux. Commence léger et arrête si tu as mal. En cas de doute, demande à un coach ou à un professionnel de santé.": "General tips. Start light and stop if it hurts. If in doubt, ask a coach or a health professional.",
+  "La fiche n'a pas pu se charger. Vérifie ta connexion, puis réessaie.": "The guide couldn't load. Check your connection, then try again.",
 });

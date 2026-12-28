@@ -1264,6 +1264,55 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
   .mn-edit, .machine-note-add{ min-height:44px; min-width:44px; }
 }
 
+/* ---------- « Comment faire ? » : fiche d'un exercice (exercise-guide.js) ---------- */
+.eg-btn{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--lime); background: transparent; color: var(--lime);
+  border-radius:999px; padding:6px 14px; min-height:36px; margin:2px 0 8px; font-family:'Work Sans', sans-serif; font-weight:700; font-size:13px; cursor:pointer; }
+.live-exo-meta + .eg-btn{ margin-top:8px; }
+.eg-pick{ width:40px; height:44px; flex:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.eg-pick span{ width:24px; height:24px; border-radius:50%; border:1.5px solid var(--lime); color: var(--lime); font-weight:700; font-size:13.5px;
+  display:flex; align-items:center; justify-content:center; }
+@media (max-width: 300px){ .xp-item .xp-ic{ display:none; } }   /* texte agrandi sur petit écran : la place va au nom */
+.eg-dialog{ border:1px solid var(--line); border-radius:22px; padding:0; width:100%; max-width:min(520px, calc(100vw - 24px)); max-height:88vh; max-height:88dvh;
+  overflow:hidden; background: var(--surface); color: var(--text); font-family:'Work Sans', sans-serif; }
+.eg-dialog[open]{ display:flex; flex-direction:column; }
+.eg-dialog::backdrop{ background: rgba(10, 14, 11, 0.6); }
+.eg-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 12px 8px 20px; }
+.eg-head h2{ font-family:'Fraunces'; font-weight:700; font-size:21px; line-height:1.2; margin:0; min-width:0; overflow-wrap:anywhere; }
+.eg-close{ flex:none; width:44px; height:44px; border:0; border-radius:50%; background: var(--surface-2); color: var(--text); font-size:16px; cursor:pointer; }
+.eg-rest{ margin:0 20px 8px; padding:7px 12px; border-radius:12px; background: var(--volt-dim); color: var(--volt); font-weight:700; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.eg-body{ overflow-y:auto; overscroll-behavior:contain; padding:2px 20px 20px; font-size:14.5px; line-height:1.5; }
+.eg-body:focus-visible{ outline:2px solid var(--lime); outline-offset:-3px; }
+.eg-body p{ margin:0 0 10px; }
+.eg-body h3{ font-size:14.5px; font-weight:700; color: var(--lime); margin:16px 0 4px; }
+.eg-body ol, .eg-body ul{ margin:0; padding-left:22px; }
+.eg-body li{ margin-bottom:5px; }
+.eg-muscles b, .eg-safe b{ display:block; font-size:12.5px; }
+.eg-muscles b{ color: var(--text-muted); }
+.eg-body .eg-safe{ background: var(--flame-dim); border-radius:12px; padding:10px 12px; margin-top:16px; }
+.eg-safe b{ color: var(--flame); }
+.eg-body .eg-note{ font-size:12.5px; color: var(--text-muted); margin-top:16px; }
+.eg-draw{ display:grid; grid-template-columns:1fr 1fr; gap:8px; background: var(--bg); border-radius:16px; padding:12px 10px 8px; }
+.eg-draw figure{ margin:0; min-width:0; text-align:center; }
+.eg-draw figcaption{ font-size:12.5px; font-weight:700; color: var(--text-muted); margin-top:4px; }
+.eg-svg{ display:block; width:100%; max-height:190px; }
+.eg-svg path{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.eg-svg{ --eg-body: color-mix(in srgb, var(--text) 72%, var(--bg)); --eg-far: color-mix(in srgb, var(--text) 34%, var(--bg)); }
+.eg-d-torso{ stroke: var(--eg-body); stroke-width:12; }
+.eg-d-leg{ stroke: var(--eg-body); stroke-width:8; }
+.eg-d-foot{ stroke: var(--eg-body); stroke-width:5; }
+.eg-d-leg.far, .eg-d-foot.far{ stroke: var(--eg-far); }
+.eg-d-arm{ stroke: var(--text); stroke-width:6; }
+.eg-d-head{ fill: var(--eg-body); }
+.eg-d-ground{ stroke: var(--line); stroke-width:2; }
+.eg-d-plate{ fill: var(--flame-dim); stroke: var(--flame); stroke-width:2.5; }
+.eg-d-bar{ fill: var(--flame); }
+.eg-d-bench{ stroke: var(--flame); stroke-width:5; }
+.eg-d-post{ stroke: var(--flame); stroke-width:3; }
+.eg-d-arrow{ stroke: var(--lime); stroke-width:3; }
+@media (pointer: coarse){
+  .eg-btn{ min-height:44px; }
+}
+
 /* ---------- objectifs de force (strength-goals.js) ---------- */
 .sg-card{
   background: var(--surface); border:1px solid var(--line); border-radius:16px;

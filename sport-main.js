@@ -198,7 +198,7 @@ async function viewWorkoutDetail(workoutId){
 
   exercises.forEach(ex => {
     const exoSets = (sets || []).filter(s => s.exercise_id === ex.id);
-    html += `<div class="detail-exo"><div class="detail-exo-name">${escHtml(ex.name)}<button type="button" class="detail-hist-link" data-name="${histEsc(ex.name)}" onclick="openExerciseHistory(this.dataset.name)">Historique ›</button></div>`;
+    html += `<div class="detail-exo"><div class="detail-exo-name">${escHtml(ex.name)}<button type="button" class="detail-hist-link" data-name="${histEsc(ex.name)}" onclick="openExerciseHistory(this.dataset.name)">Historique ›</button></div>${guideButtonHtml(ex.name, ex.exercise_library_id)}`;
     if (!exoSets.length){
       html += `<div class="detail-empty" style="padding:8px 0;">Pas de série loggée en mode live.</div>`;
     } else {
