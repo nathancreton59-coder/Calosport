@@ -109,6 +109,7 @@ async function route(r){
     await cell(page, TODAY).click(); await wait(page); refuse = true; await tap(page, 1);
     ok(await chosen(page) === "3" && /non enregistrée/.test(await txt(page, "#mood-msg")), "refus du serveur : dit, l'humeur d'avant revient");
     await page.click("#mood-clear"); await wait(page); ok(await chosen(page) === "3" && /Impossible/.test(await txt(page, "#mood-msg")), "effacement refusé : dit, l'humeur reste"); refuse = false;
+    await page.evaluate(() => scrollTo(0, 0)); await wait(page);   // le bouton « + » se cache quand on descend
     await page.click(".quick-fab"); await page.click("#quick-mood"); await wait(page); ok(await page.evaluate(() => document.activeElement.classList.contains("mood-face")), "bouton « + » → Mon humeur");
     await page.keyboard.press("Tab"); await page.keyboard.press("Enter"); await wait(page); ok(of(TODAY)[0].mood === 2 && await page.evaluate(() => document.activeElement.dataset.k === "2"), "au clavier : noté, le visage garde la sélection");
     ok(!writes.some(w => w.table !== "mood_logs" && !["profiles", "award_xp"].includes(w.table) && w.method !== "RPC"), "aucune autre table touchée");

@@ -828,6 +828,8 @@ body:has(.tuto-spot) .quick-fab.away{ transform:none; opacity:1; transition:none
 .flex-head .t{ font-weight:700; font-size:14.5px; }
 .flex-head .s{ font-size:12.5px; color: var(--text-muted); margin-top:2px; }
 .flex-head .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color: var(--lime); }
+.flex-links{ margin-top:6px; }
+.flex-links button{ background:none; border:none; padding:0; min-height:40px; color: var(--text-muted); font-family:'Work Sans'; font-size:12px; font-weight:600; text-decoration:underline; cursor:pointer; }
 .flex-state{ font-size:12.5px; color: var(--text-muted); margin:8px 0 14px; }
 .flex-card .flex-go{ display:flex; width:100%; justify-content:center; align-items:center; min-height:44px; padding:0 20px; text-align:center; }
 
