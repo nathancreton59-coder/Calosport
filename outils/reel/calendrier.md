@@ -10,6 +10,14 @@ Marche à suivre pour chaque Reel (`NOM`) :
 4. Délai dépassé ou réponse floue : ne jamais relancer sans avoir vérifié l'historique (risque de double publication).
 5. Donner le lien à Nathan. En cas d'échec : le lui dire, ne pas publier un autre Reel à la place.
 
+## roulette — PUBLIÉ le dimanche 27 décembre 2026 (ne pas republier)
+Mets pause. Pas de triche. 🎰
+Tu es tombé sur quoi ? Dis-le en commentaire.
+
+Gratuit, lien en bio.
+
+#onmangequoi #ideerepas #recettefacile #jeu #diner #calosport
+
 ## resolution — mardi 29 décembre 2026, 18 h 30
 On connaît tous quelqu'un qui a dit ça l'année dernière. 😇
 Envoie-lui, cette fois avec un plan.
@@ -26,21 +34,21 @@ Gratuit, lien en bio.
 
 #legday #courbatures #squat #humourmuscu #musculation #calosport
 
-## roulette — PUBLIÉ le dimanche 27 décembre 2026 (ne pas republier)
-Mets pause. Pas de triche. 🎰
-Tu es tombé sur quoi ? Dis-le en commentaire.
+## docu — mardi 5 janvier 2027, 18 h 30
+« Plus qu'une série. » Il en restait 4. 🌾
+Identifie le spécimen de ta salle.
 
 Gratuit, lien en bio.
 
-#onmangequoi #ideerepas #recettefacile #jeu #diner #calosport
+#salledesport #humourmuscu #musculation #documentaire #gymhumour #calosport
 
-## match — jeudi 7 janvier 2027, 18 h 30
-Score final : 3–2. 🏆 Et toi, qui a gagné aujourd'hui ?
-Envoie la convocation à ton coéquipier.
+## crime — jeudi 7 janvier 2027, 18 h 30
+Trois suspects. Un yaourt. Zéro remords. 🕵️
+Envoie ça au suspect n° 1 de ta maison.
 
 Gratuit, lien en bio.
 
-#motivation #flemme #sport #musculation #humoursport #calosport
+#enquete #yaourt #frigo #humour #colocation #calosport
 
 ## courgette — dimanche 10 janvier 2027, 18 h
 Elle avait toute la vie devant elle. 🥒
@@ -50,24 +58,15 @@ Gratuit, lien en bio.
 
 #antigaspi #humour #frigo #ideerepas #cuisinemaison #calosport
 
-## docu — mercredi 13 janvier 2027, 18 h 30
-« Plus qu'une série. » Il en restait 4. 🌾
-Identifie le spécimen de ta salle.
+## match — mercredi 13 janvier 2027, 18 h 30
+Score final : 3–2. 🏆 Et toi, qui a gagné aujourd'hui ?
+Envoie la convocation à ton coéquipier.
 
 Gratuit, lien en bio.
 
-#salledesport #humourmuscu #musculation #documentaire #gymhumour #calosport
+#motivation #flemme #sport #musculation #humoursport #calosport
 
-
-## bananes — samedi 16 janvier 2027, 11 h
-Test d'attention : combien de bananes ? 🍌
-Dis ton score en commentaire, et sois honnête pour la fin.
-
-Gratuit, lien en bio.
-
-#test #defi #concentration #jeu #fruits #calosport
-
-## vol — mardi 19 janvier 2027, 18 h 30
+## vol — samedi 16 janvier 2027, 11 h
 Le vol Canapé → Salle a (encore) du retard. ✈️
 Envoie sa carte d'embarquement à ton partenaire.
 
@@ -75,23 +74,7 @@ Gratuit, lien en bio.
 
 #flemme #motivation #salledesport #humoursport #partenairedesport #calosport
 
-## disques — jeudi 21 janvier 2027, 18 h 30
-87,5 kg en 3 secondes, tu l'avais ? 🏋️
-Et 112,5 kg ? Ta réponse en commentaire, sans aide.
-
-Gratuit, lien en bio.
-
-#musculation #squat #salledesport #calculmental #defi #calosport
-
-## crime — dimanche 24 janvier 2027, 18 h
-Trois suspects. Un yaourt. Zéro remords. 🕵️
-Envoie ça au suspect n° 1 de ta maison.
-
-Gratuit, lien en bio.
-
-#enquete #yaourt #frigo #humour #colocation #calosport
-
-## dico — mercredi 27 janvier 2027, 18 h 30
+## dico — mardi 19 janvier 2027, 18 h 30
 « Plus qu'une ! » (Il en reste quatre.) 📖
 Il dit quoi d'autre, ton pote de salle ?
 
@@ -99,7 +82,15 @@ Gratuit, lien en bio.
 
 #potedesalle #humourmuscu #musculation #salledesport #gymhumour #calosport
 
-## meteo — samedi 30 janvier 2027, 11 h
+## pixel — jeudi 21 janvier 2027, 18 h 30
+Boss final : le canapé. 🎮
+Joueur 2, à toi : envoie la manette à ton partenaire de salle.
+
+Gratuit, lien en bio.
+
+#retrogaming #pixelart #flemme #motivation #salledesport #calosport
+
+## meteo — dimanche 24 janvier 2027, 18 h
 Avis de tempête sur les cuisses. ⛈️ Escaliers fortement déconseillés.
 Envoie ce bulletin à ton pote de séance jambes.
 
@@ -107,21 +98,37 @@ Gratuit, lien en bio.
 
 #legday #courbatures #meteo #humourmuscu #musculation #calosport
 
-## mois — mardi 2 février 2027, 18 h 30
+## karaoke — mercredi 27 janvier 2027, 18 h 30
+Karaoké de la séance jambes. 🎤 À toi de chanter.
+Envoie ça à la personne qui chante faux entre deux séries.
+
+Gratuit, lien en bio.
+
+#karaoke #legday #squat #humourmuscu #musculation #calosport
+
+## disques — samedi 30 janvier 2027, 11 h
+87,5 kg en 3 secondes, tu l'avais ? 🏋️
+Et 112,5 kg ? Ta réponse en commentaire, sans aide.
+
+Gratuit, lien en bio.
+
+#musculation #squat #salledesport #calculmental #defi #calosport
+
+## bananes — mardi 2 février 2027, 18 h 30
+Test d'attention : combien de bananes ? 🍌
+Dis ton score en commentaire, et sois honnête pour la fin.
+
+Gratuit, lien en bio.
+
+#test #defi #concentration #jeu #fruits #calosport
+
+## mois — vendredi 5 février 2027, 18 h 30
 Ton mois de naissance choisit ta séance. 🎂
 Commente ton mois. Et pardon à ceux de novembre.
 
 Gratuit, lien en bio.
 
 #moisdenaissance #defi #sportalamaison #miniseance #motivation #calosport
-
-## pixel — vendredi 5 février 2027, 18 h 30
-Boss final : le canapé. 🎮
-Joueur 2, à toi : envoie la manette à ton partenaire de salle.
-
-Gratuit, lien en bio.
-
-#retrogaming #pixelart #flemme #motivation #salledesport #calosport
 
 ## journee — lundi 8 février 2027, 18 h 30
 Une journée de repas en accéléré. ⏱️
@@ -130,11 +137,3 @@ Enregistre la vidéo et essaie demain, dès le petit-déjeuner.
 Gratuit, lien en bio.
 
 #journeedansmonassiette #ideerepas #nutrition #porridge #calories #calosport
-
-## karaoke — jeudi 11 février 2027, 18 h 30
-Karaoké de la séance jambes. 🎤 À toi de chanter.
-Envoie ça à la personne qui chante faux entre deux séries.
-
-Gratuit, lien en bio.
-
-#karaoke #legday #squat #humourmuscu #musculation #calosport

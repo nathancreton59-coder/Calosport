@@ -117,14 +117,14 @@ const coverSport = () => [BLEU, oubli("top:255px;font-size:202px") + phone("memo
 const cover = () => [VERT, div("big", "top:232px;font-size:236px", "<div>On</div><div>mange</div><div>quoi\u00a0?</div>") + phone("frigo", 112, 2.42, 8, { Y: 1010, or: 1 })];
 const nom = new URLSearchParams(location.search).get("reel"), choisi = () => typeof REELS !== "undefined" && REELS[nom];
 const duree = () => COUPES ? COUPES.reduce((s, p) => s + p[3], 0) : choisi() ? choisi().fin : FIN;
-// Étiquette Calosport, présente dès la première image ; sur le bord du téléphone quand l'appli est à l'écran. « r1395 » = à droite, « g1450 » = à gauche.
+// Étiquette Calosport, présente dès la première image ; sur le bord du téléphone quand l'appli est à l'écran. « r1395 » = à droite, « g1450 » = à gauche, « sans » = pas d'étiquette.
 const etiquette = (pos = "g1430") => { const d = TEL !== null || pos[0] === "r", y = TEL !== null ? TEL - 42 : +pos.slice(1);
   return `<div style="position:absolute;${d ? "right:120px" : "left:60px"};top:${y}px;height:76px;padding:0 28px 0 10px;border-radius:38px;background:#F8F4EB;color:#20291F;display:flex;align-items:center;gap:16px;font:800 46px/1 var(--titre);letter-spacing:-.01em;box-shadow:0 8px 26px rgba(0,0,0,.35)"><img src="/calosport-icon.svg" style="width:58px;height:58px;border-radius:29px">Calosport</div>`; };
 async function draw(f){
   let pos; if (COUPES && f !== "cover") for (const [a, b, p, n] of COUPES){ if (f < n){ f = Math.min(b - 1, a + f * cl((b - a) / n, .7, 1)); pos = p || undefined; break; } f -= n; }   // jamais accéléré ; ralenti au besoin, puis image tenue
   TEL = null;
   const [bg, html] = choisi() ? (f === "cover" ? choisi().cover() : choisi().scene(f)) : f === "cover" ? (SPORT ? coverSport() : cover()) : (SPORT ? sport(f) : scene(f));
-  S.style.background = bg; S.innerHTML = html + (COUPES && f !== "cover" && !html.includes('class="logo"') ? etiquette(pos) : "");
+  S.style.background = bg; S.innerHTML = html + (COUPES && f !== "cover" && pos !== "sans" && !html.includes('class="logo"') ? etiquette(pos) : "");
   await Promise.all([...S.querySelectorAll("img")].map(i => i.decode()));
 }
 async function init(){ const m = (await (await fetch("/outils/reel/montage.json")).json())[nom]; COUPES = m ? m.plans.map(([a, b, p, t]) => [a, b, p, t * m.temps]) : null; for (const p of (choisi() ? choisi().plans : SPORT ? ["memoire","record","horsligne","corps"] : ["frigo","mange","anneau","seance","corps"])) TAPS[p] = await (await fetch(CAP + p + "/taps.json")).json();
