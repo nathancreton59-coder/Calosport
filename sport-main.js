@@ -254,6 +254,7 @@ function renderHistory(workouts){
     .sort((a, b) => new Date(b.scheduled_at || b.created_at) - new Date(a.scheduled_at || a.created_at))
     .slice(0, 5);
 
+  rdPrefetch(completed.map(w => w.id)); // refaire sans réseau (redo-workout.js), même si rien n'est encore fait cette semaine
   const container = document.getElementById("history-list");
   if (!completed.length){
     container.innerHTML = `<div class="history-item"><div class="history-meta"><div class="history-name">Pas encore de séance terminée</div></div></div>`;
@@ -289,7 +290,6 @@ function renderHistory(workouts){
       </div>`;
     container.appendChild(el);
   });
-  rdPrefetch(completed.map(w => w.id)); // refaire sans réseau (redo-workout.js)
 }
 
 async function loadSport(){
