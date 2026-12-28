@@ -719,7 +719,7 @@ function skipToNextExercise(){
 }
 
 // ---------- remplacer un exercice (machine prise, douleur…) ----------
-// Propose 3 exercices du même muscle (bibliothèque), en évitant ceux déjà dans la séance ; favoris d'abord.
+// Propose 3 exercices du même mouvement, puis de mouvements voisins (exo-match.js), sauf ceux déjà dans la séance.
 // Les séries prévues sont gardées ; possible tant qu'aucune série de l'exercice n'est validée.
 function libEntryOf(exo){
   return EXERCISE_LIBRARY.find(e => e.id === exo.libId)
@@ -731,10 +731,8 @@ function replaceCandidates(exo){
   const muscle = lib ? lib.muscle_group : muscleOfExercise(exo.name);
   if (!muscle) return [];
   const inSession = new Set(live.exercises.map(e => normalizeExoName(e.name)));
-  const list = EXERCISE_LIBRARY.filter(e => e.muscle_group === muscle && !inSession.has(normalizeExoName(e.name)));
-  // Favoris, puis tes propres exercices, puis les autres ; ordre stable sinon
-  const score = e => (FAVORITE_EXERCISE_IDS.has(e.id) ? 0 : e.user_id ? 1 : 2);
-  return list.sort((a, b) => score(a) - score(b) || (a.name || "").localeCompare(b.name || "", "fr"));
+  const done = EXO_LAST_DONE || {};
+  return closeExercises(pickerLibrary(), exo.name, { muscle, equipment: lib && lib.equipment, exclude: inSession, favs: FAVORITE_EXERCISE_IDS, done: e => !!done[pickerNorm(e.name)] });
 }
 
 function replacePanelHtml(exo){
@@ -746,10 +744,9 @@ function replacePanelHtml(exo){
   const start = (live.replaceOffset || 0) % all.length;
   const picks = [];
   for (let i = 0; i < Math.min(3, all.length); i++) picks.push(all[(start + i) % all.length]);
-  const lib = libEntryOf(exo);
   return `<div class="replace-panel">
-    <div class="replace-title">Remplacer par un exercice ${lib && lib.muscle_group ? "« " + escHtml(lib.muscle_group) + " »" : "du même muscle"} :</div>
-    ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}</button>`).join("")}
+    <div class="replace-title">Exercices proches, à faire à la place :</div>
+    ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}<span class="replace-sub">${escHtml(e.muscle_group || "Autre")}</span></button>`).join("")}
     <div class="replace-foot">
       ${all.length > 3 ? '<button type="button" class="replace-cancel" onclick="moreReplaceChoices()">Autres idées</button>' : ""}
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Annuler</button>
