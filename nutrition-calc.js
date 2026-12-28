@@ -4,7 +4,7 @@
 const ACTIVITY_FACTORS = {
   sedentaire: 1.2,
   leger: 1.375,
-  modere: 1.65,
+  modere: 1.55,
   eleve: 1.725,
   tres_eleve: 1.9,
 };
