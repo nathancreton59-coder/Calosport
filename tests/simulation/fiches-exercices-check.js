@@ -45,6 +45,7 @@ function donnees(){
     if (en && /[àâêèîôûœç]/i.test(en.flat().join(" "))) bad.push(`${n} : français dans l'anglais`);
   }
   ok(!bad.length, "fiches complètes en français et en anglais" + (bad.length ? "\n        " + bad.join("\n        ") : ""));
+  const without = NAMES.filter(n => !win.exoDrawing(n)); ok(!without.length, "chaque fiche a ses dessins" + (without.length ? " : " + without : ""));
   ok(win.EXO_DRAWINGS.every(n => GUIDE[n] && win.exoDrawing(n).length === 2 && !/NaN|undefined/.test(win.exoDrawing(n).join(""))), `${win.EXO_DRAWINGS.length} dessins, chacun avec départ et arrivée`);
   ok(win.exoDrawing("constructor") === null, "exercice sans dessin : rien");
 }

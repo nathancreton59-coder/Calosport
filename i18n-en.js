@@ -65,6 +65,7 @@ i18nAdd({
 
   /* ---------- Mises à jour (app-update.js) ---------- */
   "Nouvelle version prête": "New version ready",
+  "Version actuelle : {x}": "Current version: {x}",
   "Mettre à jour": "Update",
   "Chercher une mise à jour": "Check for updates",
   "Tu as la dernière version.": "You have the latest version.",
@@ -1006,6 +1007,7 @@ i18nAdd({
   "Aucun autre exercice de ce muscle dans ta bibliothèque.": "No other exercise for this muscle in your library.",
   "Remplacer par un exercice « {x} » :": "Replace with a “{x}” exercise:",
   "Remplacer par un exercice du même muscle :": "Replace with an exercise for the same muscle:",
+  "Exercices proches, à faire à la place :": "Similar exercises to do instead:",
   "Autres idées": "Other ideas",
   "Le remplacement n'a pas pu être enregistré. Vérifie ta connexion et réessaie.": "The replacement couldn't be saved. Check your connection and try again.",
   "Quitter la séance ? Les séries déjà validées restent enregistrées.": "Leave the workout? Sets already completed stay saved.",

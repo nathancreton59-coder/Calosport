@@ -783,6 +783,7 @@ body{ display:flex; min-height:100vh; }
   text-align:left; border:1px solid var(--line); background: var(--surface); color: var(--text);
   border-radius:12px; padding:12px 14px; min-height:44px; font-family:'Work Sans'; font-weight:600; font-size:14px; cursor:pointer;
 }
+.replace-sub{ display:block; margin-top:2px; font-weight:500; font-size:12px; color: var(--text-muted); }
 .replace-choice:hover{ border-color: var(--volt); }
 .replace-foot{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
 .replace-cancel{
@@ -1300,14 +1301,18 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
 .eg-d-torso{ stroke: var(--eg-body); stroke-width:12; }
 .eg-d-leg{ stroke: var(--eg-body); stroke-width:8; }
 .eg-d-foot{ stroke: var(--eg-body); stroke-width:5; }
-.eg-d-leg.far, .eg-d-foot.far{ stroke: var(--eg-far); }
+.eg-d-leg.far, .eg-d-foot.far, .eg-d-arm.far{ stroke: var(--eg-far); }
 .eg-d-arm{ stroke: var(--text); stroke-width:6; }
 .eg-d-head{ fill: var(--eg-body); }
+.eg-d-head.front{ stroke: var(--bg); stroke-width:2; }
 .eg-d-ground{ stroke: var(--line); stroke-width:2; }
 .eg-d-plate{ fill: var(--flame-dim); stroke: var(--flame); stroke-width:2.5; }
 .eg-d-bar{ fill: var(--flame); }
 .eg-d-bench{ stroke: var(--flame); stroke-width:5; }
 .eg-d-post{ stroke: var(--flame); stroke-width:3; }
+.eg-d-cable{ stroke: var(--flame); stroke-width:1.6; }
+.eg-d-wheel{ fill:none; stroke: var(--flame); stroke-width:2.5; }
+.eg-svg .eg-d-trunk{ fill: var(--eg-body); stroke: var(--eg-body); stroke-width:9; }
 .eg-d-arrow{ stroke: var(--lime); stroke-width:3; }
 @media (pointer: coarse){
   .eg-btn{ min-height:44px; }
