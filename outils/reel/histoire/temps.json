@@ -1,0 +1,4 @@
+{"image_par_temps":17,
+"plans":[["nuit",5],["course",5],["pluie",7],["canape",6],["notif",5],["lea",7],["enfile",2],["duo",8],["pluie2",4],["course2",4],["tour",6],["fin",9]],
+"voix":{"mets":["nuit",8],"mouais":["nuit",61],"allez":["course",6],"parti":["pluie",14],"euhnon":["pluie",84],"demain":["canape",26],"biensur":["canape",67],"hein":["notif",20],"lea":["lea",12],"bon":["lea",89],"oui":["enfile",16],
+"huit":["duo",13],"neuf":["duo",53],"lneuf":["duo",54],"dix":["duo",92],"ldix":["duo",93],"parti2":["pluie2",24],"attendez":["course2",36],"pasmal":["tour",8],"tour":["tour",42],"lirai":["fin",10],"lhein":["fin",58],"allez1":["fin",79]}}
