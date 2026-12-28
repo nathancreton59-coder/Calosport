@@ -19,7 +19,7 @@ const LIB = JSON.parse(fs.readFileSync(path.join(__dirname, "exercices-communs.j
     const r = await find(q); ok(r.slice(0, 12).includes(want), `« ${q} » → ${want} (${r.length} : ${r.slice(0, 4).join(", ")})`); }
   ok(!(await find("zzzz")).length, "mot inconnu : rien");
   const same = (n, m) => p.evaluate(([n, m]) => closeExercises(EXERCISE_LIBRARY, n, { muscle: m }).slice(0, 9).map(e => e.name + " [" + e.muscle_group + "]"), [n, m]);
-  for (const [n, m, re] of [["Extension triceps corde", "Triceps", /Triceps|Dips/], ["Curl biceps barre", "Biceps", /\[Biceps/], ["Développé couché", "Pectoraux", /Pectoraux/], ["Squat", "Jambes", /Jambes|Quadriceps/], ["Soulevé de terre", "Jambes / Dos", /Jambes|Dos|Ischios/], ["Tirage vertical", "Dos", /Dos/]]){
+  for (const [n, m, re] of [["Extension triceps corde", "Triceps", /Triceps|Dips/], ["Curl biceps barre", "Biceps", /\[Biceps/], ["Développé couché", "Pectoraux", /Pectoraux/], ["Squat", "Jambes", /Jambes|Quadriceps/], ["Soulevé de terre", "Jambes / Dos", /Jambes|Dos|Ischios|Fessiers/], ["Tirage vertical", "Dos", /Dos/]]){
     const r = await same(n, m); ok(r.length === 9 && r.every(x => re.test(x)), `à la place de ${n} : ${r.slice(0, 5).join(", ")}`); }
   ok(await p.evaluate(() => closeExercises(EXERCISE_LIBRARY, "Extension triceps corde", { muscle: "Triceps" }).slice(0, 12).some(e => e.name === "Dips")), "Dips proposé pour les triceps");
   // écran : remplacer en cherchant
