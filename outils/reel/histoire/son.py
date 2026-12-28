@@ -90,7 +90,7 @@ br("rain/street",PL,0,-15,dur=7*B); br("rain/umbrella",PL,46,-24,dur=3*B); br("d
 br("rain/window",CA,0,-27,dur=11*B,entree=.2); br("cat/purr",CA,8,-24); br("apple/bite",CA,12,-19,dur=.3)
 for f,d in ((3,.32),(15,.34)): br("phone/vibrate",NO,f,-10,dur=d); br("notify/mid_tine",NO,3,-15)
 br("cat/meow",NO,12,-26,dur=.6); br("whoosh/soft",NO,33,-13); br("notify/mid_tine",NO,40,-13); br("magic/cast",NO,72,-20)
-br("party_popper/pop",LE,1,-12,salle=.6); br("jump/spring",LE,2,-21); br("whoosh/pass",LE,0,-16,dur=.8); br("sigh/person",LE,82,-15,dur=.5)
+br("party_popper/pop",LE,1,-12,salle=.6); br("jump/spring",LE,2,-21); br("whoosh/pass",LE,0,-16,dur=.8); 0
 br("thump/soft",EN,10,-7); br("toy/squeak",EN,11,-19); br("thump/soft",EN,18,-7); br("toy/squeak",EN,19,-19); br("whoosh/soft",EN,3,-16); br("whoosh/soft",EN,11,-16)
 for k in (19,59): br("dumbbell/place",DU,k,-17)
 br("dumbbell/grab",DU,3,-18); br("whoosh/pass",DU,32,-14,dur=.7); br("notify/mid_tine",DU,42,-18); br("tick/metal",DU,101,-17); br("dumbbell/place",DU,122,-10); br("heavy_drop/floor",DU,121,-13)
@@ -101,9 +101,9 @@ br("rain/window",FI,0,-27,dur=9*B,entree=.2); br("apple/bite",FI,31,-19,dur=.3)
 for f,d in ((42,.3),(55,.25)): br("phone/vibrate",FI,f,-10,dur=d)
 br("notify/mid_tine",FI,43,-13); br("party_popper/pop",FI,75,-12,salle=.6); br("jump/spring",FI,76,-21); br("whoosh/pass",FI,73,-16,dur=.8); br("pop/soft",FI,102,-13)
 # Les voix, et la musique qui s'efface dessous
-VOI=np.zeros((N+8*SR,2)); PLACE={"allez":(.05,0),"attendez":(-.35,-2),"mouais":(.25,1),"biensur":(.2,1),"pasmal":(.15,1),"neuf":(-.35,-1.5),"dix":(-.35,-.5),"lneuf":(.35,-2),"ldix":(.35,-1),"oui":(-.1,-2),"huit":(0,0),"lea":(.15,1),"allez1":(.15,1),"parti2":(0,2)}; SALLE={"huit":.3,"neuf":.3,"dix":.3,"lneuf":.2,"ldix":.2,"mets":.12,"parti":.12,"euhnon":.12,"parti2":.12}
+VOI=np.zeros((N+8*SR,2)); PLACE={"allez":(.05,0),"attendez":(-.35,-2),"mouais":(.25,1),"biensur":(.2,1),"pasmal":(.15,1),"neuf":(-.35,-1.5),"dix":(-.35,-.5),"lneuf":(.35,-3),"ouais":(-.35,-2),"louais":(.35,-3),"ldix":(.35,-1),"oui":(-.1,-2),"huit":(0,0),"lea":(.15,1),"allez1":(.15,1),"parti2":(0,2)}; SALLE={"ouais":.3,"louais":.2,"huit":.3,"neuf":.3,"dix":.3,"lneuf":.2,"ldix":.2,"mets":.12,"parti":.12,"euhnon":.12,"parti2":.12}
 for v,(sc,f) in T["voix"].items():
-    x,sr=sf.read(f"{D}/voix/{v}.wav"); x=resample_poly(x,160,147); x=x/np.sqrt((x**2).mean())*.121; pan,db=PLACE.get(v,(0,0))
+    x,sr=sf.read(f"{D}/voix/{v}.wav"); x=x if sr==SR else resample_poly(x,160,147); x=x/np.sqrt((x**2).mean())*.121; pan,db=PLACE.get(v,(0,0))
     x=(x*10**(db/20))[:,None]*np.array([np.cos((pan+1)*np.pi/4),np.sin((pan+1)*np.pi/4)])*1.414; i=int((SC[sc]+f/F)*B*SR); VOI[i:i+len(x)]+=x; REV[i:i+len(x)]+=x*SALLE.get(v,.06)
 e=np.abs(VOI).max(1); k=int(.03*SR); e=np.maximum.reduceat(e,np.arange(0,len(e),k)); on=np.convolve((e>.02).astype(float),np.ones(9),"same")>0; g=np.where(on,10**(-9/20),1.); g=np.convolve(np.pad(g,4,"edge"),np.ones(9)/9,"valid"); g=np.interp(np.arange(len(VOI)),np.arange(len(g))*k,g)[:,None]
 MUS*=g; BRU*=g**.45; REV*=1
