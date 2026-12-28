@@ -9,6 +9,8 @@ Aperçu privé pour vérifier (la vraie appli, avec de fausses données) : https
 - Prix : 2,99 € par mois, 19,99 € par an, 49,99 € à vie. Essai de 14 jours, une fois par compte, sans carte bancaire.
 - Paiement par Stripe.
 - Les comptes déjà inscrits le jour du lancement deviennent « Membre fondateur » : tout gratuit à vie, avec un mail de remerciement.
+- Si Calosport s'arrête : trois mois de préavis et remboursement des achats à vie de moins d'un an (accord de Nathan le 28 déc. 2026).
+- Recettes gratuites : chacun choisit ses 12, puis un échange par mois (28 déc. 2026).
 - Défis entre amis et rappels de compléments : gratuits. Exporter ses données et supprimer son compte : toujours gratuits.
 
 | | Gratuit | Calosport+ |
