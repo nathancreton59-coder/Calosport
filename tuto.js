@@ -37,7 +37,7 @@
     { only: "sport", page: "sport.html",     sel: ".programs-btn",     title: "Programmes", text: "Pas envie de tout préparer ? Prends une séance toute prête en un clic." },
     { page: "objectifs.html", sel: ".page-head",        title: "Objectifs", text: MODE === "sport"
         ? "Ton poids, ton objectif de séances par semaine et ton sommeil : tout se règle ici."
-        : "Ton poids, ton activité et ton objectif (sèche, maintien, prise de masse) : tes calories et macros sont recalculées ici." },
+        : "Ton poids, ton activité et ton objectif (perdre du poids, le garder, prendre du muscle) : tes calories et macros sont recalculées ici." },
     { page: "social.html",    sel: "#social-tab-amis",  title: "Amis", text: "Ajoute tes amis pour voir leurs séances, réagir et vous comparer au classement de la semaine." },
   ].filter(keep).filter(x => !x.alone || MODE === "sport");   // « Prochaine séance » : seulement pour le carnet de sport seul (en « Les deux », la carte Aujourd'hui suffit)
   }

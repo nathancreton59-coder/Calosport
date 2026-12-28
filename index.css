@@ -722,6 +722,7 @@ body:has(.tuto-spot) .quick-fab.away{ transform:none; opacity:1; transition:none
 @container (max-width: 279px){ .steps-col .n{ display:none; } .steps-week{ gap:2px; } } /* carte étroite : le nombre se lit en touchant le jour */
 .steps-avg{ font-size:12px; color: var(--text-muted); margin-top:8px; }
 .steps-avg:empty{ display:none; }
+.steps-why{ font-size:12px; line-height:1.45; color: var(--text-muted); margin-top:8px; }
 .steps-links{ display:flex; flex-wrap:wrap; gap:0 14px; margin-top:6px; padding-right:48px; } /* place du bouton « + » */
 .steps-links button{ background:none; border:none; padding:0; min-height:40px; color: var(--text-muted); font-family:'Work Sans'; font-size:12px; font-weight:600; text-decoration:underline; cursor:pointer; }
 .steps-links button[hidden]{ display:none; }

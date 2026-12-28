@@ -80,6 +80,10 @@ window.AIDE = [
       q: "D'où vient mon objectif de calories ?", qe: "Where does my calorie goal come from?",
       a: "Il est estimé à partir de ton profil : sexe, âge, taille, poids, activité et objectif choisi. Il peut être recalculé quand tu notes une pesée. Tu peux changer ces réglages dans Objectifs.\nC'est une estimation, pas un avis médical.",
       ae: "It is estimated from your profile: sex, age, height, weight, activity and the goal you chose. It can be recalculated when you log a weigh-in. You can change these settings in Goals.\nIt is an estimate, not medical advice." },
+    { id: "pas-calories", go: "objectifs",
+      q: "Pourquoi mes pas ne s'ajoutent-ils pas à mes calories ?", qe: "Why aren't my steps added to my calories?",
+      a: "Parce que ton objectif en tient déjà compte : il est calculé avec ton niveau d'activité, qui comprend la marche de tous les jours. Ajouter tes pas les compterait deux fois.\nTu marches beaucoup chaque jour ? Choisis le niveau d'activité au-dessus dans Objectifs.",
+      ae: "Because your goal already includes them: it is calculated with your activity level, which covers everyday walking. Adding your steps would count them twice.\nDo you walk a lot every day? Pick the next activity level up in Goals." },
   ] },
 
   { id: "sport", icon: "🏋️", name: "Sport", en: "Training", mode: "sport", list: [
@@ -139,8 +143,8 @@ window.AIDE = [
       ae: "In Settings → Notifications, turn on “Get reminders on this device” (on each device), then tap “Send a test notification”.\nIf they are blocked, allow them in your browser's settings. On iPhone, install Calosport on the home screen first.\nA reminder isn't sent if the thing is already done, or during a pause." },
     { id: "regler-rappels", go: "rappels",
       q: "Comment choisir les heures ou couper un rappel ?", qe: "How do I choose the times or turn off a reminder?",
-      a: "Dans Réglages → Notifications, chaque rappel peut être coupé. Pour choisir les heures, désactive « Rappels intelligents ». Les heures sont celles de Paris.",
-      ae: "In Settings → Notifications, each reminder can be turned off. To choose the times, turn off “Smart reminders”. Times are Paris time." },
+      a: "Dans Réglages → Notifications, chaque rappel a son bouton marche / arrêt. Pour choisir les heures, désactive « Rappels intelligents ». Les heures sont celles de Paris.",
+      ae: "In Settings → Notifications, each reminder has its own on/off switch. To choose the times, turn off “Smart reminders”. Times are Paris time." },
     { id: "pause", go: "pause",
       q: "Je pars en vacances : comment tout mettre en pause ?", qe: "I'm going on holiday: how do I pause everything?",
       a: "Réglages → « Mode pause / vacances », 60 jours au maximum. Les rappels s'arrêtent (sauf les compléments, si tu le demandes) et tes séries ne sont pas cassées. Tu peux continuer à noter ce que tu veux.",

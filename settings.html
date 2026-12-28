@@ -897,7 +897,7 @@
     if (!stepsState.available) pref.order = pref.order.filter(k => k !== "steps");
     if (!moodState.available) pref.order = pref.order.filter(k => k !== "mood");
     const shown = (k) => k === "steps" ? stepsOn() : k === "mood" ? moodOn() : !pref.hidden.includes(k);
-    const sub = { steps: "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif calorique.",
+    const sub = { steps: "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Ils ne s'ajoutent pas à tes calories : ton niveau d'activité les compte déjà.",
       mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis." };
     const label = (k) => HOME_BLOCKS.find(b => b.key === k).label;
     const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
@@ -975,6 +975,7 @@
     { key: "cheers",    label: "💪 Encouragements d'amis", def: 1, onOff: true, smart: "entre 8 h et 21 h quand un ami t'encourage. Coupé : tu les vois quand même dans Social, et ton ami n'en sait rien" },
   ];
   let notifSettings = null;
+  const notifLastHour = {};
   function notifSettingsFromProfile(p){
     const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
     const old = { breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
@@ -987,25 +988,22 @@
     return { mode: s.mode === "custom" ? "custom" : "smart", hours };
   }
   function renderNotifReminders(){
-    const smart = notifSettings.mode === "smart";
+    const smart = notifSettings.mode === "smart", back = document.activeElement && document.activeElement.id;
     document.getElementById("notif-smart").checked = smart;
     const hourOpts = (sel) => Array.from({ length: 18 }, (_, i) => i + 6)
       .map(h => `<option value="${h}" ${sel === h ? "selected" : ""}>${h} h</option>`).join("");
     document.getElementById("notif-reminders").innerHTML = NOTIF_REMINDERS.map(r => {
       const h = notifSettings.hours[r.key];
-      const opts = (smart || r.onOff)
-        ? `<option value="auto" ${h != null ? "selected" : ""}>Activé</option>`
-        : hourOpts(h);
       return `<div class="settings-row${r.only ? " only-" + r.only : ""}" id="notif-row-${r.key}">
         <div class="settings-row-body">
           <div class="settings-row-label">${r.label}</div>
           ${(smart || r.onOff) ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
         </div>
-        <select onchange="setNotifHour('${r.key}', this.value)" aria-label="Rappel ${r.label}">
-          <option value="off" ${h == null ? "selected" : ""}>Coupé</option>${opts}
-        </select>
+        ${smart || r.onOff || h == null ? "" : `<select id="notif-hour-${r.key}" onchange="setNotifHour('${r.key}', this.value)" aria-label="Heure du rappel">${hourOpts(h)}</select>`}
+        <label class="switch"><input type="checkbox" id="notif-on-${r.key}" ${h != null ? "checked" : ""} onchange="setNotifHour('${r.key}', this.checked ? 'auto' : 'off')" aria-label="Rappel ${r.label}"><span class="slider"></span></label>
       </div>`;
     }).join("");
+    if (back && back.startsWith("notif-") && document.activeElement !== document.getElementById(back)) document.getElementById(back)?.focus({ preventScroll: true });
     document.getElementById("notif-note").textContent = smart
       ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements)."
       : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.";
@@ -1021,7 +1019,8 @@
   function setNotifHour(key, value){
     const def = NOTIF_REMINDERS.find(r => r.key === key).def;
     const prev = notifSettings.hours[key];
-    notifSettings.hours[key] = value === "off" ? null : value === "auto" ? (prev ?? def) : Number(value);
+    if (prev != null) notifLastHour[key] = prev;   // rallumé juste après : l'heure choisie revient
+    notifSettings.hours[key] = value === "off" ? null : value === "auto" ? (prev ?? notifLastHour[key] ?? def) : Number(value);
     renderNotifReminders();
     saveNotifSettings();
   }
@@ -1036,6 +1035,9 @@
   })();
   // Ma salle (gym-gear.js)
   if (typeof renderGymSettings === "function") renderGymSettings();
+  // « Ajouter la nutrition » du menu Plus, aussi quand on est déjà dans les Réglages
+  const openUsage = () => { if (location.hash === "#usage"){ closeMoreMenu(); const d = document.getElementById("usage"); d.open = true; d.scrollIntoView({ block: "center" }); } };
+  openUsage(); window.addEventListener("hashchange", openUsage);
   if (location.hash === "#gym"){ const d = document.getElementById("gym"); if (d) d.open = true; }
   // Autorisation des notifications du navigateur (alerte de fin de repos écran éteint)
   function refreshRestNotifRow(){
