@@ -63,6 +63,15 @@ i18nAdd({
   "un chiffre": "a number",
   "un symbole (par ex. ! ? # @ - _)": "a symbol (e.g. ! ? # @ - _)",
 
+  /* ---------- Mises à jour (app-update.js) ---------- */
+  "Nouvelle version prête": "New version ready",
+  "Mettre à jour": "Update",
+  "Chercher une mise à jour": "Check for updates",
+  "Tu as la dernière version.": "You have the latest version.",
+  "Impossible de vérifier. Réessaie avec du réseau.": "Couldn't check. Try again when you're online.",
+  "Chercher un autre exercice": "Search for another exercise",
+  "Version": "Version",
+
   /* ---------- Modifier la séance en cours (live-edit.js) ---------- */
   "Ajouter une série": "Add a set",
   "Modifier les séries": "Edit sets",

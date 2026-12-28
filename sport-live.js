@@ -643,8 +643,9 @@ function autoAskRestNotif(){
 }
 document.addEventListener("visibilitychange", () => {
   if (!live || live.phase !== "rest") return;
-  if (document.hidden) restNotifySchedule();
-  else { restNotifyCancel(); restTick(); }
+  // Page cachée (écran éteint, musique ouverte) : le son est programmé d'avance, il sort même si la page est ralentie
+  if (document.hidden){ restSoundSchedule((live.restEndAt - Date.now()) / 1000); restNotifySchedule(); }
+  else { restSoundCancel(); restNotifyCancel(); restTick(); }
 });
 
 function startRest(seconds, justCompletedSetIdx){
@@ -719,7 +720,8 @@ function skipToNextExercise(){
 }
 
 // ---------- remplacer un exercice (machine prise, douleur…) ----------
-// Propose 3 exercices du même muscle (bibliothèque), en évitant ceux déjà dans la séance ; favoris d'abord.
+// Propose 3 exercices du même muscle, les plus proches d'abord (exoSimilar, exercise-search.js), en évitant ceux déjà dans la séance ;
+// « Chercher un autre exercice » ouvre toute la bibliothèque.
 // Les séries prévues sont gardées ; possible tant qu'aucune série de l'exercice n'est validée.
 function libEntryOf(exo){
   return EXERCISE_LIBRARY.find(e => e.id === exo.libId)
@@ -731,16 +733,14 @@ function replaceCandidates(exo){
   const muscle = lib ? lib.muscle_group : muscleOfExercise(exo.name);
   if (!muscle) return [];
   const inSession = new Set(live.exercises.map(e => normalizeExoName(e.name)));
-  const list = EXERCISE_LIBRARY.filter(e => e.muscle_group === muscle && !inSession.has(normalizeExoName(e.name)));
-  // Favoris, puis tes propres exercices, puis les autres ; ordre stable sinon
-  const score = e => (FAVORITE_EXERCISE_IDS.has(e.id) ? 0 : e.user_id ? 1 : 2);
-  return list.sort((a, b) => score(a) - score(b) || (a.name || "").localeCompare(b.name || "", "fr"));
+  return exoSimilar(exo.name, muscle, pickerLibrary().filter(e => !inSession.has(normalizeExoName(e.name))), FAVORITE_EXERCISE_IDS, EXO_LAST_DONE);
 }
 
 function replacePanelHtml(exo){
   const all = replaceCandidates(exo);
   if (!all.length){
     return `<div class="replace-panel"><div class="replace-title">Aucun autre exercice de ce muscle dans ta bibliothèque.</div>
+      <button type="button" class="replace-choice" onclick="replaceFromPicker()">🔍 <span>Chercher un autre exercice</span></button>
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Fermer</button></div>`;
   }
   const start = (live.replaceOffset || 0) % all.length;
@@ -750,6 +750,7 @@ function replacePanelHtml(exo){
   return `<div class="replace-panel">
     <div class="replace-title">Remplacer par un exercice ${lib && lib.muscle_group ? "« " + escHtml(lib.muscle_group) + " »" : "du même muscle"} :</div>
     ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}</button>`).join("")}
+    <button type="button" class="replace-choice" onclick="replaceFromPicker()">🔍 <span>Chercher un autre exercice</span></button>
     <div class="replace-foot">
       ${all.length > 3 ? '<button type="button" class="replace-cancel" onclick="moreReplaceChoices()">Autres idées</button>' : ""}
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Annuler</button>
@@ -760,7 +761,13 @@ function replacePanelHtml(exo){
 function toggleReplacePanel(){
   live.replacing = !live.replacing;
   live.replaceOffset = 0;
+  if (live.replacing && !EXO_LAST_DONE) loadExoLastDone().then(() => { if (live && live.replacing && !live.replaceOffset) renderLiveBody(); }).catch(() => {});
   renderLiveBody();
+}
+function replaceFromPicker(){
+  const exo = live.exercises[live.phase === "rest" ? live.nextExoIdx : live.currentExoIndex];
+  const lib = exo && libEntryOf(exo), muscle = exo && (lib ? lib.muscle_group : muscleOfExercise(exo.name));
+  openExoPicker(null, { muscle, lib: replaceLiveExercise, create: async (name, m) => { const e = await leCreateLib(name, m); if (e) replaceLiveExercise(e.id); } });
 }
 function moreReplaceChoices(){
   live.replaceOffset = (live.replaceOffset || 0) + 3;
