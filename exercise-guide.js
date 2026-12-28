@@ -66,7 +66,7 @@ function guideContent(name){
   const draw = typeof exoDrawing === "function" ? exoDrawing(name) : null;
   return `<p class="eg-use" translate="no">${escHtml(use)}</p>
     <p class="eg-muscles"><b>Muscles travaillés</b> <span translate="no">${escHtml(muscles)}</span></p>
-    ${draw ? `<div class="eg-draw">${draw.map((svg, i) => `<figure>${svg}<figcaption>${i ? "Arrivée" : "Départ"}</figcaption></figure>`).join("")}</div>` : ""}
+    ${draw ? `<div class="eg-draw">${draw.map((svg, i) => `<figure>${svg}<figcaption>${draw.cycle ? "Position " + (i + 1) : i ? "Arrivée" : "Départ"}</figcaption></figure>`).join("")}</div>` : ""}
     <h3>Position de départ</h3><p translate="no">${escHtml(start)}</p>
     <h3>Le mouvement</h3>${list("ol", steps)}
     <h3>À éviter</h3>${list("ul", mistakes)}
