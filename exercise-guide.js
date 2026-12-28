@@ -74,11 +74,19 @@ function guideContent(name){
     <p class="eg-note">Conseils généraux. Commence léger et arrête si tu as mal. En cas de doute, demande à un coach ou à un professionnel de santé.</p>`;
 }
 
+// La fiche, en phrases courtes (certaines voix s'arrêtent au milieu d'un texte long)
+function guideSpeech(name){
+  const [use, muscles, start, steps, mistakes, safety] = window.EXO_GUIDE[name][window.i18nLang === "en" ? "en" : "fr"];
+  return [nameEn(name), use, `${t("Muscles travaillés")} : ${muscles}`, t("Position de départ"), start, t("Le mouvement"), ...steps, t("À éviter"), ...mistakes, safety].filter(Boolean)
+    .flatMap(x => x.split(/(?<=[.!?])\s+/));
+}
+
 async function openGuide(name){
   const d = document.createElement("dialog");
   d.className = "eg-dialog";
   d.setAttribute("aria-labelledby", "eg-title");
   d.innerHTML = `<div class="eg-head"><h2 id="eg-title" translate="no">${escHtml(nameEn(name))}</h2>
+      ${typeof voiceSupported === "function" && voiceSupported() ? '<button type="button" class="eg-btn eg-listen" hidden>🔊 Écouter</button>' : ""}
       <button type="button" class="eg-close" aria-label="Fermer">✕</button></div>
     <div class="eg-rest" hidden></div>
     <div class="eg-body" tabindex="0" role="group" aria-labelledby="eg-title"><p>Chargement…</p></div>`;
@@ -94,15 +102,28 @@ async function openGuide(name){
     rest.hidden = !txt;
   };
   showRest();
-  const timer = setInterval(showRest, 250);
+  // Lecture à voix haute (voix du téléphone, voice-coach.js) : phrase par phrase, coupée à la fermeture
+  const listen = d.querySelector(".eg-listen");
+  let reading = false;
+  const readLabel = () => { reading = reading && speechSynthesis.speaking; const txt = t(reading ? "⏹ Arrêter" : "🔊 Écouter"); if (listen.textContent !== txt) listen.textContent = txt; };
+  if (listen) listen.addEventListener("click", () => {
+    if (reading){ reading = false; speechSynthesis.cancel(); readLabel(); return; }
+    speechSynthesis.cancel();
+    guideSpeech(name).forEach(x => voiceSay(x));
+    reading = true; listen.textContent = t("⏹ Arrêter");
+    readingSince = Date.now();
+  });
+  let readingSince = 0;
+  const timer = setInterval(() => { showRest(); if (reading && Date.now() - readingSince > 1500) readLabel(); }, 250);
   d.addEventListener("click", e => { if (e.target === d || e.target.closest(".eg-close")) d.close(); });
   d.addEventListener("keydown", e => e.stopPropagation());   // Échap ne ferme que la fiche, pas la fenêtre dessous
-  d.addEventListener("close", () => { clearInterval(timer); d.remove(); });
+  d.addEventListener("close", () => { clearInterval(timer); if (reading) speechSynthesis.cancel(); d.remove(); });
   d.showModal();
   const fill = async () => {
     try {
       await loadGuideFiles();
       body.innerHTML = guideContent(name);
+      if (listen) listen.hidden = false;
     } catch (e) {
       body.innerHTML = `<p>La fiche n'a pas pu se charger. Vérifie ta connexion, puis réessaie.</p><button type="button" class="eg-btn eg-retry">Réessayer</button>`;
       body.querySelector(".eg-retry").onclick = fill;

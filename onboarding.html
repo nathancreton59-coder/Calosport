@@ -141,6 +141,16 @@
         </div>
       </div>
 
+      <div class="card only-sport">
+        <div class="card-title">Veux-tu aussi travailler ta souplesse ?</div>
+        <div class="pill-group" role="group" aria-label="Veux-tu aussi travailler ta souplesse ?">
+          <button type="button" class="pill flex-pill active btn-reset" data-n="0" aria-pressed="true" onclick="setFlex(0)">Pas pour l'instant</button>
+          <button type="button" class="pill flex-pill btn-reset" data-n="2" aria-pressed="false" onclick="setFlex(2)">2 fois par semaine</button>
+          <button type="button" class="pill flex-pill btn-reset" data-n="4" aria-pressed="false" onclick="setFlex(4)">4 fois par semaine</button>
+        </div>
+        <div class="usage-hint">Des étirements guidés de 5 à 10 minutes, avec un objectif à suivre sur l'accueil.</div>
+      </div>
+
       <div class="card only-nut">
         <div class="card-title">Répartition des macros</div>
         <div class="range-field">
@@ -208,6 +218,7 @@
 <script src="nutrition-calc.js?v=20261228e"></script>
 <script src="auth-guard.js?v=20261228e"></script>
 <script src="merci.js?v=20261228e"></script>
+<script src="flex-goal.js?v=20261228e"></script>
 <script>
   let sex = "homme";
   let goal = "maintien";
@@ -223,6 +234,13 @@
     });
   }
   setUsage(usage);
+
+  // Objectif souplesse (flex-goal.js), indépendant du poids
+  let flexWanted = 0;
+  function setFlex(n){
+    flexWanted = n;
+    document.querySelectorAll(".flex-pill").forEach(b => { const on = +b.dataset.n === n; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  }
 
   function setSex(s){
     sex = s;
@@ -355,6 +373,7 @@
       btn.disabled = false;
       return;
     }
+    if (flexWanted && appModeHas("sport")) await flexSave(flexWanted);
     showMerciThenGo(friendLinkNext("index.html"));   // écran « Merci d'avoir rejoint Calosport » (merci.js), une seule fois par compte
   }
 

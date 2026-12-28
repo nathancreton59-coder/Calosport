@@ -38,7 +38,7 @@ async function launchLiveSession(){
     }
     exercisesData.push({
       id: ex.id, name: ex.name, libId: ex.exercise_library_id || null,
-      cardio: liveIsCardio(ex.exercise_library_id, ex.name), rest_seconds: ex.rest_seconds || 90, loggedSets,
+      cardio: ex.cardio ?? liveIsCardio(ex.exercise_library_id, ex.name), rest_seconds: ex.rest_seconds || 90, loggedSets,
       blockId: (ex.block_id && currentWorkoutBlocks[ex.block_id]) ? ex.block_id : null,
       blockOrder: ex.block_order ?? 0
     });
@@ -46,7 +46,7 @@ async function launchLiveSession(){
 
   // Forme du jour (readiness.js) : demandée seulement au tout début d'une séance (aucune série validée)
   let readiness = null;
-  if (typeof readinessAsk === "function" && !exercisesData.some(e => e.loggedSets.some(x => x.completed))){
+  if (typeof readinessAsk === "function" && !currentWorkout.trial && !exercisesData.some(e => e.loggedSets.some(x => x.completed))){
     readiness = await readinessAsk(currentWorkout);
   }
 
@@ -502,6 +502,7 @@ function computeNextStep(exoIdx, setIdx){
 // Record battu pendant la séance : charge la plus lourde, ou meilleur 1RM estimé (plus de reps au même poids).
 // Pas de record pour une toute première fois sur un exercice (rien à battre).
 function checkLiveRecord(exo, kg, reps){
+  if (trialOn()) return;   // essai : pas de record
   const name = exo.name;
   const priorKg = live.priorRecords[name] || 0, prior1rm = live.priorE1rm[name] || 0;
   if (!priorKg && !prior1rm) return;
@@ -817,6 +818,7 @@ function goToSummary(){
 }
 
 async function confirmExitLive(){
+  if (trialOn()) return trialQuit();   // mode essai (trial.js)
   if (await appConfirm("Quitter la séance ? Les séries déjà validées restent enregistrées.", { ok: "Quitter" })){
     if (live.timer) clearInterval(live.timer);
     restNotifyCancel();
@@ -829,6 +831,7 @@ async function confirmExitLive(){
 }
 
 async function finishWorkout(){
+  if (trialOn()) return trialStop();
   const duration = parseInt(document.getElementById("summary-duration").value) || null;
   const caloriesInput = parseInt(document.getElementById("summary-calories").value) || null;
   const calories = caloriesInput != null ? Math.round(displayEnergyToKcal(caloriesInput)) : null;
@@ -874,6 +877,7 @@ function renderLiveBody(){
 
   if (live.phase === "summary"){
     progressLbl.textContent = "Résumé";
+    if (trialOn()){ trialSummary(body, footer); return; }
     const totalMs = (live.endTime || new Date()) - live.startTime;
     const elapsedMin = Math.max(1, Math.round(totalMs / 60000));
     const timeRows = live.exercises
@@ -897,9 +901,11 @@ function renderLiveBody(){
         </div>
         <div class="modal-field"><label>Durée (min)</label><input type="number" id="summary-duration" value="${elapsedMin}"></div>
         <div class="modal-field"><label>${energyUnitLabel()} brûlées (estimation)</label><input type="number" id="summary-calories" value="${live.workout.calories_burned ? Math.round(kcalToDisplayEnergy(live.workout.calories_burned)) : ""}" placeholder="300"></div>
+        <div id="summary-burn"></div>
         ${typeof fvCheck === "function" && (fvNote(live.workout, "friends_hidden") || fvReady()) ? fvCheck("live-hidden", live.workout.friends_hidden) : ""}
       </div>`;
     const hideBox = document.getElementById("live-hidden"); // friend-view.js : gardé si le résumé se redessine
+    burnSummary();   // calories estimées (burn-estimate.js)
     if (hideBox) hideBox.onchange = () => { live.workout.friends_hidden = hideBox.checked; };
     footer.innerHTML = `<button class="live-next-btn" onclick="finishWorkout()">Enregistrer et terminer</button>`;
     return;
@@ -914,6 +920,7 @@ function renderLiveBody(){
 
   if (live.phase === "rest"){
     body.innerHTML = `
+      ${trialBadge()}
       ${rpePromptHtml()}
       ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
       ${busyCards}
@@ -976,6 +983,7 @@ function renderLiveBody(){
     </div>`).join("");
 
   body.innerHTML = `
+    ${trialBadge()}
     ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — environ 40 % de séries en moins et des charges baissées de 10 %</div>' : ""}
     ${rpePromptHtml()}
     ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}

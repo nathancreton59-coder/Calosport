@@ -194,6 +194,7 @@ function applyUsualSlot(day, hour){
   target.setDate(target.getDate() + ((day - target.getDay() + 7) % 7));
   document.getElementById("w-date").value = localDateKey(target);
   document.getElementById("w-time").value = String(hour).padStart(2, "0") + ":00";
+  wTimes("dur");
 }
 function closeWorkoutModal(){
   document.getElementById("workout-modal-overlay").classList.remove("open");
@@ -202,6 +203,8 @@ function closeWorkoutModal(){
   document.getElementById("w-type").value = "";
   document.getElementById("w-duration").value = "";
   document.getElementById("w-calories").value = "";
+  document.getElementById("w-end").value = ""; document.getElementById("w-end-hint").textContent = "";
+  wBurnToggle(false);
   document.getElementById("w-completed").checked = false;
   document.getElementById("w-deload").checked = false;
   document.getElementById("exo-rows").innerHTML = "";
@@ -238,6 +241,7 @@ async function editWorkout(workoutId){
     document.getElementById("w-date").value = localISODate(d);
     document.getElementById("w-time").value = d.toTimeString().slice(0,5);
   }
+  wTimes("dur");
 
   document.getElementById("exo-rows").innerHTML = "";
   exoRowCount = 0;

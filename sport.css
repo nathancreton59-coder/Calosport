@@ -1489,3 +1489,34 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
 .le-go b{ display:block; font-size:15px; overflow-wrap:anywhere; }
 .le-go span{ font-size:12.5px; color: var(--text-muted); }
 .le-item.on .le-go b{ color: var(--lime); }
+
+/* ---------- calories estimées et heure de fin (burn-estimate.js) ---------- */
+.w-hint{ font-size:12px; line-height:1.45; color: var(--flame); margin:-8px 0 12px; }
+.w-hint:empty{ display:none; }
+.burn-open{ display:block; width:100%; margin:-4px 0 14px; padding:10px 4px; color: var(--lime); font-weight:700; font-size:13px; text-align:left; }
+.burn{ background: var(--bg); border:1px solid var(--line); border-radius:16px; padding:14px; margin:0 0 16px; text-align:left; }
+.burn[hidden]{ display:none; }
+.burn-type-lbl{ display:block; font-size:12px; font-weight:600; color: var(--text-muted); }
+.burn-type{ display:block; width:100%; margin-top:6px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background: var(--surface); color: var(--text); font-family:inherit; font-size:14px; font-weight:600; }
+.burn-row{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:12px; }
+.burn-opt{ display:flex; flex-direction:column; align-items:center; gap:2px; min-height:76px; padding:10px 4px; border-radius:14px; border:1px solid var(--line); background: var(--surface); color: var(--text); font-family:inherit; text-align:center; cursor:pointer; overflow-wrap:anywhere; }
+.burn-opt b{ font-family:'Fraunces'; font-size:18px; }
+.burn-opt span{ font-size:12.5px; font-weight:700; }
+.burn-opt small{ font-size:11px; line-height:1.3; color: var(--text-muted); }
+.burn-opt[aria-pressed="true"]{ border-color: var(--lime); background: var(--lime-dim); box-shadow:inset 0 0 0 1px var(--lime); }
+.burn-opt[aria-pressed="true"] small{ color: var(--text); }
+.burn-opt:disabled{ opacity:.55; cursor:default; }
+.burn .burn-note{ margin:10px 0 0; font-size:11.5px; line-height:1.45; color: var(--text-muted); }
+
+/* ---------- mode essai (trial.js) ---------- */
+.prog-day-btns{ display:flex; flex:none; gap:6px; }
+@media (max-width:420px){ .prog-day-head:has(.prog-day-btns){ flex-wrap:wrap; } .prog-day-btns{ flex:1 1 100%; } .prog-day-btns .prog-day-add{ flex:1; } }
+@media (max-width:359px){ .rpe-row{ gap:4px; } .rpe-btn{ flex:1 1 0; min-width:0; } }
+.prog-day-add.try{ background:none; border:1px solid var(--line); color: var(--text); }
+.trial-badge{ margin:0 0 12px; padding:9px 12px; border-radius:12px; background: var(--volt-dim); color: var(--text); font-size:12.5px; font-weight:600; line-height:1.4; }
+
+/* ---------- lecture d'une fiche, objectif souplesse ---------- */
+.eg-listen{ flex:none; margin:0; }
+.eg-listen[hidden]{ display:none; }
+.flex-set{ display:block; width:100%; padding:10px 0; color: var(--lime); font-weight:700; text-align:left; }
+.flex-line{ color: var(--text); font-weight:600; }

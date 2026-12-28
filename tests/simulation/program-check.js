@@ -86,7 +86,7 @@ const CASES = [
     await page.locator("#sport-tab-programmes").click();
     await page.locator(".programs-btn").first().click();
     await page.locator(".pg-main-btn").click();
-    await page.locator(".prog-day-add").first().click();
+    await page.locator(".prog-day-add:not(.try)").first().click();
     await page.waitForTimeout(600);
     const rows = await page.locator("#exo-rows .exo-row").count();
     check(rows >= 2, tag + " formulaire non rempli : " + rows);

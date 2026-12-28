@@ -135,7 +135,7 @@ function duoRenderPanel(){
 }
 
 function duoPanelInner(){
-  if (!DUO.ready) return "";
+  if (!DUO.ready || (typeof trialOn === "function" && trialOn())) return "";
   const s = duoSession();
   if (s && s.status === "active"){
     const sets = (s.partner_sets || []).slice(0, 4);

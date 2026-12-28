@@ -435,7 +435,7 @@ if (window.matchMedia){
 }
 
 // ---------- blocs de l'accueil (choix et ordre, par appareil) ----------
-// Réglés dans Réglages → Accueil, appliqués par index.html. Clé localStorage « calosport-home-blocks ».
+// Réglés dans Réglages → Accueil ou « Modifier l'accueil » (home-edit.js), appliqués par index.html. Clé localStorage « calosport-home-blocks ».
 const HOME_BLOCKS = [
   { key: "reminders", label: "Rappels" },
   { key: "week",      label: "Ta semaine" },
@@ -445,6 +445,7 @@ const HOME_BLOCKS = [
   { key: "sleep",     label: "Sommeil" },
   { key: "steps",     label: "Nombre de pas" },   // affiché seulement si la personne l'a choisi (steps.js)
   { key: "mood",      label: "Humeur du jour" },   // affiché seulement si la personne l'a choisi (mood.js)
+  { key: "flex",      label: "Souplesse" },        // affiché seulement si la personne a un objectif (flex-goal.js)
 ];
 const HOME_BLOCKS_KEY = "calosport-home-blocks";
 function homeBlocksPref(){

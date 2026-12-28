@@ -253,29 +253,38 @@
         </div>
         <div class="modal-row">
           <div class="modal-field">
-            <label>Type</label>
+            <label for="w-type">Type</label>
             <input type="text" id="w-type" placeholder="Force · Cardio…">
           </div>
           <div class="modal-field">
-            <label>Durée (min)</label>
-            <input type="number" id="w-duration" placeholder="45" min="0">
+            <label for="w-date">Date</label>
+            <input type="date" id="w-date" required>
           </div>
         </div>
         <div class="modal-row">
           <div class="modal-field">
-            <label>Date</label>
-            <input type="date" id="w-date" required>
-          </div>
-          <div class="modal-field">
-            <label>Heure</label>
+            <label for="w-time">Heure de début</label>
             <input type="time" id="w-time" required>
           </div>
+          <div class="modal-field">
+            <label for="w-end">Heure de fin</label>
+            <input type="time" id="w-end" aria-describedby="w-end-hint">
+          </div>
         </div>
+        <div class="w-hint" id="w-end-hint" role="status"></div>
         <div id="usual-slot-hint"></div>
-        <div class="modal-field">
-          <label id="w-calories-label">Kcal brûlées estimées</label>
-          <input type="number" id="w-calories" placeholder="300" min="0">
+        <div class="modal-row">
+          <div class="modal-field">
+            <label for="w-duration">Durée (min)</label>
+            <input type="number" id="w-duration" placeholder="45" min="0">
+          </div>
+          <div class="modal-field">
+            <label id="w-calories-label" for="w-calories">Kcal brûlées estimées</label>
+            <input type="number" id="w-calories" placeholder="300" min="0">
+          </div>
         </div>
+        <button type="button" class="burn-open btn-reset" id="w-burn-btn" aria-expanded="false" aria-controls="w-burn" onclick="wBurnToggle()">🔥 Estimer les calories brûlées</button>
+        <div id="w-burn" hidden></div>
         <div class="modal-field">
           <label for="w-notes">Note (facultatif)</label>
           <textarea id="w-notes" rows="3" maxlength="1000" placeholder="Ressenti, temps moyen par tour, matériel…"></textarea>
@@ -455,10 +464,12 @@
 <!-- Le code de la page est réparti par fonction ; sport-main.js doit rester en dernier. -->
 <script src="gym-gear.js?v=20261228e"></script>
 <script src="exercise-search.js?v=20261228e"></script>
+<script src="burn-estimate.js?v=20261228e"></script>
 <script src="sport-planning.js?v=20261228e"></script>
 <script src="sport-programs.js?v=20261228e"></script>
 <script src="exo-match.js?v=20261228e"></script>
 <script src="program-generator.js?v=20261228e"></script>
+<script src="trial.js?v=20261228e"></script>
 <script src="rest-sounds.js?v=20261228e"></script>
 <script src="sport-live.js?v=20261228e"></script>
 <script src="machine-busy.js?v=20261228e"></script>
@@ -472,6 +483,7 @@
 <script src="interval-timer.js?v=20261228e"></script>
 <script src="tempo.js?v=20261228e"></script>
 <script src="run-zones.js?v=20261228e"></script>
+<script src="flex-goal.js?v=20261228e"></script>
 <script src="mobility.js?v=20261228e"></script>
 <script src="voice-coach.js?v=20261228e"></script>
 <script src="share-card.js?v=20261228e"></script>

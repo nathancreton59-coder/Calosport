@@ -246,7 +246,8 @@ function renderProgramResult(){
       <div class="prog-day">
         <div class="prog-day-head">
           <div class="prog-day-name">${escHtml(d.name)}<div class="prog-meta" style="margin-top:2px;">${t("{n} exercices · environ {m} min", { n: d.exercises.length, m: pgDayDuration(d) })}</div></div>
-          <button type="button" class="prog-day-add" onclick="pgUseDay(${di})">Utiliser</button>
+          <div class="prog-day-btns"><button type="button" class="prog-day-add try" onclick="trialStart(pgProgram, ${di})">Essayer</button>
+          <button type="button" class="prog-day-add" onclick="pgUseDay(${di})">Utiliser</button></div>
         </div>
         ${d.exercises.map(e => `<div class="prog-exo"><span>${escHtml(nameEn(PROGRAM_EXERCISES[e[0]].name))}</span><span>${pgExoLine(e)}</span></div>`).join("")}
       </div>`).join("")}

@@ -162,6 +162,7 @@ function openMobility(){
   mobShow(`${mobTop("🧘 " + t("Étirements et mobilité"), "closeMobility()", "Fermer")}
     <div class="it-setup">
       <p class="it-hint">${t("Des routines guidées, après une séance ou un jour de repos.")}</p>
+      ${typeof flexMobilityHtml === "function" ? flexMobilityHtml() : ""}
       ${mobCountHtml()}
       ${MOB_ROUTINES.map(r => {
         const moves = mobSafeMoves(r), ok = moves.length >= MOB_MIN_MOVES;

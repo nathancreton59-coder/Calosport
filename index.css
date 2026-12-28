@@ -821,3 +821,39 @@ body:has(.tuto-spot) .quick-fab.away{ transform:none; opacity:1; transition:none
   .steps-form button{ grid-column:auto; padding:0 12px; font-size:12.5px; }
   .steps-field input{ font-size:13px; padding:0 8px; }
 }
+
+/* ---------- objectif souplesse (flex-goal.js) ---------- */
+.flex-card{ background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px; }
+.flex-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+.flex-head .t{ font-weight:700; font-size:14.5px; }
+.flex-head .s{ font-size:12.5px; color: var(--text-muted); margin-top:2px; }
+.flex-head .v{ font-family:'Fraunces'; font-weight:700; font-size:15px; color: var(--lime); }
+.flex-state{ font-size:12.5px; color: var(--text-muted); margin:8px 0 14px; }
+.flex-card .flex-go{ display:flex; width:100%; justify-content:center; align-items:center; min-height:44px; padding:0 20px; text-align:center; }
+
+/* ---------- « Modifier l'accueil » (home-edit.js) : chaque bloc réduit à sa barre ---------- */
+.home-edit-btn{ display:block; margin:20px auto 0; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--line); background:none; color: var(--text-muted); font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer; }
+.home-edit-btn[hidden], .home-edit-bar[hidden]{ display:none; }
+.home-edit-bar{ position:sticky; top:calc(8px + env(safe-area-inset-top)); z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:14px; padding:14px 16px; border-radius:18px; border:1px solid var(--lime); background: var(--lime-dim); scroll-margin-top:20px; }
+.home-edit-bar > div:first-child{ flex:1 1 180px; min-width:0; }
+.home-edit-bar b{ display:block; font-size:14.5px; }
+.home-edit-bar span{ display:block; margin-top:2px; font-size:12.5px; line-height:1.4; color: var(--text); }
+.home-edit-bar > button{ flex:none; min-height:44px; padding:0 20px; border:0; border-radius:999px; background: var(--lime); color: var(--on-accent); font-family:'Work Sans'; font-weight:700; font-size:14px; cursor:pointer; }
+.home-edit-bar .save-msg{ flex-basis:100%; font-size:12.5px; }
+.home-editing .home-blocks{ grid-template-columns:1fr; gap:10px; }
+.home-editing .home-block > :not(.he-bar){ display:none !important; }
+.home-editing .home-block:has(> .he-bar){ display:block; }
+.home-editing :is(.quick-fab, #protein-gap, #steps-offer){ display:none; }
+.he-bar{ display:flex; align-items:center; gap:8px; padding:10px 12px 10px 16px; border-radius:16px; border:1px solid var(--line); background: var(--surface); }
+.he-name{ flex:1; min-width:0; font-weight:600; font-size:14px; line-height:1.3; }
+.he-bar.off .he-name{ color: var(--text-muted); text-decoration:line-through; }
+.he-move{ flex:none; width:44px; height:44px; display:grid; place-items:center; border-radius:12px; border:1px solid var(--line); background: var(--surface-2); color: var(--text); cursor:pointer; }
+.he-move:disabled{ opacity:.3; cursor:default; }
+.he-switch{ position:relative; flex:none; width:46px; height:44px; display:grid; place-items:center; cursor:pointer; }
+.he-switch input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.he-switch .slider{ position:relative; width:42px; height:24px; border-radius:999px; background: var(--line); transition:.2s ease; pointer-events:none; }
+.he-switch .slider::before{ content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.2s ease; }
+.he-switch input:checked + .slider{ background: var(--lime); }
+.he-switch input:checked + .slider::before{ transform:translateX(18px); }
+.he-switch input:focus-visible + .slider{ outline:2px solid var(--lime); outline-offset:3px; }
+@media (max-width:359px){ .he-bar{ gap:4px; padding-left:12px; } }

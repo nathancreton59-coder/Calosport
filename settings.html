@@ -732,6 +732,7 @@
 <script src="pause.js?v=20261228e"></script>
 <script src="steps.js?v=20261228e"></script>
 <script src="mood.js?v=20261228e"></script>
+<script src="flex-goal.js?v=20261228e"></script>
 <script src="signout-all.js?v=20261228e"></script>
 <script src="tech-info.js?v=20261228e"></script>
 <script src="report.js?v=20261228e"></script>
@@ -896,13 +897,15 @@
     // Nombre de pas (steps.js) et humeur (mood.js) : coupés par défaut, réglage gardé dans le compte ; absents tant que la base ne les connaît pas
     if (!stepsState.available) pref.order = pref.order.filter(k => k !== "steps");
     if (!moodState.available) pref.order = pref.order.filter(k => k !== "mood");
-    const shown = (k) => k === "steps" ? stepsOn() : k === "mood" ? moodOn() : !pref.hidden.includes(k);
+    if (!flexState.available) pref.order = pref.order.filter(k => k !== "flex");
+    const shown = (k) => k === "steps" ? stepsOn() : k === "mood" ? moodOn() : k === "flex" ? flexOn() : !pref.hidden.includes(k);
     const sub = { steps: "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Ils ne s'ajoutent pas à tes calories : ton niveau d'activité les compte déjà.",
-      mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis." };
+      mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis.",
+      flex: "Un nombre de routines d'étirements par semaine, à changer depuis la carte de l'accueil." };
     const label = (k) => HOME_BLOCKS.find(b => b.key === k).label;
     const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
     const down = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    const only = { today: " only-nut", water: " only-nut", workout: " only-sport" }; // choix de l'usage (app-mode.js)
+    const only = { today: " only-nut", water: " only-nut", workout: " only-sport", flex: " only-sport" }; // choix de l'usage (app-mode.js)
     document.getElementById("home-blocks-list").innerHTML = pref.order.map((k, i) => `
       <div class="settings-row home-block-row${only[k] || ""}" data-key="${k}">
         <div class="settings-row-body"><div class="settings-row-label">${label(k)}</div>${sub[k] ? `<div class="settings-row-sub">${sub[k]}</div>` : ""}</div>
@@ -922,6 +925,7 @@
   function toggleHomeBlock(key, shown){
     if (key === "steps"){ stepsSetFromSettings(shown); return; }
     if (key === "mood"){ moodSetFromSettings(shown); return; }
+    if (key === "flex"){ flexSave(shown ? flexState.goal || FLEX_DEFAULT : 0); return; }
     const pref = homeBlocksPref();
     pref.hidden = pref.hidden.filter(k => k !== key);
     if (!shown) pref.hidden.push(key);
@@ -1489,6 +1493,7 @@
     stepsFromProfile(profile);
     renderStepsSettings();
     moodFromProfile(profile);
+    flexFromProfile(profile);
     renderHomeBlocksList();
     fvSettings(profile);   // friend-view.js
     renderDietRows();

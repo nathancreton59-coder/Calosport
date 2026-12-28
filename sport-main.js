@@ -302,7 +302,9 @@ async function loadSport(){
     new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
   const { data: profile } = await supabaseClient
-    .from("profiles").select("weekly_workout_goal").eq("id", user.id).single();
+    .from("profiles").select("*").eq("id", user.id).single();
+  burnWeightKg = profile?.weight_kg || null;   // calories estimées (burn-estimate.js)
+  flexFromProfile(profile);
   const weeklyGoal = profile?.weekly_workout_goal || 4;
 
   const { data: weekWorkouts } = await supabaseClient
@@ -454,6 +456,11 @@ async function renderRecovery(user){
   if (params.has("seance")){
     history.replaceState(null, "", "sport.html");
     openPastWorkoutModal(params.get("seance"));
+  }
+  // Depuis la carte « Souplesse » de l'accueil (flex-goal.js)
+  if (params.has("etirements")){
+    history.replaceState(null, "", "sport.html");
+    openMobility();
   }
   // Raccourci de l'icône « Démarrer ma séance » : lance la séance du jour, sinon ouvre la création
   if (params.get("start") === "1"){

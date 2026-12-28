@@ -212,7 +212,7 @@
         <div class="ring-footer">
           <div class="item"><div class="k">Objectif</div><div class="v" id="goal-v">—</div></div>
           <div class="item"><div class="k">Consommées</div><div class="v" id="consumed-v">—</div></div>
-          <div class="item"><div class="k">Brûlées</div><div class="v" id="burned-v">0</div></div>
+          <div class="item only-sport"><div class="k">Brûlées</div><div class="v" id="burned-v">—</div></div>
         </div>
       </div>
 
@@ -1283,6 +1283,16 @@
   }
 
   let loadCaloriesSeq = 0;
+  // Calories brûlées des séances terminées du jour affiché : pour information, l'objectif ne change pas
+  async function loadBurned(userId, seq){
+    const el = document.getElementById("burned-v");
+    if (!appModeHas("sport")) return;
+    const { data, error } = await supabaseClient.from("workouts").select("calories_burned").eq("user_id", userId).eq("completed", true)
+      .gte("scheduled_at", dayStart().toISOString()).lte("scheduled_at", dayEnd().toISOString());
+    if (seq !== loadCaloriesSeq) return;
+    el.textContent = error ? "—" : formatEnergy((data || []).reduce((s, w) => s + (w.calories_burned || 0), 0));
+  }
+
   async function loadCalories(){
     const user = await requireAuth();
     if (!user) return;
@@ -1327,6 +1337,7 @@
     if (dgTag){ dgTag.textContent = dayGoalTag(dayGoal); dgTag.hidden = !dayGoal.type; }
     document.getElementById("goal-v").textContent = formatEnergy(calorieGoal);
     document.getElementById("consumed-v").textContent = formatEnergy(consumed);
+    loadBurned(user.id, seq);
 
     setMacro("protein", protein, proteinGoal);
     setMacro("carbs", carbs, carbsGoal);

@@ -207,6 +207,11 @@
 
     <div id="protein-gap" class="only-nut"></div>
 
+    <div class="home-edit-bar" id="home-edit-bar" hidden>
+      <div><b>Modifier l'accueil</b><span>Déplace les blocs avec les flèches, masque ceux qui ne te servent pas.</span></div>
+      <button type="button" onclick="homeEdit(false)">Terminé</button>
+      <div class="save-msg" id="mood-settings-msg" role="status" style="display:none;"></div>
+    </div>
     <div class="home-blocks" id="home-blocks">
       <section class="home-block wide" data-block="reminders"><div id="reminders"></div></section>
       <section class="home-block wide" data-block="week"><div id="week-recap"></div></section>
@@ -402,7 +407,18 @@
           </div>
         </details>
       </section>
+      <!-- Objectif souplesse (flex-goal.js) : masqué tant que la personne ne l'a pas choisi -->
+      <section class="home-block only-sport" data-block="flex" id="block-flex" hidden>
+        <div class="flex-card">
+          <div class="flex-head"><div><div class="t">Souplesse</div><div class="s">Cette semaine</div></div><div class="v" id="flex-total" translate="no">—</div></div>
+          <div class="steps-track" role="progressbar" aria-label="Souplesse" aria-valuemin="0" aria-valuemax="100"><div id="flex-bar" style="width:0%"></div></div>
+          <div class="flex-state" id="flex-state"></div>
+          <a class="workout-cta flex-go" href="sport.html?etirements=1">Faire une routine</a>
+          <div class="steps-links"><button type="button" onclick="flexChangeGoal()">Changer l'objectif</button></div>
+        </div>
+      </section>
     </div>
+    <button type="button" class="home-edit-btn" id="home-edit-btn" onclick="homeEdit(true)">✏️ Modifier l'accueil</button>
   </div>
 </div>
 
@@ -461,6 +477,7 @@
 <script src="protein-gap.js?v=20261228e"></script>
 <script src="steps.js?v=20261228e"></script>
 <script src="mood.js?v=20261228e"></script>
+<script src="flex-goal.js?v=20261228e"></script>
 <script src="reschedule.js?v=20261228e"></script>
 <script src="tuto.js?v=20261228e"></script>
 <script>
@@ -474,7 +491,7 @@
       const el = box.querySelector(`[data-block="${key}"]`);
       if (!el) continue;
       box.appendChild(el);
-      el.hidden = key === "steps" ? !stepsOn() : key === "mood" ? !moodOn() : pref.hidden.includes(key);
+      el.hidden = key === "steps" ? !stepsOn() : key === "mood" ? !moodOn() : key === "flex" ? !flexOn() : pref.hidden.includes(key);
     }
   }
   applyHomeBlocks();
@@ -516,6 +533,7 @@
   }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
 </script>
+<script src="home-edit.js?v=20261228e"></script>
 <script>
 
 
@@ -623,6 +641,7 @@
     maybeShowSouvenir(profile);
     stepsHome(profile);
     moodHome(profile);
+    flexHome(profile);
     letterHome(profile);
   }
 
