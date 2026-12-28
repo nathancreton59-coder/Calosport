@@ -946,7 +946,7 @@ function closeExoPicker(){
 function drawExoPicker(){
   const lib = pickerLibrary();
   const last = EXO_LAST_DONE || {};
-  const present = new Set(lib.map(e => e.muscle_group || "Autre"));
+  const present = new Set(lib.flatMap(e => exoMuscles(e.muscle_group)));
   const muscles = [...MUSCLE_GROUPS.filter(m => present.has(m)), ...[...present].filter(m => !MUSCLE_GROUPS.includes(m)).sort()];
   const filters = ["Récents", "⭐ Favoris", "Tous", ...muscles];
   document.getElementById("exo-picker-filters").innerHTML = filters.map(f =>
@@ -959,7 +959,7 @@ function drawExoPicker(){
   if (words.length){
     list = lib.filter(e => exoMatches(e, words));   // autres noms compris (exercise-search.js)
     // Nom exact, puis noms qui commencent par la recherche, puis les autres
-    const rank = e => { const n = pickerNorm(libName(e)); return n === q ? 0 : n.startsWith(q) ? 1 : EXO_COMMON.has(e.name) ? 2 : 3; };
+    const rank = e => { const n = pickerNorm(libName(e)); return n === q ? 0 : n.startsWith(q) ? 1 : n.startsWith(words[0]) && EXO_COMMON.has(e.name) ? 2 : EXO_COMMON.has(e.name) ? 3 : 4; };
     list.sort((a, b) => rank(a) - rank(b) || libName(a).localeCompare(libName(b), "fr"));
   } else if (pickerFilter === "Récents"){
     list = lib.filter(e => last[pickerNorm(e.name)]).sort((a, b) => last[pickerNorm(b.name)] - last[pickerNorm(a.name)]).slice(0, 15);

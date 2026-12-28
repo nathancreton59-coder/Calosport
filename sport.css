@@ -783,6 +783,7 @@ body{ display:flex; min-height:100vh; }
   text-align:left; border:1px solid var(--line); background: var(--surface); color: var(--text);
   border-radius:12px; padding:12px 14px; min-height:44px; font-family:'Work Sans'; font-weight:600; font-size:14px; cursor:pointer;
 }
+.replace-sub{ display:block; margin-top:2px; font-weight:500; font-size:12px; color: var(--text-muted); }
 .replace-choice:hover{ border-color: var(--volt); }
 .replace-foot{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
 .replace-cancel{

@@ -1,7 +1,7 @@
 // Calosport — page Sport : trouver un exercice (chargé avant sport-planning.js).
 //  - autres noms : « arm curl », « bench press », « skull crusher », « sdt »… mènent à l'exercice de la bibliothèque ;
 //  - muscles : « Pectoraux / Triceps » compte pour les deux (Dips proposé pour les triceps), Jambes et Quadriceps vont ensemble ;
-//  - remplacer un exercice : d'abord ce qui ressemble, puis favoris, déjà faits et exercices courants.
+//  - remplacer un exercice : voir exo-match.js (closeExercises).
 // Nouvel exercice commun : son nom français et anglais suffisent ; ajouter une ligne ici seulement pour un surnom de salle.
 
 // [début du nom normalisé (sans accents, minuscules), autres noms]
@@ -46,19 +46,3 @@ function exoMatches(e, words){
   return words.every(w => { const x = w.replace(/[-'’]/g, " ").trim(); return text.includes(x) || (x.length > 3 && x.endsWith("s") && text.includes(x.slice(0, -1))); });
 }
 const exoIsMuscle = (e, m) => (e.muscle_group || "Autre") === m || exoMuscles(e.muscle_group).includes(m);
-
-const EXO_NEAR = { "Jambes": ["Quadriceps"], "Quadriceps": ["Jambes"] };
-// Exercices proposés à la place d'un autre, les plus proches d'abord. last = { nom normalisé : date } des exercices déjà faits
-function exoSimilar(name, muscle, library, favorites, last){
-  if (!muscle) return [];
-  const mine = exoMuscles(muscle), near = mine.flatMap(m => EXO_NEAR[m] || []);
-  const words = s => exoNorm(s).split(/[^a-z0-9]+/).filter(w => w.length > 3 && !/^(avec|barre|haltere|halteres|machine|poulie|elastique|prise|banc|assis|debout)$/.test(w));
-  const ref = words(name);
-  const score = e => {
-    const own = exoMuscles(e.muscle_group), same = words(e.name).filter(w => ref.includes(w)).length;
-    return (own.some(m => mine.includes(m)) ? 4 : 0) + (own[0] === mine[0] ? 1 : 0) + Math.min(2, same)
-      + (favorites.has(e.id) ? 4 : 0) + (last && last[exoNorm(e.name)] ? 2 : 0) + (e.user_id ? 1 : 0) + (EXO_COMMON.has(e.name) ? 4 : 0);
-  };
-  return library.filter(e => exoNorm(e.name) !== exoNorm(name) && exoMuscles(e.muscle_group).some(m => mine.includes(m) || near.includes(m)))
-    .map(e => [score(e), e]).sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name, "fr")).map(x => x[1]);
-}
