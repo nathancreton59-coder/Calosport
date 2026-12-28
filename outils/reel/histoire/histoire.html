@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/vendor/fonts.css"><style>*{margin:0}body{width:1080px;height:1920px;overflow:hidden}</style><svg id="s" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><span style="position:absolute;top:-99px;font:800 9px Fraunces">é<b style="font:700 9px 'Work Sans'">é</b></span>
+<script src="dessin.js"></script><script src="scenes.js"></script><script>
+async function init(){await document.fonts.ready;for(const u of ["/cap/ecran.jpg","/calosport-icon.svg"]){const i=new Image;i.src=u;await i.decode()}window.GARDE=1}
+const draw=f=>{s.innerHTML=image(f);return new Promise(r=>requestAnimationFrame(()=>r()))};
+</script>
