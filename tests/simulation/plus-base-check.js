@@ -57,7 +57,7 @@ ok(JSON.stringify(mine(1)) === '{"launched":false,"active":true}', "avant le lan
 ok(!trial(1).ok && !acc(1), "avant le lancement : pas d'essai à lancer");
 ok(!me(1, `insert into recipes (user_id, name) values ('${id(1)}', 'de plus')`).err, "avant le lancement : aucune limite");
 ok(sql("select count(*) from plus_mails") === "0" && sql("select count(*) from plus_accounts") === "0", "la migration n'envoie rien et n'inscrit personne");
-for (const s of ["select * from public.plus_accounts", `insert into public.plus_accounts (user_id, gift) values ('${id(1)}', 'gift')`, "update public.plus_accounts set gift = 'gift'", "select * from public.plus_mails", "select * from public.plus_orphans",
+for (const s of ["select * from public.plus_accounts", `insert into public.plus_accounts (user_id, gift) values ('${id(1)}', 'gift')`, "update public.plus_accounts set gift = 'gift'", "select * from public.plus_mails", "select * from public.plus_orphans", "select * from public.plus_picks", `insert into public.plus_picks (user_id) values ('${id(1)}')`, "select private.plus_swap_on(now())",
   "select public.claim_plus_jobs()", "select public.plus_is_launched()", "select private.plus_launch()", "select private.plus_active(null)", "select * from private.plus_config"])
   ok(/permission denied/.test(me(1, s).err || ""), "fermé à l'appli : " + s.slice(0, 60));
 ok(/permission denied/.test(me(null, "select public.my_plus()", "anon").err || ""), "sans compte : refusé");
@@ -75,6 +75,22 @@ const many = (n, t, k) => { let done = 0; for (let i = 0; i < k; i++) if (!me(n,
 ok(many(4, "recipes", 7) === 5 && many(4, "progress_photos", 7) === 5, "gratuit : 5 repas enregistrés et 5 photos au plus");
 ok(/plus_limit/.test(me(4, `insert into progress_photos (user_id) values ('${id(4)}')`).err), "le refus dit pourquoi (plus_limit)");
 ok(!me(4, `insert into recipes (user_id, name, kind) values ('${id(4)}', 'ma recette', 'recette')`).err, "« Mes recettes » : sans limite");
+
+// ---------- 12 recettes au choix ----------
+const pick = (n, r, d) => { const x = me(n, `select public.pick_recipe('${r}'${d ? `, '${d}'` : ""})`); return x.err ? x : JSON.parse(x); };
+ok(mine(4).picks.length === 0 && mine(4).swap_on === null, "au départ : aucune recette choisie");
+s = pick(4, "chili"); ok(s.ok && s.state.picks.join() === "chili" && pick(4, "chili").state.picks.length === 1, "choisir ; la même demande deux fois ne compte qu'une fois", s);
+for (let i = 2; i <= 12; i++) pick(4, "recette-" + i); s = pick(4, "de-trop"); ok(!s.ok && s.state.picks.length === 12 && !s.state.picks.includes("de-trop"), "la 13e est refusée", s);
+ok(!pick(4, "de-trop", "pas-choisie").ok, "échange contre une recette qu'on n'a pas : refusé");
+s = pick(4, "nouvelle", "chili"); ok(s.ok && s.state.picks.length === 12 && s.state.picks[0] === "nouvelle" && !s.state.picks.includes("chili") && /^\d{4}-\d\d-01$/.test(s.state.swap_on), "échange : une contre une, prochain le 1er du mois", s);
+ok(pick(4, "nouvelle", "recette-2").ok && mine(4).picks.includes("recette-2"), "échange renvoyé après une coupure : rien de plus");
+ok(!pick(4, "encore", "recette-2").ok && mine(4).picks.includes("recette-2"), "deuxième échange du mois : refusé");
+sql(`update plus_picks set swapped_at = date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris' - interval '1 minute' where user_id = '${id(4)}'`);
+ok(mine(4).swap_on === null && pick(4, "encore", "recette-2").ok, "mois suivant (heure de Paris) : échange possible");
+ok(sql("select private.plus_swap_on(date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris') is not null") === "t", "échange du 1er à minuit : compte pour le mois qui commence");
+ok(pick(4, "PAS bon").err && pick(4, "x".repeat(61)).err ? true : false, "identifiant mal écrit : refusé");
+ok(!pick(1, "chili").ok, "fondateur : rien à choisir");
+ok(mine(5).picks.length === 0, "chacun ne voit que ses choix");
 
 // ---------- essai ----------
 s = trial(4); ok(s.ok && s.state.active && s.state.source === "trial" && Math.abs(Date.parse(s.state.until) - Date.now() - 14 * 864e5) < 6e4, "essai de 14 jours lancé", s);

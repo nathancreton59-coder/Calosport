@@ -13,7 +13,7 @@ Aperçu privé pour vérifier (la vraie appli, avec de fausses données) : https
 
 | | Gratuit | Calosport+ |
 |---|---|---|
-| Recettes | 12, plus les siennes | toutes |
+| Recettes | 12 choisies par la personne (un échange par mois ensuite), plus les siennes | toutes |
 | Semaine de repas | non (liste de courses à la main : oui) | oui |
 | Repas enregistrés, photos | 5 de chaque | sans limite |
 | Programmes | Full body | tous, plus « Créer mon programme » |

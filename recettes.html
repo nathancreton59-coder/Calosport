@@ -9,10 +9,10 @@
 <title>Recettes — Calosport</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="gate.js?v=20261227l"></script>
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261227l">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261227l">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261227l">
+<script src="gate.js?v=20261228a"></script>
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261228a">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261228a">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261228a">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,16 +21,16 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="i18n.js?v=20261227l"></script>
-<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261227l"><\/script>')</script>
-<script src="app-mode.js?v=20261227l"></script>
-<script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261227l"><\/script>')</script>
-<link rel="stylesheet" href="recettes.css?v=20261227l">
-<script src="display-prefs.js?v=20261227l"></script>
-<script src="plus.js?v=20261227l"></script>
-<script src="theme-colors.js?v=20261227l"></script>
-<script src="side-menu.js?v=20261227l"></script>
-<script src="picker.js?v=20261227l"></script>
+<script src="i18n.js?v=20261228a"></script>
+<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261228a"><\/script>')</script>
+<script src="app-mode.js?v=20261228a"></script>
+<script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261228a"><\/script>')</script>
+<link rel="stylesheet" href="recettes.css?v=20261228a">
+<script src="display-prefs.js?v=20261228a"></script>
+<script src="plus.js?v=20261228a"></script>
+<script src="theme-colors.js?v=20261228a"></script>
+<script src="side-menu.js?v=20261228a"></script>
+<script src="picker.js?v=20261228a"></script>
 </head>
 <body>
 
@@ -188,6 +188,7 @@
     <div id="tab-recettes">
     <button type="button" class="rec-create-btn" onclick="openRecipeForm()">+ Créer ma recette</button>
     <input type="search" class="search-input" id="rec-search" placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher une recette" oninput="renderRecipes()">
+    <div class="pick-bar" id="pick-bar" role="status" hidden></div>
     <div class="rec-filters" id="rec-cats" role="group" aria-label="Type de recette"></div>
     <div class="rec-filters" id="rec-tags" role="group" aria-label="Filtres"></div>
     <div class="rec-diet" id="rec-diet"></div>
@@ -253,24 +254,25 @@
 </div>
 
 <script src="vendor/supabase.js"></script>
-<script src="offline.js?v=20261227l"></script>
-<script src="config.js?v=20261227l"></script>
-<script src="pwa.js?v=20261227l"></script>
-<script src="auth-guard.js?v=20261227l"></script>
-<script src="meal-types.js?v=20261227l"></script>
-<script src="menu-icons.js?v=20261227l"></script>
-<script src="search-index.js?v=20261227l"></script>
-<script src="search.js?v=20261227l"></script>
-<script src="recettes-data.js?v=20261227l"></script>
-<script src="recettes-data-en.js?v=20261227l"></script>
-<script src="courses.js?v=20261227l"></script>
-<script src="shopping-prices.js?v=20261227l"></script>
-<script src="shopping-share.js?v=20261227l"></script>
-<script src="prepared.js?v=20261227l"></script>
-<script src="frigo-dates.js?v=20261227l"></script>
-<script src="recipe-portions.js?v=20261227l"></script>
-<script src="frigo.js?v=20261227l"></script>
-<script src="shared-recipes.js?v=20261227l"></script>
+<script src="offline.js?v=20261228a"></script>
+<script src="config.js?v=20261228a"></script>
+<script src="pwa.js?v=20261228a"></script>
+<script src="auth-guard.js?v=20261228a"></script>
+<script src="meal-types.js?v=20261228a"></script>
+<script src="menu-icons.js?v=20261228a"></script>
+<script src="search-index.js?v=20261228a"></script>
+<script src="search.js?v=20261228a"></script>
+<script src="recettes-data.js?v=20261228a"></script>
+<script src="recettes-data-en.js?v=20261228a"></script>
+<script src="recipe-picks.js?v=20261228a"></script>
+<script src="courses.js?v=20261228a"></script>
+<script src="shopping-prices.js?v=20261228a"></script>
+<script src="shopping-share.js?v=20261228a"></script>
+<script src="prepared.js?v=20261228a"></script>
+<script src="frigo-dates.js?v=20261228a"></script>
+<script src="recipe-portions.js?v=20261228a"></script>
+<script src="frigo.js?v=20261228a"></script>
+<script src="shared-recipes.js?v=20261228a"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -321,7 +323,9 @@
     : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
 
   function renderFilters(){
-    document.getElementById("rec-cats").innerHTML = CATS.map(([k, l]) =>
+    const cats = picksOn() && pickList().length ? [CATS[0], ["picks", "✓ Mes choix"], ...CATS.slice(1)] : CATS;
+    if (!cats.some(c => c[0] === curCat)) curCat = "all";
+    document.getElementById("rec-cats").innerHTML = cats.map(([k, l]) =>
       `<button type="button" class="rec-chip" aria-pressed="${curCat === k}" onclick="setCat('${k}')">${l}</button>`).join("");
     document.getElementById("rec-tags").innerHTML = TAGS.map(([k, l]) =>
       `<button type="button" class="rec-chip small" aria-pressed="${curTags.has(k)}" onclick="toggleTag('${k}')">${l}</button>`).join("");
@@ -343,13 +347,14 @@
   function renderRecipes(){
     const words = norm(document.getElementById("rec-search").value.trim()).split(/\s+/).filter(Boolean);
     const list = ALL().filter(r => {
-      if (curCat === "mine" ? !r.own : (curCat !== "all" && r.cat !== curCat)) return false;
+      if (curCat === "mine" ? !r.own : curCat === "picks" ? !recipePicked(r) : (curCat !== "all" && r.cat !== curCat)) return false;
       if (!dietShowAll && !r.own && !recipeFitsDiet(r, DIET_PREFS)) return false;
       for (const t of curTags){ if (t === "rapide" ? !isQuick(r) : !r.tags.includes(t)) return false; }
       const hay = norm(r.nom + " " + (r.nomAlt || "") + " " + r.ing.map(i => i[2]).join(" "));
       return words.every(w => hay.includes(w));
     });
-    if (plusLocked("recipes")) list.sort((a, b) => recipeLocked(a) - recipeLocked(b));   // recettes ouvertes d'abord
+    if (picksOn()) list.sort((a, b) => recipeLocked(a) - recipeLocked(b));   // recettes ouvertes d'abord
+    renderPickBar();
     document.getElementById("rec-count").textContent = `${list.length} recette${list.length > 1 ? "s" : ""}`;
     const key = [curCat, dietShowAll, ...curTags, "", ...words].join("|");
     if (key !== recKey){ recKey = key; recShown = REC_STEP; }
@@ -361,7 +366,7 @@
       return `<button type="button" class="rec-card btn-reset" onclick="openRecipe('${r.id}')">
         <span class="rec-emoji" aria-hidden="true">${r.emoji}</span>
         <span class="rec-body">
-          <span class="rec-name">${escHtml(r.nom)}${recipeLocked(r) ? plusTag() : ""}</span>
+          <span class="rec-name">${escHtml(r.nom)}${pickTag(r)}</span>
           <span class="rec-meta">${fmtTime(r.temps)}${r.nuit ? " + repos" : ""} · ${formatEnergy(m.kcal)} · ${m.p} g prot. / ${r.unite || "part"} (≈ ${m.plate} g)</span>
           <span class="rec-tags">${r.own ? '<span class="mine">Ma recette</span>' : ""}${r.tags.filter(t => TAG_LABEL[t]).map(t => `<span>${TAG_LABEL[t]}</span>`).join("")}</span>
           ${allergenText(r) ? `<span class="rec-contains${recipeFitsDiet(r, DIET_PREFS) ? "" : " bad"}">${t("Contient : {x}", { x: allergenText(r) })}</span>` : ""}
@@ -373,7 +378,7 @@
   }
 
   function openRecipe(id, parts){
-    openId = id; portions = parts || 1;
+    openId = id; portions = parts || 1; pickSwap = false;
     rpOpen(ALL().find(x => x.id === id), parts);   // pour combien de personnes (recipe-portions.js)
     renderDetail();
     document.getElementById("rec-overlay").classList.add("open");
@@ -395,7 +400,7 @@
       <div class="rec-macros">
         <div><b>${formatEnergy(m.kcal)}</b>par part</div><div><b>${m.p} g</b>protéines</div><div><b>${m.g} g</b>glucides</div><div><b>${m.l} g</b>lipides</div>
       </div>
-      ${locked ? dietDetailHtml(r) + `<div style="margin-top:16px;">${plusLockHtml("recipes")}</div>` : `
+      ${locked ? dietDetailHtml(r) + `<div style="margin-top:16px;">${pickLockHtml(base)}</div>` : `
       ${rpCookHtml(base)}
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
       ${rpIngHtml(r)}

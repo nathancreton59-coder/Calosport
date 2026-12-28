@@ -94,14 +94,32 @@ language sql stable security definer set search_path to '' as $$
       or (a.sub_status in ('active', 'trialing', 'past_due') and a.sub_until > now() - interval '3 days')));
 $$;
 
+-- § 5 bis. Les 12 recettes gratuites, choisies par la personne : identifiants de recettes-data.js, et date du dernier échange.
+-- Table fermée : écrite seulement par pick_recipe. Gardée si la personne prend Calosport+, pour les retrouver ensuite.
+create table public.plus_picks (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  recipes text[] not null default '{}' check (cardinality(recipes) <= 12),
+  swapped_at timestamptz
+);
+alter table public.plus_picks enable row level security;
+revoke all on public.plus_picks from public, anon, authenticated;
+
+-- Jour du prochain échange (le 1er du mois suivant, heure de Paris), ou vide s'il est possible aujourd'hui
+create function private.plus_swap_on(p_last timestamptz) returns date
+language sql stable set search_path to '' as $$
+  select x.d from (select (date_trunc('month', p_last at time zone 'Europe/Paris') + interval '1 month')::date as d) x
+   where x.d > (now() at time zone 'Europe/Paris')::date;
+$$;
+
 -- § 6. Mon état, pour l'appli
 create function public.my_plus() returns json
 language plpgsql stable security definer set search_path to '' as $$
-declare v_uid uuid := auth.uid(); a public.plus_accounts; v_sub boolean; v_trial boolean; v_source text;
+declare v_uid uuid := auth.uid(); a public.plus_accounts; k public.plus_picks; v_sub boolean; v_trial boolean; v_source text;
 begin
   if v_uid is null then raise exception 'Non connecté'; end if;
   if not private.plus_launched() then return json_build_object('launched', false, 'active', true); end if;
   select * into a from public.plus_accounts x where x.user_id = v_uid;
+  select * into k from public.plus_picks x where x.user_id = v_uid;
   v_sub := coalesce(a.sub_status in ('active', 'trialing', 'past_due') and a.sub_until > now() - interval '3 days', false);
   v_trial := coalesce(a.trial_until > now(), false);
   v_source := case when a.gift is not null then a.gift when a.life_at is not null then 'life'
@@ -113,6 +131,7 @@ begin
     'cancel', v_sub and a.sub_cancel,
     'trial_until', a.trial_until, 'trial_used', a.trial_until is not null or a.sub_id is not null,
     'billing', a.stripe_customer is not null,
+    'picks', coalesce(k.recipes, '{}'), 'swap_on', private.plus_swap_on(k.swapped_at),
     'bought', a.bought_at, 'withdrawn', a.withdraw_at is not null,
     'withdraw', a.withdraw_at is null and a.gift is null and (v_sub or a.life_at is not null) and coalesce(a.withdraw_until > now(), false));
 end; $$;
@@ -132,6 +151,31 @@ begin
   insert into public.plus_accounts (user_id, trial_until) values (v_uid, now() + interval '14 days')
   on conflict (user_id) do update set trial_until = excluded.trial_until, updated_at = now();
   return json_build_object('ok', true, 'state', public.my_plus());
+end; $$;
+
+-- § 7 bis. Choisir une recette gratuite, ou en échanger une quand les 12 sont prises (un échange par mois).
+-- La même demande envoyée deux fois ne compte qu'une fois.
+create function public.pick_recipe(p_recipe text, p_drop text default null) returns json
+language plpgsql security definer set search_path to '' as $$
+declare v_uid uuid := auth.uid(); k public.plus_picks; v_error text;
+begin
+  if v_uid is null then raise exception 'Non connecté'; end if;
+  if p_recipe is null or p_recipe !~ '^[a-z0-9-]{1,60}$' then raise exception 'Recette inconnue'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('plus:' || v_uid::text, 0));
+  if private.plus_active(v_uid) then
+    return json_build_object('ok', false, 'error', 'Toutes les recettes te sont déjà ouvertes.', 'state', public.my_plus());
+  end if;
+  insert into public.plus_picks (user_id) values (v_uid) on conflict do nothing;
+  select * into k from public.plus_picks x where x.user_id = v_uid;
+  if p_recipe = any (k.recipes) then null;
+  elsif cardinality(k.recipes) < 12 then
+    update public.plus_picks x set recipes = x.recipes || p_recipe where x.user_id = v_uid;
+  elsif p_drop is null or not p_drop = any (k.recipes) then v_error := 'Tes 12 recettes sont déjà choisies.';
+  elsif private.plus_swap_on(k.swapped_at) is not null then v_error := 'Tu as déjà fait ton échange ce mois-ci.';
+  else
+    update public.plus_picks x set recipes = array_replace(x.recipes, p_drop, p_recipe), swapped_at = now() where x.user_id = v_uid;
+  end if;
+  return json_build_object('ok', v_error is null, 'error', v_error, 'state', public.my_plus());
 end; $$;
 
 -- § 8. Limites de la version gratuite, vérifiées par la base : 5 photos de progression et 5 « Mes repas ».
@@ -229,10 +273,10 @@ select cron.schedule('calosport-plus', '*/15 * * * *', $$
 $$);
 
 -- § 12. Droits
-revoke all on function private.plus_keep_orphan(), private.plus_launched(), private.plus_active(uuid), private.plus_limit(), private.plus_launch()
+revoke all on function private.plus_keep_orphan(), private.plus_launched(), private.plus_active(uuid), private.plus_limit(), private.plus_launch(), private.plus_swap_on(timestamptz)
   from public, anon, authenticated;
-revoke all on function public.my_plus(), public.start_plus_trial(), public.plus_is_launched(), public.claim_plus_jobs(int, boolean) from public, anon, authenticated;
-grant execute on function public.my_plus(), public.start_plus_trial() to authenticated;
+revoke all on function public.my_plus(), public.start_plus_trial(), public.pick_recipe(text, text), public.plus_is_launched(), public.claim_plus_jobs(int, boolean) from public, anon, authenticated;
+grant execute on function public.my_plus(), public.start_plus_trial(), public.pick_recipe(text, text) to authenticated;
 grant execute on function public.plus_is_launched(), public.claim_plus_jobs(int, boolean) to service_role;
 
 -- ---------------------------------------------------------------------------------------------------------

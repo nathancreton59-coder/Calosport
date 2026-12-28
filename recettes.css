@@ -496,3 +496,18 @@ body:has(#fd-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-ins
 /* « Ma semaine » en version gratuite (plus.js) : le plan déjà créé reste lisible, sans les outils */
 .mp-locked :is(.mp-bar, .mp-actions, .mp-meal.empty .mp-mini, .mp-note){ display:none; }
 .mp-locked .mp-intro{ background:none; border:0; padding:0; margin-bottom:16px; }
+
+/* 12 recettes gratuites au choix (recipe-picks.js) */
+.pick-bar{ padding:14px 16px; margin:0 0 14px; border:1px solid var(--line); border-radius:16px; background: var(--surface); }
+.pick-bar b{ display:block; font-size:14.5px; }
+.pick-bar span{ display:block; margin-top:3px; font-size:13px; line-height:1.45; color: var(--text-muted); }
+.pick-tag{ display:inline-block; margin-left:6px; font-size:12px; font-weight:700; color: var(--lime); white-space:nowrap; }
+.pick-box{ display:flex; flex-direction:column; gap:8px; padding:18px; margin-bottom:8px; border:1px solid var(--line); border-radius:18px; background: var(--surface); }
+.pick-t{ font-family:'Fraunces', serif; font-weight:700; font-size:17px; }
+.pick-box p{ margin:0; font-size:14px; line-height:1.5; color: var(--text-muted); }
+.pick-box .rec-msg:empty{ display:none; }
+.pick-list{ display:flex; flex-direction:column; gap:6px; }
+.pick-item{ min-height:44px; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background: transparent; color: var(--text); font:600 14px 'Work Sans'; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+.pick-item:disabled{ opacity:.6; }
+.pick-swap{ margin-top:12px; font-size:13.5px; line-height:1.5; color: var(--text-muted); }
+.pick-swap .rec-shop-btn{ width:100%; }

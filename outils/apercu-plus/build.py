@@ -13,6 +13,7 @@ mock=open(R+'tests/simulation/mock-supabase.js').read().replace('__SCHEMA__',jso
 mock,k=re.subn(r'    my_plus: \(\) => load.*\n','',mock); assert k==1
 a='    get_friends_list: () =>'; assert mock.count(a)==1
 mock=mock.replace(a,'''    my_plus: () => window.__apercuPlus(),
+    pick_recipe: (a) => window.__apercuPick(a.p_recipe, a.p_drop),
     start_plus_trial: () => window.__apercuSet(window.__APERCU.trial),
 '''+a)
 a='  window.supabase = {'; assert mock.count(a)==1

@@ -12,7 +12,7 @@
 (function(){
   const F = window.PLUS_FEATURES = {
     plan:        { t: "Ta semaine de repas, prête en un appui", d: "Sept jours de repas ajustés à ton objectif, et la liste de courses qui se remplit toute seule." },
-    recipes:     { t: "Cette recette fait partie de Calosport+", d: "Les 12 recettes de base et toutes tes recettes restent gratuites. Avec Calosport+, tu ouvres toutes les autres." },
+    recipes:     { t: "Cette recette fait partie de Calosport+", d: "En gratuit, tu choisis 12 recettes, et toutes les tiennes restent ouvertes. Avec Calosport+, tu les as toutes." },
     programs:    { t: "Ce programme fait partie de Calosport+", d: "Le programme Full body reste gratuit. Avec Calosport+, tu ouvres tous les autres." },
     generator:   { t: "Un programme créé pour toi", d: "Réponds à 4 questions : tes séances des 4 à 8 prochaines semaines se planifient toutes seules." },
     progression: { t: "La bonne charge, à chaque série", d: "Calosport+ te propose les charges et les répétitions à viser, d'après ta dernière séance." },
@@ -74,11 +74,12 @@
   async function refresh(force){
     if (busy) return busy;
     if (!uid || navigator.onLine === false || (!force && S && Date.now() - at < FRESH)) return S;
-    const who = uid;
+    const who = uid, was = at;
     busy = (async () => {
       try {
         const { data, error } = await supabaseClient.rpc("my_plus");
-        if (!error && data && typeof data.launched === "boolean" && who === uid) set(data);
+        if (at !== was){}   // état reçu entre-temps (choix d'une recette, essai) : le plus récent gagne
+        else if (!error && data && typeof data.launched === "boolean" && who === uid) set(data);
         else if (error && !S && /my_plus/.test(error.message || "")) set({ launched: false, active: true });   // base sans schema_v90
       } catch (e){} finally { busy = null; }
       return S;
@@ -86,9 +87,11 @@
     return busy;
   }
   function set(s){
+    const picks = o => JSON.stringify(o ? [o.picks, o.swap_on] : null), moved = picks(S) !== picks(s);
     S = s; at = Date.now();
     try { localStorage.setItem(key(), JSON.stringify({ s, at })); } catch (e){}
     paint();
+    if (moved) document.dispatchEvent(new CustomEvent("calosport-picks"));   // recipe-picks.js
   }
 
   window.plusState = () => S;

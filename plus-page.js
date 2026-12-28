@@ -19,7 +19,7 @@
   const TABLE = [
     ["Nutrition"],
     ["Repas, scan des produits, eau, compléments", true, true],
-    ["Recettes avec calories et étapes", "12", t("Plus de {n}", { n: 250 }), "recipes"],
+    ["Recettes avec calories et étapes", "12 au choix", t("Plus de {n}", { n: 250 }), "recipes"],
     ["Tes propres recettes", true, true],
     ["Semaine de repas et liste de courses automatique", false, true, "plan"],
     ["Repas enregistrés", "5", "Sans limite", "meals"],

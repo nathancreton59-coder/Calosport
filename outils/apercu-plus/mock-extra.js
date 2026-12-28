@@ -4,6 +4,13 @@
   const read = () => JSON.parse(localStorage.getItem("simdb")), cur = () => { const d = read(); return d.__plus || S[d.__apercu] || S.founder; };
   window.__apercuPlus = cur;
   window.__apercuSet = (s) => { window.__simPut("__plus", s); window.__apercuTell(); return s; };
+  window.__apercuPick = (id, drop) => {   // mêmes règles que pick_recipe
+    const s = cur(), p = s.picks || [], n = new Date(), next = new Date(n.getFullYear(), n.getMonth() + 1, 1).toLocaleDateString("sv");
+    if (p.includes(id)) return { ok: true, state: s };
+    if (p.length < 12) return { ok: true, state: __apercuSet({ ...s, picks: [...p, id] }) };
+    if (s.swap_on || !p.includes(drop)) return { ok: false, error: s.swap_on ? "Tu as déjà fait ton échange ce mois-ci." : "Tes 12 recettes sont déjà choisies.", state: s };
+    return { ok: true, state: __apercuSet({ ...s, picks: p.map(x => x === drop ? id : x), swap_on: next }) };
+  };
   const real = window.fetch.bind(window);
   const answer = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
   window.fetch = async (u, o) => {

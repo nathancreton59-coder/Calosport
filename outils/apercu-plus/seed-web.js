@@ -7,6 +7,7 @@
   const S = window.__APERCU = {
     off:     { launched: false, active: true },
     free:    { launched: true, active: false, source: null, trial_used: false, cancel: false, billing: false },
+    full:    { launched: true, active: false, source: null, trial_used: false, cancel: false, billing: false, swap_on: null, picks: ["porridge-banane", "pancakes-proteines", "overnight-oats", "poulet-curry", "chili", "wraps-poulet", "dahl", "poelee-dinde", "saumon-patate-douce", "energy-balls", "fromage-blanc-cacao", "banana-bread"] },
     trial:   { launched: true, active: true, source: "trial", until: day(11.5), trial_until: day(11.5), trial_used: true, cancel: false, billing: false },
     sub:     { launched: true, active: true, source: "sub", plan: "year", status: "active", until: day(363), trial_used: true, cancel: false, billing: true, bought: day(-2), withdraw: true, withdrawn: false },
     life:    { launched: true, active: true, source: "life", until: null, trial_used: true, cancel: false, billing: true, bought: day(-40), withdraw: false, withdrawn: false },
@@ -60,6 +61,6 @@
   for (const k of ["apercu", "theme", "langue", "neuf"]) q.delete(k);
   try { history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash); } catch (e){}
   // Le menu de l'aperçu, au-dessus du téléphone, suit la formule en cours
-  const tell = () => { try { const d = JSON.parse(get("simdb")); parent.postMessage({ apercu: d.__plus ? (d.__plus.source || "free") : d.__apercu }, "*"); } catch (e){} };
+  const tell = () => { try { const d = JSON.parse(get("simdb")); parent.postMessage({ apercu: d.__plus ? (d.__plus.source || ((d.__plus.picks || []).length > 11 ? "full" : "free")) : d.__apercu }, "*"); } catch (e){} };
   window.__apercuTell = tell; tell();
 })();

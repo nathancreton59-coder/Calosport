@@ -1,6 +1,7 @@
 // Test des écrans de Calosport+ (plus.js, plus-page.js, coach.js, theme-colors.js et les verrous dans les pages), avec la fausse base.
 //  lancement : pas lancé, base sans schema_v90 ou état inconnu = tout ouvert, aucune mention ; données au complet
 //  verrous   : version gratuite, chaque fonction réservée se ferme sans rien cacher des données ; ouverte en essai, abonné, fondateur
+//  recettes  : 12 recettes gratuites au choix, échange, sans réseau, deux appareils
 //  offre     : page plus.html dans chaque état, essai, paiement, retour de Stripe, résiliation, reprise, erreurs
 //  coach     : règles du calcul (santé, données absentes, pause), carte de l'accueil, masquage
 //  couleurs  : contrastes des 5 palettes, réglage, fin de l'abonnement, contrastes renforcés
@@ -18,6 +19,7 @@ const D = 864e5, day = (n) => new Date(Date.now() + n * D).toISOString();
 const STATE = {
   off: { launched: false, active: true, source: null, billing: false },
   free: { launched: true, active: false, source: null, until: null, trial_until: null, trial_used: false, cancel: false, billing: false },
+  full: { launched: true, active: false, source: null, until: null, trial_until: null, trial_used: false, cancel: false, billing: false, swap_on: null, picks: ["porridge-banane", "pancakes-proteines", "overnight-oats", "poulet-curry", "chili", "wraps-poulet", "dahl", "poelee-dinde", "saumon-patate-douce", "energy-balls", "fromage-blanc-cacao", "banana-bread"] },
   ended: { launched: true, active: false, source: null, until: null, trial_until: day(-2), trial_used: true, cancel: false, billing: false },
   trial: { launched: true, active: true, source: "trial", until: day(9.5), trial_until: day(9.5), trial_used: true, cancel: false, billing: false },
   sub: { launched: true, active: true, source: "sub", plan: "year", status: "active", until: day(200), trial_used: true, cancel: false, billing: true },
@@ -91,7 +93,7 @@ const PLUS_SEEN = () => { const o = [...document.querySelectorAll(".plus-lock, .
 const openAll = (page) => page.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
 const PAGES = ["index.html", "calories.html", "sport.html", "progress.html", "progress.html?tab=sport", "progress.html?tab=habitudes", "objectifs.html", "recettes.html", "recettes.html?tab=plan", "monthly-report.html", "settings.html", "social.html", "calendar.html", "library.html"];
 
-const SCREENS = [...["free", "trial", "sub", "founder", "ended", "canceled"].map(s => ["plus.html", s]), ...["recettes.html?tab=plan", "progress.html", "progress.html?tab=sport", "objectifs.html", "monthly-report.html", "settings.html", "index.html", "calories.html", "sport.html"].map(u => [u, "free"]), ["index.html", "sub"], ["settings.html", "sub"]];
+const SCREENS = [...["free", "trial", "sub", "founder", "ended", "canceled"].map(s => ["plus.html", s]), ...["recettes.html", "recettes.html?tab=plan", "progress.html", "progress.html?tab=sport", "objectifs.html", "monthly-report.html", "settings.html", "index.html", "calories.html", "sport.html"].map(u => [u, "free"]), ["index.html", "sub"], ["settings.html", "sub"]];
 async function screens(w, theme){
   const bad = [];
     for (const [url, st] of SCREENS){ const { ctx, page } = await open(url, st, { w, theme, wait: 1100 }); await openAll(page); await page.waitForTimeout(150);
@@ -101,7 +103,41 @@ async function screens(w, theme){
     ok(!bad.length, `${w} px, ${theme} : rien ne déborde, boutons assez grands (${SCREENS.length} écrans)`, bad);
 }
 
+// Les 12 recettes au choix, avec une imitation de pick_recipe (la vraie est vérifiée par plus-base-check.js)
+async function choices(page){
+  let state = { ...STATE.free, picks: [], swap_on: null }, asked = [], reply = null;
+  await page.route(SB + "/rest/v1/rpc/pick_recipe*", async r => {
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors, body: "ok" });
+    const b = JSON.parse(r.request().postData()); asked.push(b); if (reply === "coupure") return r.abort();
+    if (!reply) state = b.p_drop ? { ...state, picks: state.picks.map(x => x === b.p_drop ? b.p_recipe : x), swap_on: "2099-02-01" } : { ...state, picks: [...state.picks, b.p_recipe] };
+    RPC.my_plus = state; return r.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify(reply ? { ok: false, error: reply, state } : { ok: true, error: null, state }) });
+  });
+  const see = async () => page.evaluate(() => ({ open: RECIPES.filter(r => !recipeLocked(r)).map(r => r.id), bar: document.getElementById("pick-bar").innerText, tags: document.querySelectorAll("#rec-list .plus-tag").length, first: document.querySelector("#rec-list .rec-name").textContent }));
+  const click = async sel => { await page.locator(sel).first().click(); await page.waitForTimeout(350); };
+  let v = await see(); ok(!v.open.length && /^0 recettes gratuites choisies sur 12/.test(v.bar) && !v.tags, "au départ : aucune choisie, toutes les recettes proposées sans cadenas", v);
+  await page.evaluate(() => openRecipe("chili"));
+  ok(await shown(page, "#pick-btn") && await shown(page, "#rec-detail .rec-macros") && await shown(page, "#rec-detail .rec-allergens") && !(await shown(page, "#rec-detail .rec-steps, #rec-eat-btn")), "avant de choisir : calories, macros et allergènes visibles, pas les étapes");
+  reply = "coupure"; await click("#pick-btn"); ok(/Vérifie ta connexion/.test(await txt(page, "#pick-msg")) && !(await page.locator("#pick-btn").isDisabled()), "sans réseau : message, on peut réessayer"); reply = null;
+  await click("#pick-btn"); v = await see();
+  ok(v.open.join() === "chili" && await shown(page, "#rec-detail .rec-steps") && await shown(page, "#rec-eat-btn") && /Choisie/.test(v.first), "recette choisie : ouverte en entier, en haut de la liste", v);
+  await page.reload(); await page.waitForTimeout(1200); ok((await see()).open.join() === "chili", "le choix est gardé après rechargement");
+  await page.evaluate(() => setCat("picks")); ok(await page.locator("#rec-list .rec-card").count() === 1, "filtre « Mes choix »"); await page.evaluate(() => setCat("all"));
+  await page.evaluate(() => frigoAddMissing("dahl")); ok(await shown(page, "#pick-btn"), "Mon frigo : une recette pas encore choisie propose de la choisir");
+  // un autre appareil a choisi les 11 autres
+  state = { ...STATE.full, picks: [...STATE.full.picks] }; RPC.my_plus = state; await page.evaluate(() => plusRefresh(true)); await page.waitForTimeout(400); v = await see();
+  ok(v.open.length === 12 && /12 recettes gratuites choisies sur 12/.test(v.bar), "choix faits sur un autre appareil : la page suit", v);
+  const other = await page.evaluate(() => RECIPES.find(recipeLocked).id); await page.evaluate(id => openRecipe(id), other);
+  ok(await shown(page, "#rec-detail .plus-lock") && !(await shown(page, "#pick-btn")), "12 choisies : les autres proposent Calosport+");
+  await click("#pick-swap-btn"); ok(await page.locator(".pick-item").count() === 12, "échange : les 12 recettes proposées");
+  asked = []; await click('.pick-item[data-id="dahl"]'); ok(!asked.length && /Échanger «/.test(await txt(page, "dialog.app-dialog[open]")), "échange : rien n'est envoyé avant de confirmer");
+  await page.locator("dialog.app-dialog[open]").getByRole("button", { name: "Échanger" }).click(); await page.waitForTimeout(400); v = await see();
+  ok(asked.length === 1 && v.open.includes(other) && !v.open.includes("dahl") && v.open.length === 12 && await shown(page, "#rec-detail .rec-steps") && /1er février/.test(v.bar), "échange fait : l'une s'ouvre, l'autre se ferme, date du prochain", v);
+  await page.evaluate(() => openRecipe("dahl")); ok(!(await shown(page, "#pick-swap-btn")) && /Prochain échange possible le 1er février/.test(await txt(page, "#rec-detail")), "deuxième échange : pas avant le mois suivant");
+}
+
 const TESTS = {
+  async recettes(){ const { ctx, page } = await open("recettes.html", "free"); await choices(page); await ctx.close(); },
   // ========== pas lancé ==========
   async lancement(){
     for (const [name, st, set] of [["pas lancé", "off"], ["base sans schema_v90", null], ["réponse illisible", null, () => { RPC.my_plus = { hello: 1 }; }]]){
@@ -164,14 +200,7 @@ const TESTS = {
 
     // Recettes
     let { ctx, page } = await open("recettes.html", "free");
-    const r = await page.evaluate(() => { const l = RECIPES.map(recipeLocked); return { n: RECIPES.length, locked: l.filter(Boolean).length, free: [...FREE_RECIPES].every(id => RECIPES.some(r => r.id === id)), first: [...document.querySelectorAll("#rec-list .rec-card")].every(c => !c.querySelector(".plus-tag")) }; });
-    ok(r.n - r.locked === 12 && r.n > 250 && r.free && r.first, `12 recettes gratuites sur ${r.n}, affichées en premier`, r);
-    const pub = read("recettes-sportives.html"), freeIds = vm.runInNewContext(read("recettes-data.js") + ";[...FREE_RECIPES].map(id => RECIPES.find(r => r.id === id).nom)", { window: {} });
-    ok(freeIds.every(n => pub.includes(n)), "les recettes gratuites sont celles de la page publique", freeIds.filter(n => !pub.includes(n)));
-    await page.evaluate(() => openRecipe(RECIPES.find(recipeLocked).id));
-    ok(await shown(page, "#rec-detail .plus-lock") && await shown(page, "#rec-detail .rec-macros") && await shown(page, "#rec-detail .rec-allergens") && !(await shown(page, "#rec-detail .rec-steps, #rec-eat-btn")), "recette fermée : calories, macros et allergènes visibles, pas les étapes");
-    await page.evaluate(() => openRecipe("chili"));
-    ok(await shown(page, "#rec-detail .rec-steps") && await shown(page, "#rec-eat-btn"), "recette gratuite : entière");
+    await page.evaluate(() => openRecipe('chili')); ok(await shown(page, '#pick-btn'), 'recettes : à choisir (détail : partie recettes)');
     await page.evaluate(() => { closeRecipe(); showTab("courses"); document.getElementById("sh-new").value = "Éponges"; addManualItem(); });
     ok(/Éponges/.test(await txt(page, "#sh-list")), "liste de courses : toujours gratuite");
     const before = writes.length; await page.evaluate(() => { newPlan(); }); await page.waitForTimeout(200);
@@ -365,7 +394,7 @@ const TESTS = {
     ok(!bad.length, "anglais : rien n'est resté en français", bad);
     const { ctx, page } = await open("plus.html", "ended", { lang: "en" }); ok(/€19\.99/.test(await txt(page, "#px-offers")) && !/19,99/.test(await txt(page, "main")), "anglais : prix écrits à l'anglaise"); await ctx.close();
     // Aide et recherche, une fois lancé
-    const a = await open("aide.html", "free"); ok(await a.page.locator("#plus .aide-q").count() === 5, "aide : thème Calosport+ une fois lancé"); await a.ctx.close();
+    const a = await open("aide.html", "free"); ok(await a.page.locator("#plus .aide-q").count() === 6, "aide : thème Calosport+ une fois lancé"); await a.ctx.close();
     const s = await open("index.html", "free"); const names = await s.page.evaluate(async () => { openSearch(); await new Promise(r => setTimeout(r, 600)); const i = document.getElementById("srch-input"); i.value = "resilier"; i.dispatchEvent(new Event("input", { bubbles: true })); await new Promise(r => setTimeout(r, 400)); return document.querySelector(".srch[open]").innerText; });
     ok(/Calosport\+ : formules et abonnement/.test(names), "recherche : « résilier » mène à l'abonnement"); await s.ctx.close();
   },
