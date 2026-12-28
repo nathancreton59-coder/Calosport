@@ -919,6 +919,7 @@ function renderLiveBody(){
       ${busyCards}
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       <div class="live-exo-meta">${escHtml(live.restLabel || "Repos avant la série suivante")}</div>
+      ${guideLiveHtml()}
       ${live.replacing && live.exercises[live.nextExoIdx] ? replacePanelHtml(live.exercises[live.nextExoIdx]) : ""}
       <div class="rest-card">
         <div class="rest-label">Temps de repos</div>
@@ -984,6 +985,7 @@ function renderLiveBody(){
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       ${exo.loggedSets.some(s => s.completed) ? "" : `<button type="button" class="live-replace-btn" onclick="toggleReplacePanel()" aria-expanded="${live.replacing ? "true" : "false"}">🔄 Remplacer</button>`}
     </div>
+    ${guideLiveHtml()}
     ${busyBtn}
     ${typeof painWarnHtml === "function" && !live.replacing ? painWarnHtml((libEntryOf(exo) || {}).muscle_group || muscleOfExercise(exo.name), !exo.loggedSets.some(s => s.completed)) : ""}
     ${live.replacing ? replacePanelHtml(exo) : ""}

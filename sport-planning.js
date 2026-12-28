@@ -981,6 +981,7 @@ function drawExoPicker(){
         <span class="xp-txt"><span class="xp-nm" translate="no">${escHtml(libName(e))}</span>
         <span class="xp-sub">${escHtml(e.muscle_group || "Autre")}${d ? " · Dernière fois : " + escHtml(histShortDate(d)) : ""}</span></span>
       </button>
+      ${guidePickHtml(e)}
       <button type="button" class="xp-star btn-reset" data-fav="${escHtml(e.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "Retirer des favoris" : "Ajouter aux favoris"} : ${escHtml(libName(e))}">${isFav ? "★" : "☆"}</button>
     </div>`;
   }).join("");
