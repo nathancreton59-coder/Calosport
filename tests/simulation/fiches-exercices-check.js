@@ -162,7 +162,6 @@ function donnees(){
 
   if (PARTS.includes("affichage")){
     setup(["Développé couché"]);
-    const views = [320, 390, 768, 1280].flatMap(w => ["light", "dark"].flatMap(theme => [undefined, "xlarge"].map(size => ({ w, theme, size }))));
     const view = async ({ w, theme, size }) => {
       const p = await open({ w, theme, size }), tag = `${w} px ${theme === "light" ? "clair" : "sombre"}${size ? " texte agrandi" : ""}`; await launch(p);
       const over = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
@@ -171,7 +170,7 @@ function donnees(){
       const m = await p.evaluate(() => {
         const d = document.querySelector(".eg-dialog"), r = d.getBoundingClientRect(), body = d.querySelector(".eg-body");
         const c = d.querySelector(".eg-close").getBoundingClientRect(), svg = d.querySelector(".eg-svg").getBoundingClientRect();
-        return { inside: r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1, wide: body.scrollWidth > body.clientWidth + 1,
+        return { theme: document.documentElement.dataset.theme, inside: r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1, wide: body.scrollWidth > body.clientWidth + 1,
           scroll: body.scrollHeight <= body.clientHeight + 1 || getComputedStyle(body).overflowY === "auto", close: c.width >= 43 && c.right <= r.right, svg: svg.width > 90 && svg.height > 60 };
       });
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/fiche-${w}-${theme}${size ? "-xl" : ""}.png` });
@@ -182,10 +181,13 @@ function donnees(){
       await p.evaluate(() => { openExoPicker(null, {}); pickerFilter = "Tous"; drawExoPicker(); }); await p.waitForTimeout(400);
       const list = await p.evaluate(() => { const l = document.getElementById("exo-picker-list"), n = l.querySelector(".eg-pick").parentElement.querySelector(".xp-txt").getBoundingClientRect(); return l.scrollWidth <= l.clientWidth + 1 && n.width > 80; });
       if (SHOTS && w <= 390) await p.screenshot({ path: `${SHOTS}/choisir-${w}-${theme}${size ? "-xl" : ""}.png` });
-      ok(m.inside && !m.wide && m.scroll && m.close && m.svg && last && list && bh >= 36 && !(await over()), tag + " : fiche et liste lisibles, rien ne dépasse" + (m.inside && !m.wide && m.close && m.svg && last && list ? "" : " " + JSON.stringify({ ...m, last, list, bh })));
+      ok(m.theme === theme && m.inside && !m.wide && m.scroll && m.close && m.svg && last && list && bh >= 36 && !(await over()), tag + " : fiche et liste lisibles, rien ne dépasse" + (m.theme === theme && m.inside && !m.wide && m.close && m.svg && last && list ? "" : " " + JSON.stringify({ ...m, last, list, bh })));
       await p.ctx.close();
     };
-    await Promise.all([1, 2, 3, 4].map(async () => { while (views.length) await view(views.shift()); }));   // 4 pages à la fois
+    for (const theme of ["light", "dark"]){   // un thème après l'autre (réglage du profil partagé), 4 pages à la fois
+      const views = [320, 390, 768, 1280].flatMap(w => [undefined, "xlarge"].map(size => ({ w, theme, size })));
+      await Promise.all([1, 2, 3, 4].map(async () => { while (views.length) await view(views.shift()); }));
+    }
   }
   ok(!errors.length, "aucune erreur dans la page" + (errors.length ? " : " + errors.slice(0, 5).join(" | ") : ""));
   await b.close();
