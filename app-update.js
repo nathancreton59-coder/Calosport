@@ -4,15 +4,16 @@
 //  - rien en cours (page tout juste ouverte ou retrouvée, aucun appui, aucune fenêtre, aucune saisie) : la page se recharge seule ;
 //  - sinon : petit bandeau « Nouvelle version prête · Mettre à jour » ;
 //  - pendant une séance, un repos ou un chrono : rien, la mise à jour attend la fin. Jamais plus d'un rechargement seul par version.
-// La version est le numéro ?v= de ce fichier : le changer à chaque mise en ligne suffit.
+// Les appareils comparent le numéro ?v= de ce fichier ; la version lisible (V1.0.1) ne sert qu'à l'affichage. Les deux : node outils/version.js
 (function(){
+  const APP_VERSION = "1.0.1";   // affichée dans les Réglages ; augmentée par outils/version.js à chaque mise en ligne
   const MINE = (document.currentScript.src.match(/\?v=(\w+)/) || [])[1] || "", DONE = "calosport-update-tried";
   const T = s => (typeof window.t === "function" ? window.t(s) : s);
   const AWAY_MS = 5 * 60000, EVERY_MS = 30 * 60000, QUIET_MS = 10000;
   let touched = false, typed = false, freshAt = Date.now(), hiddenAt = 0, askedAt = 0, ready = "", bar = null, waiting = null, shut = false;
 
   const label = document.getElementById("app-version");
-  if (label) label.textContent = T("Version") + " " + MINE;
+  if (label) label.textContent = (typeof window.t === "function" ? window.t("Version actuelle : {x}", { x: "V" + APP_VERSION }) : "V" + APP_VERSION);
 
   ["pointerdown", "keydown"].forEach(k => addEventListener(k, () => { touched = true; }, true));
   document.addEventListener("input", () => { typed = true; }, true);
@@ -93,6 +94,6 @@
     if (!sent && navigator.onLine !== false){ location.reload(); return; }   // navigateur sans copie de l'appli : recharger suffit
     const m = sent ? await answer : null;
     if (m && m.version && m.version !== MINE){ apply(); return; }
-    if (label) label.textContent = (m && m.version ? T("Tu as la dernière version.") : T("Impossible de vérifier. Réessaie avec du réseau.")) + " " + T("Version") + " " + MINE;
+    if (label) label.textContent = (m && m.version ? T("Tu as la dernière version.") : T("Impossible de vérifier. Réessaie avec du réseau.")) + " V" + APP_VERSION;
   };
 })();

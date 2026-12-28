@@ -65,6 +65,7 @@ i18nAdd({
 
   /* ---------- Mises à jour (app-update.js) ---------- */
   "Nouvelle version prête": "New version ready",
+  "Version actuelle : {x}": "Current version: {x}",
   "Mettre à jour": "Update",
   "Chercher une mise à jour": "Check for updates",
   "Tu as la dernière version.": "You have the latest version.",

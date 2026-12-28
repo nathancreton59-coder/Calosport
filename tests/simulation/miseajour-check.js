@@ -39,7 +39,7 @@ const server = http.createServer((q, r) => { if (down) return r.destroy(); const
     // adresse avec une action : proposer seulement
     release = "r6"; await p.goto(B + "calories.html?add=1"); await p.waitForTimeout(4000); ok(await v() === "r5", "adresse avec une action : pas de rechargement seul"); await go("index.html"); await until("r6");
     // Réglages
-    await go("settings.html"); await p.evaluate(() => checkForUpdate()); ok(/dernière version.*r6/.test(await p.textContent("#app-version")), "Réglages : « " + await p.textContent("#app-version") + " »");
+    await go("settings.html"); await p.evaluate(() => checkForUpdate()); ok(/dernière version. V\d+\.\d+\.\d+$/.test(await p.textContent("#app-version")), "Réglages : « " + await p.textContent("#app-version") + " »");
     release = "r7"; await p.evaluate(() => { checkForUpdate(); }); ok(await until("r7"), "Réglages : mise à jour trouvée et appliquée"); await p.waitForTimeout(1000);
     down = true; await p.evaluate(() => checkForUpdate()); ok(/Impossible de vérifier/.test(await p.textContent("#app-version")), "sans réseau : message clair"); down = false;
     ok(!errors.length, "aucune erreur " + [...new Set(errors)].slice(0, 3).join(" ; "));
