@@ -11,7 +11,7 @@ while i<len(q):
     else:i+=1
 M=[]
 for s,b,w in W:
-    if M and not w.startswith(" "):M[-1][1]+=w
+    if M and (not w.startswith(" ") or re.fullmatch(r"\W+",w)):M[-1][1]+=w.strip()
     else:M.append([s,w.strip()])
 k=0;st=[];wt=[]
 for t,_ in S[:14]:
@@ -26,7 +26,7 @@ ends=[min((s[1] for s in sil),key=lambda x:abs(x-r[0]-(.12 if i else 0))) if i e
 for i in range(15):
     s0=max(0,ends[i]-.04);nx=ends[i+1]
     s1=max([s[0] for s in sil if s[0]>s0 and s[1]<=nx+.03] or [nx]) if i<14 else nx
-    s1=min(len(a)/sr,s1+.1);out=[];cuts=[];p=s0
+    s1=min(len(a)/sr,s1+.2);out=[];cuts=[];p=s0
     for u,v in sil:
         if u>s0+.15 and v<s1-.12 and v-u>.42:cuts.append((u+.2,v-.2))
     for u,v in cuts:out.append(a[int(p*sr):int(u*sr)]);p=v
