@@ -18,7 +18,7 @@ Gratuit, lien en bio.
 
 #onmangequoi #ideerepas #recettefacile #jeu #diner #calosport
 
-## resolution — mardi 29 décembre 2026, 18 h 30
+## resolution — REMPLACÉ par le dessin animé d’une autre conversation (29 décembre) : ne pas publier cette version
 On connaît tous quelqu'un qui a dit ça l'année dernière. 😇
 Envoie-lui, cette fois avec un plan.
 
