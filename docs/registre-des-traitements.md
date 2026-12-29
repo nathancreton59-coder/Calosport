@@ -185,7 +185,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Sécurité** | Table fermée, écrite seulement par une fonction qui vérifie longueurs, type, limite (5 par 24 h) et que la personne visée est bien visible par l'auteur ; clé d'envoi dans les secrets de Supabase ; texte neutralisé dans le mail ; rien de personnel dans les journaux |
 | **Droits** | Ses propres messages sont dans l'export des données. Demande d'une personne signalée : traitée à la main, sans révéler l'auteur |
 
-## Traitement n° 9 — Mails de conseils et de nouvelles (`schema_v91`, à partir de sa mise en service)
+## Traitement n° 9 — Mails de conseils et de nouvelles (`schema_v91`, depuis le 29 déc. 2026)
 
 | | |
 |---|---|

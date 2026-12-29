@@ -1,6 +1,6 @@
-# Mails de conseils : textes légaux à valider par Nathan (29 déc. 2026)
+# Mails de conseils : textes légaux validés par Nathan le 29 déc. 2026
 
-Rien n'est en ligne. À recopier dans `legal-texts.js` et `legal-texts-en.js` (avec la date du jour, `LEGAL_EN_FOR` et `LEGAL_EN_DATE`) seulement après son accord.
+Recopiés dans `legal-texts.js` et `legal-texts-en.js` le 29 déc. 2026 (gardés ici pour mémoire).
 
 ## Français (politique de confidentialité)
 
