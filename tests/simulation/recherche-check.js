@@ -12,6 +12,7 @@ if (!PART){
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const { chromium } = require("playwright");
 const { BASE, SB, UID, db, writes, api, session } = require("./fake-api");
+require("./fake-api").RPC.get_news_mail = { on: false };   // mails de conseils (schema_v91)
 const ROOT = path.join(__dirname, "../..");
 Object.assign(db.profiles[0], { steps_enabled: true, steps_goal: 8000 }); // carte des pas (chantier 64) activée
 Object.assign(db.profiles[0], { mood_enabled: true, mood_consent_at: "2026-12-01T00:00:00Z" }); // carte de l'humeur (chantier 72) activée

@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 29 décembre 2026 (mails de conseils, à partir de leur mise en service) ; 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
@@ -184,6 +184,20 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Durée de conservation** | Base : 90 jours après l'envoi du mail, 6 mois au plus s'il n'a pas pu partir (tâche `calosport-clean-reports`), ou suppression du compte de l'auteur. Suppression du compte de la personne visée : lien et copie du commentaire effacés de la base. Boîte mail : comme le traitement n° 7. Message écrit hors ligne : sur l'appareil jusqu'à l'envoi, effacé à la déconnexion |
 | **Sécurité** | Table fermée, écrite seulement par une fonction qui vérifie longueurs, type, limite (5 par 24 h) et que la personne visée est bien visible par l'auteur ; clé d'envoi dans les secrets de Supabase ; texte neutralisé dans le mail ; rien de personnel dans les journaux |
 | **Droits** | Ses propres messages sont dans l'export des données. Demande d'une personne signalée : traitée à la main, sans révéler l'auteur |
+
+## Traitement n° 9 — Mails de conseils et de nouvelles (`schema_v91`, à partir de sa mise en service)
+
+| | |
+|---|---|
+| **Finalité** | Aider les personnes qui l'ont demandé à bien démarrer (4 mails au plus la première semaine), puis donner des nouvelles (1 mail par semaine au plus) |
+| **Base légale** | Consentement : case facultative, jamais cochée d'avance ; date et endroit de l'accord gardés |
+| **Personnes concernées** | Utilisateurs inscrits à ces mails, adresse confirmée |
+| **Données** | Adresse e-mail (lue dans le compte, jamais recopiée), choix et date, historique des envois. Pour choisir le mail : usage de l'appli, langue, pause en cours, existence d'un repas ou d'une séance (oui / non), dernière visite. Aucun poids, repas ni séance dans les mails |
+| **Destinataires** | Brevo (sous-traitant, UE) : adresse et texte du mail. Aucun suivi ajouté par Calosport ; suivi des ouvertures et des clics à couper dans Brevo |
+| **Durée** | Tant que le compte existe ; refus gardé pour ne plus écrire ; effacement avec le compte |
+| **Sécurité** | Tables fermées à l'appli, lecture par le serveur seulement ; désinscription par jeton aléatoire, sans connexion ; 100 mails par 24 h au plus |
+
+---
 
 ## Droits des personnes : comment ils s'exercent
 
