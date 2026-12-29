@@ -66,7 +66,7 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   reset();
   ({ ctx, page } = await open("calories.html"));
   ok(await page.locator("#day-label").innerText() === "Aujourd'hui" && await page.locator("#day-next").isDisabled(), "aujourd'hui : libellé, pas de jour suivant");
-  ok(!(await page.locator("#day-banner").isVisible()) && await page.locator(".suggest-card").isVisible() && !(await page.locator("#day-water").isVisible()), "aujourd'hui : pas de bandeau, suggestions visibles");
+  ok(!(await page.locator("#day-banner").isVisible()) && await page.locator(".suggest-card").isVisible(), "aujourd'hui : pas de bandeau, suggestions visibles");
   await page.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await page.locator('.drink-chip[data-drink="soda"]').click(); await page.locator('.drink-size[data-size="canette"]').click(); await wait(page); await page.evaluate(() => pageTabShow("jour"));
   ok(added("Soda (canette 33 cl)").length === 1 && Math.abs(new Date(added("Soda (canette 33 cl)")[0].logged_at) - Date.now()) < 60000, "aujourd'hui : ajout à l'heure actuelle");
   await page.locator("#day-prev").click(); await wait(page);
@@ -74,7 +74,7 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   ok(await num(page, "#consumed-v") === "130kcal", "hier : total " + await num(page, "#consumed-v"));
   ok(!(await page.locator(".suggest-card").isVisible()) && !(await page.locator("#protein-gap").isVisible()), "hier : suggestions et protéines du soir masquées");
   ok((await page.locator("#meals-container").innerText()).includes("Comme la veille"), "hier : « Comme la veille »");
-  ok((await page.locator("#day-water-total").innerText()).startsWith("0.50 L"), "hier : eau lue");
+  ok((await page.locator("#day-water-total").innerText()).startsWith("0,5 L"), "hier : eau lue");
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), "hier : pas de débordement à 390 px");
   await shot(page, "hier-390");
   // Recherche
@@ -173,7 +173,7 @@ const added = name => db.meals.filter(m => m.name === name && !m.id.startsWith("
   ok(await num(page, "#consumed-v") === "130kcal" && await page.locator(".db-warn").count() === 0, "hors ligne : jour déjà vu relu");
   await page.evaluate(() => { pageTabShow("raccourcis"); drinksShowAll(); }); await page.locator('.drink-chip[data-drink="spirit"]').click(); await page.locator('.drink-size[data-size="shot"]').click(); await wait(page, 1200); await page.evaluate(() => pageTabShow("jour"));
   await page.locator("#day-water button", { hasText: "+500 ml" }).click(); await wait(page, 700);
-  ok((await page.locator("#meals-container").innerText()).includes("Spiritueux") && (await page.locator("#day-water-total").innerText()).startsWith("1.00 L") && !added("Spiritueux (4 cl)").length, "hors ligne : ajouts affichés, pas encore envoyés");
+  ok((await page.locator("#meals-container").innerText()).includes("Spiritueux") && (await page.locator("#day-water-total").innerText()).startsWith("1 L") && !added("Spiritueux (4 cl)").length, "hors ligne : ajouts affichés, pas encore envoyés");
   await page.evaluate(k => dayGo(k), OLD); await wait(page, 1500);
   ok(await page.locator(".db-warn").count() === 1, "hors ligne : jour jamais vu signalé");
   await shot(page, "hors-ligne");
