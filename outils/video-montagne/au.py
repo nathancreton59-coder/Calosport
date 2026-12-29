@@ -77,7 +77,7 @@ add(fx,whoosh(1.0,300,3000),fa-.85,.16)
 # voix
 for p in P:
     a,s=sf.read(f"p{p['i']:02}.wav");a=resample_poly(a,SR,s);i=int(p["a"]*SR);vo[i:i+len(a)]+=a
-vo=lp(vo,85,"high");vo/=np.sqrt(np.mean(vo[np.abs(vo)>.02]**2));vo=np.tanh(vo*.15*1.5)/1.5
+vo=lp(vo,60,"high");vo/=np.sqrt(np.mean(vo[np.abs(vo)>.02]**2));vo=np.tanh(vo*.15*1.5)/1.5
 # petite pièce
 n=int(1.1*SR);t=np.arange(n)/SR
 ir=np.stack([lp(r.normal(size=n),4500)*np.exp(-t*6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))

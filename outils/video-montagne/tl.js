@@ -1,7 +1,7 @@
 // timeline shared by renderer and audio
-const GAP=[.35,.45,.75,.6,.75,.6,.75,.6,.75,.6,.75,.6,.9,.55,0];
-function timeline(S,D){let t=.35;const P=S.map((s,i)=>{const p={i,text:s[0],a:t,b:t+D[i]};const L=s[0].split("\n"),n=s[0].length;p.mid=t+D[i]*L[0].length/n;t=p.b+GAP[i];return p});
- return {P,end:P[P.length-1].b+2.6,bridge:[3,5,7,9,11].map(i=>P[i].mid+.75)}}
+const GAP=[.25,.35,.55,.4,.55,.4,.55,.4,.55,.4,.55,.4,.7,.45,0];
+function timeline(S,D,O){let t=.35;const P=S.map((s,i)=>{const p={i,text:s[0],a:t,b:t+D[i]};const L=s[0].split("\n"),n=s[0].length;p.wt=O[i].map(x=>x+t);p.mid=p.wt[Math.min(p.wt.length-1,L[0].split(' ').length)];t=p.b+GAP[i];return p});
+ return {P,end:P[P.length-1].b+2.4,bridge:[3,5,7,9,11].map(i=>P[i].mid+.7)}}
 const PT=[[-120,1262],[80,1235],[940,1065],[190,885],[830,710],[310,540],[640,385]];
 const HF=.42;const SEG=[];let acc=0;for(let i=0;i<PT.length-1;i++){const[a,b]=[PT[i],PT[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({a,b,l,s:acc,an:Math.atan2(b[1]-a[1],b[0]-a[0])});acc+=l}
 const LEN=acc,HW=[92,92,92,88,76];
