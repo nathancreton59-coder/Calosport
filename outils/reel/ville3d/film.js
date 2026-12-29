@@ -30,7 +30,7 @@ function rue3(g){                                              // la mamie et to
   for(let i=0;i<4;i++){const k=(f+i*5)%18;cu.met(1.75+.6*sin(i*5),1.4+k*.12,z-6.4-k*.12,.42*(1-k/19),"#E9EDF5",i+k*.1)}};return o}
 const porteVoix=p=>{const m=P.megaphone();m.position.set(.02,.24,.66);p.tete.add(m);p.pv=m};
 function chatCache(g,x,y,z,s=.62,ry=0){const c=P.chat();c.position.set(x,y,z);c.scale.setScalar(s);c.rotation.y=ry;g.add(c);return c}
-const saut=k=>({y:.5*cloche(k%14,1,11),s:.16*cloche(k%14,10,14)-.08*cloche(k%14,1,8)});
+const saut=q=>{const k=q%19.18*.73;return{y:.5*cloche(k,1,11),s:.16*cloche(k,10,14)-.08*cloche(k,1,8)}};   // un saut tous les deux battements de la musique
 function plans(){const v=(a,i,d=0)=>m(a,i)+d;
 return[
 // 1. la ville vue du ciel
@@ -38,7 +38,7 @@ plan(0,{init(g){this.p=[...Array(12)].map((_,i)=>{const p=FIGU[i%4]();g.add(p.g)
  maj(f,k,n){this.p.forEach((p,i)=>{const c=i%2?1:-1,d=i%3?1:-1;p.pose(marche(f*.35+i,.9)).en(c*(5.6+.7*(i%3)),.25,-34+i*5.2+d*f*.09,d>0?0:PI)});this.a[0].position.set(2.1,0,20-f*.3);this.a[0].rotation.y=PI;this.a[1].position.set(-2.1,0,-30+f*.3);this.c.maj(f);
   const t=io(seg(k,0,n+6));return cam([mix(-1,-2,t),mix(44,11,t),mix(48,17,t)],[mix(0,4,t),0,mix(-4,4,t)],mix(40,44,t))}}),
 // 2. le gars du lundi
-plan(v("v1",3)-1,{init(g){const l=this.l=lieu(0,1,2.4);g.add(l);this.a=P.ALEX();this.k=calendrier();this.k.scale.setScalar(.78);this.k.position.set(1.28,0,.55);this.k.rotation.y=-.14;l.add(this.a.g,this.k);this.c=chatCache(l,-1.9,1.13,-2,.62,.4)},cal:["LUNDI","4","janvier"],cri:{de:F_("v1")+2},
+plan(Math.round(Math.round((v("v1",3)-1)/9.5893)*9.5893),{init(g){const l=this.l=lieu(0,1,2.4);g.add(l);this.a=P.ALEX();this.k=calendrier();this.k.scale.setScalar(.78);this.k.position.set(1.28,0,.55);this.k.rotation.y=-.14;l.add(this.a.g,this.k);this.c=chatCache(l,-1.9,1.13,-2,.62,.4)},cal:["LUNDI","4","janvier"],cri:{de:F_("v1")+2},
  maj(f,k,n){const q=v("v1",9)-this.de,z=k-q;this.k.met(...this.cal);let o;if(z<-4){const s=sin(k*.42);o={bg:[0,1.45+1.2*s,0,0],bd:[0,1.45+1.2*s,0,0],jg:[0,0,.3+.24*s],jd:[0,0,.3+.24*s],y:.35*abs(cos(k*.42)),f:{m:"r",y:bat(f)?"b":"n"}}}else{const t=back((z+4)/8),y=saut(z>14?z-14:0);o={bg:[-.35*t,1.35*t+.08*sin(z*1.4)*cl(1-z/20),0,0],bd:[0,.35,0,1.2*t],...(z>14&&z<30?y:{}),h:[0,.32*t,.1*t],t:[0,.12*t,-.06*t],f:z>14&&z<34?{m:"r",y:"f"}:{m:"S"===0?"s":"r",y:"n",rx:.6}}}this.a.pose(o).en(-.95,0,.1);this.c.maj(f);
   const e=back(seg(z,-3,9));return cam([mix(.4,-.2,e)+.03*sin(f/9),mix(1.5,1.9,e),mix(10.4,9.6,e)-.5*seg(z,9,60)],[mix(-.3,.32,e),mix(2.2,2.15,e),0],mix(42,44.5,e))},
  texte(c,f,k){X.cri(c,f-this.cri.de,"LUNDI !",540,330,200,"#FF5A3C")}}),
