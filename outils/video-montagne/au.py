@@ -87,5 +87,5 @@ env=lp(np.abs(vo),6)*1;du=1-.5*np.clip(env/.05,0,1)
 def fin(x,name):
     x=x[:N].copy();f=int(1.0*SR);x[-f:]*=np.linspace(1,0,f)[:,None]**1.5;sf.write(name,x,SR,subtype="FLOAT")
 v2=vo[:,None]*np.array([[1,1]])
-fin(mus*du[:,None]*.95+fx*(1-.25*np.clip(env/.05,0,1))[:,None]+v2*1.05,"mix.wav");fin(mus+fx,"novoix.wav")
+fin(mus*du[:,None]*.55+fx*.85*(1-.25*np.clip(env/.05,0,1))[:,None]+v2*1.25,"mix.wav");fin(mus+fx,"novoix.wav")
 rms=lambda x:20*np.log10(np.sqrt(np.mean(x[:N]**2))+1e-9);print("voix",rms(v2),"mus",rms(mus*du[:,None]),"fx",rms(fx))
