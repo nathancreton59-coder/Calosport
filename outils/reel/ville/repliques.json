@@ -1,0 +1,13 @@
+[
+{"prise": "v1-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace", "texte": "Dans ma ville, y'a un gars qui commence le sport lundi.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v2-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace, amused", "texte": "Il a jamais dit quel lundi.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v3-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace", "texte": "Dans ma ville, y'a une mamie. Personne l'a jamais doublée.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v4b-0", "consigne": "deadpan storyteller, dry humour, calm, low voice, natural conversational French, medium pace", "texte": "Y'a une fille, Léa. Elle encourage tout le monde. Même les pigeons.", "voix_de_reference": "v10-1.wav"},
+{"prise": "v5-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace", "texte": "Du coup, maintenant, y'a un pigeon qui soulève vingt kilos.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v6b-0", "consigne": "deadpan storyteller, dry humour, calm, low voice, natural conversational French, medium pace", "texte": "Et puis un jour, elle a encouragé le gars du lundi.", "voix_de_reference": "v10-1.wav"},
+{"prise": "v7-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace, mysterious", "texte": "C'était un jeudi.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v8b-1", "consigne": "deadpan storyteller, dry humour, calm, low voice, natural conversational French, medium pace, impressed", "texte": "Il y est allé quand même.", "voix_de_reference": "v10-1.wav"},
+{"prise": "v9-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace, impressed", "texte": "Il a même doublé la mamie.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v10-1", "consigne": "deadpan storyteller, dry humour, calm, natural conversational French, medium pace", "texte": "Dans ma ville, maintenant, y'a une mamie qui s'entraîne à six heures du matin.", "voix_de_reference": "ch-2.wav"},
+{"prise": "v11b-0", "consigne": "deadpan storyteller, dry humour, calm, low voice, natural conversational French, medium pace", "texte": "Et moi ? Moi, je suis le chat. Je regarde.", "voix_de_reference": "v10-1.wav"},
+{"prise": "v12b-0", "consigne": "deadpan storyteller, dry humour, calm, low voice, natural conversational French, medium pace, curious", "texte": "Et dans ta ville, y'a qui ?", "voix_de_reference": "v10-1.wav"}]

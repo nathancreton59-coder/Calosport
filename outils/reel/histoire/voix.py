@@ -1,9 +1,9 @@
-# Prépare les répliques : python voix.py <dossier des prises>  → voix/*.wav et bouches.js (ouverture et largeur de la bouche, image par image)
+# Prépare les répliques : python voix.py <dossier des prises>  (REEL=dossier d'un autre dessin animé)  → voix/*.wav et bouches.js (ouverture et largeur de la bouche, image par image)
 # Prises fabriquées par prises.py (VoxCPM2, licence Apache 2.0, usage commercial permis) : voix inventées à partir d'une description, aucune personne réelle imitée.
 import sys,os,json,numpy as np,soundfile as sf,parselmouth
 from parselmouth.praat import call
 from scipy.signal import butter,sosfilt
-D=os.path.dirname(os.path.abspath(__file__)); P=sys.argv[1]; SR=48000; os.makedirs(D+"/voix",exist_ok=True)
+D=os.environ.get("REEL") or os.path.dirname(os.path.abspath(__file__)); P=sys.argv[1]; SR=48000; os.makedirs(D+"/voix",exist_ok=True)
 PRISES=json.load(open(D+"/prises.json"))
 def serre(x,mx=.24):                                         # raccourcit les silences au milieu d'une phrase
     e=np.sqrt(np.convolve(x**2,np.ones(960)/960,"same")); c=e<e.max()*.03; r=[]; i=0
