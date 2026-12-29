@@ -29,7 +29,8 @@ for g in C["prises"]:
         ia=int(max(bas-.05,0)*SR) if i else 0; ib=min(len(x),int((haut+.02)*SR)) if i+n<len(mots) else len(x)
         if i: ia=ia+int(np.argmin(e[ia:max(ia+1,int((a+.04)*SR))]))
         if i+n<len(mots): z=int(max(0,b-.08)*SR); ib=z+int(np.argmin(e[z:max(z+1,ib)]))
-        on=np.where(e[ia:ib]>s)[0]; ia,ib=max(ia,ia+on[0]-1700),min(ib,ia+on[-1]+3600); y=x[ia:ib].copy(); r=int(.012*SR); y[:r]*=np.linspace(0,1,r); q=int(.03*SR); y[-q:]*=np.linspace(1,0,q)
+        on=np.where(e[ia:ib]>s*.3)[0]; ia,ib=max(ia,ia+on[0]-2600),min(ib,ia+on[-1]+4800); y=x[ia:ib].copy(); r=int(.006*SR);   # large : aucune consonne douce rognée au début ni à la fin
+        y[:r]*=np.linspace(0,1,r); q=int(.03*SR); y[-q:]*=np.linspace(1,0,q)
         sf.write(f"{D}/voix/{p['id']}.wav",y,SR); d=t if "colle" not in p else fin+p["colle"]; d=round(np.ceil((d-3)/P-.12)*P)+3; nb=round(len(y)/SR*30); v=[]
         for j,m in enumerate(p["texte"].split(" ")): v.append([m.replace("*","").rstrip(".,"),max(0,round((de[i+j]-ia/SR)*30)),round((fi[i+j]-ia/SR)*30),1 if "*" in m else 0])
         for j in range(len(v)-1): v[j+1][1]=max(v[j+1][1],v[j][1]+2); v[j][2]=v[j+1][1] if v[j+1][1]-v[j][2]<9 else v[j][2]+3

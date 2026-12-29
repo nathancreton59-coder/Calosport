@@ -4,7 +4,7 @@
 
 - **Autorisé par Nathan le 29 déc. 2026** (« Oui tu peux », à la question qui citait la date, le texte, l'étiquette et l'offre payante pour l'audio de Rudy).
 - Compte Instagram calosport.fr (17841409351237382), en Reel visible aussi dans le fil (`share_to_feed: true`), **étiquette « Infos IA » : `is_ai_generated: true`** (impossible à ajouter après coup).
-- Fichiers : `calosport-reel-dans-ma-ville-rudy.mp4` (27 715 712 octets, md5 18267f0b36d9bdf3131ebcbabd499269, 40,3 s) et sa couverture ; copies dans la page privée « Reels Calosport » (`dans-ma-ville.mp4`, `dans-ma-ville.jpg`).
+- Fichiers : **version corrigée** `calosport-reel-dans-ma-ville-rudy-v2.mp4` (28 638 121 octets, md5 c8ae764f5e85d5d8f44b9e0aa60f545a, 41,6 s) et sa couverture ; copies dans la page privée « Reels Calosport » (`dans-ma-ville.mp4`, `dans-ma-ville.jpg`).
 - Légende exacte :
 
   > Et dans ta ville, y'a qui ? 👀
@@ -23,6 +23,14 @@
 
 - Voix du narrateur : « Rudy - Conteur » (ElevenLabs), audio fourni par Nathan, créé avec l'offre payante.
 - Musique : fichier fourni par Nathan, qui dit avoir l'autorisation (29 déc.). Le fichier n'est pas dans le dépôt.
-- Fabrication : `MUSIQUE=morceau MORCEAU=<mp3> THREE=… EARSHOT=… bash fabriquer.sh <dossier>` ; 1 208 images, 40,3 s, -14,5 LUFS ; presque chaque coupe tombe sur un battement du morceau (`battement` de `repliques.json`).
+- Fabrication : `MUSIQUE=morceau MORCEAU=<mp3> THREE=… EARSHOT=… bash fabriquer.sh <dossier>` ; 1 247 images, 41,6 s, -14,6 LUFS ; presque chaque coupe tombe sur un battement du morceau (`battement` de `repliques.json`).
 - Autres musiques possibles : `MUSIQUE=valse` (air original, par défaut), `trap` (l'ancienne), `aucune` (voix et bruitages seuls).
 - Personnages originaux. Les notifications montrées existent dans l'appli : encouragement d'un ami (« Courage, tu vas y arriver ! ») et rappel de séance.
+
+## Corrections demandées par Nathan (29 déc., 17 h 45), faites dans la version v2
+
+- La musique coupait au début (elle perdait 9 dB quand la voix arrivait) : elle ne baisse plus que de 4 dB, en douceur, et ne s'arrête plus jamais.
+- 1er « Allez ! » de Léa : pris dans la même prise que le 3e. **Les 2e et 3e « Allez ! » lui plaisent : ne pas y toucher.**
+- « Lundi ! » (le cri du gars) refait ; « Hein ?! » de la mamie, impossible à bien articuler, remplacé par « Il m'a doublée ! » ; « Allez hop ! » remplacé par « Encore une ! » ; fin du mot « regarde » rétablie.
+- Le chat flottait au-dessus de la haie : il est posé dessus, partout.
+- Pour vérifier une voix fabriquée : la transcrire en sons (modèle `Cnam-LMSSC/wav2vec2-french-phonemizer`), la reconnaissance de mots corrige trop. Un cri d'un seul mot sort souvent déformé : fabriquer une phrase entière et y couper le mot.

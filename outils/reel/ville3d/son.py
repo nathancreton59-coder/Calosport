@@ -4,10 +4,10 @@ import os
 H=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../histoire/son.py")).read(); debut,suite=H.split("# Réveillon",1); exec(debut)
 R=T["reperes"]; P=R["plans"]+[R["total"]]; C=R["cris"]; b_=lambda f:f/14; br=lambda ident,f,db,**k: pose(ident,b_(f),db,bus=BRU,**k)
 VILLE,LUNDI,QUEL,MAMIE,ESC,LAMP,PIG,FORT,NOTI,JEUDI,COURT,DOUB,SIX,CHAT,FIN=range(15)
-L,D3,Z=R["leve"],R["double"],R["ville"]
+L,D3,Z=R["leve"],R["double"],R["ville"]; BAISSE,LENT=-11,9   # musique sous la voix : combien de dB, et sur combien de tranches de 30 ms
 exec(open(os.path.join(D,"musique-"+os.environ.get("MUSIQUE","valse")+".py")).read())   # valse (par défaut), trap, ou aucune (voix et bruitages seuls, pour ajouter un morceau dans Instagram)
 # Bruitages, posés sur l'image
-br("city/distant",0,-26,dur=2.2,entree=.1); br("whoosh/long",0,-17,dur=1.6); br("whoosh/pass",P[LUNDI]-4,-13,dur=.6); br("pop/soft",C[LUNDI]-6,-15)
+br("city/distant",0,-26,dur=2.2,entree=.1); br("whoosh/long",0,-24,dur=1.6); br("whoosh/pass",P[LUNDI]-4,-13,dur=.6); br("pop/soft",C[LUNDI]-6,-15)
 for f in R["saisons"]: br("shutter/snap" if 0 else "page/turn",P[QUEL]+f-1,-11,dur=.3); br("ui_pop/boop",P[QUEL]+f,-16)
 br("wind/window",P[QUEL]+R["saisons"][-1],-25,dur=.9); br("jump/spring",P[QUEL]+R["saisons"][-1]+6,-22)
 br("whoosh/pass",P[MAMIE]-3,-12,dur=.7); br("whoosh/pass",R["recul"]-4,-12,dur=.8); br("car_horn/honk",R["recul"]+8,-22,dur=.35); br("bell/bike",R["recul"]+2,-24,dur=.8)
@@ -31,4 +31,4 @@ def roucoule(f,db):                                      # le pigeon : un son pu
         n=int(d*SR); t=np.arange(n)/SR; h=h0+(h1-h0)*t/d+18*np.sin(2*np.pi*3*t); w=2*np.pi*np.cumsum(h)/SR; y=(np.sin(w)+.35*np.sin(2*w)+.12*np.sin(3*w))*(.62+.38*np.sin(2*np.pi*27*t))*np.minimum(1,np.minimum(t/.03,(d-t)/.07)); i=int((f/30+a)*SR); BRU[i:i+n]+=y[:,None]*10**(db/20)*.6; REV[i:i+n]+=y[:,None]*10**(db/20)*.12
 roucoule(C[FORT]-1,-9); roucoule(P[PIG]+6,-19)
 MUS*=10**(-1.5/20)
-exec("# Les voix"+suite.split("# Les voix",1)[1].replace("10**(-9/20)","10**(-11/20)").replace("PLACE={",'PLACE={"c-lundi":(.1,-1),"c-lents":(0,-1),"c-allez1":(-.2,-1),"c-allez2":(-.2,-1),"c-allez3":(-.4,0),"c-quoi":(0,1.5),"c-hein":(.2,-1),"c-hop":(0,-2),',1).replace("SALLE={",'SALLE={"c-allez1":.25,"c-allez2":.25,"c-allez3":.3,"c-lundi":.25,"c-quoi":.25,"c-hein":.2,"c-lents":.2,"c-hop":.2,',1))
+exec("# Les voix"+suite.split("# Les voix",1)[1].replace("10**(-9/20)","10**(BAISSE/20)").replace("np.pad(g,4,\"edge\"),np.ones(9)/9","np.pad(g,LENT//2,\"edge\"),np.ones(LENT)/LENT").replace("PLACE={",'PLACE={"c-lundi":(.1,-1),"c-lents":(0,-1),"c-allez1":(-.2,-1),"c-allez2":(-.2,-1),"c-allez3":(-.4,0),"c-quoi":(0,1.5),"c-hein":(.2,-1),"c-hop":(0,-2),',1).replace("SALLE={",'SALLE={"c-allez1":.25,"c-allez2":.25,"c-allez3":.3,"c-lundi":.25,"c-quoi":.25,"c-hein":.2,"c-lents":.2,"c-hop":.2,',1))
