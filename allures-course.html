@@ -21,9 +21,9 @@
 <meta property="og:url" content="https://calosport.fr/allures-course.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261230b">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261230b">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261230b">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261230c">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261230c">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261230c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,8 +32,8 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="public.css?v=20261230b">
-<script src="display-prefs.js?v=20261230b"></script>
+<link rel="stylesheet" href="public.css?v=20261230c">
+<script src="display-prefs.js?v=20261230c"></script>
 </head>
 <body>
 
@@ -123,7 +123,7 @@
   // Réglages que l'appli fournit d'habitude à run-zones.js : kilomètres, français
   const t = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m), kmToDisplayDistance = x => x, distanceUnitLabel = () => "km";
 </script>
-<script src="run-zones.js?v=20261230b"></script>
+<script src="run-zones.js?v=20261230c"></script>
 <script>
   const $ = id => document.getElementById(id);
   const row = cells => { const tr = document.createElement("tr"); cells.forEach((v, i) => { const c = document.createElement(i ? "td" : "th"); if (!i) c.scope = "row"; c.textContent = v; tr.appendChild(c); }); return tr; };

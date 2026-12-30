@@ -106,6 +106,9 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 
 /* ---------- garde-fous du calcul (sèche interdite, messages) ---------- */
 .pill.disabled{ opacity:0.45; }
+.goal-why{ font-size:12.5px; line-height:1.45; color:var(--text); background:var(--lime-dim); border-left:3px solid var(--lime); border-radius:8px; padding:10px 12px; margin:0 0 14px; }
+.goal-why[hidden]{ display:none; }
+.choice-group .goal-why{ margin:-2px 0 0; }
 .plan-warnings{
   display:none; margin-top:14px; padding:12px 14px; border-radius:12px;
   background: var(--surface-2); border:1px solid var(--line);

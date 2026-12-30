@@ -135,10 +135,27 @@ function computeNutritionPlan({ sex, weight, height, age, activityLevel, goal, g
     adjustment: Math.round(adjustment),
     refWeight: Math.round(refWeight * 10) / 10,
     bmi: rules.bmi ? Math.round(rules.bmi * 10) / 10 : null,
+    age,
     minor: rules.minor,
     secheBlocked: rules.secheBlocked,
     warnings,
   };
+}
+
+// Écrit (ou retire) la raison d'un choix grisé juste après l'élément « after ». Rend vrai si elle est affichée.
+function goalWhy(id, after, text, control){
+  let el = document.getElementById(id);
+  if (!el){
+    if (!text) return false;
+    el = document.createElement("div");
+    el.id = id; el.className = "goal-why"; el.setAttribute("role", "status");
+    after.after(el);
+  }
+  if (el.dataset.fr !== text) el.textContent = text;
+  el.dataset.fr = text;                                    // texte français (l'affichage peut être traduit)
+  el.hidden = !text;
+  if (text) control.setAttribute("aria-describedby", id); else control.removeAttribute("aria-describedby");
+  return !!text;
 }
 
 // Met à jour le formulaire (inscription, page Objectifs) après un calcul :
@@ -159,22 +176,29 @@ function syncGoalControls(plan, toDisplay = (x) => x, unit = "kcal"){
   }
   if ($("seche-hint")) $("seche-hint").textContent = `Recommandé : 15 à 20 % de ta dépense, soit ${fmt(r.min)} à ${fmt(r.max)} ${unit}/jour. Au-delà, risque de perte de muscle.`;
 
-  // Sèche impossible (moins de 18 ans, maigreur)
+  // Sèche impossible (moins de 18 ans, maigreur) : le choix est grisé et la raison est écrite juste en dessous.
+  // Pas de raison affichée sur une saisie en cours (« 2 » avant « 24 »).
   const pill = $("pill-seche");
+  const typing = plan.age < 10 || (plan.bmi != null && plan.bmi < 10);
+  let whyShown = false;
   if (pill){
     pill.classList.toggle("disabled", !!plan.secheBlocked);
-    pill.title = plan.secheBlocked || "";
+    whyShown = goalWhy("seche-why", pill.closest(".choice") || pill.parentElement, plan.secheBlocked && !typing ? plan.secheBlocked : "", pill);
+    // Le choix affiché est toujours l'objectif appliqué (maintien si la perte de poids est refusée)
+    for (const [id, g] of [["pill-seche", "seche"], ["pill-maintien", "maintien"], ["pill-masse", "prise_masse"]]){
+      const b = $(id);
+      if (!b) continue;
+      b.classList.toggle("active", plan.goal === g);
+      b.setAttribute("aria-pressed", String(plan.goal === g));
+    }
   }
-  if ($("seche-field") && plan.secheBlocked) $("seche-field").style.display = "none";
-  if (plan.secheBlocked && pill && pill.classList.contains("active")){
-    pill.classList.remove("active");                       // l'objectif appliqué est le maintien
-    if ($("pill-maintien")) $("pill-maintien").classList.add("active");
-  }
+  if ($("seche-field")) $("seche-field").style.display = plan.goal === "seche" ? "block" : "none";
 
   // Prise de masse : seulement « propre » avant 18 ans
   const sel = $("masse-intensity");
   if (sel){
     for (const o of sel.options) o.disabled = plan.minor && o.value !== "propre";
+    goalWhy("masse-why", sel.closest(".field"), plan.minor && !typing ? "Avant 18 ans, seul le rythme doux est proposé : ton corps grandit encore." : "", sel);
     if (plan.minor && sel.value !== "propre"){
       sel.value = "propre";
       const pr = PDM_RANGES.propre, m = $("masse-range");
@@ -192,7 +216,8 @@ function syncGoalControls(plan, toDisplay = (x) => x, unit = "kcal"){
   }
   if (box){
     box.innerHTML = "";
-    for (const w of plan.warnings){ const d = document.createElement("div"); d.textContent = w; box.appendChild(d); }
-    box.style.display = plan.warnings.length ? "block" : "none";
+    const list = plan.warnings.filter(w => !(whyShown && w === plan.secheBlocked)); // déjà écrit sous le choix grisé
+    for (const w of list){ const d = document.createElement("div"); d.textContent = w; box.appendChild(d); }
+    box.style.display = list.length ? "block" : "none";
   }
 }

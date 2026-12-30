@@ -241,6 +241,7 @@ i18nAdd({
   "Prise de muscle rapide": "Fast muscle gain",
   "Avant 18 ans, on ne propose pas de perte de poids : ton corps grandit encore. Garder ton poids ou prendre un peu de muscle est plus adapté.": "Under 18, we don't offer weight loss: your body is still growing. Keeping your weight or gaining a little muscle suits you better.",
   "Ton poids est déjà bas pour ta taille : une perte de poids n'est pas conseillée. Si tu veux perdre du poids, parles-en d'abord à un médecin.": "Your weight is already low for your height: losing weight is not advised. If you want to lose weight, talk to a doctor first.",
+  "Avant 18 ans, seul le rythme doux est proposé : ton corps grandit encore.": "Under 18, only the gentle pace is offered: your body is still growing.",
   "Avant 18 ans, le surplus est limité à {n} kcal par jour (rythme doux).": "Under 18, the surplus is limited to {n} kcal per day (gentle pace).",
   "Ton objectif est remonté à {n} kcal, le minimum conseillé : en dessous, les besoins de base ne sont plus couverts.": "Your goal was raised to {n} kcal, the recommended minimum: below that, your basic needs are no longer covered.",
   "Objectif inhabituellement élevé : vérifie ta taille, ton poids et ton niveau d'activité.": "Unusually high goal: check your height, weight and activity level.",
