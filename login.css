@@ -79,7 +79,10 @@ html,body{ margin:0; padding:0; background:var(--hero); font-family:'Work Sans',
 .legal-check{ display:flex; gap:10px; align-items:flex-start; margin: 4px 0 16px; font-size:12px; color: var(--text-muted); line-height:1.5; cursor:pointer; }
 .legal-check input{ margin-top:2px; flex-shrink:0; width:16px; height:16px; accent-color: var(--lime); }
 .legal-check a{ color: var(--lime); }
-.legal-check small{ display:block; font-size:inherit; }
+.news-check{ gap:12px; padding:14px; border:1.5px solid var(--lime); border-radius:16px; background:color-mix(in srgb, var(--lime) 10%, transparent); }
+.news-check input{ width:22px; height:22px; margin-top:0; }
+.news-check b{ font-size:15px; color:var(--text); }
+.news-check small{ display:block; margin-top:3px; font-size:12.5px; }
 
 /* ---------- connexion avec Google ---------- */
 .google-btn{
