@@ -763,6 +763,7 @@ i18nAdd({
   /* ---------- Sport (sport.html, sport-*.js, share-card.js, body-map.js) ---------- */
   "Programmes préconstruits": "Ready-made programmes",
   "PPL, 5×5, Full body, Upper / Lower — une séance prête en un clic": "PPL, 5×5, Full body, Upper / Lower — a workout ready in one click",
+  "5×5 Force": "5×5 Strength",
   "Mes records": "My records",
   "Charge max, 1RM estimé et meilleur volume de chaque exercice": "Max load, estimated 1RM and best volume for each exercise",
   "Activité de la semaine": "This week's activity",
