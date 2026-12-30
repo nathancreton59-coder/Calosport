@@ -387,6 +387,33 @@ async function runCheers(profileRows: any[], byUser: Map<string, Sub[]>, today: 
   return total;
 }
 
+// ---------- premier pas ----------
+// Une seule fois par compte : rien noté 24 à 48 h après l'inscription. À 18 h seulement, donc un seul passage possible
+// dans cette fenêtre de 24 h (et reminder_sends empêche un doublon le même jour).
+const START_HOUR = 18;
+const START_TEXT = {
+  fr: { title: "👋 On commence ensemble ?", nut: "Note ton prochain repas : moins d'une minute.", sport: "Choisis un programme tout prêt pour ta première séance." },
+  en: { title: "👋 Shall we get started?", nut: "Log your next meal: it takes less than a minute.", sport: "Pick a ready-made program for your first workout." },
+};
+// deno-lint-ignore no-explicit-any
+async function runFirstStep(profileRows: any[], byUser: Map<string, Sub[]>, today: string, now: Date): Promise<number> {
+  let total = 0;
+  for (const p of profileRows) {
+    const age = now.getTime() - new Date(p.created_at || 0).getTime();
+    if (p.notifications_enabled === false || !p.health_consent_at || !p.onboarding_completed || !(age >= 24 * 3600e3 && age < 48 * 3600e3)) continue;
+    const [meals, workouts] = await Promise.all([
+      admin.from("meals").select("id").eq("user_id", p.id).limit(1),
+      admin.from("workouts").select("id").eq("user_id", p.id).limit(1),   // une séance prévue compte : son propre rappel existe déjà
+    ]);
+    if (meals.error || workouts.error || meals.data?.length || workouts.data?.length) continue;
+    const { error } = await admin.from("reminder_sends").insert({ user_id: p.id, code: "start", day: today });
+    if (error) continue;
+    const tx = START_TEXT[langOf(p)], sport = p.app_mode === "sport";
+    total += await sendTo(byUser.get(p.id) || [], { title: tx.title, body: sport ? tx.sport : tx.nut, url: sport ? "sport.html" : "calories.html?add=1", tag: "start" });
+  }
+  return total;
+}
+
 // ---------- rappels planifiés ----------
 async function runCron() {
   const now = new Date();
@@ -415,7 +442,7 @@ async function runCron() {
   const subUsers = [...byUser.keys()];
   for (let i = 0; i < subUsers.length; i += 100) { // par paquets : adresse de la requête et réponse de taille limitée
     const { data, error } = await admin.from("profiles")
-      .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods, app_mode")
+      .select("id, notifications_enabled, notif_meals, notif_workouts, notif_water, notif_weighin, notif_settings, water_goal_ml, protein_goal_g, health_consent_at, lang, pause_periods, app_mode, created_at, onboarding_completed")
       .in("id", subUsers.slice(i, i + 100));
     if (error) console.error("profiles", error);
     profileRowsAll.push(...(data || []));
@@ -449,7 +476,8 @@ async function runCron() {
     + (hour === STOCK_HOUR ? await runSuppStock(suppRows, byUser, today) : 0);
   // Une panne ici (ou une base pas encore à jour) ne doit pas arrêter les rappels
   const cheersSent = await runCheers(profileRows, byUser, today, hour).catch((e) => { console.error("cheers", e); return 0; });
-  if (!due.size) return { hour, sent: suppSent + cheersSent };
+  const startSent = hour === START_HOUR ? await runFirstStep(profileRows, byUser, today, now).catch((e) => { console.error("start", e); return 0; }) : 0;
+  if (!due.size) return { hour, sent: suppSent + cheersSent + startSent };
   const userIds = [...due.keys()];
   // deno-lint-ignore no-explicit-any
   const profiles = new Map<string, any>((profileRows || []).map((p: { id: string }) => [p.id, p]));
@@ -478,7 +506,7 @@ async function runCron() {
   const isMeal = (m: Row & { meal_type?: string }, type: string, fromHour: number, toHour = 24) =>
     m.meal_type ? m.meal_type === type : parisHour(m.logged_at) >= fromHour && parisHour(m.logged_at) < toHour;
 
-  let total = suppSent + cheersSent;
+  let total = suppSent + cheersSent + startSent;
   for (const [uid, keys] of due) {
     const p = profiles.get(uid)!;
     const smart = settingsOf(p).mode === "smart";

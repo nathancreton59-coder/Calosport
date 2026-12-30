@@ -11,6 +11,8 @@
 // Le zoom est sur <body> et pas sur <html>, déjà utilisé par la « version mobile forcée » (pwa.js) : les deux se multiplient.
 // Tout est limité à l'écran (@media screen) : le bilan imprimé / PDF ne change pas.
 // Couleurs d'une image partagée : lire plainThemeColor(), qui ignore les contrastes renforcés.
+// Réponses du calculateur de calories (calc-keep.js) : effacées ici après 24 heures, ce fichier étant chargé sur toutes les pages
+(function(){ try { const v = localStorage.getItem("calosport-calc"); if (v && !(Date.now() - (JSON.parse(v) || {}).at < 86400000)) localStorage.removeItem("calosport-calc"); } catch (e){ try { localStorage.removeItem("calosport-calc"); } catch (x){} } })();
 (function(){
   const SIZE_KEY = "calosport-text-size", CONTRAST_KEY = "calosport-contrast";
   const ZOOMS = { normal: 1, large: 1.15, xlarge: 1.3 };
