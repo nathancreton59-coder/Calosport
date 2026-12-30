@@ -1,6 +1,9 @@
 # « Dans ma ville », version 3D : fiche de publication
 
-## À publier : version « Rudy », jeudi 31 décembre 2026 à 12 h (heure de Paris)
+## PUBLIÉ le 30 décembre 2026 à 18 h 42 (version « Rudy » v2) : ne pas republier
+
+- https://www.instagram.com/reel/DhlNe4DgJaK/ (publication 18102116702667551). Nathan l'a demandé pour ce soir-là ; la publication prévue le 31 décembre à 12 h est annulée.
+- `instagram_create_video_post` a dépassé le délai de 60 s, mais la vidéo est arrivée environ 2 minutes plus tard : **après un délai dépassé, attendre au moins 5 minutes et relire `media_count` et les publications (avec une liste de champs différente à chaque fois, sinon la réponse vient d'une copie) avant tout nouvel essai.**
 
 - **Autorisé par Nathan le 29 déc. 2026** (« Oui tu peux », à la question qui citait la date, le texte, l'étiquette et l'offre payante pour l'audio de Rudy).
 - Compte Instagram calosport.fr (17841409351237382), en Reel visible aussi dans le fil (`share_to_feed: true`), **étiquette « Infos IA » : `is_ai_generated: true`** (impossible à ajouter après coup).

@@ -20,5 +20,5 @@ Voix de synthèse.
 
 #bonnesresolutions #nouvelleannee #motivation #sport #programmesport #calosport
 
-**Publié le 29 déc. 2026 à 18 h 32** (publication 18128557025604853, étiquette « Infos IA » demandée à l'envoi). Ne pas republier.
+**Publié le 29 déc. 2026 à 18 h 32** (https://www.instagram.com/reel/DhinvJMOe-p/, publication 18128557025604853, étiquette « Infos IA » demandée à l'envoi). Ne pas republier.
 - L'envoi de la vidéo peut répondre « Windsor.ai is keeping as many uploaded videos as it can » : attendre une minute et renvoyer au même lien.
