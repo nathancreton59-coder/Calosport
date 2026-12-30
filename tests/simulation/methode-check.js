@@ -8,10 +8,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m
 const calls = []; let news = { on: false }, newsKnown = true, stopStatus = 200;
 const wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const shot = (p, n, o) => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png`, ...o }) : null;
-async function open(b, path, { w = 390, lang = "fr", profile = {}, logged = true, init } = {}){
+async function open(b, path, { w = 390, lang = "fr", profile = {}, logged = true, init, meta } = {}){
   db.profiles[0] = { ...P0, app_mode: "both", ...profile };
   const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
-  await ctx.addInitScript(([s, lang, logged]) => { if (logged){ localStorage.setItem("sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(s)); localStorage.setItem("calosport-entry-ok", "1"); } localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-install-later", JSON.stringify({ n: 9, until: 9e15 })); }, [session(3600), lang, logged]);
+  await ctx.addInitScript(([s, lang, logged]) => { if (logged){ localStorage.setItem("sb-chudgiyvesnjftggbpyx-auth-token", JSON.stringify(s)); localStorage.setItem("calosport-entry-ok", "1"); } localStorage.setItem("calosport-lang", lang); localStorage.setItem("calosport-install-later", JSON.stringify({ n: 9, until: 9e15 })); }, [{ ...session(3600), user: { ...session(3600).user, user_metadata: { ...session(3600).user.user_metadata, ...meta } } }, lang, logged]);
   if (init) await ctx.addInitScript(init);
   const p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
   await ctx.route(SB + "/**", async r => {
@@ -60,6 +60,11 @@ async function mails(b){
     const set = calls.filter(c => c[0] === "set_news_mail");
     ok(w === 390 ? set.length === 1 && /onboarding/.test(set[0][1]) : !set.length, n + (w === 390 ? "cochée : inscrite" : "pas cochée : rien d'envoyé")); ok(!p.errs.length, n + "aucune erreur " + p.errs); await p.context().close();
   }
+  for (const [state, want, m] of [[{ on: false }, true, "cochée en créant le compte : reprise"], [{ on: false, stopped_at: "2026-12-30" }, false, "désinscrit depuis : pas recochée"]]){
+    news = state; calls.length = 0; const p = await open(b, "onboarding.html", { meta: { news_mail: true }, profile: { onboarding_completed: false } });
+    ok(await p.isChecked("#news-mail") === want, m);
+    if (want){ await p.uncheck("#news-mail"); await p.fill("#weight", "60"); await p.fill("#height", "165"); await p.fill("#age", "24"); await p.click("#submit-btn"); await p.waitForTimeout(900); ok(!calls.some(c => c[0] === "set_news_mail"), "décochée ensuite : pas inscrite"); }
+    await p.context().close(); }
   newsKnown = false; let p = await open(b, "onboarding.html", { profile: { onboarding_completed: false } }); ok(!(await p.isVisible("#news-wrap")), "base pas encore à jour : case masquée"); await p.context().close(); newsKnown = true;
   news = { on: true }; p = await open(b, "settings.html"); await p.evaluate(() => document.getElementById("news-wrap").closest("details").open = true);
   ok(await p.isVisible("#news-wrap") && await p.isChecked("#news-mail"), "Réglages : choix affiché"); await p.locator("#news-wrap .slider").click(); await p.waitForTimeout(300); ok(news.on === false, "Réglages : coupé en un appui");

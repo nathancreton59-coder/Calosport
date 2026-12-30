@@ -1,5 +1,6 @@
 // Calosport — fonction « send-mails » : mails de bienvenue et nouvelles, aux personnes qui ont coché la case (schema_v91).
 //   - POST avec x-cron-secret : appelée toutes les heures en journée par la tâche calosport-send-mails ;
+//     avec le corps {"test":"adresse"} : un exemplaire de chaque mail de bienvenue, à cette seule adresse, pour relecture ;
 //   - POST ?u=<jeton>         : désinscription (page desabonnement.html, bouton « Se désabonner » des messageries) ;
 //   - GET ?u=<jeton>          : renvoie vers la page de désinscription, sans rien changer (les robots de messagerie ouvrent les liens).
 // Déployer sans vérification JWT : la fonction vérifie elle-même le secret. Secret Supabase : BREVO_API_KEY (déjà utilisé par send-reports).
@@ -65,6 +66,25 @@ ${paras.map((p) => `<p style="font-size:16px;line-height:1.6;margin:0 0 16px">${
   };
 }
 
+const brevo = (key: string, body: unknown) => fetch("https://api.brevo.com/v3/smtp/email", { method: "POST",
+  headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
+
+// Relecture : tous les textes différents, français puis anglais. Aucun abonné lu, rien d'écrit en base, lien de désinscription sans effet (jeton au hasard).
+async function runTest(email: string) {
+  const key = (Deno.env.get("BREVO_API_KEY") || "").trim();
+  if (!key) return { sent: 0, waiting: "BREVO_API_KEY absente" };
+  const list = (["fr", "en"] as const).flatMap((lang) => ([["welcome1", "both"], ["welcome1", "sport"], ["welcome2", "both"], ["welcome3", "both"], ["welcome3", "nutrition"], ["welcome4", "both"]] as const)
+    .map(([code, mode]) => ({ code, mode, lang })));
+  const refused: number[] = [];
+  for (const [i, x] of list.entries()) {
+    const body = mail({ ...x, id: crypto.randomUUID(), email, token: crypto.randomUUID(), news: null })!;
+    const res = await brevo(key, { ...body, subject: `[Test ${i + 1}/${list.length}] ${body.subject}` }).catch(() => null);
+    await res?.text().catch(() => "");
+    if (!res?.ok) refused.push(res?.status ?? 0);
+  }
+  return { sent: list.length - refused.length, refused };
+}
+
 async function run() {
   const key = (Deno.env.get("BREVO_API_KEY") || "").trim();
   if (!key) return { sent: 0, waiting: "BREVO_API_KEY absente" };
@@ -76,8 +96,7 @@ async function run() {
     if (!body) { failed++; continue; }
     let ok = false, status = 0;
     try {
-      const res = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST",
-        headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
+      const res = await brevo(key, body);
       status = res.status;
       const text = await res.text().catch(() => "");
       ok = res.ok || /idempoten/i.test(text);   // déjà accepté la fois d'avant
@@ -103,6 +122,8 @@ Deno.serve(async (req) => {
     const secret = req.headers.get("x-cron-secret") || "";
     const { data: ok } = secret ? await admin.rpc("is_cron_secret", { p_secret: secret }) : { data: false };
     if (ok !== true) return json({ error: "Non autorisé" }, 401);
+    const { test } = await req.json().catch(() => ({}));
+    if (test !== undefined) return typeof test === "string" && /^[^\s@,;<>]+@[^\s@,;<>]+$/.test(test) ? json(await runTest(test)) : json({ error: "Adresse invalide" }, 400);
     return json(await run());
   } catch (e) {
     console.error("send-mails", e instanceof Error ? e.message : "erreur");

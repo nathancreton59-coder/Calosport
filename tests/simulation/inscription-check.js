@@ -7,22 +7,29 @@ let bad = 0; const ok = (c, m) => { console.log(c ? "OK   " : "ÉCHEC", m); if (
   for (const lang of ["fr", "en"]){
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     await ctx.addInitScript(l => localStorage.setItem("calosport-lang", l), lang);
-    let answer = null, sent = null;
+    let answer = null, sent = null, body = null;
     await ctx.route("**/*.supabase.co/**", r => {
-      if (r.request().url().includes("/signup")) sent = r.request().url();
+      if (r.request().url().includes("/signup")) { sent = r.request().url(); body = r.request().postDataJSON(); }
       return r.fulfill({ status: answer.s, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(answer.b) });
     });
     const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
     const msg = () => p.locator("#msg").innerText();
-    const signup = async () => {
+    const signup = async (news) => {
       await p.goto(BASE + "login.html?connexion=1"); await p.evaluate(() => switchTab("signup"));
       await p.fill("#full_name", "Test"); await p.fill("#email", "test@exemple.fr"); await p.fill("#password", "Abcdefgh123!x"); await p.check("#accept-terms");
+      ok(await p.isVisible("#news-check") && !(await p.isChecked("#news-mail")), lang + " : case des mails visible, jamais cochée d'avance");
+      if (lang === "en") ok(!/[éèêç]/.test(await p.innerText("#news-check")), "en : case traduite");
+      if (news) await p.check("#news-mail");
+      if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/compte-${lang}${news ? "-cochee" : ""}.png`, fullPage: true });
       await p.click("#submit-btn"); await p.waitForTimeout(700);
     };
     answer = { s: 200, b: { id: "1", email: "test@exemple.fr", confirmation_sent_at: "2026-12-24T12:00:00Z" } };
     await signup();
     ok(sent && new URL(sent).searchParams.get("redirect_to") === BASE + "login.html", lang + " : le lien ramène sur login.html");
     ok((await msg()).startsWith(lang === "fr" ? "Compte créé !" : "Account created!"), lang + " : message « Compte créé » visible");
+    ok(!("news_mail" in body.data), lang + " : pas cochée, rien de noté");
+    ok(!(await p.isVisible("#news-check")), lang + " : case masquée sur « Se connecter »");
+    await signup(true); ok(body.data.news_mail === true, lang + " : cochée, choix gardé avec le compte");
     answer = { s: 500, b: { code: 500, error_code: "unexpected_failure", msg: "Error sending confirmation email" } };
     await signup();
     ok((await msg()).startsWith(lang === "fr" ? "Le mail de confirmation" : "The confirmation email"), lang + " : envoi raté expliqué");

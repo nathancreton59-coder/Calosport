@@ -192,7 +192,7 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Aider les personnes qui l'ont demandé à bien démarrer (4 mails au plus la première semaine), puis donner des nouvelles (1 mail par semaine au plus) |
 | **Base légale** | Consentement : case facultative, jamais cochée d'avance ; date et endroit de l'accord gardés |
 | **Personnes concernées** | Utilisateurs inscrits à ces mails, adresse confirmée |
-| **Données** | Adresse e-mail (lue dans le compte, jamais recopiée), choix et date, historique des envois. Pour choisir le mail : usage de l'appli, langue, pause en cours, existence d'un repas ou d'une séance (oui / non), dernière visite. Aucun poids, repas ni séance dans les mails |
+| **Données** | Adresse e-mail (lue dans le compte, jamais recopiée), choix et date (case cochée en créant le compte : notée avec le compte, puis confirmée à la fin de l'inscription), historique des envois. Pour choisir le mail : usage de l'appli, langue, pause en cours, existence d'un repas ou d'une séance (oui / non), dernière visite. Aucun poids, repas ni séance dans les mails |
 | **Destinataires** | Brevo (sous-traitant, UE) : adresse et texte du mail. Aucun suivi ajouté par Calosport ; suivi des ouvertures et des clics à couper dans Brevo |
 | **Durée** | Tant que le compte existe ; refus gardé pour ne plus écrire ; effacement avec le compte |
 | **Sécurité** | Tables fermées à l'appli, lecture par le serveur seulement ; désinscription par jeton aléatoire, sans connexion ; 100 mails par 24 h au plus |
