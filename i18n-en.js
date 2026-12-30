@@ -3169,8 +3169,8 @@ i18nAdd({
   "Conseils généraux. Commence léger et arrête si tu as mal. En cas de doute, demande à un coach ou à un professionnel de santé.": "General tips. Start light and stop if it hurts. If in doubt, ask a coach or a health professional.",
   "La fiche n'a pas pu se charger. Vérifie ta connexion, puis réessaie.": "The guide couldn't load. Check your connection, then try again.",
   // Mails de conseils (news-mail.js, desabonnement.html), rappels proposés après le premier repas ou la première séance (first-steps.js)
-  "Recevoir des conseils et des nouvelles par mail": "Get tips and news by email",
-  "Facultatif. 4 mails au plus la première semaine, puis un par semaine au plus. Tu arrêtes en un clic.": "Optional. 4 emails at most in the first week, then one a week at most. Stop in one click.",
+  "Oui, aide-moi à bien démarrer": "Yes, help me get off to a good start",
+  "Des conseils et des nouvelles par mail : 4 au plus la première semaine, puis un par semaine au plus. Facultatif, tu arrêtes en un clic.": "Tips and news by email: 4 at most in the first week, then one a week at most. Optional, stop in one click.",
   "Conseils et nouvelles par mail": "Tips and news by email",
   "Quelques mails pour bien commencer, puis un par semaine au plus.": "A few emails to get started, then one a week at most.",
   "Ton choix n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie.": "Your choice couldn't be saved. Check your connection, then try again.",
