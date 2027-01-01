@@ -1,5 +1,5 @@
 {"fin":54,"repliques":[
-{"id":"r1","qui":"courgette","texte":"Selon une étude que je viens d'*inventer,*","dit":"Selon une étude que je viens d'inventer,","jeu":"fake serious scientist, pompous and funny, natural French","apres":4},
+{"id":"r1","qui":"courgette","texte":"Voici une étude que je viens d'*inventer,*","dit":"Voici une étude que je viens d'inventer,","jeu":"fake serious scientist, pompous and funny, natural French","apres":4},
 {"id":"r2","qui":"courgette","texte":"*cent* pour cent des courgettes oubliées au fond du frigo l'ont *mal* vécu.","jeu":"fake serious scientist, pompous and funny, natural French","apres":10},
 {"id":"r3","qui":"courgette","texte":"Et neuf sur dix ont vu passer une *pizza.*","jeu":"fake serious scientist, pompous and funny, natural French","apres":14},
 {"id":"r4","qui":"courgette","texte":"Je le sais. J'y *étais.*","apres":6}]}

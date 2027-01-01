@@ -1,9 +1,9 @@
 {"fin":56,"repliques":[
-{"id":"r1","qui":"conteur","texte":"Dans ma salle, y'a *Kevin.* Il lui reste *une* série.","apres":6},
+{"id":"r1","qui":"conteur","texte":"Dans ma salle, il y a *Kevin.* Il lui reste *une* série.","apres":6},
 {"id":"r2","qui":"conteur","texte":"Depuis *mardi.*","apres":10},
-{"id":"r3","qui":"conteur","texte":"Y'a *Sandrine.* Elle soulève plus que *toi.*","apres":6},
+{"id":"r3","qui":"conteur","texte":"Il y a *Sandrine.* Elle soulève plus que *toi.*","apres":6},
 {"id":"r4","qui":"conteur","texte":"Et elle n'a même pas *chaud.*","apres":10},
 {"id":"r5","qui":"conteur","texte":"Y'a celui qui *filme.* On n'a jamais vu la *vidéo.*","apres":10},
 {"id":"r6","qui":"conteur","texte":"Et y'a mamie *Josette.* Personne ne touche au banc de mamie Josette.","apres":14},
-{"id":"r7","qui":"mamie","texte":"C'est *mon* banc !","apres":12},
+{"id":"r7","qui":"mamie","texte":"Hé ho ! C'est *mon* banc !","apres":12},
 {"id":"r8","qui":"conteur","texte":"Et toi, tu es *qui,* dans ta salle ?","apres":8}]}

@@ -9,7 +9,7 @@ if sys.argv[2]=="casting":
     J.sort(key=lambda j:j[4])
 else:
     for film in sys.argv[2:]:
-        F=json.load(open(f"{D}/films/{film}.json")); J+=[(f"{film}-{r['id']}-{i}",r.get("jeu",C[r["qui"]]["jeu"]),r.get("dit",r["texte"]).replace("*",""),f"{O}/{r['qui']}-{C[r['qui']]['choix']}.wav",i) for i in range(2) for r in F["repliques"]]
+        F=json.load(open(f"{D}/films/{film}.json")); J+=[(f"{film}-{r['id']}-{i}",r.get("jeu",C[r["qui"]]["jeu"]),r.get("dit",r["texte"]).replace("*",""),f"{O}/{r['qui']}-{C[r['qui']]['choix']}.wav",i) for i in range(int(os.environ.get("PRISES",1))) for r in F["repliques"]]
 from voxcpm import VoxCPM
 M=VoxCPM.from_pretrained("openbmb/VoxCPM2",load_denoiser=False,optimize=False,device="cpu")
 for n,jeu,texte,ref,i in J:
