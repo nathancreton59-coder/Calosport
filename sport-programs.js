@@ -40,7 +40,7 @@ const PROGRAMS = [
     ]
   },
   {
-    name: "5×5 (StrongLifts)", short: "5×5", level: "Débutant", freq: "3 séances / semaine", goal: "Force",
+    name: "5×5 Force", short: "5×5", level: "Débutant", freq: "3 séances / semaine", goal: "Force",
     desc: "Alterne les séances A et B avec un jour de repos entre chaque (A-B-A, puis B-A-B). Ajoute 2,5 kg à chaque séance réussie.",
     days: [
       { name: "Séance A", exercises: [["squat",5,5,180],["bench",5,5,180],["row",5,5,180]] },
@@ -117,12 +117,13 @@ function renderProgramDetail(pi){
   document.getElementById("programs-body").innerHTML = `
     <button type="button" class="prog-back" onclick="renderProgramList()">← Tous les programmes</button>
     ${locked ? `<div style="margin:0 0 14px;">${plusLockHtml("programs")}</div>` : `<button type="button" class="share-workout-btn sw-share-btn" onclick="swShareProgram(${pi})">👥 Envoyer ce programme à un ami</button>`}
-    <div class="prog-meta" style="margin:0 0 12px;">${p.desc}${locked ? "" : "<br>Choisis une séance : elle s'ouvre déjà remplie, tu n'as plus qu'à régler la date et tes charges."}</div>
+    <div class="prog-meta" style="margin:0 0 12px;">${p.desc}${locked ? "" : "<br>Choisis une séance : elle s'ouvre déjà remplie, tu n'as plus qu'à régler la date et tes charges. « Essayer » la lance tout de suite, sans rien enregistrer."}</div>
     ${p.days.map((d, di) => `
       <div class="prog-day">
         <div class="prog-day-head">
           <div class="prog-day-name">${d.name}<div class="prog-meta" style="margin-top:2px;">${d.exercises.length} exercices · environ ${programDayDuration(d)} min</div></div>
-          ${locked ? "" : `<button type="button" class="prog-day-add" onclick="applyProgramDay(${pi}, ${di})">Utiliser</button>`}
+          ${locked ? "" : `<div class="prog-day-btns"><button type="button" class="prog-day-add try" onclick="trialStart(PROGRAMS[${pi}], ${di})">Essayer</button>
+          <button type="button" class="prog-day-add" onclick="applyProgramDay(${pi}, ${di})">Utiliser</button></div>`}
         </div>
         ${d.exercises.map(([key, sets, reps, rest]) => `
           <div class="prog-exo"><span>${PROGRAM_EXERCISES[key].name}</span><span>${sets} × ${reps} · ${rest}s</span></div>`).join("")}
@@ -145,6 +146,7 @@ function applyProgramDayObj(p, di){
   const cardioOnly = day.exercises.every(([key]) => PROGRAM_EXERCISES[key].cardio);
   document.getElementById("w-type").value = cardioOnly ? "Cardio" : "Force";
   document.getElementById("w-duration").value = typeof pgDayDuration === "function" ? pgDayDuration(day) : programDayDuration(day);
+  wTimes("dur");
 
   day.exercises.forEach(([key, sets, reps, rest]) => {
     const def = PROGRAM_EXERCISES[key];

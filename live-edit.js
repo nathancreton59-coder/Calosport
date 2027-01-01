@@ -208,14 +208,16 @@ function lePickExo(){
   leDialog().close();
   openExoPicker(null, { lib: id => leAddExo(EXERCISE_LIBRARY.find(e => e.id === id)), create: leCreateExo });
 }
-async function leCreateExo(name, muscle){
+// Nouvel exercice dans la bibliothèque de la personne (ou celui du même nom, s'il existe)
+async function leCreateLib(name, muscle){
   const same = EXERCISE_LIBRARY.find(e => pickerNorm(e.name) === pickerNorm(name));
-  if (same) return leAddExo(same);
+  if (same) return same;
   const { data, error } = await supabaseClient.from("exercise_library").insert({ user_id: currentUser.id, name, muscle_group: muscle || "Autre" }).select().single();
-  if (error || !data){ appAlert("Impossible de créer cet exercice pour le moment. Choisis-en un dans la liste, ou réessaie avec du réseau."); return; }
+  if (error || !data){ appAlert("Impossible de créer cet exercice pour le moment. Choisis-en un dans la liste, ou réessaie avec du réseau."); return null; }
   EXERCISE_LIBRARY.push(data);
-  return leAddExo(data);
+  return data;
 }
+async function leCreateExo(name, muscle){ return leAddExo(await leCreateLib(name, muscle)); }
 
 // Ajouté à la fin de la séance, avec les charges de la dernière fois (mêmes règles qu'au lancement)
 async function leAddExo(lib){

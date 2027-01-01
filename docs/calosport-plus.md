@@ -50,7 +50,7 @@ Stripe a un mode test : clés `sk_test_…` et `whsec_…` du mode test dans les
 Dans cet ordre, le même jour :
 
 1. Vérifier que `LEGAL_SELLER` est rempli, mettre à jour `LEGAL_UPDATED`, `LEGAL_EN_FOR` et `LEGAL_EN_DATE`, puis relancer `node tests/simulation/plus-check.js` et `plus-base-check.js`.
-2. Exécuter `supabase/migrations/schema_v90.sql` (vérifier le numéro avec `list_migrations`). Rien ne change pour les gens.
+2. Exécuter `supabase/migrations/schema_v92.sql` (vérifier le numéro avec `list_migrations`). Rien ne change pour les gens.
 3. Déployer la fonction `plus` **sans vérification JWT** (`index.ts` + `mails.ts`).
 4. Fusionner la branche sur `main`. Tant que l'étape 5 n'est pas faite, l'appli ne montre rien de Calosport+.
 5. Lancer : `select private.plus_launch();`. Les inscrits deviennent fondateurs et leurs mails partent dans le quart d'heure.
@@ -61,7 +61,7 @@ Revenir en arrière : `update private.plus_config set launched_at = null;`. Tout
 
 ## Au quotidien
 
-- Offrir Calosport+ : requête 3 à la fin de `schema_v90.sql`. Compter les comptes par formule : requête 4.
+- Offrir Calosport+ : requête 3 à la fin de `schema_v92.sql`. Compter les comptes par formule : requête 4.
 - Rembourser quelqu'un après les 14 jours : dans Stripe, sur le paiement. L'accès s'arrête tout seul pour un achat à vie ; pour un abonnement, l'annuler aussi.
 - Changer un prix : `OFFERS` (`supabase/functions/plus/index.ts`), `PLUS_PRICES` (`plus.js`), `mails.ts` et les conditions de vente, tous ensemble. Les abonnés en cours gardent leur prix.
 

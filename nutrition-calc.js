@@ -4,18 +4,28 @@
 const ACTIVITY_FACTORS = {
   sedentaire: 1.2,
   leger: 1.375,
-  modere: 1.65,
+  modere: 1.55,
   eleve: 1.725,
   tres_eleve: 1.9,
 };
 
-const ACTIVITY_LABELS = {
-  sedentaire: "Pas de sport",
-  leger: "Activité légère (1 à 3 séances/semaine)",
-  modere: "Activité modérée (3 à 5 séances/semaine)",
-  eleve: "Activité élevée (6 à 7 séances/semaine)",
-  tres_eleve: "Très élevée (sport quotidien + travail physique)",
+// Exemple affiché sous le choix du niveau (inscription, page Objectifs)
+const ACTIVITY_HELP = {
+  sedentaire: "Exemple : tu restes assis presque toute la journée et tu ne fais pas de sport.",
+  leger: "Exemple : une ou deux séances de danse, de yoga ou de course par semaine. Ou pas de sport, mais beaucoup de marche chaque jour.",
+  modere: "Exemple : trois à cinq vraies séances par semaine, avec un travail ou des études plutôt assis.",
+  eleve: "Exemple : du sport presque tous les jours, mais un travail ou des études plutôt assis.",
+  tres_eleve: "Exemple : du sport tous les jours, et en plus un métier physique (chantier, manutention, service en salle).",
 };
+function showActivityHelp(){
+  const box = document.getElementById("activity-help"), sel = document.getElementById("activity-level");
+  if (!box || !sel) return;
+  const txt = ACTIVITY_HELP[sel.value] || "";
+  if (box.dataset.k === sel.value) return;
+  box.dataset.k = sel.value;
+  box.innerHTML = "";
+  [txt, "Tes pas sont compris dans ce niveau. Tu hésites entre deux ? Prends le plus bas."].forEach(x => { const d = document.createElement("div"); d.textContent = x; box.appendChild(d); });
+}
 
 // Sèche : déficit entre 15 et 20 % de la dépense du jour, jamais plus de 700 kcal.
 // (Un déficit fixe de 550 kcal représentait jusqu'à 40 % des besoins d'un petit gabarit.)
@@ -24,9 +34,9 @@ const SECHE_DEFAULT = 550; // valeur de départ du curseur avant que la dépense
 
 // Prise de masse : surplus selon l'intensité choisie. Avant 18 ans, seulement « propre ».
 const PDM_RANGES = {
-  propre:    { min: 150, max: 250, default: 200, label: "Prise de masse propre" },
-  classique: { min: 250, max: 350, default: 300, label: "Prise de masse classique" },
-  agressive: { min: 350, max: 500, default: 400, label: "Prise de masse agressive" },
+  propre:    { min: 150, max: 250, default: 200, label: "Prise de muscle douce" },
+  classique: { min: 250, max: 350, default: 300, label: "Prise de muscle normale" },
+  agressive: { min: 350, max: 500, default: 400, label: "Prise de muscle rapide" },
 };
 
 // Garde-fous
@@ -53,8 +63,8 @@ function goalRestrictions({ age, weight, height }){
   const minor = age != null && age < 18;
   const underweight = bmi != null && bmi < 18.5;
   let secheBlocked = null;
-  if (minor) secheBlocked = "Avant 18 ans, on ne propose pas de sèche : ton corps grandit encore. Le maintien ou une prise de masse douce sont plus adaptés.";
-  else if (underweight) secheBlocked = "Ton poids est déjà bas pour ta taille : une sèche n'est pas conseillée. Si tu veux perdre du poids, parles-en d'abord à un médecin.";
+  if (minor) secheBlocked = "Avant 18 ans, on ne propose pas de perte de poids : ton corps grandit encore. Garder ton poids ou prendre un peu de muscle est plus adapté.";
+  else if (underweight) secheBlocked = "Ton poids est déjà bas pour ta taille : une perte de poids n'est pas conseillée. Si tu veux perdre du poids, parles-en d'abord à un médecin.";
   return { bmi, minor, underweight, secheBlocked, massIntensities: minor ? ["propre"] : Object.keys(PDM_RANGES) };
 }
 
@@ -77,7 +87,7 @@ function computeNutritionPlan({ sex, weight, height, age, activityLevel, goal, g
   } else if (effectiveGoal === "prise_masse"){
     const maxSurplus = rules.minor ? PDM_RANGES.propre.max : PDM_RANGES.agressive.max;
     adjustment = Math.min(maxSurplus, Math.max(PDM_RANGES.propre.min, goalAdjustment || PDM_RANGES.classique.default));
-    if (rules.minor && (goalAdjustment || 0) > maxSurplus) warnings.push(`Avant 18 ans, le surplus est limité à ${maxSurplus} kcal par jour (prise de masse propre).`);
+    if (rules.minor && (goalAdjustment || 0) > maxSurplus) warnings.push(`Avant 18 ans, le surplus est limité à ${maxSurplus} kcal par jour (rythme doux).`);
   }
 
   let calorieGoal = tdee;
@@ -125,10 +135,27 @@ function computeNutritionPlan({ sex, weight, height, age, activityLevel, goal, g
     adjustment: Math.round(adjustment),
     refWeight: Math.round(refWeight * 10) / 10,
     bmi: rules.bmi ? Math.round(rules.bmi * 10) / 10 : null,
+    age,
     minor: rules.minor,
     secheBlocked: rules.secheBlocked,
     warnings,
   };
+}
+
+// Écrit (ou retire) la raison d'un choix grisé juste après l'élément « after ». Rend vrai si elle est affichée.
+function goalWhy(id, after, text, control){
+  let el = document.getElementById(id);
+  if (!el){
+    if (!text) return false;
+    el = document.createElement("div");
+    el.id = id; el.className = "goal-why"; el.setAttribute("role", "status");
+    after.after(el);
+  }
+  if (el.dataset.fr !== text) el.textContent = text;
+  el.dataset.fr = text;                                    // texte français (l'affichage peut être traduit)
+  el.hidden = !text;
+  if (text) control.setAttribute("aria-describedby", id); else control.removeAttribute("aria-describedby");
+  return !!text;
 }
 
 // Met à jour le formulaire (inscription, page Objectifs) après un calcul :
@@ -149,22 +176,29 @@ function syncGoalControls(plan, toDisplay = (x) => x, unit = "kcal"){
   }
   if ($("seche-hint")) $("seche-hint").textContent = `Recommandé : 15 à 20 % de ta dépense, soit ${fmt(r.min)} à ${fmt(r.max)} ${unit}/jour. Au-delà, risque de perte de muscle.`;
 
-  // Sèche impossible (moins de 18 ans, maigreur)
+  // Sèche impossible (moins de 18 ans, maigreur) : le choix est grisé et la raison est écrite juste en dessous.
+  // Pas de raison affichée sur une saisie en cours (« 2 » avant « 24 »).
   const pill = $("pill-seche");
+  const typing = plan.age < 10 || (plan.bmi != null && plan.bmi < 10);
+  let whyShown = false;
   if (pill){
     pill.classList.toggle("disabled", !!plan.secheBlocked);
-    pill.title = plan.secheBlocked || "";
+    whyShown = goalWhy("seche-why", pill.closest(".choice") || pill.parentElement, plan.secheBlocked && !typing ? plan.secheBlocked : "", pill);
+    // Le choix affiché est toujours l'objectif appliqué (maintien si la perte de poids est refusée)
+    for (const [id, g] of [["pill-seche", "seche"], ["pill-maintien", "maintien"], ["pill-masse", "prise_masse"]]){
+      const b = $(id);
+      if (!b) continue;
+      b.classList.toggle("active", plan.goal === g);
+      b.setAttribute("aria-pressed", String(plan.goal === g));
+    }
   }
-  if ($("seche-field") && plan.secheBlocked) $("seche-field").style.display = "none";
-  if (plan.secheBlocked && pill && pill.classList.contains("active")){
-    pill.classList.remove("active");                       // l'objectif appliqué est le maintien
-    if ($("pill-maintien")) $("pill-maintien").classList.add("active");
-  }
+  if ($("seche-field")) $("seche-field").style.display = plan.goal === "seche" ? "block" : "none";
 
   // Prise de masse : seulement « propre » avant 18 ans
   const sel = $("masse-intensity");
   if (sel){
     for (const o of sel.options) o.disabled = plan.minor && o.value !== "propre";
+    goalWhy("masse-why", sel.closest(".field"), plan.minor && !typing ? "Avant 18 ans, seul le rythme doux est proposé : ton corps grandit encore." : "", sel);
     if (plan.minor && sel.value !== "propre"){
       sel.value = "propre";
       const pr = PDM_RANGES.propre, m = $("masse-range");
@@ -182,7 +216,8 @@ function syncGoalControls(plan, toDisplay = (x) => x, unit = "kcal"){
   }
   if (box){
     box.innerHTML = "";
-    for (const w of plan.warnings){ const d = document.createElement("div"); d.textContent = w; box.appendChild(d); }
-    box.style.display = plan.warnings.length ? "block" : "none";
+    const list = plan.warnings.filter(w => !(whyShown && w === plan.secheBlocked)); // déjà écrit sous le choix grisé
+    for (const w of list){ const d = document.createElement("div"); d.textContent = w; box.appendChild(d); }
+    box.style.display = list.length ? "block" : "none";
   }
 }

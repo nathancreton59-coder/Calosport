@@ -198,7 +198,7 @@ async function viewWorkoutDetail(workoutId){
 
   exercises.forEach(ex => {
     const exoSets = (sets || []).filter(s => s.exercise_id === ex.id);
-    html += `<div class="detail-exo"><div class="detail-exo-name">${escHtml(ex.name)}<button type="button" class="detail-hist-link" data-name="${histEsc(ex.name)}" onclick="openExerciseHistory(this.dataset.name)">Historique ›</button></div>`;
+    html += `<div class="detail-exo"><div class="detail-exo-name">${escHtml(ex.name)}<button type="button" class="detail-hist-link" data-name="${histEsc(ex.name)}" onclick="openExerciseHistory(this.dataset.name)">Historique ›</button></div>${guideButtonHtml(ex.name, ex.exercise_library_id)}`;
     if (!exoSets.length){
       html += `<div class="detail-empty" style="padding:8px 0;">Pas de série loggée en mode live.</div>`;
     } else {
@@ -254,6 +254,7 @@ function renderHistory(workouts){
     .sort((a, b) => new Date(b.scheduled_at || b.created_at) - new Date(a.scheduled_at || a.created_at))
     .slice(0, 5);
 
+  rdPrefetch(completed.map(w => w.id)); // refaire sans réseau (redo-workout.js), même si rien n'est encore fait cette semaine
   const container = document.getElementById("history-list");
   if (!completed.length){
     container.innerHTML = `<div class="history-item"><div class="history-meta"><div class="history-name">Pas encore de séance terminée</div></div></div>`;
@@ -289,7 +290,6 @@ function renderHistory(workouts){
       </div>`;
     container.appendChild(el);
   });
-  rdPrefetch(completed.map(w => w.id)); // refaire sans réseau (redo-workout.js)
 }
 
 async function loadSport(){
@@ -302,7 +302,9 @@ async function loadSport(){
     new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
   const { data: profile } = await supabaseClient
-    .from("profiles").select("weekly_workout_goal").eq("id", user.id).single();
+    .from("profiles").select("*").eq("id", user.id).single();
+  burnWeightKg = profile?.weight_kg || null;   // calories estimées (burn-estimate.js)
+  flexFromProfile(profile);
   const weeklyGoal = profile?.weekly_workout_goal || 4;
 
   const { data: weekWorkouts } = await supabaseClient
@@ -454,6 +456,11 @@ async function renderRecovery(user){
   if (params.has("seance")){
     history.replaceState(null, "", "sport.html");
     openPastWorkoutModal(params.get("seance"));
+  }
+  // Depuis la carte « Souplesse » de l'accueil (flex-goal.js)
+  if (params.has("etirements")){
+    history.replaceState(null, "", "sport.html");
+    openMobility();
   }
   // Raccourci de l'icône « Démarrer ma séance » : lance la séance du jour, sinon ouvre la création
   if (params.get("start") === "1"){

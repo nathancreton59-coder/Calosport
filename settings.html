@@ -10,10 +10,10 @@
 <title>Réglages — Calosport</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="gate.js?v=20261228a"></script>
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261228a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261228a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261228a">
+<script src="gate.js?v=20261230e"></script>
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261230e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261230e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261230e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,17 +22,17 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="i18n.js?v=20261228a"></script>
-<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261228a"><\/script>')</script>
-<script src="app-mode.js?v=20261228a"></script>
-<script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261228a"><\/script>')</script>
-<link rel="stylesheet" href="settings.css?v=20261228a">
-<script src="display-prefs.js?v=20261228a"></script>
-<script src="plus.js?v=20261228a"></script>
-<script src="theme-colors.js?v=20261228a"></script>
-<script src="side-menu.js?v=20261228a"></script>
-<script src="page-tabs.js?v=20261228a"></script>
-<script src="picker.js?v=20261228a"></script>
+<script src="i18n.js?v=20261230e"></script>
+<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261230e"><\/script>')</script>
+<script src="app-mode.js?v=20261230e"></script>
+<script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20261230e"><\/script>')</script>
+<link rel="stylesheet" href="settings.css?v=20261230e">
+<script src="display-prefs.js?v=20261230e"></script>
+<script src="plus.js?v=20261230e"></script>
+<script src="theme-colors.js?v=20261230e"></script>
+<script src="side-menu.js?v=20261230e"></script>
+<script src="page-tabs.js?v=20261230e"></script>
+<script src="picker.js?v=20261230e"></script>
 </head>
 <body>
 
@@ -394,6 +394,14 @@
         </div>
         <div id="notif-reminders"></div>
         <div class="settings-note" id="notif-note"></div>
+        <!-- Mails de conseils (news-mail.js) : affiché seulement si la base connaît ce réglage -->
+        <div class="settings-row" id="news-wrap" style="display:none;">
+          <div class="settings-row-body">
+            <div class="settings-row-label">Conseils et nouvelles par mail</div>
+            <div class="settings-row-sub">Quelques mails pour bien commencer, puis un par semaine au plus.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="news-mail" aria-label="Conseils et nouvelles par mail" onchange="newsMailToggle(this)"><span class="slider"></span></label>
+        </div>
       </div>
     </details>
 
@@ -526,10 +534,10 @@
           <div class="settings-row-body"><div class="settings-row-label">Conditions d'utilisation</div></div>
           <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <div class="settings-row">
-          <div class="settings-row-body"><div class="settings-row-label">Version de l'application</div></div>
-          <div class="settings-row-value">1.0.0</div>
-        </div>
+        <button type="button" class="settings-row clickable btn-reset btn-block" onclick="checkForUpdate()">
+          <div class="settings-row-body"><div class="settings-row-label">Chercher une mise à jour</div><div class="settings-row-sub" id="app-version"></div></div>
+          <svg class="settings-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
     </details>
 
@@ -724,30 +732,33 @@
 </div>
 
 <script src="vendor/supabase.js"></script>
-<script src="offline.js?v=20261228a"></script>
-<script src="config.js?v=20261228a"></script>
-<script src="pwa.js?v=20261228a"></script>
-<script src="legal-texts.js?v=20261228a"></script>
-<script src="legal-texts-en.js?v=20261228a"></script>
-<script src="auth-guard.js?v=20261228a"></script>
-<script src="friend-view.js?v=20261228a"></script>
-<script src="menu-icons.js?v=20261228a"></script>
-<script src="search-index.js?v=20261228a"></script>
-<script src="search.js?v=20261228a"></script>
-<script src="tuto.js?v=20261228a"></script>
-<script src="streaks.js?v=20261228a"></script>
-<script src="import-workouts.js?v=20261228a"></script>
-<script src="import-data.js?v=20261228a"></script>
-<script src="rest-sounds.js?v=20261228a"></script>
-<script src="voice-coach.js?v=20261228a"></script>
-<script src="gym-gear.js?v=20261228a"></script>
-<script src="pause.js?v=20261228a"></script>
-<script src="steps.js?v=20261228a"></script>
-<script src="mood.js?v=20261228a"></script>
-<script src="signout-all.js?v=20261228a"></script>
-<script src="tech-info.js?v=20261228a"></script>
-<script src="report.js?v=20261228a"></script>
-<script src="cycle.js?v=20261228a"></script>
+<script src="offline.js?v=20261230e"></script>
+<script src="config.js?v=20261230e"></script>
+<script src="pwa.js?v=20261230e"></script>
+<script src="app-update.js?v=20261230e"></script>
+<script src="legal-texts.js?v=20261230e"></script>
+<script src="legal-texts-en.js?v=20261230e"></script>
+<script src="auth-guard.js?v=20261230e"></script>
+<script src="friend-view.js?v=20261230e"></script>
+<script src="menu-icons.js?v=20261230e"></script>
+<script src="search-index.js?v=20261230e"></script>
+<script src="search.js?v=20261230e"></script>
+<script src="tuto.js?v=20261230e"></script>
+<script src="streaks.js?v=20261230e"></script>
+<script src="import-workouts.js?v=20261230e"></script>
+<script src="import-data.js?v=20261230e"></script>
+<script src="rest-sounds.js?v=20261230e"></script>
+<script src="voice-coach.js?v=20261230e"></script>
+<script src="gym-gear.js?v=20261230e"></script>
+<script src="pause.js?v=20261230e"></script>
+<script src="steps.js?v=20261230e"></script>
+<script src="mood.js?v=20261230e"></script>
+<script src="flex-goal.js?v=20261230e"></script>
+<script src="signout-all.js?v=20261230e"></script>
+<script src="tech-info.js?v=20261230e"></script>
+<script src="report.js?v=20261230e"></script>
+<script src="news-mail.js?v=20261230e"></script>
+<script src="cycle.js?v=20261230e"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -908,14 +919,16 @@
     // Nombre de pas (steps.js) et humeur (mood.js) : coupés par défaut, réglage gardé dans le compte ; absents tant que la base ne les connaît pas
     if (!stepsState.available) pref.order = pref.order.filter(k => k !== "steps");
     if (!moodState.available) pref.order = pref.order.filter(k => k !== "mood");
-    const shown = (k) => k === "steps" ? stepsOn() : k === "mood" ? moodOn() : !pref.hidden.includes(k);
-    const sub = { steps: "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Tes pas ne changent ni tes calories ni ton objectif calorique.",
+    if (!flexState.available) pref.order = pref.order.filter(k => k !== "flex");
+    const shown = (k) => k === "steps" ? stepsOn() : k === "mood" ? moodOn() : k === "flex" ? flexOn() : !pref.hidden.includes(k);
+    const sub = { steps: "Tu notes à la main le nombre lu sur ton téléphone ou ta montre. Ils ne s'ajoutent pas à tes calories : ton niveau d'activité les compte déjà.",
       coach: plusLocked("coach") ? "Trois conseils tirés de tes 7 derniers jours. Fait partie de Calosport+." : "Trois conseils tirés de tes 7 derniers jours, calculés sur ton appareil.",
-      mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis." };
+      mood: "Un appui sur un visage, seulement si tu en as envie. Visible par toi seul, jamais par tes amis.",
+      flex: "Un nombre de routines d'étirements par semaine, à changer depuis la carte de l'accueil." };
     const label = (k) => HOME_BLOCKS.find(b => b.key === k).label;
     const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
     const down = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    const only = { today: " only-nut", water: " only-nut", workout: " only-sport" }; // choix de l'usage (app-mode.js)
+    const only = { today: " only-nut", water: " only-nut", workout: " only-sport", flex: " only-sport" }; // choix de l'usage (app-mode.js)
     document.getElementById("home-blocks-list").innerHTML = pref.order.map((k, i) => `
       <div class="settings-row home-block-row${only[k] || ""}" data-key="${k}">
         <div class="settings-row-body"><div class="settings-row-label">${label(k)}</div>${sub[k] ? `<div class="settings-row-sub">${sub[k]}</div>` : ""}</div>
@@ -935,6 +948,7 @@
   function toggleHomeBlock(key, shown){
     if (key === "steps"){ stepsSetFromSettings(shown); return; }
     if (key === "mood"){ moodSetFromSettings(shown); return; }
+    if (key === "flex"){ flexSave(shown ? flexState.goal || FLEX_DEFAULT : 0); return; }
     const pref = homeBlocksPref();
     pref.hidden = pref.hidden.filter(k => k !== key);
     if (!shown) pref.hidden.push(key);
@@ -988,6 +1002,7 @@
     { key: "cheers",    label: "💪 Encouragements d'amis", def: 1, onOff: true, smart: "entre 8 h et 21 h quand un ami t'encourage. Coupé : tu les vois quand même dans Social, et ton ami n'en sait rien" },
   ];
   let notifSettings = null;
+  const notifLastHour = {};
   function notifSettingsFromProfile(p){
     const s = p.notif_settings && typeof p.notif_settings === "object" ? p.notif_settings : {};
     const old = { breakfast: p.notif_meals, lunch: p.notif_meals, dinner: p.notif_meals,
@@ -1000,25 +1015,22 @@
     return { mode: s.mode === "custom" ? "custom" : "smart", hours };
   }
   function renderNotifReminders(){
-    const smart = notifSettings.mode === "smart";
+    const smart = notifSettings.mode === "smart", back = document.activeElement && document.activeElement.id;
     document.getElementById("notif-smart").checked = smart;
     const hourOpts = (sel) => Array.from({ length: 18 }, (_, i) => i + 6)
       .map(h => `<option value="${h}" ${sel === h ? "selected" : ""}>${h} h</option>`).join("");
     document.getElementById("notif-reminders").innerHTML = NOTIF_REMINDERS.map(r => {
       const h = notifSettings.hours[r.key];
-      const opts = (smart || r.onOff)
-        ? `<option value="auto" ${h != null ? "selected" : ""}>Activé</option>`
-        : hourOpts(h);
       return `<div class="settings-row${r.only ? " only-" + r.only : ""}" id="notif-row-${r.key}">
         <div class="settings-row-body">
           <div class="settings-row-label">${r.label}</div>
           ${(smart || r.onOff) ? `<div class="settings-row-sub">${r.smart}</div>` : ""}
         </div>
-        <select onchange="setNotifHour('${r.key}', this.value)" aria-label="Rappel ${r.label}">
-          <option value="off" ${h == null ? "selected" : ""}>Coupé</option>${opts}
-        </select>
+        ${smart || r.onOff || h == null ? "" : `<select id="notif-hour-${r.key}" onchange="setNotifHour('${r.key}', this.value)" aria-label="Heure du rappel">${hourOpts(h)}</select>`}
+        <label class="switch"><input type="checkbox" id="notif-on-${r.key}" ${h != null ? "checked" : ""} onchange="setNotifHour('${r.key}', this.checked ? 'auto' : 'off')" aria-label="Rappel ${r.label}"><span class="slider"></span></label>
       </div>`;
     }).join("");
+    if (back && back.startsWith("notif-") && document.activeElement !== document.getElementById(back)) document.getElementById(back)?.focus({ preventScroll: true });
     document.getElementById("notif-note").textContent = smart
       ? "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements)."
       : "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.";
@@ -1034,7 +1046,8 @@
   function setNotifHour(key, value){
     const def = NOTIF_REMINDERS.find(r => r.key === key).def;
     const prev = notifSettings.hours[key];
-    notifSettings.hours[key] = value === "off" ? null : value === "auto" ? (prev ?? def) : Number(value);
+    if (prev != null) notifLastHour[key] = prev;   // rallumé juste après : l'heure choisie revient
+    notifSettings.hours[key] = value === "off" ? null : value === "auto" ? (prev ?? notifLastHour[key] ?? def) : Number(value);
     renderNotifReminders();
     saveNotifSettings();
   }
@@ -1049,6 +1062,9 @@
   })();
   // Ma salle (gym-gear.js)
   if (typeof renderGymSettings === "function") renderGymSettings();
+  // « Ajouter la nutrition » du menu Plus, aussi quand on est déjà dans les Réglages
+  const openUsage = () => { if (location.hash === "#usage"){ closeMoreMenu(); const d = document.getElementById("usage"); d.open = true; d.scrollIntoView({ block: "center" }); } };
+  openUsage(); window.addEventListener("hashchange", openUsage);
   if (location.hash === "#gym"){ const d = document.getElementById("gym"); if (d) d.open = true; }
   // Autorisation des notifications du navigateur (alerte de fin de repos écran éteint)
   function refreshRestNotifRow(){
@@ -1236,6 +1252,11 @@
       const reports = await supabaseClient.rpc("get_my_reports");
       if (reports.error) errors.push("reports : " + reports.error.message);
       out.reports = reports.data || [];
+
+      // Mails de conseils : mon choix, sa date et les mails reçus
+      const news = await supabaseClient.rpc("get_news_mail");
+      if (news.error) errors.push("news_mail : " + news.error.message);
+      out.news_mail = news.data || null;
 
       out.challenges = await own("challenges", "creator_id");
       out.shopping_shares = await own("shopping_shares", "owner_id");
@@ -1522,6 +1543,7 @@
       document.getElementById("edit-username-input").value = profile.username || "";
 
       document.getElementById("notif-master").checked = profile.notifications_enabled !== false;
+      newsMailLoad();
       notifSettings = notifSettingsFromProfile(profile);
       renderNotifReminders();
 
@@ -1535,6 +1557,7 @@
     stepsFromProfile(profile);
     renderStepsSettings();
     moodFromProfile(profile);
+    flexFromProfile(profile);
     renderHomeBlocksList();
     fvSettings(profile);   // friend-view.js
     renderDietRows();

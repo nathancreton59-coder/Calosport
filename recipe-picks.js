@@ -2,10 +2,10 @@
 //
 // En gratuit, on voit toutes les recettes (nom, calories, macros, allergènes) ; ingrédients et étapes s'ouvrent pour celles qu'on choisit.
 // Tant que les 12 ne sont pas prises, on en choisit une quand on veut. Ensuite : un échange par mois du calendrier (heure de Paris).
-// La base décide (pick_recipe, schema_v90) et my_plus rend { picks: [ids], swap_on: "AAAA-MM-JJ" ou null } ; copie dans l'état de plus.js,
+// La base décide (pick_recipe, schema_v92) et my_plus rend { picks: [ids], swap_on: "AAAA-MM-JJ" ou null } ; copie dans l'état de plus.js,
 // donc lisible hors ligne. Seuls les choix sont gardés quand on passe à Calosport+ : ils sont retrouvés si on revient en gratuit.
 // Ne jamais renommer ni retirer l'identifiant d'une recette de recettes-data.js : il est enregistré dans les choix.
-const PICK_MAX = 12;   // même nombre que dans schema_v90
+const PICK_MAX = 12;   // même nombre que dans schema_v92
 let pickBusy = false, pickSwap = false;
 
 function pickList(){ const s = typeof plusState === "function" && plusState(); return s && Array.isArray(s.picks) ? s.picks : []; }

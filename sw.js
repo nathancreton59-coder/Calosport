@@ -143,9 +143,31 @@ function updateAll(){
     }));
     await Promise.all([...assets].map(async (a) => { if (!(await c.match(a))) await c.add(new Request(a, { cache: "no-cache" })); }));
     await Promise.all(pages.map(([url, res]) => c.put(url, res)));
+    await tellVersion();
   })().finally(() => { updating = null; });
   return updating;
 }
+
+// Mises à jour (app-update.js) : la version est le numéro ?v= des pages. Une page ouverte demande « update-check » (retour dans l'appli
+// après une pause, bouton des Réglages) ; chaque nouvelle version prête est annoncée à toutes les pages ouvertes.
+const versionOf = (html) => (html.match(/app-update\.js\?v=(\w+)/) || [])[1] || "";
+async function tellVersion(to){
+  const c = await caches.open(CACHE), res = await c.match("index.html");
+  const msg = { type: "app-version", version: res ? versionOf(await res.text()) : "" };
+  (to ? [to] : await self.clients.matchAll({ type: "window" })).forEach((w) => w.postMessage(msg));
+}
+async function checkUpdate(client){
+  let ok = false;
+  try {
+    const c = await caches.open(CACHE), old = await c.match("index.html"), res = await freshPage(new URL("index.html", self.registration.scope).href);
+    if (res.ok){ if (!old || await old.text() !== await res.text()) await updateAll(); ok = true; }
+  } catch (e) {}
+  if (client && !ok) client.postMessage({ type: "app-version", version: "", failed: true });
+  else if (client) await tellVersion(client);
+}
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "update-check") event.waitUntil(checkUpdate(event.source));
+});
 
 // Page sans copie récente : réseau d'abord, mais copie au bout de NAV_TIMEOUT_MS si le réseau traîne
 function networkPage(event){

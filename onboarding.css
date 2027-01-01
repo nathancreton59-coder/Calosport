@@ -106,6 +106,9 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 
 /* ---------- garde-fous du calcul (sèche interdite, messages) ---------- */
 .pill.disabled{ opacity:0.45; }
+.goal-why{ font-size:12.5px; line-height:1.45; color:var(--text); background:var(--lime-dim); border-left:3px solid var(--lime); border-radius:8px; padding:10px 12px; margin:0 0 14px; }
+.goal-why[hidden]{ display:none; }
+.choice-group .goal-why{ margin:-2px 0 0; }
 .plan-warnings{
   display:none; margin-top:14px; padding:12px 14px; border-radius:12px;
   background: var(--surface-2); border:1px solid var(--line);
@@ -131,10 +134,26 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 .link-btn{ color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- choix de l'usage (chantier 46) ---------- */
-.usage-group{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-.usage-group .usage-pill{ flex:1 1 150px; }
+/* choix expliqués : usage et objectif */
+.choice-group{ display:grid; gap:10px; margin-bottom:14px; }
+.choice{ position:relative; display:block; width:100%; text-align:left; padding:14px 46px 14px 16px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); cursor:pointer; }
+.choice::after{ content:""; box-sizing:border-box; position:absolute; right:16px; top:16px; width:20px; height:20px; border-radius:50%; border:2px solid var(--text-muted); }
+.choice.active{ border-color:var(--lime); background:var(--lime-dim); box-shadow:inset 0 0 0 1px var(--lime); }
+.choice.active::after{ border:6px solid var(--lime); }
+.choice.disabled{ opacity:0.45; }
+.choice-title{ display:block; font-weight:700; font-size:14.5px; }
+.choice-line{ display:block; margin-top:4px; font-size:12.5px; line-height:1.45; color:var(--text-muted); }
+.choice.active .choice-line{ color:var(--text); }
 .only-sport-alone{ display:none; }
 html.mode-sport .only-sport-alone{ display:block; }
 html.mode-sport .submit-btn .only-sport-alone{ display:inline; }
 .preview-sport-text{ font-size:14px; line-height:1.5; color:var(--text-muted); margin:6px 0 18px; }
 .usage-hint{ font-size:12px; color:var(--text-muted); }
+.act-help{ margin:10px 0 0; line-height:1.5; }
+.field .hint.act-help, .field.hint.act-help{ font-size:12.5px; }
+.act-help div + div{ margin-top:4px; }
+
+/* Mails de conseils : case facultative (news-mail.js) */
+.news-row{ display:flex; gap:12px; align-items:flex-start; margin:18px 0 0; padding:14px; border:1.5px solid var(--lime); border-radius:16px; background:color-mix(in srgb, var(--lime) 10%, transparent); cursor:pointer; font-size:14.5px; line-height:1.45; }
+.news-row input{ flex:none; width:22px; height:22px; margin:0; accent-color:var(--lime); }
+.news-row small{ display:block; margin-top:3px; font-size:13px; color:var(--text-muted); }

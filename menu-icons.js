@@ -49,6 +49,8 @@
     .mi svg{ width:20px; height:20px; }
     .more-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
     .more-grid .more-item{ flex-direction:column; justify-content:center; gap:8px; min-height:96px; padding:12px 4px; border:1px solid var(--line); border-radius:18px; background:var(--surface); font-size:13px; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
+    .more-grid .more-add{ display:none; border-style:dashed; }
+    html.mode-sport .more-grid .add-nut, html.mode-nutrition .more-grid .add-sport{ display:flex; }
     .more-grid .more-item:hover{ background:var(--surface-2); }
     .more-plus{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin-top:10px; border:1.5px solid color-mix(in srgb, var(--plus) 55%, transparent); border-radius:18px; background:color-mix(in srgb, var(--plus) 8%, var(--surface)); color:var(--text); font-size:14px; font-weight:700; text-decoration:none; }
     .more-plus:focus-visible{ outline:2px solid var(--plus); outline-offset:2px; }
@@ -57,7 +59,16 @@
     .more-item:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }`;
   (document.head || document.documentElement).appendChild(st);
 
+  // Une seule partie affichée (app-mode.js) : proposer l'autre dans le menu « Plus »
+  function addPart(){
+    const grid = document.querySelector("#more-overlay .more-grid");
+    if (!grid || grid.querySelector(".more-add")) return;
+    grid.insertAdjacentHTML("beforeend", `<a class="more-item more-add add-nut" href="settings.html#usage"><span class="mi">${menuIcon("nutrition")}</span>Ajouter la nutrition</a>
+      <a class="more-item more-add add-sport" href="settings.html#usage"><span class="mi">${menuIcon("sport")}</span>Ajouter le sport</a>`);
+  }
+
   function fill(){
+    addPart();
     document.querySelectorAll(".mi[data-mi]:empty").forEach(e => { e.innerHTML = menuIcon(e.dataset.mi); });
     document.querySelectorAll(".more-grid .more-item[href]").forEach(a => {
       const n = HREF[a.getAttribute("href")];

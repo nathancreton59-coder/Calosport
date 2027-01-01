@@ -21,9 +21,9 @@
 <meta property="og:url" content="https://calosport.fr/calculateur-calories.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261228a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20261228a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261228a">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261230e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261230e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261230e">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,8 +32,8 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="public.css?v=20261228a">
-<script src="display-prefs.js?v=20261228a"></script>
+<link rel="stylesheet" href="public.css?v=20261230e">
+<script src="display-prefs.js?v=20261230e"></script>
 </head>
 <body>
 
@@ -68,7 +68,7 @@
     </fieldset>
     <p class="err" id="err" role="alert"></p>
     <button class="btn main" type="submit">Calculer</button>
-    <p class="note">Le calcul se fait sur ton appareil : rien n'est envoyé ni enregistré.</p>
+    <p class="note">Le calcul se fait sur ton appareil : rien n'est envoyé.</p>
     <noscript><p class="err">Le calculateur a besoin de JavaScript. La méthode et des exemples sont expliqués plus bas.</p></noscript>
   </form>
 
@@ -78,8 +78,8 @@
     <ul class="macros"><li><b id="r-p"></b><span>Protéines</span></li><li><b id="r-g"></b><span>Glucides</span></li><li><b id="r-l"></b><span>Lipides</span></li></ul>
     <p id="r-detail"></p>
     <div id="r-warn"></div>
-    <a class="btn main" href="login.html?inscription=1">Suivre mes calories avec Calosport</a>
-    <p class="note">Gratuit et sans publicité. Le même calcul t'est proposé à l'inscription.</p>
+    <a class="btn main" id="r-keep" href="login.html?inscription=1">Garder ce résultat dans Calosport</a>
+    <p class="note">Gratuit et sans publicité. Si tu appuies, tes réponses restent sur cet appareil pour préremplir ton inscription, puis elles sont effacées (24 heures plus tard au plus tard, à ta prochaine visite).</p>
   </section>
 
   <h2>Comment le calcul est fait</h2>
@@ -103,10 +103,10 @@
     <caption>En kcal par jour, à 30 ans, avec 3 à 5 séances par semaine</caption>
     <thead><tr><th scope="col">Profil</th><th scope="col">Sèche</th><th scope="col">Maintien</th><th scope="col">Prise de masse</th></tr></thead>
     <tbody>
-      <tr data-ex="femme,55,160"><th scope="row">Femme, 55 kg, 160 cm</th><td>1 634</td><td>2 044</td><td>2 344</td></tr>
-      <tr data-ex="femme,65,168"><th scope="row">Femme, 65 kg, 168 cm</th><td>1 832</td><td>2 292</td><td>2 592</td></tr>
-      <tr data-ex="homme,75,178"><th scope="row">Homme, 75 kg, 178 cm</th><td>2 264</td><td>2 834</td><td>3 134</td></tr>
-      <tr data-ex="homme,85,185"><th scope="row">Homme, 85 kg, 185 cm</th><td>2 461</td><td>3 071</td><td>3 371</td></tr>
+      <tr data-ex="femme,55,160"><th scope="row">Femme, 55 kg, 160 cm</th><td>1 540</td><td>1 920</td><td>2 220</td></tr>
+      <tr data-ex="femme,65,168"><th scope="row">Femme, 65 kg, 168 cm</th><td>1 723</td><td>2 153</td><td>2 453</td></tr>
+      <tr data-ex="homme,75,178"><th scope="row">Homme, 75 kg, 178 cm</th><td>2 132</td><td>2 662</td><td>2 962</td></tr>
+      <tr data-ex="homme,85,185"><th scope="row">Homme, 85 kg, 185 cm</th><td>2 305</td><td>2 885</td><td>3 185</td></tr>
     </tbody>
   </table></div>
 
@@ -121,7 +121,8 @@
 <nav class="links" aria-label="Autres outils gratuits"><a href="recettes-sportives.html">Recettes pour sportifs</a><a href="programmes-musculation.html">Programmes de musculation</a><a href="carnet-musculation.html">Carnet à imprimer</a><a href="calcul-1rm.html">Calcul du 1RM</a><a href="chrono-intervalles.html">Chrono Tabata et HIIT</a><a href="allures-course.html">Allures de course</a><a href="etirements.html">Étirements</a></nav>
 <footer class="links low"><a href="bienvenue.html">Découvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
 
-<script src="nutrition-calc.js?v=20261228a"></script>
+<script src="nutrition-calc.js?v=20261230e"></script>
+<script src="calc-keep.js?v=20261230e"></script>
 <script>
   const $ = id => document.getElementById(id), picked = n => document.querySelector(`input[name="${n}"]:checked`).value;
   const nb = x => x.toLocaleString("fr-FR"), num = id => parseFloat($(id).value.replace(",", "."));
@@ -138,8 +139,11 @@
     $("r-p").textContent = p.proteinG + " g"; $("r-g").textContent = p.carbsG + " g"; $("r-l").textContent = p.fatG + " g";
     $("r-detail").textContent = `Métabolisme de base : ${nb(p.mb)} kcal. Dépense estimée de la journée : ${nb(p.tdee)} kcal.`;
     $("r-warn").replaceChildren(...p.warnings.map(w => { const d = document.createElement("p"); d.className = "warn"; d.textContent = w; return d; }));
+    last = { sex: p.sex || picked("s"), weight: num("weight"), height: num("height"), age: num("age"), activity: $("activity").value, goal: picked("g") };
     $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView({ block: "start" });
   });
+  let last = null;
+  $("r-keep").addEventListener("click", () => { if (last) calcKeep(last); });
 </script>
 </body>
 </html>

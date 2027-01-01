@@ -24,7 +24,8 @@ const REST_SOUNDS = [
   ["alarme", "🚨 Alarme"],
   ["muet", "🔕 Muet"]
 ];
-let restAudioCtx = null;
+let restAudioCtx = null, restOut = null;
+let restPlanned = null;   // notes programmées pour la fin du repos pendant que la page est cachée
 
 function restSoundPref(){
   let v = null;
@@ -40,6 +41,32 @@ function unlockRestAudio(){
     if (!restAudioCtx) restAudioCtx = new AC();
     if (restAudioCtx.state === "suspended") restAudioCtx.resume();
   } catch (e) {}
+}
+
+// Sortie commune : son plus fort (demande d'un utilisateur, musique dans les écouteurs), sans saturer
+function restOutput(){
+  if (restOut) return restOut;
+  const c = restAudioCtx.createDynamicsCompressor(), g = restAudioCtx.createGain();
+  c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 12; c.attack.value = 0.003; c.release.value = 0.15;
+  g.gain.value = 2.4;
+  g.connect(c).connect(restAudioCtx.destination);
+  return (restOut = g);
+}
+
+// Fin du repos dans « sec » secondes, page cachée : petits sons puis son final placés dès maintenant sur l'horloge audio.
+// (Selon le téléphone, le son peut quand même être coupé écran éteint : la notification reste envoyée en plus.)
+function restSoundSchedule(sec){
+  restSoundCancel();
+  if (!restAudioCtx || restSoundPref() === "muet" || !(sec > 0)) return;
+  const kind = restSoundPref();
+  restPlanned = { list: [], open: true };
+  [3, 2, 1].forEach(n => { if (sec > n) restBeep(kind, false, sec - n); });
+  restBeep(kind, true, sec);
+  restPlanned.open = false;
+}
+function restSoundCancel(){
+  if (restPlanned) restPlanned.list.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+  restPlanned = null;
 }
 
 // Une note : fréquence, début (s), durée (s), volume, forme d'onde, options
@@ -61,7 +88,8 @@ function restTone(freq, start, dur, vol, type, opt){
   gain.gain.exponentialRampToValueAtTime(vol, t0 + (o.attack || 0.02));
   if (o.hold) gain.gain.setValueAtTime(vol, t0 + dur - 0.03);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(restOutput());
+  if (restPlanned && restPlanned.open) restPlanned.list.push(osc);
   osc.start(t0); osc.stop(t0 + dur + 0.05);
 }
 
@@ -111,7 +139,7 @@ function restBeep(kind, final, at){
         else T(880, 0, 0.1, 0.08, "square");
         break;
       default: // bip
-        if (final){ T(880, 0, 0.18, 0.3); T(880, 0.25, 0.18, 0.3); T(1175, 0.5, 0.35, 0.3); }
+        if (final){ [0, 1.1].forEach(x => { T(880, x, 0.18, 0.3); T(880, x + 0.25, 0.18, 0.3); T(1175, x + 0.5, 0.35, 0.3); }); }   // deux fois, pour ne pas le rater
         else T(880, 0, 0.08, 0.15);
     }
   } catch (e) {}

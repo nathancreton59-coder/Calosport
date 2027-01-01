@@ -60,10 +60,12 @@ async function checkAccount(session, opts, early) {
     .from("profiles").select("health_consent_at").eq("id", session.user.id).single().then(r => r);
   const { data: profile } = await supabaseClient
     .from("profiles")
-    .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode")
+    .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode, tutorial_done_at")
     .eq("id", session.user.id).single();
 
   if (profile){
+    // Tuto déjà vu (tuto.js) : retenu ici, pour ne pas relire le profil à chaque ouverture
+    if (profile.tutorial_done_at) try { localStorage.setItem("calosport-tuto-done-" + session.user.id, "1"); } catch (e) {}
     const now = {
       weight: profile.weight_unit || "kg",
       energy: profile.energy_unit || "kcal",
@@ -435,7 +437,7 @@ if (window.matchMedia){
 }
 
 // ---------- blocs de l'accueil (choix et ordre, par appareil) ----------
-// Réglés dans Réglages → Accueil, appliqués par index.html. Clé localStorage « calosport-home-blocks ».
+// Réglés dans Réglages → Accueil ou « Modifier l'accueil » (home-edit.js), appliqués par index.html. Clé localStorage « calosport-home-blocks ».
 const HOME_BLOCKS = [
   { key: "reminders", label: "Rappels" },
   { key: "week",      label: "Ta semaine" },
@@ -446,6 +448,7 @@ const HOME_BLOCKS = [
   { key: "sleep",     label: "Sommeil" },
   { key: "steps",     label: "Nombre de pas" },   // affiché seulement si la personne l'a choisi (steps.js)
   { key: "mood",      label: "Humeur du jour" },   // affiché seulement si la personne l'a choisi (mood.js)
+  { key: "flex",      label: "Souplesse" },        // affiché seulement si la personne a un objectif (flex-goal.js)
 ];
 const HOME_BLOCKS_KEY = "calosport-home-blocks";
 function homeBlocksPref(){

@@ -38,7 +38,7 @@ async function launchLiveSession(){
     }
     exercisesData.push({
       id: ex.id, name: ex.name, libId: ex.exercise_library_id || null,
-      cardio: liveIsCardio(ex.exercise_library_id, ex.name), rest_seconds: ex.rest_seconds || 90, loggedSets,
+      cardio: ex.cardio ?? liveIsCardio(ex.exercise_library_id, ex.name), rest_seconds: ex.rest_seconds || 90, loggedSets,
       blockId: (ex.block_id && currentWorkoutBlocks[ex.block_id]) ? ex.block_id : null,
       blockOrder: ex.block_order ?? 0
     });
@@ -46,7 +46,7 @@ async function launchLiveSession(){
 
   // Forme du jour (readiness.js) : demandée seulement au tout début d'une séance (aucune série validée)
   let readiness = null;
-  if (typeof readinessAsk === "function" && !exercisesData.some(e => e.loggedSets.some(x => x.completed))){
+  if (typeof readinessAsk === "function" && !currentWorkout.trial && !exercisesData.some(e => e.loggedSets.some(x => x.completed))){
     readiness = await readinessAsk(currentWorkout);
   }
 
@@ -504,6 +504,7 @@ function computeNextStep(exoIdx, setIdx){
 // Record battu pendant la séance : charge la plus lourde, ou meilleur 1RM estimé (plus de reps au même poids).
 // Pas de record pour une toute première fois sur un exercice (rien à battre).
 function checkLiveRecord(exo, kg, reps){
+  if (trialOn()) return;   // essai : pas de record
   const name = exo.name;
   const priorKg = live.priorRecords[name] || 0, prior1rm = live.priorE1rm[name] || 0;
   if (!priorKg && !prior1rm) return;
@@ -645,8 +646,9 @@ function autoAskRestNotif(){
 }
 document.addEventListener("visibilitychange", () => {
   if (!live || live.phase !== "rest") return;
-  if (document.hidden) restNotifySchedule();
-  else { restNotifyCancel(); restTick(); }
+  // Page cachée (écran éteint, musique ouverte) : le son est programmé d'avance, il sort même si la page est ralentie
+  if (document.hidden){ restSoundSchedule((live.restEndAt - Date.now()) / 1000); restNotifySchedule(); }
+  else { restSoundCancel(); restNotifyCancel(); restTick(); }
 });
 
 function startRest(seconds, justCompletedSetIdx){
@@ -721,7 +723,8 @@ function skipToNextExercise(){
 }
 
 // ---------- remplacer un exercice (machine prise, douleur…) ----------
-// Propose 3 exercices du même muscle (bibliothèque), en évitant ceux déjà dans la séance ; favoris d'abord.
+// Propose 3 exercices du même mouvement, puis de mouvements voisins (closeExercises, exo-match.js), en évitant ceux déjà dans la séance ;
+// « Chercher un autre exercice » ouvre toute la bibliothèque.
 // Les séries prévues sont gardées ; possible tant qu'aucune série de l'exercice n'est validée.
 function libEntryOf(exo){
   return EXERCISE_LIBRARY.find(e => e.id === exo.libId)
@@ -733,25 +736,24 @@ function replaceCandidates(exo){
   const muscle = lib ? lib.muscle_group : muscleOfExercise(exo.name);
   if (!muscle) return [];
   const inSession = new Set(live.exercises.map(e => normalizeExoName(e.name)));
-  const list = EXERCISE_LIBRARY.filter(e => e.muscle_group === muscle && !inSession.has(normalizeExoName(e.name)));
-  // Favoris, puis tes propres exercices, puis les autres ; ordre stable sinon
-  const score = e => (FAVORITE_EXERCISE_IDS.has(e.id) ? 0 : e.user_id ? 1 : 2);
-  return list.sort((a, b) => score(a) - score(b) || (a.name || "").localeCompare(b.name || "", "fr"));
+  const done = EXO_LAST_DONE || {};
+  return closeExercises(pickerLibrary(), exo.name, { muscle, equipment: lib && lib.equipment, exclude: inSession, favs: FAVORITE_EXERCISE_IDS, done: e => !!done[pickerNorm(e.name)] });
 }
 
 function replacePanelHtml(exo){
   const all = replaceCandidates(exo);
   if (!all.length){
     return `<div class="replace-panel"><div class="replace-title">Aucun autre exercice de ce muscle dans ta bibliothèque.</div>
+      <button type="button" class="replace-choice" onclick="replaceFromPicker()">🔍 <span>Chercher un autre exercice</span></button>
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Fermer</button></div>`;
   }
   const start = (live.replaceOffset || 0) % all.length;
   const picks = [];
   for (let i = 0; i < Math.min(3, all.length); i++) picks.push(all[(start + i) % all.length]);
-  const lib = libEntryOf(exo);
   return `<div class="replace-panel">
-    <div class="replace-title">Remplacer par un exercice ${lib && lib.muscle_group ? "« " + escHtml(lib.muscle_group) + " »" : "du même muscle"} :</div>
-    ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}</button>`).join("")}
+    <div class="replace-title">Exercices proches, à faire à la place :</div>
+    ${picks.map(e => `<button type="button" class="replace-choice" onclick="replaceLiveExercise('${e.id}')">${FAVORITE_EXERCISE_IDS.has(e.id) ? "★ " : ""}${escHtml(e.name)}<span class="replace-sub">${escHtml(e.muscle_group || "Autre")}</span></button>`).join("")}
+    <button type="button" class="replace-choice" onclick="replaceFromPicker()">🔍 <span>Chercher un autre exercice</span></button>
     <div class="replace-foot">
       ${all.length > 3 ? '<button type="button" class="replace-cancel" onclick="moreReplaceChoices()">Autres idées</button>' : ""}
       <button type="button" class="replace-cancel" onclick="toggleReplacePanel()">Annuler</button>
@@ -762,7 +764,13 @@ function replacePanelHtml(exo){
 function toggleReplacePanel(){
   live.replacing = !live.replacing;
   live.replaceOffset = 0;
+  if (live.replacing && !EXO_LAST_DONE) loadExoLastDone().then(() => { if (live && live.replacing && !live.replaceOffset) renderLiveBody(); }).catch(() => {});
   renderLiveBody();
+}
+function replaceFromPicker(){
+  const exo = live.exercises[live.phase === "rest" ? live.nextExoIdx : live.currentExoIndex];
+  const lib = exo && libEntryOf(exo), muscle = exo && (lib ? lib.muscle_group : muscleOfExercise(exo.name));
+  openExoPicker(null, { muscle, lib: replaceLiveExercise, create: async (name, m) => { const e = await leCreateLib(name, m); if (e) replaceLiveExercise(e.id); } });
 }
 function moreReplaceChoices(){
   live.replaceOffset = (live.replaceOffset || 0) + 3;
@@ -812,6 +820,7 @@ function goToSummary(){
 }
 
 async function confirmExitLive(){
+  if (trialOn()) return trialQuit();   // mode essai (trial.js)
   if (await appConfirm("Quitter la séance ? Les séries déjà validées restent enregistrées.", { ok: "Quitter" })){
     if (live.timer) clearInterval(live.timer);
     restNotifyCancel();
@@ -824,6 +833,7 @@ async function confirmExitLive(){
 }
 
 async function finishWorkout(){
+  if (trialOn()) return trialStop();
   const duration = parseInt(document.getElementById("summary-duration").value) || null;
   const caloriesInput = parseInt(document.getElementById("summary-calories").value) || null;
   const calories = caloriesInput != null ? Math.round(displayEnergyToKcal(caloriesInput)) : null;
@@ -869,6 +879,7 @@ function renderLiveBody(){
 
   if (live.phase === "summary"){
     progressLbl.textContent = "Résumé";
+    if (trialOn()){ trialSummary(body, footer); return; }
     const totalMs = (live.endTime || new Date()) - live.startTime;
     const elapsedMin = Math.max(1, Math.round(totalMs / 60000));
     const timeRows = live.exercises
@@ -892,9 +903,11 @@ function renderLiveBody(){
         </div>
         <div class="modal-field"><label>Durée (min)</label><input type="number" id="summary-duration" value="${elapsedMin}"></div>
         <div class="modal-field"><label>${energyUnitLabel()} brûlées (estimation)</label><input type="number" id="summary-calories" value="${live.workout.calories_burned ? Math.round(kcalToDisplayEnergy(live.workout.calories_burned)) : ""}" placeholder="300"></div>
+        <div id="summary-burn"></div>
         ${typeof fvCheck === "function" && (fvNote(live.workout, "friends_hidden") || fvReady()) ? fvCheck("live-hidden", live.workout.friends_hidden) : ""}
       </div>`;
     const hideBox = document.getElementById("live-hidden"); // friend-view.js : gardé si le résumé se redessine
+    burnSummary();   // calories estimées (burn-estimate.js)
     if (hideBox) hideBox.onchange = () => { live.workout.friends_hidden = hideBox.checked; };
     footer.innerHTML = `<button class="live-next-btn" onclick="finishWorkout()">Enregistrer et terminer</button>`;
     return;
@@ -909,11 +922,13 @@ function renderLiveBody(){
 
   if (live.phase === "rest"){
     body.innerHTML = `
+      ${trialBadge()}
       ${rpePromptHtml()}
       ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
       ${busyCards}
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       <div class="live-exo-meta">${escHtml(live.restLabel || "Repos avant la série suivante")}</div>
+      ${guideLiveHtml()}
       ${live.replacing && live.exercises[live.nextExoIdx] ? replacePanelHtml(live.exercises[live.nextExoIdx]) : ""}
       <div class="rest-card">
         <div class="rest-label">Temps de repos</div>
@@ -970,6 +985,7 @@ function renderLiveBody(){
     </div>`).join("");
 
   body.innerHTML = `
+    ${trialBadge()}
     ${live.workout.is_deload ? '<div class="deload-banner">🔵 Semaine de décharge — environ 40 % de séries en moins et des charges baissées de 10 %</div>' : ""}
     ${rpePromptHtml()}
     ${typeof duoPanelHtml === "function" ? duoPanelHtml() : ""}
@@ -979,6 +995,7 @@ function renderLiveBody(){
       <div class="live-exo-name">${escHtml(exo.name)}</div>
       ${exo.loggedSets.some(s => s.completed) ? "" : `<button type="button" class="live-replace-btn" onclick="toggleReplacePanel()" aria-expanded="${live.replacing ? "true" : "false"}">🔄 Remplacer</button>`}
     </div>
+    ${guideLiveHtml()}
     ${busyBtn}
     ${typeof painWarnHtml === "function" && !live.replacing ? painWarnHtml((libEntryOf(exo) || {}).muscle_group || muscleOfExercise(exo.name), !exo.loggedSets.some(s => s.completed)) : ""}
     ${live.replacing ? replacePanelHtml(exo) : ""}

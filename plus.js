@@ -1,6 +1,6 @@
 // Calosport+ : qui a accès à quoi. Chargé dans le <head> des pages de l'appli, juste après display-prefs.js.
 //
-// L'état du compte vient de la base (my_plus, schema_v90) et est copié sur l'appareil (localStorage calosport-plus-<id> = { s, at }) :
+// L'état du compte vient de la base (my_plus, schema_v92) et est copié sur l'appareil (localStorage calosport-plus-<id> = { s, at }) :
 // affichage immédiat, et hors ligne. Tant que Calosport+ n'est pas lancé, ou si l'état est inconnu, tout est ouvert et rien n'est affiché.
 //
 // Pour réserver une fonction à Calosport+ :
@@ -25,7 +25,7 @@
     coach:       { t: "Ton coach de la semaine", d: "Trois conseils simples, tirés de tes repas, de tes séances et de ton sommeil des 7 derniers jours." },
     colors:      { t: "L'appli à tes couleurs", d: "Océan, Prune, Terracotta ou Ardoise : choisis l'ambiance qui te plaît." },
   };
-  window.PLUS_FREE_LIMIT = 5;                                   // photos et « Mes repas » : même nombre que dans schema_v90
+  window.PLUS_FREE_LIMIT = 5;                                   // photos et « Mes repas » : même nombre que dans schema_v92
   window.PLUS_PRICES = { month: 2.99, year: 19.99, life: 49.99 }; // affichage seulement : le vrai prix est dans supabase/functions/plus
   const DAY = 864e5, FRESH = 10 * 60e3, opened = Date.now(), html = document.documentElement;
   let S = null, at = 0, uid = null, shown = null, busy = null;
@@ -80,7 +80,7 @@
         const { data, error } = await supabaseClient.rpc("my_plus");
         if (at !== was){}   // état reçu entre-temps (choix d'une recette, essai) : le plus récent gagne
         else if (!error && data && typeof data.launched === "boolean" && who === uid) set(data);
-        else if (error && !S && /my_plus/.test(error.message || "")) set({ launched: false, active: true });   // base sans schema_v90
+        else if (error && !S && /my_plus/.test(error.message || "")) set({ launched: false, active: true });   // base sans schema_v92
       } catch (e){} finally { busy = null; }
       return S;
     })();

@@ -1,4 +1,4 @@
-// Calosport — fonction « plus » (schema_v90) : paiement de Calosport+ avec Stripe. À déployer sans vérification JWT :
+// Calosport — fonction « plus » (schema_v92) : paiement de Calosport+ avec Stripe. À déployer sans vérification JWT :
 // elle fait ses propres contrôles. Trois usages, reconnus à leur en-tête :
 //  - l'appli (Authorization: Bearer …) : { action: "checkout" (+ plan) | "portal" | "cancel" | "resume" | "withdraw" | "sync" } ;
 //  - Stripe (stripe-signature) : un paiement, un abonnement ou un remboursement a changé ;
@@ -15,7 +15,10 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { mail } from "./mails.ts";
 
 const env = (k: string) => (Deno.env.get(k) || "").trim();
-const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+const SERVICE_KEY = (() => {
+  try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default; } catch { return ""; }
+})() || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const admin = createClient(env("SUPABASE_URL"), SERVICE_KEY, { auth: { persistSession: false } });
 const SITE = "https://calosport.fr", FROM = "contact@calosport.fr", APP = "calosport";
 const CORS = {
   "Access-Control-Allow-Origin": SITE, "Vary": "Origin",

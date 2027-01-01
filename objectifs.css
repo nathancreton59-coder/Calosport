@@ -107,7 +107,7 @@ body{ display:flex; min-height:100vh; }
 .field input:focus, .field select:focus{ outline:none; border-color:var(--lime); }
 .field .hint, .field.hint, .card > .hint{ font-size:10.5px; color:var(--text-muted); margin-top:5px; }
 
-.pill-group{ display:flex; gap:8px; margin-bottom:14px; }
+.pill-group{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
 .pill{
   flex:1; text-align:center; padding:12px; border-radius:12px; border:1px solid var(--line);
   background:var(--bg); color:var(--text-muted); font-weight:600; font-size:13.5px; cursor:pointer;
@@ -243,6 +243,8 @@ body{ display:flex; min-height:100vh; }
 
 /* ---------- garde-fous du calcul (sèche interdite, messages) ---------- */
 .pill.disabled{ opacity:0.45; }
+.goal-why{ font-size:12.5px; line-height:1.45; color:var(--text); background:var(--lime-dim); border-left:3px solid var(--lime); border-radius:8px; padding:10px 12px; margin:0 0 14px; }
+.goal-why[hidden]{ display:none; }
 .plan-warnings{
   display:none; margin-top:14px; padding:12px 14px; border-radius:12px;
   background: var(--surface-2); border:1px solid var(--line);
@@ -279,3 +281,7 @@ body{ display:flex; min-height:100vh; }
 .cycle-row .amt{ font-weight:700; font-size:13px; }
 .cycle-pills{ flex-wrap:wrap; margin-bottom:0; }
 .cycle-pills .pill{ min-width:140px; }
+
+/* exemple sous le niveau d'activité (nutrition-calc.js) */
+.field .hint.act-help, .field.hint.act-help{ font-size:12.5px; line-height:1.5; margin:10px 0 0; }
+.act-help div + div{ margin-top:4px; }

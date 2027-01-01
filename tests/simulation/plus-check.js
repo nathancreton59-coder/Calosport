@@ -1,5 +1,5 @@
 // Test des écrans de Calosport+ (plus.js, plus-page.js, coach.js, theme-colors.js et les verrous dans les pages), avec la fausse base.
-//  lancement : pas lancé, base sans schema_v90 ou état inconnu = tout ouvert, aucune mention ; données au complet
+//  lancement : pas lancé, base sans schema_v92 ou état inconnu = tout ouvert, aucune mention ; données au complet
 //  verrous   : version gratuite, chaque fonction réservée se ferme sans rien cacher des données ; ouverte en essai, abonné, fondateur
 //  recettes  : 12 recettes gratuites au choix, échange, sans réseau, deux appareils
 //  offre     : page plus.html dans chaque état, essai, paiement, retour de Stripe, résiliation, reprise, erreurs
@@ -140,7 +140,7 @@ const TESTS = {
   async recettes(){ const { ctx, page } = await open("recettes.html", "free"); await choices(page); await ctx.close(); },
   // ========== pas lancé ==========
   async lancement(){
-    for (const [name, st, set] of [["pas lancé", "off"], ["base sans schema_v90", null], ["réponse illisible", null, () => { RPC.my_plus = { hello: 1 }; }]]){
+    for (const [name, st, set] of [["pas lancé", "off"], ["base sans schema_v92", null], ["réponse illisible", null, () => { RPC.my_plus = { hello: 1 }; }]]){
       const bad = [];
       for (const url of PAGES){
         const { ctx, page } = await open(url, st); if (set) set();

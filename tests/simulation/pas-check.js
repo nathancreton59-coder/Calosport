@@ -116,6 +116,7 @@ async function route(r){
     ok(/entre 1 000 et 50 000/.test(await txt(page, "dialog.app-dialog[open] p")), "objectif de 500 refusé"); await dlg(page).locator(".ok").click();
     await page.locator(".steps-links button", { hasText: "Changer l'objectif" }).click(); await dlg(page).locator("input").fill("10.000"); await dlg(page).locator(".ok").click(); await wait(page);
     ok(db.profiles[0].steps_goal === 10000 && /10 000$/.test(await txt(page, "#steps-total")), "objectif 10 000 enregistré");
+    await page.evaluate(() => scrollTo(0, 0)); await wait(page, 400);   // le bouton « + » se cache quand on descend
     await page.click(".quick-fab"); await page.click("#quick-steps"); await wait(page); ok(await page.evaluate(() => document.activeElement.id === "steps-input"), "bouton « + » → Mes pas");
     await page.locator(".steps-links button", { hasText: "Masquer" }).click(); await dlg(page).locator(".ok").click(); await wait(page);
     ok(await page.locator("#block-steps").isHidden() && db.profiles[0].steps_enabled === false && db.step_logs.length === 4, "masquée, nombres gardés");

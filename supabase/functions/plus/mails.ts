@@ -1,4 +1,4 @@
-// Mails de Calosport+ (schema_v90) : remerciement des membres fondateurs, renouvellement annuel, résiliation, rétractation.
+// Mails de Calosport+ (schema_v92) : remerciement des membres fondateurs, renouvellement annuel, résiliation, rétractation.
 // Français, ou anglais si profiles.lang = 'en'. Tout texte venu de la base passe par esc().
 // Aperçu : node outils/apercu-mails-plus.js écrit docs/emails/plus-*.html
 

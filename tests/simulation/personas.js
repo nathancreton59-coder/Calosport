@@ -75,7 +75,7 @@ function buildPersona(type, i){
 
 function plan(p){
   // reproduit computeNutritionPlan (nutrition-calc.js)
-  const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.65, eleve: 1.725, tres_eleve: 1.9 };
+  const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, eleve: 1.725, tres_eleve: 1.9 };
   const s = p.sex === "homme" ? 5 : -161;
   const mb = 10 * p.weight + 6.25 * p.height - 5 * p.age + s;
   const tdee = mb * ACT[p.act];
