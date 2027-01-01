@@ -1,0 +1,21 @@
+{"debut":4,"battement":10,"prises":[
+{"prise":"p1","phrases":[
+ {"id":"e1","texte":"*Imagine.*","apres":4},
+ {"id":"e2","texte":"Tu montes un *escalier.*","apres":8},
+ {"id":"e3","texte":"Et là, tu *rates* une *marche.*","apres":20}]},
+{"prise":"p2","phrases":[
+ {"id":"e4","texte":"Est-ce que tu redescends *tout* *en* *bas,*","apres":4},
+ {"id":"e5","texte":"en disant je recommence *lundi ?*","apres":12},
+ {"id":"e6","texte":"*Ben* *non.*","apres":5},
+ {"id":"e7","texte":"Personne fait *ça !*","apres":8}]},
+{"prise":"p3","phrases":[
+ {"id":"e8","texte":"Sauf avec le *sport.*","apres":10},
+ {"id":"e9","texte":"Là, tu rates *mardi,*","fin":2.035,"apres":6},
+ {"id":"e10","texte":"et hop, *semaine* *foutue !*","apres":24}]},
+{"prise":"p4","phrases":[
+ {"id":"e11","texte":"T'as raté une *marche.*","apres":10},
+ {"id":"e12","texte":"*Pas* *l'escalier.*","apres":26}]},
+{"prise":"p5","phrases":[
+ {"id":"e13","texte":"Ta séance de *mardi,*","fin":0.9,"apres":4},
+ {"id":"e14","texte":"décale-la à *demain.*","apres":24},
+ {"id":"e15","texte":"Et *continue* de *monter !*","apres":80}]}]}
