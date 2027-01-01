@@ -110,7 +110,7 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
   });
   const hasForm = await page.evaluate(() => !!document.getElementById("m-weight"));
   ok(hasForm, "formulaire repas présent");
-  await page.evaluate(async () => { document.getElementById("m-weight").value = "200"; await submitMeal({ preventDefault(){} }); });
+  await page.evaluate(async () => { document.getElementById("m-weight").value = "200"; document.getElementById("submit-meal-btn").disabled = false; await submitMeal({ preventDefault(){} }); });
   await page.waitForTimeout(1500);
   ok(await page.evaluate(() => document.body.innerText.includes("Riz blanc cuit")), "le repas noté hors ligne s'affiche dans la liste");
   ok((await page.evaluate(() => offlinePendingCount())) >= 1, "repas gardé dans la file d'attente");
@@ -151,7 +151,7 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "OK   " : "ÉCHEC ") + 
   // 5. Coupure au mauvais moment : la base enregistre, la réponse se perd -> renvoi sans doublon
   await page.goto(BASE + "calories.html"); await page.waitForTimeout(2000);
   dropNextMealResponse = true;
-  await page.evaluate(async () => { selectedFood = { id: "44444444-4444-4444-8444-444444444444", name: "Riz blanc cuit", calories_per_100g: 130, protein_per_100g: 2.7, carbs_per_100g: 28, fat_per_100g: 0.3 }; document.getElementById("m-weight").value = "100"; await submitMeal({ preventDefault(){} }); });
+  await page.evaluate(async () => { selectedFood = { id: "44444444-4444-4444-8444-444444444444", name: "Riz blanc cuit", calories_per_100g: 130, protein_per_100g: 2.7, carbs_per_100g: 28, fat_per_100g: 0.3 }; document.getElementById("m-weight").value = "100"; document.getElementById("submit-meal-btn").disabled = false; await submitMeal({ preventDefault(){} }); });
   for (let i = 0; i < 60 && (await page.evaluate(() => offlinePendingCount())); i++) await page.waitForTimeout(500);
   ok(db.meals.length === 2, "coupure pendant l'envoi : 1 seul repas créé (" + db.meals.length + " au total)");
 

@@ -22,6 +22,9 @@
 // la limite de 3 par jour. Encouragements d'amis (schema_v81, chantier 77, notif_settings.hours.cheers, null = coupé) : à chaque
 // passage entre 8 h et 20 h, une seule notification par personne pour tous ceux reçus depuis le passage précédent, 3 par jour au
 // plus, hors limite des rappels ; la nuit ils attendent le matin ; en pause ou coupé : visibles dans l'appli seulement.
+// Jamais de rappel pour une chose déjà faite : lecture en erreur = pas de rappel (on ne sait pas), envoi urgent pour qu'un
+// téléphone en veille ne le reçoive pas en retard, et « need » + « at » + « day » dans la notification pour que l'appareil
+// la retire ou ne l'affiche pas si c'est noté entre-temps (offline.js : noteDone, sw.js : alreadyDone).
 // Textes en anglais si profiles.lang = 'en' (schema_v40), sinon en français.
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
@@ -67,7 +70,7 @@ async function ensureKeys(): Promise<PushConfig> {
 
 // ---------- envoi ----------
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
-type Msg = { title: string; body: string; url: string; tag: string };
+type Msg = { title: string; body: string; url: string; tag: string; need?: string[]; day?: string }; // need : ce qui, une fois fait, rend le rappel inutile
 
 // Services de notification connus des navigateurs (Google, Mozilla, Apple, Microsoft) : on n'écrit à aucune autre adresse
 const PUSH_HOSTS = /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
@@ -82,16 +85,17 @@ const MAX_SUBS = 10; // appareils par personne
 // Une lecture par personne, 10 à la fois. La base renvoie 1 000 lignes au maximum par réponse : lues toutes ensemble,
 // les lignes d'un seul compte très chargé (ou malveillant) cacheraient celles des autres et fausseraient leurs rappels.
 // deno-lint-ignore no-explicit-any
-async function eachUser(ids: string[], read: (id: string) => PromiseLike<{ data: any[] | null; error: unknown }>): Promise<{ data: any[] }> {
+async function eachUser(ids: string[], read: (id: string) => PromiseLike<{ data: any[] | null; error: unknown }>): Promise<{ data: any[]; failed: Set<string> }> {
   // deno-lint-ignore no-explicit-any
-  const data: any[] = [];
+  const data: any[] = [], failed = new Set<string>(); // failed : lecture en erreur, on ne sait pas ce que la personne a noté
   for (let i = 0; i < ids.length; i += 10) {
-    for (const r of await Promise.all(ids.slice(i, i + 10).map(read))) {
-      if (r.error) console.error("read", r.error);
+    const part = ids.slice(i, i + 10);
+    for (const [j, r] of (await Promise.all(part.map(read))).entries()) {
+      if (r.error) { console.error("read", r.error); failed.add(part[j]); }
       for (const row of r.data || []) data.push(row);
     }
   }
-  return { data };
+  return { data, failed };
 }
 
 async function sendTo(subs: Sub[], msg: Msg): Promise<number> {
@@ -100,8 +104,8 @@ async function sendTo(subs: Sub[], msg: Msg): Promise<number> {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify(msg),
-        { TTL: 3600, timeout: 8000 },
+        JSON.stringify({ ...msg, at: Date.now() }),
+        { TTL: 3600, timeout: 8000, urgency: "high" }, // « high » : sinon Android garde le rappel jusqu'au réveil du téléphone
       );
       ok++;
     } catch (e) {
@@ -272,12 +276,13 @@ async function runSupplements(profileRows: any[], byUser: Map<string, Sub[]>, to
   for (const { uid, time, items } of slots.values()) {
     const left = items.filter((i) => !taken.has(`${i.id}|${time}`));
     const code = `supp:${time}`;
-    if (!left.length || already.has(`${uid}:${code}`)) continue;
+    if (!left.length || logs.failed.has(uid) || already.has(`${uid}:${code}`)) continue;
     const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code, day: today });
     if (error) continue;
     const tx = SUPP_TEXT[lang.get(uid) || "fr"];
     total += await sendTo(byUser.get(uid) || [], {
       title: tx.title, body: tx.body(left.map((i) => i.label).join(", ")), url: "calories.html?tab=supplements", tag: `supp-${time}`,
+      need: left.map((i) => `supp:${i.id}|${time}`), day: today,
     });
   }
   return total;
@@ -412,7 +417,7 @@ async function runFirstStep(profileRows: any[], byUser: Map<string, Sub[]>, toda
     const { error } = await admin.from("reminder_sends").insert({ user_id: p.id, code: "start", day: today });
     if (error) continue;
     const tx = START_TEXT[langOf(p)], sport = p.app_mode === "sport";
-    total += await sendTo(byUser.get(p.id) || [], { title: tx.title, body: sport ? tx.sport : tx.nut, url: sport ? "sport.html" : "calories.html?add=1", tag: "start" });
+    total += await sendTo(byUser.get(p.id) || [], { title: tx.title, body: sport ? tx.sport : tx.nut, url: sport ? "sport.html" : "calories.html?add=1", tag: "start", need: ["start"], day: today });
   }
   return total;
 }
@@ -492,13 +497,14 @@ async function runCron() {
     eachUser(userIds, (id) => admin.from("meals").select("user_id, logged_at, meal_type, protein_g").eq("user_id", id).gte("logged_at", since).order("logged_at", { ascending: false }).limit(1000)),
     eachUser(userIds, (id) => admin.from("water_logs").select("user_id, amount_ml, logged_at").eq("user_id", id).gte("logged_at", since).order("logged_at", { ascending: false }).limit(1000)),
     eachUser(userIds, (id) => admin.from("weight_logs").select("user_id, logged_at").eq("user_id", id).gte("logged_at", since).order("logged_at", { ascending: false }).limit(1000)),
-    eachUser(userIds, (id) => admin.from("workouts").select("user_id, scheduled_at, completed").eq("user_id", id)
+    eachUser(userIds, (id) => admin.from("workouts").select("user_id, scheduled_at, completed, exercises(workout_sets(completed))").eq("user_id", id)
       .gte("scheduled_at", new Date(now.getTime() - 36 * 3600 * 1000).toISOString())
       .lte("scheduled_at", new Date(now.getTime() + 36 * 3600 * 1000).toISOString()).order("scheduled_at").limit(200)),
     eachUser(userIds, (id) => admin.from("reminder_sends").select("user_id, code").eq("user_id", id).eq("day", today).limit(1000)),
     // Photos de progression : seulement les dates, jamais l'image ni le poids (chantier 44)
     eachUser(photoIds, (id) => admin.from("progress_photos").select("user_id, taken_at, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(300)),
   ]);
+  const unknown = (uid: string) => [meals, water, weights, workouts, photos].some((r) => r.failed.has(uid));
   const already = new Set((sent.data || []).map((r) => `${r.user_id}:${r.code}`));
   const sentToday = new Map<string, number>();
   for (const r of sent.data || []) if (r.code !== "weekly" && !r.code.startsWith("supp:") && !r.code.startsWith("stock:") && !r.code.startsWith("cheer:")) sentToday.set(r.user_id, (sentToday.get(r.user_id) || 0) + 1);
@@ -511,6 +517,7 @@ async function runCron() {
 
   let total = suppSent + cheersSent + startSent;
   for (const [uid, keys] of due) {
+    if (unknown(uid)) continue;
     const p = profiles.get(uid)!;
     const smart = settingsOf(p).mode === "smart";
     const userMeals = mine(meals.data, uid), mealsToday = ofToday(userMeals);
@@ -548,7 +555,10 @@ async function runCron() {
         const eaten = mealsToday.reduce((s, m) => s + (Number((m as { protein_g?: number }).protein_g) || 0), 0);
         return eaten < goal * 0.8 && goal - eaten >= 20;
       },
-      workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today),
+      // séance prévue aujourd'hui, ni terminée ni commencée (une série validée = elle est en cours)
+      workout: () => (workouts.data || []).some((w) => w.user_id === uid && !w.completed && parisDay(w.scheduled_at) === today
+        // deno-lint-ignore no-explicit-any
+        && !(w.exercises || []).some((e: any) => (e.workout_sets || []).some((x: any) => x.completed))),
       // photo : aucune photo depuis 25 jours (intelligent : seulement si la personne en a déjà pris une)
       photo: () => {
         const mineP = (photos.data || []).filter((r) => r.user_id === uid);
@@ -572,7 +582,7 @@ async function runCron() {
       const { error } = await admin.from("reminder_sends").insert({ user_id: uid, code: k, day: today });
       if (error) continue;
       if (k !== "weekly") sentToday.set(uid, (sentToday.get(uid) || 0) + 1);
-      total += await sendTo(byUser.get(uid) || [], (langOf(p) === "en" ? TEXTS_EN : TEXTS)[k]);
+      total += await sendTo(byUser.get(uid) || [], { ...(langOf(p) === "en" ? TEXTS_EN : TEXTS)[k], need: k === "weekly" ? [] : [k], day: today });
     }
   }
   return { hour, sent: total };
