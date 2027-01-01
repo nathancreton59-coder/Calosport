@@ -1,0 +1,8 @@
+{"fin":54,"repliques":[
+{"id":"r1","qui":"droite","coupe":[0.52,null],"texte":"Tu vois ce que je vois ?","dit":"Dis ! Tu vois ce que je vois ?","apres":5},
+{"id":"r2","qui":"gauche","texte":"Un *escalier.*","apres":5},
+{"id":"r3","qui":"droite","texte":"Un escalier ! Après *cinquante* squats !","dit":"Un escalier ! Après cinquante squattes !","apres":6},
+{"id":"r4","qui":"gauche","texte":"Et qui a dit « allez, une *dernière* série » ?","dit":"Et qui a dit : allez, une dernière série ?","apres":6},
+{"id":"r5","qui":"alex","texte":"Allez, les jambes… On descend ?","jeu":"sheepish, pleading, smiling, natural conversational French","apres":7},
+{"id":"r6","qui":"droite","texte":"Ah non… C'est *non !*","dit":"Ah non. C'est non !","apres":44},
+{"id":"r7","qui":"gauche","texte":"Voilà. On est très *bien,* comme ça.","apres":4}]}

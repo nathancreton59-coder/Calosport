@@ -1,0 +1,9 @@
+{"fin":50,"repliques":[
+{"id":"r1","qui":"docu","texte":"Ici, un *mâle* garde sa machine.","apres":8},
+{"id":"r2","qui":"docu","texte":"Il ne s'entraîne pas. Il regarde son *téléphone.*","apres":8},
+{"id":"r3","qui":"docu","texte":"Mais une *rivale* s'approche…","apres":8},
+{"id":"r4","qui":"lea","texte":"Il te reste combien de séries ?","apres":8},
+{"id":"r5","qui":"alex","texte":"Une !","dit":"Euh… Une ! Il m'en reste une.","apres":12},
+{"id":"r6","qui":"docu","texte":"Il *ment.*","apres":8},
+{"id":"r7","qui":"docu","texte":"Il en reste *quatre.*","apres":12},
+{"id":"r8","qui":"docu","texte":"La nuit tombe. Le mâle n'a toujours pas *bougé.*","apres":6}]}

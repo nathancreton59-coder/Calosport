@@ -1,0 +1,8 @@
+{"fin":52,"repliques":[
+{"id":"r1","qui":"courgette","texte":"Je suis arrivée *lundi.* J'étais belle !","apres":7},
+{"id":"r2","qui":"courgette","texte":"Il m'a dit : « toi, je te cuisine *demain.* »","apres":9},
+{"id":"r3","qui":"courgette","texte":"C'était il y a *trois* *semaines.*","apres":9},
+{"id":"r4","qui":"courgette","texte":"J'ai vu partir le yaourt. Le fromage. Même la *salade !*","apres":12},
+{"id":"r5","qui":"courgette","texte":"Oh ! C'est mon *tour ?*","jeu":"suddenly hopeful, excited, natural French","apres":10},
+{"id":"r6","qui":"alex","texte":"Y'a rien à manger. Je prends une *pizza !*","apres":14},
+{"id":"r7","qui":"courgette","texte":"Je vais finir en *compost.*","apres":80}]}
