@@ -85,7 +85,6 @@ Limites qui restent :
 - `_config.yml` : essayé avec Jekyll 3.10. Seuls `CLAUDE.md`, `README.md`, `docs`, `tests`, `supabase` et `outils` disparaissent du site construit. À vérifier après publication : `https://calosport.fr/CLAUDE.md` doit donner une erreur 404, et l'appli doit s'ouvrir.
 - `outils/pages-publiques.js` fabrique les programmes, le chrono, les étirements, le texte de l'aide pour les robots et le menu du bas. Le relancer après une modification de `sport-programs.js`, `mobility.js`, `interval-timer.js`, `aide-data.js` ou des styles `.it-*` de `sport.css`.
 - Une des douze recettes publiques modifiée dans `recettes-data.js` : relancer `node outils/recettes-publiques.js`. Programme full body, calcul des calories ou des allures modifié : corriger les tableaux des pages publiques. `referencement-check.js` échoue tant que ce n'est pas fait.
-- `sport-programs.js` : un programme porte entre parenthèses le nom d'une autre application (« 5×5 (…) »), contraire à la consigne. Les pages publiques n'en parlent pas. À renommer en gardant la reconnaissance des séances déjà enregistrées.
 
 ## 4. Les pages publiques
 

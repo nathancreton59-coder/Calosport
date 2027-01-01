@@ -158,9 +158,10 @@ async function applyAdaptiveResult(result){
 
 // Appelé à l'ouverture de l'accueil : analyse et, si une correction est utile, la propose
 // (Accepter / Refuser). La question attend la fin du tuto, sinon elle le bloquerait.
-async function autoAdjustGoalIfNeeded(){
+// known : profil que l'accueil vient de lire (évite une deuxième lecture)
+async function autoAdjustGoalIfNeeded(known){
   try {
-    const { data: profile } = await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).single();
+    const profile = known || (await supabaseClient.from("profiles").select("*").eq("id", currentUser.id).single()).data;
     const r = await analyzeAdaptiveGoal(profile);
     if (r.status !== "adjust") return null;
     if (window.tutoFinished) await window.tutoFinished;

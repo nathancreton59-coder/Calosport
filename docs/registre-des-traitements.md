@@ -5,13 +5,13 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 30 décembre 2026 (identité du responsable, localisation et garanties de l'hébergeur) ; 29 décembre 2026 (mails de conseils, à partir de leur mise en service) ; 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
 | | |
 |---|---|
-| Nom | **[À compléter : nom et prénom de l'éditeur]** |
+| Nom | Inscrit dans la copie privée du registre, conservée par l'éditeur (ce dépôt est public : ne pas l'écrire ici) |
 | Statut | Personne physique, à titre non professionnel |
 | Contact | contact@calosport.fr |
 | Délégué à la protection des données (DPO) | Aucun (non obligatoire : pas d'organisme public, pas de traitement à grande échelle) |
@@ -22,7 +22,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 |---|---|---|---|---|
 | Supabase Inc. | Base de données, comptes, stockage des photos, fonctions serveur, tâches planifiées | Toutes les données de l'application | Union européenne (Irlande, région eu-west-1) | Contrat de sous-traitance (DPA) Supabase, clauses contractuelles types de la Commission européenne (société américaine) |
 | Brevo (France) | Envoi des e-mails liés au compte (validation de l'inscription, changement de mot de passe) ; transmission à l'éditeur des messages « Signaler » (`schema_v87`) | Compte : adresse e-mail, contenu de ces messages. « Signaler » : texte du message, informations techniques, pseudo ou prénom de la personne signalée et commentaire visé ; adresse de l'auteur seulement s'il demande une réponse | Union européenne (France, Allemagne, Belgique) | Contrat de sous-traitance (DPA) Brevo |
-| Hébergeur du site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis | Fourniture des pages du site | Adresse IP, journaux techniques | **[À compléter]** | Conditions de l'hébergeur |
+| Hébergeur du site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis | Fourniture des pages du site | Adresse IP, journaux techniques | États-Unis et autres pays où GitHub et ses sous-traitants opèrent | Déclaration de confidentialité de GitHub : cadre de protection des données UE-États-Unis (Data Privacy Framework) et clauses contractuelles types de la Commission européenne |
 | Services de notifications des navigateurs (Google FCM, Apple Push, Mozilla) | Acheminement des notifications | Adresse d'abonnement de l'appareil, texte du rappel | Monde (selon le navigateur) | Pas de donnée chiffrée de santé transmise : les textes restent génériques (« Pense à noter ton poids ») et le contenu est chiffré de bout en bout par le protocole Web Push |
 | Google (Google Ireland Ltd) | Connexion « Continuer avec Google », si l'utilisateur la choisit | Google sait que la personne se connecte à Calosport ; Calosport reçoit nom, e-mail et photo de profil | UE / monde | Connexion standard OAuth (OpenID Connect) ; aucune donnée de suivi envoyée à Google |
 | Open Food Facts (association) | Base publique de produits alimentaires | Code-barres scanné, adresse IP | France / UE | Aucune donnée de compte transmise |
@@ -184,6 +184,20 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Durée de conservation** | Base : 90 jours après l'envoi du mail, 6 mois au plus s'il n'a pas pu partir (tâche `calosport-clean-reports`), ou suppression du compte de l'auteur. Suppression du compte de la personne visée : lien et copie du commentaire effacés de la base. Boîte mail : comme le traitement n° 7. Message écrit hors ligne : sur l'appareil jusqu'à l'envoi, effacé à la déconnexion |
 | **Sécurité** | Table fermée, écrite seulement par une fonction qui vérifie longueurs, type, limite (5 par 24 h) et que la personne visée est bien visible par l'auteur ; clé d'envoi dans les secrets de Supabase ; texte neutralisé dans le mail ; rien de personnel dans les journaux |
 | **Droits** | Ses propres messages sont dans l'export des données. Demande d'une personne signalée : traitée à la main, sans révéler l'auteur |
+
+## Traitement n° 9 — Mails de conseils et de nouvelles (`schema_v91`, depuis le 29 déc. 2026)
+
+| | |
+|---|---|
+| **Finalité** | Aider les personnes qui l'ont demandé à bien démarrer (4 mails au plus la première semaine), puis donner des nouvelles (1 mail par semaine au plus) |
+| **Base légale** | Consentement : case facultative, jamais cochée d'avance ; date et endroit de l'accord gardés |
+| **Personnes concernées** | Utilisateurs inscrits à ces mails, adresse confirmée |
+| **Données** | Adresse e-mail (lue dans le compte, jamais recopiée), choix et date (case cochée en créant le compte : notée avec le compte, puis confirmée à la fin de l'inscription), historique des envois. Pour choisir le mail : usage de l'appli, langue, pause en cours, existence d'un repas ou d'une séance (oui / non), dernière visite. Aucun poids, repas ni séance dans les mails |
+| **Destinataires** | Brevo (sous-traitant, UE) : adresse et texte du mail. Aucun suivi ajouté par Calosport ; suivi des ouvertures et des clics à couper dans Brevo |
+| **Durée** | Tant que le compte existe ; refus gardé pour ne plus écrire ; effacement avec le compte |
+| **Sécurité** | Tables fermées à l'appli, lecture par le serveur seulement ; désinscription par jeton aléatoire, sans connexion ; 100 mails par 24 h au plus |
+
+---
 
 ## Droits des personnes : comment ils s'exercent
 

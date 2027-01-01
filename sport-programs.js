@@ -39,7 +39,7 @@ const PROGRAMS = [
     ]
   },
   {
-    name: "5×5 (StrongLifts)", short: "5×5", level: "Débutant", freq: "3 séances / semaine", goal: "Force",
+    name: "5×5 Force", short: "5×5", level: "Débutant", freq: "3 séances / semaine", goal: "Force",
     desc: "Alterne les séances A et B avec un jour de repos entre chaque (A-B-A, puis B-A-B). Ajoute 2,5 kg à chaque séance réussie.",
     days: [
       { name: "Séance A", exercises: [["squat",5,5,180],["bench",5,5,180],["row",5,5,180]] },

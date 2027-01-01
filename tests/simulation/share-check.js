@@ -42,7 +42,7 @@ const BASE = process.env.BASE || "http://localhost:8765/";
             { name: "Squat", muscle: "Jambes", rest: 120, sets: [{ reps: 8, kg: 80, km: null, sec: null, warmup: false }, { reps: 8, kg: 80, km: null, sec: null, warmup: false }] },
             { name: "Exercice inventé de Léa", muscle: "Jambes", rest: 60, sets: [{ reps: 12, kg: null, km: null, sec: null, warmup: false }] }
           ] }] } },
-        { id: "sh-2", kind: "program", title: "5×5 (StrongLifts)", with_weights: false, created_at: new Date().toISOString(), copied_at: null, sender_name: "Léa",
+        { id: "sh-2", kind: "program", title: "5×5 Force", with_weights: false, created_at: new Date().toISOString(), copied_at: null, sender_name: "Léa",
           payload: { days: [
             { name: "5×5 — Séance A", type: "Force", duration: 40, exercises: [{ name: "Squat", muscle: "Jambes", rest: 180, sets: Array.from({ length: 5 }, () => ({ reps: 5, kg: null, km: null, sec: null, warmup: false })) }] },
             { name: "5×5 — Séance B", type: "Force", duration: 40, exercises: [{ name: "Soulevé de terre", muscle: "Dos", rest: 180, sets: [{ reps: 5, kg: null, km: null, sec: null, warmup: false }] }] }

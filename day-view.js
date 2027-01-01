@@ -11,8 +11,6 @@ const DAY_MEAL_TIME = { "petit-dejeuner": [8, 0], dejeuner: [12, 30], gouter: [1
 let DAY_KEY = null;                  // jour passé affiché, null = aujourd'hui
 let DAY_SHOWN_ON = localISODate();   // date du jour au dernier affichage (pour repérer minuit)
 let DAY_MEAL = "diner";              // repas des ajouts en un appui (boisson, plat préparé, repas enregistré)
-let DAY_WATER = [];
-let DAY_WATER_GOAL = 2000;
 const DAY_UNSEEN = new Set();        // jours impossibles à relire hors ligne
 
 function dayParts(key){ return key.split("-").map(Number); }
@@ -146,57 +144,6 @@ setInterval(() => { if (!document.hidden) dayCheck(); }, 30000);
   const rest = p.toString();
   history.replaceState(null, "", "calories.html" + (rest ? "?" + rest : ""));
 })();
-
-// ---------- 💧 eau d'un jour passé (aujourd'hui : carte Hydratation de l'accueil) ----------
-async function dayWaterLoad(){
-  if (!dayIsPast() || !currentUser) return;
-  const key = DAY_KEY;
-  const { data } = await supabaseClient.from("water_logs").select("id, amount_ml, logged_at")
-    .eq("user_id", currentUser.id).gte("logged_at", dayStart().toISOString()).lte("logged_at", dayEnd().toISOString())
-    .order("logged_at", { ascending: true });
-  if (key !== DAY_KEY) return;
-  DAY_WATER = (data || []).slice().sort((a, b) => new Date(a.logged_at) - new Date(b.logged_at));
-  const total = DAY_WATER.reduce((s, w) => s + (w.amount_ml || 0), 0);
-  document.getElementById("day-water-total").textContent = `${(total / 1000).toFixed(2)} L / ${(DAY_WATER_GOAL / 1000).toFixed(1)} L`;
-  document.getElementById("day-water-bar").style.width = Math.max(0, Math.min(100, total / DAY_WATER_GOAL * 100)) + "%";
-  document.getElementById("day-water-undo").disabled = !DAY_WATER.length;
-}
-
-let dayWaterBusy = false;
-async function dayWaterAdd(ml){
-  if (!dayIsPast() || !currentUser || dayWaterBusy) return;
-  dayWaterBusy = true;
-  try {
-    // À midi, ou juste après la dernière quantité notée : « Annuler » retire ainsi toujours le dernier ajout
-    const last = DAY_WATER.length ? new Date(DAY_WATER[DAY_WATER.length - 1].logged_at).getTime() + 1000 : 0;
-    const at = Math.min(Math.max(dayLocal(DAY_KEY, 12).getTime(), last), dayEnd().getTime());
-    const { error } = await supabaseClient.from("water_logs")
-      .insert({ user_id: currentUser.id, amount_ml: ml, logged_at: new Date(at).toISOString() });
-    document.getElementById("day-water-msg").textContent = error ? t("Erreur : {e}", { e: error.message }) : t("+{n} ml ajoutés ✓", { n: ml });
-    await dayWaterLoad();
-  } finally { dayWaterBusy = false; }
-}
-async function dayWaterCustom(){
-  const input = document.getElementById("day-water-input");
-  const ml = Math.round(Number(String(input.value).replace(",", ".")));
-  if (!ml || ml < 10 || ml > 3000){
-    document.getElementById("day-water-msg").textContent = t("Indique une quantité entre 10 et 3000 ml.");
-    input.focus(); return;
-  }
-  input.value = "";
-  await dayWaterAdd(ml);
-}
-async function dayWaterUndo(){
-  const last = DAY_WATER[DAY_WATER.length - 1];
-  if (!last || dayWaterBusy) return;
-  dayWaterBusy = true;
-  try {
-    const { error } = await supabaseClient.from("water_logs").delete().eq("id", last.id);
-    document.getElementById("day-water-msg").textContent = error ? t("Erreur : {e}", { e: error.message }) : "";
-    if (!error) waterRemoved({ id: last.id, user_id: currentUser.id, amount_ml: last.amount_ml, logged_at: last.logged_at }, dayWaterLoad); // undo.js : « Remettre »
-    await dayWaterLoad();
-  } finally { dayWaterBusy = false; }
-}
 
 // ---------- modifier un aliment déjà noté (repas, quantité ou calories), aujourd'hui comme un jour passé ----------
 let DAY_EDIT = null;

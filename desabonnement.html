@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Seules les adresses listées ici peuvent être chargées ou contactées ; la page refuse aussi de s'afficher dans le cadre d'un autre site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Désinscription des mails — Calosport</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20261230e">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20261230e">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20261230e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5A3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calosport">
+<link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts.css">
+<script src="i18n.js?v=20261230e"></script>
+<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20261230e"><\/script>')</script>
+<script src="app-mode.js?v=20261230e"></script>
+<link rel="stylesheet" href="public.css?v=20261230e">
+<script src="display-prefs.js?v=20261230e"></script>
+<meta name="referrer" content="no-referrer">
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="bienvenue.html"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="var(--gold)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg>Calosport</a>
+</header>
+
+<main>
+  <h1>Ne plus recevoir les mails de conseils</h1>
+  <!-- Rien au chargement : les robots de messagerie ouvrent les liens. Seul l'appui sur le bouton désinscrit (fonction send-mails). -->
+  <p class="lead" id="msg" role="status">Appuie sur le bouton : tu ne recevras plus les conseils et nouvelles de Calosport. Ton compte et tes données ne changent pas.</p>
+  <button class="btn main" id="go" type="button">Me désinscrire</button>
+</main>
+<footer class="links low"><a href="index.html">Ouvrir Calosport</a><a href="aide.html">Aide</a><a href="legal.html#confidentialite">Confidentialité</a></footer>
+<script>
+  const token = decodeURIComponent(location.hash.slice(1)), msg = document.getElementById("msg"), go = document.getElementById("go");
+  history.replaceState(null, "", location.pathname);
+  const say = s => { msg.textContent = t(s); };
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)){ go.hidden = true; go.style.display = "none"; say("Ce lien est incomplet. Rouvre-le depuis le mail, ou coupe ces mails dans Réglages → Notifications."); }
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    try {
+      const r = await fetch("https://chudgiyvesnjftggbpyx.supabase.co/functions/v1/send-mails?u=" + token, { method: "POST" });
+      if (!r.ok) throw 0;
+      go.style.display = "none"; say("C'est fait, tu ne recevras plus ces mails.");
+      const p = document.createElement("p"); p.className = "note"; p.textContent = t("Tu changes d'avis ? Tu peux les réactiver dans Réglages → Notifications."); msg.after(p);
+    } catch (e){ go.disabled = false; say("Ça n'a pas marché. Vérifie ta connexion, puis réessaie."); }
+  });
+</script>
+</body>
+</html>

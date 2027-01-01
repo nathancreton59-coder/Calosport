@@ -60,10 +60,12 @@ async function checkAccount(session, opts, early) {
     .from("profiles").select("health_consent_at").eq("id", session.user.id).single().then(r => r);
   const { data: profile } = await supabaseClient
     .from("profiles")
-    .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode")
+    .select("onboarding_completed, weight_unit, energy_unit, distance_unit, theme_preference, app_mode, tutorial_done_at")
     .eq("id", session.user.id).single();
 
   if (profile){
+    // Tuto déjà vu (tuto.js) : retenu ici, pour ne pas relire le profil à chaque ouverture
+    if (profile.tutorial_done_at) try { localStorage.setItem("calosport-tuto-done-" + session.user.id, "1"); } catch (e) {}
     const now = {
       weight: profile.weight_unit || "kg",
       energy: profile.energy_unit || "kcal",

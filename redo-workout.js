@@ -6,7 +6,7 @@
 //   Pas fait depuis plus de 6 semaines : aucun conseil possible, la charge reste vide (jamais celle de l'époque).
 // - Écriture : tout part en un seul bloc (offlineUndo.restore, offline.js) avec des identifiants choisis avant l'envoi.
 //   Réseau coupé ou page fermée : l'envoi se termine plus tard, sans doublon. Refus du serveur : tout est retiré.
-// - Hors ligne : les séances affichées sur la page Sport sont gardées en copie (rdPrefetch).
+// - Hors ligne : les séances affichées sur la page Sport et les 4 dernières faites sont gardées en copie (rdPrefetch).
 
 let rdOpening = false;
 
@@ -48,7 +48,13 @@ function rdPrefetch(ids){
   if (navigator.onLine === false) return;
   const todo = ["recent", ...ids].filter(id => !rdKept.has(id));
   todo.forEach(id => rdKept.add(id));
-  todo.forEach(id => { rdQueue = rdQueue.then(() => id === "recent" ? rdRecentSets() : rdSource(id)).catch(() => {}); });
+  todo.forEach(id => { rdQueue = rdQueue.then(() => id === "recent" ? rdRecentSets().then(rdKeepLast) : rdSource(id)).catch(() => {}); });
+}
+// Les 4 dernières séances faites : le lundi, ou avec une séance déjà prévue aujourd'hui, elles ne sont pas affichées sur la page
+function rdKeepLast(rows){
+  const last = {};
+  (rows || []).forEach(s => { const w = s.exercises && s.exercises.workouts; if (w && w.id) last[w.id] = w.scheduled_at || w.created_at || ""; });
+  rdPrefetch(Object.keys(last).sort((a, b) => String(last[b]).localeCompare(String(last[a]))).slice(0, 4));
 }
 window.addEventListener("calosport-synced", () => rdKept.clear()); // offline.js vient d'effacer les copies
 

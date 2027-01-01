@@ -106,6 +106,9 @@ body{ min-height:100vh; display:flex; align-items:flex-start; justify-content:ce
 
 /* ---------- garde-fous du calcul (sèche interdite, messages) ---------- */
 .pill.disabled{ opacity:0.45; }
+.goal-why{ font-size:12.5px; line-height:1.45; color:var(--text); background:var(--lime-dim); border-left:3px solid var(--lime); border-radius:8px; padding:10px 12px; margin:0 0 14px; }
+.goal-why[hidden]{ display:none; }
+.choice-group .goal-why{ margin:-2px 0 0; }
 .plan-warnings{
   display:none; margin-top:14px; padding:12px 14px; border-radius:12px;
   background: var(--surface-2); border:1px solid var(--line);
@@ -149,3 +152,8 @@ html.mode-sport .submit-btn .only-sport-alone{ display:inline; }
 .act-help{ margin:10px 0 0; line-height:1.5; }
 .field .hint.act-help, .field.hint.act-help{ font-size:12.5px; }
 .act-help div + div{ margin-top:4px; }
+
+/* Mails de conseils : case facultative (news-mail.js) */
+.news-row{ display:flex; gap:12px; align-items:flex-start; margin:18px 0 0; padding:14px; border:1.5px solid var(--lime); border-radius:16px; background:color-mix(in srgb, var(--lime) 10%, transparent); cursor:pointer; font-size:14.5px; line-height:1.45; }
+.news-row input{ flex:none; width:22px; height:22px; margin:0; accent-color:var(--lime); }
+.news-row small{ display:block; margin-top:3px; font-size:13px; color:var(--text-muted); }
