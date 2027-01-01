@@ -26,7 +26,7 @@
     const M = [["Porridge", "petit-dejeuner", 420, 12, 9], ["Poulet riz", "dejeuner", 720, 46, 13], ["Saumon légumes", "diner", 640, 38, 20], ["Yaourt", "gouter", 180, 9, 17]];
     const hour = new Date().getHours();
     for (let n = 0; n < 60; n++) for (const [name, type, k, p, h] of M){
-      if (n === 0 && h > hour) continue; const we = [0, 6].includes(new Date(at(n)).getDay()) ? 1.4 : 1;
+      if (n === 0 && (h > hour || type === "diner")) continue; const we = [0, 6].includes(new Date(at(n)).getDay()) ? 1.4 : 1;
       db.meals.push({ id: id(), user_id: UID, name, meal_type: type, calories: Math.round(k * we + n % 4 * 10), protein_g: p, carbs_g: 50, fat_g: 15, weight_g: 300, logged_at: at(n, h) });
     }
     for (let n = 0; n < 60; n++){

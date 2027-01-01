@@ -3507,6 +3507,7 @@ i18nAdd({
   // Équilibre des muscles
   "Équilibre des muscles": "Muscle balance", "{x} séries par semaine": "{x} sets a week", "Impossible de lire toutes tes séances pour le moment.": "Your workouts can't all be read right now.",
   "Encore {n} séances terminées sur 4 semaines pour voir quels muscles tu travailles trop peu.": "{n} more completed workouts over 4 weeks to see which muscles you train too little.",
+  "{x} : aucune série depuis 4 semaines.": "{x}: no sets over the past 4 weeks.",
   "{x} : seulement {y} depuis 4 semaines, bien moins que le reste.": "{x}: only {y} over the past 4 weeks, far less than the rest.", "Un muscle est moins travaillé, mais tu y as signalé une douleur : rien à ajouter pour l'instant.": "One muscle is trained less, but you reported pain there: nothing to add for now.",
   "Tes muscles sont travaillés de façon équilibrée. Continue comme ça !": "Your muscles are trained in a balanced way. Keep it up!", "Voir le détail": "See the details", "Moyenne par semaine, sur les 4 dernières semaines, sans l'échauffement.": "Weekly average over the past 4 weeks, warm-up excluded.",
   "Un exercice compte pour son muscle principal, et pour moitié pour ceux qui aident : un développé couché compte aussi un peu pour les triceps.": "An exercise counts for its main muscle, and half for the ones that help: a bench press also counts a little for the triceps.",

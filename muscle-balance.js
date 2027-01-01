@@ -56,7 +56,7 @@ async function mbRender(){
   const head = `<div class="pdc-t">⚖️ ${t("Équilibre des muscles")}</div>`, low = s && s.low.find(x => mbPicks(x.m, s.done).length);
   if (!s) box.innerHTML = `<div class="pdc">${head}<p>${t("Impossible de lire toutes tes séances pour le moment.")}</p><div class="pd-act"><button type="button" class="pd-btn small" onclick="mbRender()">${t("Réessayer")}</button></div></div>`;
   else if (!s.enough) box.innerHTML = `<div class="pdc">${head}<p>${t("Encore {n} séances terminées sur 4 semaines pour voir quels muscles tu travailles trop peu.", { n: MB_MIN - s.sessions })}</p></div>`;
-  else box.innerHTML = `<div class="pdc">${head}<p>${low ? t("{x} : seulement {y} depuis 4 semaines, bien moins que le reste.", { x: t(low.m), y: mbPer(low.week) }) : s.low.length ? t("Un muscle est moins travaillé, mais tu y as signalé une douleur : rien à ajouter pour l'instant.") : t("Tes muscles sont travaillés de façon équilibrée. Continue comme ça !")}</p>
+  else box.innerHTML = `<div class="pdc">${head}<p>${low && !low.week ? t("{x} : aucune série depuis 4 semaines.", { x: t(low.m) }) : low ? t("{x} : seulement {y} depuis 4 semaines, bien moins que le reste.", { x: t(low.m), y: mbPer(low.week) }) : s.low.length ? t("Un muscle est moins travaillé, mais tu y as signalé une douleur : rien à ajouter pour l'instant.") : t("Tes muscles sont travaillés de façon équilibrée. Continue comme ça !")}</p>
     <div class="pd-act">${low ? `<button type="button" class="pd-btn ok small" onclick="mbOpen('add')">${t("Ajouter un exercice")}</button>` : ""}<button type="button" class="pd-btn small" onclick="mbOpen()">${t("Voir le détail")}</button></div></div>`;
 }
 async function mbOpen(what){
