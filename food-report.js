@@ -55,6 +55,11 @@ function frRender(){
   if (!row) return;
   const food = frpCommon(selectedFood);
   row.hidden = true; row.innerHTML = "";
+  if (selectedFood && selectedFood.barcode && !selectedFood.id){   // tout juste scanné, pas encore dans ma bibliothèque
+    row.innerHTML = `${t("Nouveau produit : il sera gardé dans ta bibliothèque.")} <button type="button" class="frp-link" onclick="editScannedFood()">${t("Corriger ses valeurs")}</button>`;
+    row.hidden = false;
+    return;
+  }
   if (selectedFood && selectedFood.user_id && selectedFood.barcode){
     row.innerHTML = `${t("Produit scanné, enregistré chez toi seulement.")} <a class="frp-link" href="library.html">${t("Corriger ses valeurs")}</a>`;
     row.hidden = false;
