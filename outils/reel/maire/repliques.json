@@ -1,0 +1,216 @@
+{
+ "debut": 4,
+ "battement": 10,
+ "prises": [
+  {
+   "prise": "a1",
+   "phrases": [
+    {
+     "id": "a1",
+     "texte": "Dans ma ville, le maire fait du sport à *notre* *place.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a2",
+   "phrases": [
+    {
+     "id": "a2",
+     "texte": "Tous les matins, à *six* *heures,* dix squats au balcon. Pour *tout* le monde.",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a3",
+   "phrases": [
+    {
+     "id": "a3",
+     "texte": "Il dit que s'il arrête, on perd tous nos *muscles.* Il nous l'a montré en réunion, avec un *camembert.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a4",
+   "phrases": [
+    {
+     "id": "a4",
+     "texte": "Ses gardes, ils savent que c'est *n'importe* *quoi.* Mais la cantine est *gratuite.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a5",
+   "phrases": [
+    {
+     "id": "a5",
+     "texte": "Au début, c'était *dix* squats. Maintenant, c'est *trois* *cents.* Il dit que c'est à cause de la *raclette.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a6",
+   "phrases": [
+    {
+     "id": "a6",
+     "texte": "La sono, c'est *nous* qui la payons. Sur la facture, c'est marqué *cuisses.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a7",
+   "phrases": [
+    {
+     "id": "a7",
+     "texte": "Ma voisine *Monique* a voulu se faire rembourser. Ils lui ont envoyé un garde. Il a fait des *pompes* dans son salon pendant une *heure.* *Monique* a laissé tomber.",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a8",
+   "phrases": [
+    {
+     "id": "a8",
+     "texte": "Alors un soir, on a caché ses *baskets.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a9",
+   "phrases": [
+    {
+     "id": "a9",
+     "texte": "Six heures. *Rien.* Pas un seul squat.",
+     "apres": 14
+    }
+   ]
+  },
+  {
+   "prise": "a10",
+   "phrases": [
+    {
+     "id": "a10",
+     "texte": "Huit heures. Monique frappe chez moi, toute *pâle.* Elle me dit, et s'il avait *raison ?*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a11",
+   "phrases": [
+    {
+     "id": "a11",
+     "texte": "J'ai touché mon bras. Tout *mou.*",
+     "apres": 18
+    }
+   ]
+  },
+  {
+   "prise": "a12",
+   "phrases": [
+    {
+     "id": "a12",
+     "texte": "Dehors, les gens se tâtaient les *mollets.* Un monsieur disait adieu à ses *abdos.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a13",
+   "phrases": [
+    {
+     "id": "a13",
+     "texte": "On a couru lui rendre ses baskets. On a demandé *pardon.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a14",
+   "phrases": [
+    {
+     "id": "a14",
+     "texte": "Il est remonté au balcon. Et il a squatté comme *jamais.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a15",
+   "phrases": [
+    {
+     "id": "a15",
+     "texte": "Toute la ville *pleurait.* Monique a senti une *cuisse.*",
+     "apres": 20
+    }
+   ]
+  },
+  {
+   "prise": "a16",
+   "phrases": [
+    {
+     "id": "a16",
+     "texte": "Et moi, j'ai ouvert Calosport. *Zéro* séance, depuis septembre.",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a17",
+   "phrases": [
+    {
+     "id": "a17",
+     "texte": "C'était pas le maire, le problème. C'était *moi.*",
+     "apres": 16
+    }
+   ]
+  },
+  {
+   "prise": "a18",
+   "phrases": [
+    {
+     "id": "a18",
+     "texte": "J'ai voulu leur expliquer. Ils m'ont traité de *fou.* Et le maire, il a eu sa *statue.*",
+     "apres": 14
+    }
+   ]
+  },
+  {
+   "prise": "a19",
+   "phrases": [
+    {
+     "id": "a19",
+     "texte": "Alors j'ai fait ma séance. Dix squats. *Tout* *seul.*",
+     "apres": 7
+    }
+   ]
+  },
+  {
+   "prise": "a20",
+   "phrases": [
+    {
+     "id": "a20",
+     "texte": "Le maire l'a très *mal* pris. Il dit que je lui vole son *travail.*",
+     "apres": 14
+    }
+   ]
+  },
+  {
+   "prise": "a21",
+   "phrases": [
+    {
+     "id": "a21",
+     "texte": "Personne fera ta séance à ta place. *Calosport,* c'est *gratuit.*",
+     "apres": 70
+    }
+   ]
+  }
+ ]
+}
