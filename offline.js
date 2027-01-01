@@ -639,6 +639,60 @@
     }
   }
 
+  // ---------- rappels devenus inutiles ----------
+  // Une notification peut arriver en retard (téléphone en veille) ou rester affichée alors que la chose vient d'être notée.
+  // Chaque écriture d'aujourd'hui note ici ce qui est fait ({ code: { t, day, queued } }) : sw.js n'affiche plus un rappel envoyé
+  // avant, et celui qui est déjà affiché est retiré. Codes : ceux de send-reminders (« need » de la notification).
+  const DONE = "reminders-done";
+  const MEAL_CODE = { "petit-dejeuner": "breakfast", dejeuner: "lunch", diner: "dinner" };
+  const dayOf = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  function doneCodes(table, method, rows, today){
+    const at = (v) => v == null || dayOf(v) === today, out = new Set();
+    for (const r of rows){
+      if (!r) continue;
+      if (table === "workouts" && r.completed === true && at(r.scheduled_at)) out.add("workout");
+      if (table === "workout_sets" && r.completed === true && at(r.completed_at)) out.add("workout");
+      if (method !== "POST") continue;
+      if (table === "meals" && at(r.logged_at)) [MEAL_CODE[r.meal_type], "protein", "start"].forEach(c => c && out.add(c));
+      if (table === "workouts") out.add("start");
+      if (table === "water_logs" && at(r.logged_at)) out.add("water");
+      if (table === "weight_logs" && at(r.logged_at)) out.add("weighin");
+      if (table === "progress_photos") out.add("photo");
+      if (table === "supplement_logs" && r.log_date === today) out.add(`supp:${r.supplement_id}|${r.scheduled_time}`);
+    }
+    return [...out];
+  }
+  async function noteDone(input, init, res){
+    try {
+      const method = ((init && init.method) || "GET").toUpperCase();
+      if ((method !== "POST" && method !== "PATCH") || !(res.ok || res.status === 409) || typeof init.body !== "string") return;
+      const info = parseUrl(typeof input === "string" ? input : input.url);
+      if (!info || info.rpc) return;
+      const body = JSON.parse(init.body), today = dayOf(Date.now());
+      const codes = doneCodes(info.name, method, Array.isArray(body) ? body : [body], today);
+      if (!codes.length) return;
+      const queued = res.headers.get("x-calosport-offline") === "1";   // le serveur ne le sait pas encore
+      const done = await tx("meta", "readwrite", async s => {
+        const all = ((await req2p(s.get(DONE))) || {}).codes || {};
+        for (const k of Object.keys(all)) if (all[k].day !== today) delete all[k];
+        codes.forEach(c => { all[c] = { t: Date.now(), day: today, queued }; });
+        s.put({ k: DONE, codes: all });
+        return all;
+      });
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (!reg || !reg.getNotifications) return;
+      for (const n of await reg.getNotifications()){
+        const need = n.data && n.data.need;
+        if (Array.isArray(need) && need.length && need.every(c => done[c])) n.close();
+      }
+    } catch (e){}   // confort seulement : ne doit jamais gêner un enregistrement
+  }
+  async function fetchAndNote(input, init){
+    const res = await offlineFetch(input, init);
+    noteDone(input, init, res);
+    return res;
+  }
+
   // ---------- bandeau ----------
   let netDown = false;
   function markOffline(){ netDown = true; updateBanner(); setTimeout(() => { netDown = false; flushQueue(); }, 20000); }
@@ -809,6 +863,7 @@
       });
     } catch (e){}
     try { await tx("reads", "readwrite", s => { s.clear(); }); } catch (e){}
+    try { await tx("meta", "readwrite", s => { s.delete(DONE); }); } catch (e){}
   }
   // Liste de courses partagée : seulement les modifications en attente et le numéro de la liste
   function shopPending(key){
@@ -872,7 +927,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   setInterval(async () => { if (!isOffline() && (await queueCount())) flushQueue(); }, 30000);
 
-  window.offlineFetch = offlineFetch;
+  window.offlineFetch = fetchAndNote;
   window.offlineInstall = offlineInstall;
   window.offlineClearAll = offlineClearAll;
   window.clearDeviceData = clearDeviceData;

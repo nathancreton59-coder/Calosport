@@ -184,18 +184,41 @@ function networkPage(event){
 }
 
 // ---------- notifications ----------
+// Déjà fait depuis l'envoi ? (rappel arrivé en retard, téléphone en veille) : repères écrits par offline.js (noteDone)
+function remindersDone(){
+  return new Promise((resolve) => {
+    const r = indexedDB.open("calosport-offline");
+    r.onupgradeneeded = () => r.transaction.abort(); // base absente : ne pas la créer ici
+    r.onerror = () => resolve({});
+    r.onsuccess = () => {
+      const d = r.result;
+      try {
+        const g = d.transaction("meta", "readonly").objectStore("meta").get("reminders-done");
+        g.onsuccess = () => { d.close(); resolve((g.result && g.result.codes) || {}); };
+        g.onerror = () => { d.close(); resolve({}); };
+      } catch (e) { d.close(); resolve({}); }
+    };
+  });
+}
+async function alreadyDone(data){
+  if (!Array.isArray(data.need) || !data.need.length || !data.at) return false;
+  // iPhone : une notification reçue mais pas affichée peut faire couper l'abonnement par Apple, on l'affiche toujours
+  if (!/Chrome|Firefox/.test(self.navigator.userAgent)) return false;
+  const done = await remindersDone().catch(() => ({}));
+  return data.need.every((c) => done[c] && (done[c].t > data.at || (done[c].queued && done[c].day === data.day)));
+}
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
-  event.waitUntil(
+  event.waitUntil(alreadyDone(data).then((skip) => skip ? undefined :
     self.registration.showNotification(data.title || "Calosport", {
       body: data.body || "",
       icon: "calosport-icon-192.png",
       badge: "calosport-badge-96.png", // forme blanche sur fond transparent (barre d'état Android)
       tag: data.tag || "calosport",
-      data: { url: data.url || "index.html" },
+      data: { url: data.url || "index.html", need: data.need || [] },
     })
-  );
+  ));
 });
 
 // Minuteur de repos de la page Sport : quand la page passe en arrière-plan pendant un repos, elle demande
