@@ -17,7 +17,7 @@ const PAGES = [
 ];
 const SHELL = [
   "./", ...PAGES, "offline.js", "config.js", "auth-guard.js", "pwa.js", "nutrition-calc.js", "legal-texts.js",
-  "vendor/supabase.js", "vendor/fonts.css", "vendor/html5-qrcode.min.js", "calosport-icon-192.png", "calosport-badge-96.png", "manifest.webmanifest",
+  "vendor/supabase.js", "vendor/fonts.css", "vendor/html5-qrcode.min.js", "calosport-icon-192.png", "calosport-icon-192.png?v=4", "calosport-badge-96.png?v=4", "manifest.webmanifest",
 ];
 const NAV_TIMEOUT_MS = 6000; // réseau trop lent à la salle : on affiche la copie au bout de 6 s
 
@@ -190,13 +190,16 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "Calosport", {
       body: data.body || "",
-      icon: "calosport-icon-192.png",
-      badge: "calosport-badge-96.png", // forme blanche sur fond transparent (barre d'état Android)
+      icon: "calosport-icon-192.png?v=4",
+      badge: "calosport-badge-96.png?v=4", // forme blanche sur fond transparent (barre d'état Android)
       tag: data.tag || "calosport",
       data: { url: data.url || "index.html" },
     })
   );
 });
+
+// Image des notifications changée : augmenter ?v= de icon / badge ici, dans SHELL, sport-live.js et interval-timer.js
+// (sinon les téléphones gardent l’ancienne image), et refaire aussi calosport-badge.svg / -96.png si le logo change.
 
 // Minuteur de repos de la page Sport : quand la page passe en arrière-plan pendant un repos, elle demande
 // une notification à l'heure de fin. Le navigateur peut arrêter le service worker au bout de quelques minutes :
@@ -217,8 +220,8 @@ self.addEventListener("message", (event) => {
       restTimer = null; restDone = null;
       self.registration.showNotification(String(msg.title || "Repos terminé"), {
         body: String(msg.body || ""),
-        icon: "calosport-icon-192.png",
-        badge: "calosport-badge-96.png",
+        icon: "calosport-icon-192.png?v=4",
+        badge: "calosport-badge-96.png?v=4",
         tag: String(msg.tag || "calosport-rest"), // « calosport-interval » pour le chrono d'intervalles
         renotify: true,
         requireInteraction: true, // reste affichée (et ne se ferme pas seule) jusqu'à ce qu'on la touche
