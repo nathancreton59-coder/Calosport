@@ -1,8 +1,9 @@
 // node rendu3d.js <dossier> <images : 0-300 | 12,40 | couverture> [largeur] : THREE=<dossier de three>. Images JPG de la vidéo, dessinées une par une.
 const http=require("http"),fs=require("fs"),path=require("path"),{chromium}=require("playwright");
-const ici=__dirname,racine=path.resolve(ici,"../../.."),three=process.env.THREE||path.join(ici,"node_modules/three"),[,,D,L,W]=process.argv;fs.mkdirSync(D,{recursive:true});
-const T={".js":"text/javascript",".html":"text/html",".json":"application/json",".woff2":"font/woff2",".svg":"image/svg+xml",".png":"image/png"};
-const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split("?")[0]),f=u.startsWith("/three/")?path.join(three,u.slice(7)):path.join(racine,u);fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{"content-type":T[path.extname(f)]||"application/octet-stream"});r.end(b||"")})}).listen(0,"127.0.0.1",async()=>{
+// IMAGES=<dossier des images calculées par Blender>
+const rapier=process.env.RAPIER||path.join(__dirname,"node_modules/@dimforge/rapier3d-compat"),images=process.env.IMAGES||path.join(__dirname,"images");const ici=__dirname,racine=path.resolve(ici,"../../.."),three=process.env.THREE||path.join(ici,"node_modules/three"),[,,D,L,W]=process.argv;fs.mkdirSync(D,{recursive:true});
+const T={".js":"text/javascript",".mjs":"text/javascript",".html":"text/html",".json":"application/json",".woff2":"font/woff2",".svg":"image/svg+xml",".png":"image/png"};
+const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split("?")[0]),f=u.startsWith("/three/")?path.join(three,u.slice(7)):u.startsWith("/rapier/")?path.join(rapier,u.slice(8)):u.startsWith("/im/")?path.join(images,u.slice(4)):path.join(racine,u);fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{"content-type":T[path.extname(f)]||"application/octet-stream"});r.end(b||"")})}).listen(0,"127.0.0.1",async()=>{
  const b=await chromium.launch({args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
  try{const p=await b.newPage({viewport:{width:540,height:960}});p.on("pageerror",e=>console.log("ERREUR",e.message));p.on("console",m=>{if(/error|warn/i.test(m.type()))console.log(m.type(),m.text().slice(0,300))});
  await p.goto(`http://127.0.0.1:${s.address().port}/outils/reel/balle/balle.html?w=${W||1080}`);await p.waitForFunction("window.pret||window.rate",null,{timeout:60000});const e=await p.evaluate("window.rate");if(e)throw Error(e);
