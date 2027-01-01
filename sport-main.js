@@ -98,6 +98,7 @@ async function renderTodayWorkout(user){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         Démarrer la séance
       </button>
+      <button type="button" class="rs-hero-btn" id="short-btn" onclick="ssOpen()">⏳ J'ai peu de temps<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></button>
       <button type="button" class="rs-hero-btn" onclick="rsOpen('${todays.id}')">📅 Reporter la séance</button>
     </div>`;
 

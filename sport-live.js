@@ -141,6 +141,9 @@ async function launchLiveSession(){
   // Forme basse : séance allégée (-1 série ou -10 % de charge) si tu l'as choisi
   if (readiness && readiness.lighten) readinessApply(live, readiness.lighten);
 
+  // « J'ai peu de temps » (short-session.js)
+  if (typeof ssApply === "function") ssApply(live);
+
   document.getElementById("live-overlay").classList.add("open");
   liveWakeLock(true);
   renderLiveBody();
@@ -842,6 +845,7 @@ async function finishWorkout(){
     .eq("id", live.workout.id);
   awardXp("workout_completed", live.workout.id, 50);
   if (typeof busyClear === "function") busyClear(live.workout);
+  if (typeof ssClear === "function") ssClear();
   stopLiveClock();
   if (typeof duoEnd === "function") duoEnd(); // fin automatique de la séance à deux
   document.getElementById("live-overlay").classList.remove("open");

@@ -152,7 +152,7 @@ function rpCookHtml(r){
   </div>`;
 }
 function rpIngHtml(r){
-  return `<ul class="rec-ing">${r.ing.map(i => `<li>${escHtml(i[2])}${i[3] ? ` <small class="muted">${t("(arrondi, calcul exact : {x})", { x: rpDec(i[3], 2) })}</small>` : ""}</li>`).join("")}</ul>`
+  return `<ul class="rec-ing">${r.ing.map((i, n) => `<li>${escHtml(i[2])}${i[3] ? ` <small class="muted">${t("(arrondi, calcul exact : {x})", { x: rpDec(i[3], 2) })}</small>` : ""}${swapBtn(r, n)}</li>`).join("")}</ul>`
     + (r.ing.some(i => i[3]) ? `<div class="rp-hint">${t("Quantités arrondies pour être faciles à cuisiner. Les calories en tiennent compte.")}</div>` : "");
 }
 function rpStepsHint(r){

@@ -23,6 +23,14 @@
     photos:      { t: "Tes photos, sans limite", d: "En gratuit, tu peux garder 5 photos de progression. Avec Calosport+, autant que tu veux." },
     meals:       { t: "Tes repas enregistrés, sans limite", d: "En gratuit, tu peux garder 5 repas enregistrés. Avec Calosport+, autant que tu veux." },
     coach:       { t: "Ton coach de la semaine", d: "Trois conseils simples, tirés de tes repas, de tes séances et de ton sommeil des 7 derniers jours." },
+    short:       { t: "Ta séance, même sans le temps", d: "Dis combien de minutes tu as : Calosport garde les exercices les plus importants." },
+    batch:       { t: "Cuisine ta semaine en une fois", d: "Un guide mélange les étapes de tes plats, lance les minuteurs et range les portions à la fin." },
+    resto:       { t: "Le resto sans calculer", d: "Réserve des calories pour ce soir : tes autres repas du jour s'adaptent, sans rien sauter." },
+    balance:     { t: "Aucun muscle oublié", d: "Calosport repère le muscle que tu travailles trop peu et te propose l'exercice à ajouter." },
+    adapt:       { t: "Un programme qui s'adapte à toi", d: "Séances manquées ou fatigue : la suite de ton programme est recalculée en un appui." },
+    swap:        { t: "Remplace un ingrédient", d: "Il t'en manque un ou tu ne l'aimes pas ? Choisis-en un autre, les calories sont recalculées." },
+    compare:     { t: "Compare tes séances et tes mois", d: "Deux séances ou deux mois côte à côte, pour voir ce qui a vraiment changé." },
+    running:     { t: "De 0 à 5 km, puis 10 km", d: "Un programme de course semaine par semaine, avec des séances guidées placées dans ton calendrier." },
     colors:      { t: "L'appli à tes couleurs", d: "Océan, Prune, Terracotta ou Ardoise : choisis l'ambiance qui te plaît." },
   };
   window.PLUS_FREE_LIMIT = 5;                                   // photos et « Mes repas » : même nombre que dans schema_v92

@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="recettes.css?v=20270101b">
 <script src="display-prefs.js?v=20270101b"></script>
 <script src="plus.js?v=20270101b"></script>
+<script src="plus-tools.js?v=20270101b"></script>
 <script src="theme-colors.js?v=20270101b"></script>
 <script src="side-menu.js?v=20270101b"></script>
 <script src="picker.js?v=20270101b"></script>
@@ -163,6 +164,7 @@
         <button type="button" class="rec-create-btn" onclick="newPlan()">✨ Créer mon plan de la semaine</button>
         <label class="mp-veg"><input type="checkbox" id="mp-veg"> 🌱 Végétarien</label>
         <button type="button" class="rec-create-btn alt" id="mp-shop-btn" hidden onclick="planToShopping()">🛒 Faire ma liste de courses</button>
+        <button type="button" class="rec-create-btn alt" id="mp-cook-btn" onclick="bcOpen()">👩‍🍳 Session cuisine<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></button>
       </div>
       <div class="mp-days" id="mp-days"></div>
       <div class="rec-msg" id="mp-save-msg" role="status"></div>
@@ -272,6 +274,9 @@
 <script src="prepared.js?v=20270101b"></script>
 <script src="frigo-dates.js?v=20270101b"></script>
 <script src="recipe-portions.js?v=20270101b"></script>
+<script src="ingredient-swap.js?v=20270101b"></script>
+<script src="rest-sounds.js?v=20270101b"></script>
+<script src="batch-cook.js?v=20270101b"></script>
 <script src="frigo.js?v=20270101b"></script>
 <script src="shared-recipes.js?v=20270101b"></script>
 <script>
@@ -286,7 +291,7 @@
   let OWN = [];          // mes recettes (table recipes, kind = 'recette')
   let FOODS = null;      // aliments (communs + les miens) pour le formulaire
   let formItems = [], editingDbId = null;
-  const ALL = () => [...OWN, ...RECIPES];
+  const ALL = () => [...OWN, ...swapList(RECIPES)];   // remplacements d'ingrédients : ingredient-swap.js
   // Allergies et régimes (Réglages → Alimentation, profiles.diet_prefs ; copie sur l'appareil pour l'affichage immédiat)
   let DIET_PREFS = [], dietShowAll = false;
   const dietLocalKey = () => "calosport-diet-" + (currentUser ? currentUser.id : "x");
@@ -404,7 +409,7 @@
       ${locked ? dietDetailHtml(r) + `<div style="margin-top:16px;">${pickLockHtml(base)}</div>` : `
       ${rpCookHtml(base)}
       <div class="rec-section">Ingrédients (pour ${r.parts} part${r.parts > 1 ? "s" : ""})</div>
-      ${rpIngHtml(r)}
+      ${rpIngHtml(r)}${swapNote(r)}
       ${dietDetailHtml(r)}
       ${r.etapes.length ? `<div class="rec-section">Préparation</div>${rpStepsHint(base)}
       <ol class="rec-steps">${r.etapes.map(e => `<li>${escHtml(e)}</li>`).join("")}</ol>` : ""}

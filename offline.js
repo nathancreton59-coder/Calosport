@@ -727,7 +727,7 @@
   }
 
   // Données personnelles gardées dans ce navigateur, par compte (clé terminée par l'identifiant du compte)
-  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps|letter|cycle|mood|units|home|supp-solo|rappels-ask|plus)-/;
+  const PRIVATE_KEYS = /^calosport-(machine-notes|strength-goals|diet|courses|shopshare|pause|consent-ok|mobility|missed|reschedule|run-zones|live-order|friend-code|cook-for|tempo|fitness-tests|steps|letter|cycle|mood|units|home|supp-solo|rappels-ask|plus|short|cook|resto|swap|adapt|balance|run-plan)-/;
   // Prix de la liste de courses (shopping-prices.js) : seul exemplaire, donc gardés à la déconnexion ordinaire ;
   // effacés si un autre compte se connecte, si la session est fermée à distance ou si le compte est supprimé.
   // Même règle pour « Mon frigo » (frigo.js) et les réponses du générateur de programme (program-generator.js).

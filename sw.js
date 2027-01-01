@@ -226,7 +226,7 @@ self.addEventListener("message", (event) => {
         renotify: true,
         requireInteraction: true, // reste affichée (et ne se ferme pas seule) jusqu'à ce qu'on la touche
         vibrate: [250, 120, 250, 120, 400],
-        data: { url: "sport.html" },
+        data: { url: /^[a-z-]+\.html(\?tab=[a-z]+)?$/.test(msg.url || "") ? msg.url : "sport.html" },
       }).then(resolve, resolve);
     }, delay);
   }));
