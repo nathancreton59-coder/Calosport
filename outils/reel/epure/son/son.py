@@ -34,7 +34,22 @@ def tapis(a,z,grille,db=0,motif=None,plein=True):              # petit air de co
             m=motif[n%len(motif)]
             for j,x in enumerate(m): x and pose("note/marimba",b+j/len(m),-20+db,x,.4,.2,.35)
 Am,Dm,E7,Fa,Do,Sol=(57,60,64),(50,57,65),(52,56,62),(53,57,60),(48,55,64),(55,59,62)
-GAIN=5; exec(open(f"{D}/films/{NOM}.py").read()); MUS*=10**(GAIN/20)
+# commun à la série « épure » : q = début de chaque phrase, fin = carte de fin ; motif = piano en boucle de 2 s, coeur = battement, e = bruitage à l'instant t
+q=R.get("t",[0]); fin=R.get("fin",0)
+def motif(a,z,ac,db=0,tr=0):
+    n=0
+    while a+n*2<z-.3:
+        x=[v+tr for v in ac[n%len(ac)]]; b=(a+n*2)*2
+        pose("note/felt_piano",b,-16+db,x[0]-12,2.4,0,.6)
+        for j,k in enumerate((0,1,2,1,3,1,2,1)): pose("note/felt_piano",b+j*.5,-23+db+(2 if j==0 else 0),(x+[x[0]+12])[k],1.2,(-.3,.3)[j%2],.55)
+        n+=1
+def coeur(a,z,db):
+    for i in range(int((z-a)*2)): pose("kick/deep",(a+i*.5)*2,db if i%2==0 else db-5)
+def e(i,t,db,**k): br(i,t*30,db,**k)
+SOMBRE=[(57,60,64),(53,57,60),(50,57,62),(52,56,59)]; CLAIR=[(53,57,60),(55,59,62),(48,55,60),(57,60,64)]; FINAL=[(48,55,64)]
+def trame(a,b,c,tr=0):   # sombre jusqu'à a, silence, hésitant jusqu'à b, clair jusqu'à c, accord final
+    motif(0,a-.1,SOMBRE,-1,tr); coeur(0,a-.2,-19); motif(b,c,CLAIR,0,tr); coeur(b,c-.1,-17); motif(c,fin+2,FINAL,1,tr)
+GAIN=6; BAISSE=-3; exec(open(f"{D}/films/{NOM}.py").read()); MUS*=10**(GAIN/20)
 # Les voix, et la musique qui s'efface dessous
 VOI=np.zeros((N+8*SR,2))
 for v,(sc,f) in T["voix"].items():
