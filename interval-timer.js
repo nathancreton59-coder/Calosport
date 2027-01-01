@@ -336,7 +336,7 @@ async function itNotifyNow(){
     const already = (await reg.getNotifications({ tag: "calosport-interval" })).length > 0;
     await reg.showNotification(t("Chrono terminé") + " 🎉", {
       body: t("{x} d'effort", { x: itFmt(it.workDone) }),
-      icon: "calosport-icon-192.png", badge: "calosport-badge-96.png", tag: "calosport-interval",
+      icon: "calosport-icon-192.png?v=4", badge: "calosport-badge-96.png?v=4", tag: "calosport-interval",
       renotify: false, silent: already, vibrate: [250, 120, 250, 120, 400], requireInteraction: true, data: { url: "sport.html" },
     });
   } catch (e) {}
