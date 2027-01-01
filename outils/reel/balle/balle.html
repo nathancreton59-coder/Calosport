@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>La balle</title>
+<style>@font-face{font-family:Poppins;font-weight:800;src:url(../ville3d/polices/poppins-latin-800-normal.woff2)}@font-face{font-family:Poppins;font-weight:700;src:url(../ville3d/polices/poppins-latin-700-normal.woff2)}@font-face{font-family:Fraunces;font-weight:800;src:url(/vendor/fonts/fraunces-latin-800-normal.woff2)}body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import {init,dessine,couverture,reperes} from "./film.js";
+try{for(const f of['800 40px Poppins','700 40px Poppins','800 40px Fraunces']){await document.fonts.load(f,"Été ç !");if(!document.fonts.check(f))throw Error("police absente : "+f)}
+window.TOTAL=await init();window.reperes=reperes;window.image=f=>f<0?couverture():dessine(f);window.pret=1}catch(e){window.rate=String(e.stack||e)}
+</script>
