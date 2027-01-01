@@ -75,6 +75,17 @@ ir=np.random.default_rng(3).normal(size=(int(.8*SR),2))*np.exp(-np.linspace(0,7,
 e=np.sqrt(np.convolve(x**2,np.ones(4800)/4800,"same"));g=1-.4*np.clip(e/.08,0,1);M=(MUS+W)*g[:,None];n=int(TOT_/30*SR);rm=lambda a:np.sqrt((a**2).mean())
 SANS=len(sys.argv)>4 and sys.argv[4]=="sans-musique"
 M*=10**(float(os.environ.get("MUSIQUE","-7"))/20)*rm(x[:n])*1.41/rm(M[:n]);B_=BRU*.5*(1-.25*np.clip(e/.08,0,1))[:,None]
+# ---- grondement grave qui monte avant « Toi », puis vrai silence juste avant (comme dans la référence)
+TOI=P[8]/30;tt=np.arange(n)/SR;gr=np.cumsum(np.random.default_rng(8).normal(size=n));from scipy.signal import butter as _b,sosfiltfilt as _s
+gr=_s(_b(3,[32,95],"band",fs=SR,output="sos"),gr);gr*=.16/np.abs(gr).max()*np.interp(tt,[3.2,TOI-.3,TOI-.18,TOI],[0,1,0,0],left=0,right=0)**1.6;B_=B_[:n]+gr[:,None]
+sil=np.interp(tt,[TOI-.24,TOI-.17,TOI-.012,TOI-.004],[1,0,0,1]);B_*=sil[:,None]
+# ---- morceau fourni par Nathan (MORCEAU=fichier, pas dans le dépôt) : il remplace la musique composée ici.
+# La grosse basse du morceau (BASSE=7,015 s) tombe pile sur « Toi » ; avant, il monte tout bas ; volume sous la voix réglé sur la référence.
+if os.environ.get("MORCEAU"):
+    mo,sr_=sf.read(os.environ["MORCEAU"]);assert sr_==SR;deb=TOI-float(os.environ.get("BASSE","7.015"));print("le morceau commence à",round(deb,3),"s de la vidéo")
+    M=np.zeros((n,2));i0=int(deb*SR);q=mo[:n-i0];M[i0:i0+len(q)]=q
+    M+=.5*_s(_b(1,[700,5000],'band',fs=SR,output='sos'),M,axis=0);fin=P[-1]/30;a_=int(TOI*SR);z_=int(fin*SR);M*=10**(float(os.environ.get("MUSIQUE","-3.5"))/20)*rm(x[a_:z_])/rm(M[a_:z_].mean(1))
+    M*=(10**(np.interp(tt,[0,3.2,TOI-.4,TOI-.02,TOI-.01],[-60,-26,-5,-5,0])/20)*sil*(1-.28*np.clip(e[:n]/.08,0,1)))[:,None]
 if SANS:M=M*0
 if os.environ.get("SEULE"):sf.write(os.environ["SEULE"],M[:n]/np.abs(M[:n]).max()*.8,SR)
-Y=(M+B_+x[:,None])[:n];k=int(.6*SR);Y[-k:]*=np.linspace(1,0,k)[:,None]**1.5;sf.write(sys.argv[2],Y/np.abs(Y).max()*.8,SR);print("voix / reste, dB :",round(20*np.log10(rm(x[:n])/rm((M+B_)[:n].mean(1))),1))
+Y=M[:n]+B_[:n]+x[:n,None];k=int(.6*SR);Y[-k:]*=np.linspace(1,0,k)[:,None]**1.5;sf.write(sys.argv[2],Y/np.abs(Y).max()*.8,SR);print("voix / reste, dB :",round(20*np.log10(rm(x[:n])/rm((M[:n]+B_[:n]).mean(1))),1))

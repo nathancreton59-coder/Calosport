@@ -2,7 +2,7 @@
 # python tireur.py <images> <dossier>   (les images d'un même appel doivent appartenir au même plan)
 from tir import *
 PL=[("homme",0,t(.5)),("tir",t(.5),t(1.5)),("vol",t(1.5),t(2.14)),("gerbe",t(2.14),t(3.25)),("visage",t(6),t(7.86))]
-F=list(frames());nom,A,Z=next(p for p in PL if p[1]<=F[0]<p[2]);S=neuf();cam=camera();Z0=-8.47;EAU=-6.35;BX=5.6;GX,GY=27,0
+F=list(frames());nom,A,Z=next(p for p in PL if p[1]<=F[0]<p[2]);S=neuf();cam=camera();Z0=-8.285 if nom=="homme" else -8.47;EAU=-6.35;BX=5.6;GX,GY=27,0
 S.render.motion_blur_shutter=.5
 # --- la salle
 sol=carrelage("Sol","#7CCBEA","#FFFFFF",3.2,.10,.16,.07,eclat=.02);mur=carrelage("Mur","#0B3F9E","#55B7EE",3.2,.16,.2,.18 if nom!="visage" else .5,eclat=.05,spec=.5 if nom!="visage" else .05);fd=carrelage("Fond","#3CC8E2","#F4FFFF",1.6,.9 if nom!="gerbe" else .5,.35 if nom!="gerbe" else .24,.2,eclat=.30);blanc=pbr("Bord","#F6FAFC",.16,**{"Coat Weight":.6})
@@ -21,7 +21,7 @@ def ecume():
     """eau projetée : verre + part blanche (bulles et brume) d'autant plus forte qu'elle est haute et agitée"""
     N=Noeuds("Ecume");a=N.n("ShaderNodeAttribute",attribute_name="mousse").outputs["Fac"];co=N.n("ShaderNodeTexCoord").outputs["Object"];b=N.n("ShaderNodeTexNoise",{"Vector":co,"Scale":2.6,"Detail":6,"Roughness":.72}).outputs["Fac"];a=N.math("MULTIPLY",a,N.math("ADD",.10,N.math("MULTIPLY",N.math("SUBTRACT",b,.47,cl=True),7,cl=True)));g=N.n("ShaderNodeBsdfPrincipled",{"Base Color":rgb("#DDF8FF"),"Roughness":0,"IOR":1.333,"Transmission Weight":1}).outputs[0];d=N.n("ShaderNodeMixShader",{0:.55,1:N.n("ShaderNodeBsdfDiffuse",{"Color":rgb("#FFFFFF")}).outputs[0],2:N.n("ShaderNodeBsdfTranslucent",{"Color":rgb("#F4FDFF")}).outputs[0]}).outputs[0];d=N.n("ShaderNodeAddShader",{0:d,1:N.n("ShaderNodeEmission",{"Color":rgb("#DFF6FF"),"Strength":.22}).outputs[0]}).outputs[0]
     return N.surf(N.n("ShaderNodeMixShader",{0:a,1:g,2:d}).outputs[0])
-if nom=="gerbe":EC=ecume();lumiere("AREA",(GX+14,GY+18,16),(GX,GY,EAU+2),4500,"#FFFFFF",8)
+if nom=="gerbe":EC=ecume();lumiere("AREA",(GX+14,GY+18,16),(GX,GY,EAU+2),4500,"#FFFFFF",8).visible_glossy=False
 def fumee():
     """bouffée : sphères de bruit transparentes qui grossissent"""
     N=Noeuds("Fumee");co=N.n("ShaderNodeTexCoord").outputs["Object"];i=N.n("ShaderNodeObjectInfo");n=N.n("ShaderNodeTexNoise",{"Vector":co,"Scale":1.5,"Detail":5,"W":N.math("ADD",N.math("MULTIPLY",i.outputs["Random"],50),temps(N,.8))},noise_dimensions="4D").outputs["Fac"];f=N.n("ShaderNodeLayerWeight",{"Blend":.5}).outputs["Facing"]

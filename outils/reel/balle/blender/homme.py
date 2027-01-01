@@ -107,6 +107,7 @@ class Homme:
                 i,j=int(k[6])-1,int(k[8])-1;W=s.T["wrist."+c];n0=np.cross(s.T["finger2-1."+c]-W,s.T["finger5-1."+c]-W)*(1 if c=="R" else -1);d=s.Q[k]-s.T[k];a=doigts[c][i][j]
                 if i:r=r@tourne(np.cross(d,n0),a)
                 else:r=r@tourne(np.cross(s.T["finger2-1."+c]-W,n0) if j else -(s.T["finger2-1."+c]-W),a)
+            if k[:5]=="foot.":r=Z                                  # semelles à plat
             R[k]=r
         A=np.stack([R[k] for k in s.ordre]);B=np.stack([X[k]-R[k]@s.T[k] for k in s.ordre]);s.X,s.R=X,R
         for o,co,W in s.objs:
