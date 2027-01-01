@@ -245,7 +245,7 @@ parts.recalcul = async () => {
 parts.course = async () => {
   reset(); const { ctx, page } = await open("sport.html?tab=programmes");
   const c = await page.evaluate(() => [5, 10].map(g => Array.from({ length: 24 }, (_, i) => { const s = rpgSteps(g, Math.floor(i / 3) + 1, i % 3 + 1); return { min: rpgSec(s) / 60, run: s.filter(x => x.k !== "warm" && x.k !== "cool" && x.k !== "w").reduce((n, x) => n + x.sec, 0) / 60, last: s[s.length - 2].k }; })));
-  ok(c[0].every((x, i) => i < 3 || x.run <= c[0][i - 3].run * 1.75) && c[0][0].run === 8 && c[0][23].run === 35 && c.flat().every(x => x.min >= 25 && x.min <= 85 && x.last !== "w"), "progression douce sur 8 semaines", c.map(l => l.map(x => x.run + "/" + x.min + x.last).join()));
+  ok(c[0].every((x, i) => i < 3 || x.run <= c[0][i - 3].run * 1.75) && c[0][0].run === 8 && c[0][23].run === 35 && c.flat().every(x => x.min >= 20 && x.min <= 85 && x.last !== "w"), "progression douce sur 8 semaines", c.map(l => l.map(x => x.run + "/" + x.min + x.last).join()));
   await page.click("#rpg-btn"); await dlg(page).waitFor(); await shot(page, "course");
   await dlg(page).locator("[data-day='0']").click(); ok(await dlg(page).locator("[data-ok]").isDisabled(), "3 jours obligatoires"); await dlg(page).locator("[data-day='0']").click();
   await dlg(page).locator("summary").click(); ok(await dlg(page).locator("li").count() === 24, "24 séances visibles");

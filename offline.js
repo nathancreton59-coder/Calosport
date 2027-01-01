@@ -707,7 +707,8 @@
         box-shadow:0 8px 24px rgba(0,0,0,0.25); display:flex; gap:10px; align-items:center; }
       .offline-banner[hidden]{ display:none; }
       .offline-banner a, .offline-banner button{ color:inherit; font:inherit; text-decoration:underline; background:none; border:0; padding:0; min-height:44px; cursor:pointer; }
-      @media (max-width: 600px){ .offline-banner{ width:calc(100vw - 32px); } }`;
+      @media (max-width: 600px){ .offline-banner{ width:calc(100vw - 32px); }
+        body:has(> .offline-banner:not([hidden])) :is(.main, main){ margin-bottom:110px; } } /* le bas de la page reste accessible sous le bandeau */`;
     document.head.appendChild(st);
   }
   let bannerTimer = null;

@@ -178,7 +178,7 @@ const TESTS = {
       ["volume par muscle", "progress.html?tab=sport", p => shown(p, "#muscle-card .plus-lock"), p => shown(p, "#prog-sport cal-chart, #prog-sport svg")],
       ["poids et habitudes", "progress.html?tab=habitudes", async p => { await openAll(p); await p.evaluate(() => document.getElementById("habit-card").scrollIntoView()); await p.waitForTimeout(500); return shown(p, "#habit-card .plus-lock"); }, async () => true],
       ["objectif ajusté, calories selon le jour", "objectifs.html", async p => await shown(p, "#adaptive-body .plus-lock") && await p.evaluate(() => document.getElementById("pill-cycle-off").classList.contains("active")), async p => /23|24|2\s?\d{3}/.test(await txt(p, "main, .main"))],
-      ["bilan du mois", "monthly-report.html", async p => await shown(p, "#report-lock .plus-lock") && !(await shown(p, "#report-improve, #report-muscles")), async p => +(await txt(p, "#stat-sets")).replace(/\D/g, "") > 0],
+      ["bilan du mois", "monthly-report.html", async p => await shown(p, "#report-lock .plus-lock") && !(await shown(p, "#report-improve, #report-muscles")), async p => { if (new Date().getDate() < 8){ await p.evaluate(() => changeMonth(-1)); await p.waitForTimeout(900); } /* début de mois : mois d'avant */ return +(await txt(p, "#stat-sets")).replace(/\D/g, "") > 0; }],
       ["photos : 7 gardées, plus d'ajout", "progress.html", async p => { await openAll(p); return /7 photos sur 5/.test(await txt(p, "#photo-count")); }, p => p.evaluate(() => document.querySelectorAll("#photo-select-a option").length === 7)],
       ["repas enregistrés : 7 gardés", "calories.html", async p => /7 repas sur 5/.test(await p.evaluate(() => document.getElementById("recipes-count").textContent)), p => p.evaluate(() => document.querySelectorAll("#recipes-list .recipe-row").length === 7)],
       ["coach", "index.html", p => shown(p, "#block-coach .coach-offer"), p => shown(p, "#ring-pct")],
@@ -394,7 +394,7 @@ const TESTS = {
     ok(!bad.length, "anglais : rien n'est resté en français", bad);
     const { ctx, page } = await open("plus.html", "ended", { lang: "en" }); ok(/€19\.99/.test(await txt(page, "#px-offers")) && !/19,99/.test(await txt(page, "main")), "anglais : prix écrits à l'anglaise"); await ctx.close();
     // Aide et recherche, une fois lancé
-    const a = await open("aide.html", "free"); ok(await a.page.locator("#plus .aide-q").count() === 6, "aide : thème Calosport+ une fois lancé"); await a.ctx.close();
+    const a = await open("aide.html", "free"); ok(await a.page.locator("#plus .aide-q").count() === 14, "aide : thème Calosport+ une fois lancé"); await a.ctx.close();
     const s = await open("index.html", "free"); const names = await s.page.evaluate(async () => { openSearch(); await new Promise(r => setTimeout(r, 600)); const i = document.getElementById("srch-input"); i.value = "resilier"; i.dispatchEvent(new Event("input", { bubbles: true })); await new Promise(r => setTimeout(r, 400)); return document.querySelector(".srch[open]").innerText; });
     ok(/Calosport\+ : formules et abonnement/.test(names), "recherche : « résilier » mène à l'abonnement"); await s.ctx.close();
   },

@@ -83,7 +83,7 @@ const scenarios = {
   async jour(){
     setWorkouts([[1, "Push du " + at(0).toLocaleDateString("fr-FR"), 0], [2, "Dos", 1], [3, "Jambes finies", 0, { completed: true }], [4, "Programme", 9]]);
     const page = await open(); await go(page, "sport.html");
-    await openDlg(page, ".rs-hero-btn");
+    await openDlg(page, ".rs-hero-btn:not(#short-btn)");
     ok(await dlg(page).locator("[data-a=go]").isDisabled(), "rien de choisi : bouton inactif");
     ok(await dlg(page).locator(".rs-chip").count() === 2, "séance du jour : Demain / Un autre jour");
     await dlg(page).locator(".rs-chip").first().click();
@@ -107,7 +107,7 @@ const scenarios = {
     ok(/Aucune séance planifiée/.test(await text(page.locator("#workout-hero-container"))), "plus de séance du jour");
     // Terminée entre-temps (autre appareil)
     setWorkouts([[1, "Push", 0]]); await page.evaluate(() => loadSport());
-    await openDlg(page, ".rs-hero-btn"); await dlg(page).locator(".rs-chip").first().click();
+    await openDlg(page, ".rs-hero-btn:not(#short-btn)"); await dlg(page).locator(".rs-chip").first().click();
     W(1).completed = true;
     await dlg(page).locator("[data-a=go]").click(); await page.locator(".app-dialog").waitFor();
     ok(/déjà été terminée/.test(await text(page.locator(".app-dialog"))) && isAt(1, 0), "terminée entre-temps : date inchangée, message clair");
@@ -118,7 +118,7 @@ const scenarios = {
     const set = () => setWorkouts([[1, "A", 0], [2, "B", 2], [3, "C", 4, { is_deload: true }], [4, "D", 7], [5, "Finie", 0, { completed: true }], [6, "Vieille", -12]]);
     set();
     const page = await open(); await go(page, "sport.html");
-    await openDlg(page, ".rs-hero-btn");
+    await openDlg(page, ".rs-hero-btn:not(#short-btn)");
     ok(/Les 3 séances prévues après/.test(await text(dlg(page))), "nombre de séances suivantes affiché");
     await dlg(page).locator(".rs-shift input").check();
     await dlg(page).locator(".rs-chip").first().click();
@@ -134,7 +134,7 @@ const scenarios = {
 
     set(); await page.evaluate(() => loadSport()); await idle(page);
     failAfter = 2;
-    await openDlg(page, ".rs-hero-btn");
+    await openDlg(page, ".rs-hero-btn:not(#short-btn)");
     await dlg(page).locator(".rs-shift input").check(); await dlg(page).locator(".rs-chip").first().click();
     await dlg(page).locator("[data-a=go]").click();
     await page.getByText("Ton dernier décalage s'est arrêté en route").waitFor({ timeout: 10000 });
@@ -196,7 +196,7 @@ const scenarios = {
     await go(page, "index.html"); await openDlg(page, "#next-workout-move");
     await dlg(page).locator("[data-a=resume]").click(); await page.locator("#live-overlay.open").waitFor({ timeout: 15000 });
     ok(await page.evaluate(() => live.workout.name === "Push"), "reprise depuis l'accueil");
-    await go(page, "sport.html"); await openDlg(page, ".rs-hero-btn"); await dlg(page).locator("[data-a=move]").click();
+    await go(page, "sport.html"); await openDlg(page, ".rs-hero-btn:not(#short-btn)"); await dlg(page).locator("[data-a=move]").click();
     await dlg(page).locator(".rs-chip").first().click(); await confirm(page);
     ok(isAt(1, 1) && db.workout_sets.length === 2 && db.workout_sets[0].completed, "reportée quand même : séries gardées");
   },
@@ -233,7 +233,7 @@ const scenarios = {
     await ctx.setOffline(true);
     const load = async p => { await page.goto(BASE + p); await page.waitForTimeout(2500); };
     await load("sport.html");
-    await openDlg(page, ".rs-hero-btn"); await dlg(page).locator(".rs-shift input").check();
+    await openDlg(page, ".rs-hero-btn:not(#short-btn)"); await dlg(page).locator(".rs-shift input").check();
     await dlg(page).locator(".rs-chip").first().click(); await dlg(page).locator("[data-a=go]").click();
     await page.locator(".rs-toast").waitFor(); await page.waitForTimeout(1200);
     ok(isAt(1, 0) && await page.evaluate(() => offlinePendingCount()) === 3, "hors ligne : 3 écritures en attente, rien envoyé");
@@ -284,8 +284,8 @@ const scenarios = {
     const page = await open("en", { theme: "dark" }); await go(page, "sport.html");
     const card = await text(page.locator("#missed-card"));
     ok(!FRENCH.test(card) && /Missed workout: Bras|Missed workout : Bras/.test(card), "[en] carte : " + card);
-    ok(/Move this workout/.test(await text(page.locator(".rs-hero-btn"))), "[en] bouton de la séance du jour");
-    await openDlg(page, ".rs-hero-btn"); await dlg(page).locator(".rs-shift input").check(); await dlg(page).locator(".rs-chip").first().click();
+    ok(/Move this workout/.test(await text(page.locator(".rs-hero-btn:not(#short-btn)"))), "[en] bouton de la séance du jour");
+    await openDlg(page, ".rs-hero-btn:not(#short-btn)"); await dlg(page).locator(".rs-shift input").check(); await dlg(page).locator(".rs-chip").first().click();
     const d = (await text(dlg(page))).replace("Jambes", "");
     ok(!FRENCH.test(d) && /3 workouts will move by 1 day/.test(d), "[en] fenêtre : " + d);
     await fits(page, "[en] fenêtre"); await shot(page, "en-sombre");

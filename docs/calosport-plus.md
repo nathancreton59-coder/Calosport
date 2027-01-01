@@ -23,7 +23,12 @@ Aperçu privé pour vérifier (la vraie appli, avec de fausses données) : https
 | Objectif ajusté, calories selon le jour | non | oui |
 | Prévision de poids, habitudes, volume par muscle, records par répétitions | non | oui |
 | Bilan du mois | simple | complet, plus PDF |
+| « J'ai peu de temps », programme recalculé, programme de course, équilibre des muscles | non | oui |
+| Session cuisine, remplacer un ingrédient, « Je mange au resto » | non | oui |
+| Comparer deux séances ou deux mois | non | oui |
 | Coach de la semaine, couleurs de l'appli (nouveautés) | non | oui |
+
+Les 8 nouveautés du 1er janv. 2027 (trois lignes « J'ai peu de temps », « Session cuisine », « Comparer ») ne demandent ni migration ni fonction serveur. Avant de lancer, relire la liste des fonctions des conditions de vente si elle doit les citer (accord de Nathan).
 
 Ce que la personne a déjà enregistré n'est jamais caché ni supprimé quand elle repasse en gratuit.
 
