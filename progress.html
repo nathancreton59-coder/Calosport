@@ -262,6 +262,7 @@
     </div>
 
     <div class="ptab-panel" role="tabpanel" id="prog-sport" aria-labelledby="prog-tab-sport" hidden>
+    <button type="button" class="card cmp-open" id="cmp-btn" onclick="cmpOpen()"><span><span class="card-title">↔️ Comparer<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></span><small>Deux séances ou deux mois, côte à côte</small></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="card">
       <div class="card-top">
         <div>
@@ -347,6 +348,7 @@
     </div>
 
     <div class="ptab-panel" role="tabpanel" id="prog-habitudes" aria-labelledby="prog-tab-habitudes" hidden>
+    <button type="button" class="card cmp-open" id="cmp-month-btn" onclick="cmpOpen('m')"><span><span class="card-title">↔️ Comparer deux mois<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span></span><small>Deux mois, côte à côte</small></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="card" id="reg-card">
       <div class="card-top">
         <div>
@@ -529,6 +531,7 @@
 <script src="body-fat.js?v=20270101b"></script>
 <script src="self-letter.js?v=20270101b"></script>
 <script src="habit-link.js?v=20270101b"></script>
+<script src="compare.js?v=20270101b"></script>
 <script src="cycle.js?v=20270101b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }

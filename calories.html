@@ -228,6 +228,7 @@
 
       <div>
       <div id="protein-gap"></div>
+      <div id="resto-box" class="only-nut"></div>
 
       <div class="suggest-card">
         <div class="suggest-head">
@@ -706,6 +707,7 @@
 <script src="copy-day.js?v=20270101b"></script>
 <script src="day-goal.js?v=20270101b"></script>
 <script src="protein-gap.js?v=20270101b"></script>
+<script src="resto.js?v=20270101b"></script>
 <script src="tuto.js?v=20270101b"></script>
 <script src="recurring-meals.js?v=20270101b"></script>
 <script src="prepared.js?v=20270101b"></script>
@@ -1413,6 +1415,7 @@
     if (window.caffeineRender) caffeineRender(); // ☕ Caféine du jour affiché (caffeine.js)
     const water = dayWaterLoad(); // tableau de l'eau (water-log.js)
     if (past){ await water; return; } // la suite ne concerne qu'aujourd'hui
+    restoRender(calorieGoal, list, profile); // « Je mange au resto » (resto.js)
     // « Il te manque des protéines » : le soir, ou tout de suite si on arrive par la notification (?protein=1)
     const pgForce = new URLSearchParams(location.search).get("protein") === "1";
     await proteinGapRender(document.getElementById("protein-gap"), { user, force: pgForce, onAdded: loadCalories });
@@ -1644,6 +1647,8 @@
     // Un seul repas ne doit pas devenir énorme : plafond à 35 % de l'objectif du jour (700 kcal minimum)
     const cap = Math.max(700, (remaining.goal || 2400) * 0.35);
     if (remaining.cal * ratio > cap) ratio = cap / remaining.cal;
+    const booked = restoTarget(slot.key); // calories réservées pour le resto (resto.js)
+    if (booked !== null && remaining.cal > 0) return { slot, cal: booked, protein: remaining.protein * ratio, carbs: remaining.carbs * Math.min(1, booked / remaining.cal), fat: remaining.fat * Math.min(1, booked / remaining.cal) };
     return { slot, cal: remaining.cal * ratio, protein: remaining.protein * ratio, carbs: remaining.carbs * ratio, fat: remaining.fat * ratio };
   }
 

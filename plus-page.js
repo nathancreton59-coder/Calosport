@@ -13,7 +13,9 @@
   const OPEN = { plan: ["recettes.html?tab=plan", "Voir ma semaine de repas"], recipes: ["recettes.html", "Voir toutes les recettes"], programs: ["sport.html#go=p:programmes", "Voir les programmes"],
     generator: ["sport.html#go=p:creer-programme", "Créer mon programme"], progression: ["sport.html", "Préparer ma séance"], autogoal: ["objectifs.html", "Voir mes objectifs"], daycal: ["objectifs.html", "Voir mes objectifs"],
     stats: ["progress.html", "Voir ma progression"], report: ["monthly-report.html", "Voir mon bilan du mois"], photos: ["progress.html#photos", "Ajouter une photo"], meals: ["calories.html", "Voir mes repas enregistrés"],
-    coach: ["index.html", "Voir mon coach"], colors: ["settings.html#couleurs", "Choisir ma couleur"] };
+    coach: ["index.html", "Voir mon coach"], colors: ["settings.html#couleurs", "Choisir ma couleur"],
+    short: ["sport.html", "Ouvrir la page Sport"], batch: ["recettes.html?tab=plan", "Lancer une session cuisine"], resto: ["calories.html", "Ouvrir la page Nutrition"], balance: ["sport.html?tab=resultats", "Voir mes résultats"],
+    adapt: ["sport.html?tab=programmes", "Recalculer mon programme"], swap: ["recettes.html", "Voir toutes les recettes"], compare: ["progress.html?tab=sport", "Comparer"], running: ["sport.html?tab=programmes", "Programme de course"] };
 
   // Tableau : [texte, gratuit, Calosport+, fonction] ; true = oui, false = non
   const TABLE = [
@@ -23,6 +25,9 @@
     ["Tes propres recettes", true, true],
     ["Semaine de repas et liste de courses automatique", false, true, "plan"],
     ["Repas enregistrés", "5", "Sans limite", "meals"],
+    ["Cuisiner plusieurs plats en une fois", false, true, "batch"],
+    ["Remplacer un ingrédient d'une recette", false, true, "swap"],
+    ["Resto : les autres repas s'adaptent", false, true, "resto"],
     ["Objectif ajusté à tes vrais résultats", false, true, "autogoal"],
     ["Calories selon le jour (séance ou repos)", false, true, "daycal"],
     ["Sport"],
@@ -30,10 +35,15 @@
     ["Charge et répétitions proposées", false, true, "progression"],
     ["Programmes prêts à suivre", "1", "4", "programs"],
     ["Programme créé pour toi", false, true, "generator"],
+    ["Programme recalculé si tu rates des séances", false, true, "adapt"],
+    ["Programme de course, 5 km puis 10 km", false, true, "running"],
+    ["Séance raccourcie si tu as peu de temps", false, true, "short"],
+    ["Muscle trop peu travaillé repéré", false, true, "balance"],
     ["Progression"],
     ["Poids, mesures, régularité, masse grasse", true, true],
     ["Coach de la semaine", false, true, "coach"],
     ["Prévision de poids, habitudes, volume par muscle", false, true, "stats"],
+    ["Comparer deux séances ou deux mois", false, true, "compare"],
     ["Bilan du mois", "Simple", "Complet + PDF", "report"],
     ["Photos de progression", "5", "Sans limite", "photos"],
     ["L'appli"],

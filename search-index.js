@@ -34,6 +34,7 @@ window.SEARCH_INDEX = [
   { id: "ajouter-aliment", name: "Ajouter un aliment", en: "Add a food", words: "repas noter manger scanner scan code barres barcode log meal ajout rapide quick", kind: "page", page: "calories.html", mode: "nutrition", click: "#add-meal-header-btn", opens: "#modal-overlay", wait: "foods", mi: "plus", top: true },
   { id: "jour-passe", name: "Compléter un jour passé", en: "Fill in a past day", words: "hier oublie date ancien repas yesterday forgot previous", kind: "page", page: "calories.html", mode: "nutrition", show: "#day-prev" },
   { id: "boissons", name: "Boissons", en: "Drinks", words: "alcool cafe the soda jus biere vin cafeine expresso cola alcohol caffeine coffee tea juice beer wine", kind: "page", page: "calories.html", mode: "nutrition", show: "#drinks-card" },
+  { id: "resto", name: "Je mange au resto", en: "I'm eating out", words: "restaurant reserver calories sortie soir eating out dinner book", kind: "page", page: "calories.html", mode: "nutrition", plus: true },
   { id: "suggestions", name: "Suggestion de repas", en: "Meal suggestions", words: "que manger idee what to eat idea", kind: "page", page: "calories.html", mode: "nutrition", show: ".suggest-card" },
   { id: "plats-prepares", name: "Mes plats préparés", en: "My prepared meals", words: "batch cooking portions boite frigo congelateur leftovers meal prep", kind: "page", page: "calories.html", mode: "nutrition", show: "#prepared-section" },
   { id: "mes-repas", name: "Mes repas enregistrés", en: "My saved meals", words: "favoris repas types saved favourites", kind: "page", page: "calories.html", mode: "nutrition", show: "#recipes-list" },
@@ -42,6 +43,8 @@ window.SEARCH_INDEX = [
   { id: "complements", name: "Compléments", en: "Supplements", words: "proteine whey creatine vitamine omega magnesium gelule stock pot vitamins pills", kind: "page", page: "calories.html", mode: "nutrition", click: "#tab-supplements-btn", show: "#tab-panel-supplements" },
 
   // ---------- Recettes ----------
+  { id: "session-cuisine", name: "Session cuisine", en: "Cooking session", words: "batch cooking meal prep cuisiner plusieurs plats semaine minuteur avance", kind: "page", page: "recettes.html", mode: "nutrition", plus: true, click: "#tabbtn-plan", show: "#mp-cook-btn" },
+  { id: "remplacer-ingredient", name: "Remplacer un ingrédient", en: "Swap an ingredient", words: "changer substitution allergie manque swap replace substitute", kind: "page", page: "recettes.html", mode: "nutrition", plus: true },
   { id: "recettes", name: "Recettes", en: "Recipes", words: "cuisine cuisiner plat dessert petit dejeuner cook cooking", kind: "page", page: "recettes.html", mode: "nutrition", mi: "recipes", top: true },
   { id: "creer-recette", name: "Créer ma recette", en: "Create my recipe", words: "nouvelle ajouter new add", kind: "page", page: "recettes.html", mode: "nutrition", click: "[onclick=\"openRecipeForm()\"]", opens: "#rf-overlay" },
   { id: "frigo", name: "Mon frigo", en: "My fridge", words: "ingredients restes que cuisiner avec ce que j'ai leftovers", kind: "page", page: "recettes.html", mode: "nutrition", click: "#tabbtn-frigo", show: "#tab-frigo" },
@@ -53,6 +56,10 @@ window.SEARCH_INDEX = [
   { id: "sport", name: "Sport", en: "Training", words: "seance entrainement musculation salle workout gym exercise", kind: "page", page: "sport.html", mode: "sport" },
   { id: "nouvelle-seance", name: "Nouvelle séance", en: "New workout", words: "creer ajouter entrainement create add training", kind: "page", page: "sport.html", mode: "sport", click: ".goal-btn", opens: "#workout-modal-overlay", mi: "sport", top: true },
   { id: "creer-programme", name: "Créer mon programme", en: "Build my program", words: "generateur sur mesure plan generator custom programme", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openProgramGenerator()\"]", opens: "#programs-overlay" },
+  { id: "programme-course", name: "Programme de course : 5 km, 10 km", en: "Running program: 5K, 10K", words: "courir running run footing jogging debuter couch to 5k plan", kind: "page", page: "sport.html", mode: "sport", plus: true, click: "#rpg-btn", opens: "dialog.pd" },
+  { id: "recalculer-programme", name: "Recalculer mon programme", en: "Recalculate my program", words: "rate manque retard fatigue adapter decaler missed late tired adapt", kind: "page", page: "sport.html", mode: "sport", plus: true, show: "#pa-btn" },
+  { id: "equilibre-muscles", name: "Équilibre des muscles", en: "Muscle balance", words: "oublie faible point faible desequilibre volume weak neglected imbalance", kind: "page", page: "sport.html", mode: "sport", plus: true, show: "#balance-card" },
+  { id: "peu-de-temps", name: "J'ai peu de temps : séance raccourcie", en: "Short on time: shorter workout", words: "court rapide 20 30 45 minutes presse quick express busy", kind: "page", page: "sport.html", mode: "sport", plus: true, show: "#workout-hero-container" },
   { id: "programmes", name: "Programmes préconstruits", en: "Ready-made programs", words: "ppl push pull legs 5x5 full body upper lower split programme", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openProgramsOverlay()\"]", opens: "#programs-overlay" },
   { id: "chrono", name: "Chrono d'intervalles", en: "Interval timer", words: "tabata emom hiit minuteur cardio stopwatch", kind: "page", page: "sport.html", mode: "sport", click: "[onclick=\"openIntervalTimer()\"]", opens: "#it-overlay" },
   { id: "zones-course", name: "Zones de course", en: "Running zones", words: "courir allure endurance footing vma marathon 10 km jogging pace run", kind: "page", page: "sport.html", mode: "sport", click: "#rz-toggle", show: "#run-zones-card" },
@@ -67,6 +74,8 @@ window.SEARCH_INDEX = [
   { id: "calendrier", name: "Calendrier", en: "Calendar", words: "planning mois date seances month schedule", kind: "page", page: "calendar.html", mode: "sport" },
 
   // ---------- Progression ----------
+  { id: "comparer", name: "Comparer deux séances", en: "Compare two workouts", words: "difference evolution cote a cote versus compare", kind: "page", page: "progress.html", mode: "sport", plus: true, click: "#cmp-btn", opens: "dialog.pd" },
+  { id: "comparer-mois", name: "Comparer deux mois", en: "Compare two months", words: "difference evolution mois cote a cote month versus compare", kind: "page", page: "progress.html", plus: true, click: "#cmp-month-btn", opens: "dialog.pd" },
   { id: "progression", name: "Progression", en: "Progress", words: "statistiques graphiques niveau evolution stats charts level", kind: "page", page: "progress.html" },
   { id: "poids", name: "Mon poids : noter une pesée", en: "My weight: log a weigh-in", words: "balance kg peser courbe scale weigh", kind: "page", page: "progress.html", show: "#weight-input", mi: "scale", short: "Noter une pesée", shortEn: "Log a weigh-in", top: true },
   { id: "poids-habitudes", name: "Ton poids et tes habitudes", en: "Your weight and your habits", words: "lien comparer semaines constat analyse compare weeks insight", kind: "page", page: "progress.html", show: "#habit-card" },

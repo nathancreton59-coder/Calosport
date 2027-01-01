@@ -1009,6 +1009,7 @@ function renderLiveBody(){
     ${liveSuggestHtml(exo)}
     ${liveToolsHtml(exo)}
     ${liveWarmupBtnHtml(exo)}
+    ${rpgLiveHtml(exo)}
     <button type="button" class="live-it-btn" onclick="openIntervalTimer(true)">⏱ Chrono d'intervalles (Tabata, EMOM, HIIT)</button>
     ${typeof tempoButtonHtml === "function" ? `<div id="tempo-slot">${tempoButtonHtml(exo)}</div>` : ""}
     ${setsHtml}

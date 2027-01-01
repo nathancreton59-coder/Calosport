@@ -167,6 +167,145 @@ parts.cuisine = async () => {
   ok(await page.evaluate(() => pdRead("cook") === null), "session terminée"); await ctx.close();
 };
 
+// ---------- resto ----------
+parts.resto = async () => {
+  reset(); meal(0, "petit-dejeuner", 450, 8);
+  const day = new Date().toLocaleDateString("sv");
+  const { ctx, page } = await open("calories.html", { clock: day + "T09:30:00" });
+  const c = await page.evaluate(() => {
+    const f = o => restoPlan({ goal: 2200, eaten: { "petit-dejeuner": 450 }, hour: 9, meal: "diner", kcal: 1000, ...o });
+    return { a: f({}), big: f({ kcal: 3000 }), kid: f({ kcal: 3000, protect: true }), small: f({ kcal: 300 }), late: f({ hour: 19 }), young: [rsYoung({ age: 16 }), rsYoung({ age: 30, weight_kg: 50, height_cm: 178 }), rsYoung({ age: 30, weight_kg: 75, height_cm: 178 })] };
+  });
+  ok(c.a.meals.length === 2 && c.a.total >= 2190 && c.a.total <= 2260, "autres repas ajustés autour de l'objectif", c.a);
+  ok(c.big.meals.every(m => m.kcal >= m.usual * .74) && c.big.over > 1000, "jamais sous 75 % d'un repas normal", c.big); ok(c.kid.meals.every(m => Math.abs(m.kcal - m.usual) <= 5), "moins de 18 ans ou poids bas : rien n'est réduit", c.kid);
+  ok(c.small.meals.every(m => m.kcal <= m.usual + 5) && !c.late.meals.length && c.young.join() === "true,true,false", "petit resto, soir, profils à protéger", c);
+  await page.click("#resto-box button"); await dlg(page).waitFor(); await shot(page, "resto");
+  await page.fill("[data-kcal]", "50"); ok(await page.locator("[data-ok]").isDisabled(), "nombre trop petit refusé");
+  await page.click("[data-size='1300']"); await page.click("[data-ok]"); await page.waitForTimeout(200);
+  ok(/1[\s  ]?300 kcal réservés/.test(await txt(page.locator("#resto-box"))) && (await page.evaluate(() => restoTarget("diner"))) === 1300 && (await page.evaluate(() => mealTarget({ goal: 2200, cal: 1750, protein: 100, carbs: 150, fat: 50 }).cal)) < 800, "réservation affichée, suggestions adaptées", await txt(page.locator("#resto-box")));
+  await page.locator("#resto-box").scrollIntoViewIfNeeded(); await shot(page, "resto-carte"); ok(!writes.some(w => w.table !== "profiles"), "rien n'est envoyé", writes);
+  await page.evaluate(() => dayGo(localISODate(new Date(Date.now() - 864e5)))); await page.waitForTimeout(400); ok(!await page.locator("#resto-box").isVisible(), "caché un jour passé");
+  meal(0, "diner", 1200, 21); await page.evaluate(() => dayGo(null)); await page.waitForTimeout(600);
+  ok(await page.evaluate(() => pdRead("resto") === null) && !/réservés/.test(await page.locator("#resto-box").innerText()), "s'arrête quand le repas est noté"); await ctx.close();
+};
+
+// ---------- équilibre des muscles ----------
+const SPLIT = [["Développé couché", 4, 8, 60], ["Tirage vertical", 4, 10, 50], ["Développé militaire", 4, 8, 30], ["Curl biceps barre", 3, 12, 25], ["Extensions triceps poulie", 3, 12, 20], ["Extension des jambes", 4, 12, 40], ["Crunch", 3, 20, null], ["Hip thrust barre", 3, 10, 60]];
+const tab = async (page, n) => { await page.evaluate(n => pageTabShow(n), n); await page.waitForTimeout(500); };
+parts.muscles = async () => {
+  reset(); for (let i = 1; i <= 5; i++) workout("Full", -i * 3, SPLIT);
+  const next = workout("Full", 2, [["Squat", 3, 8, 80]], { completed: false });
+  let { ctx, page } = await open("sport.html"); await tab(page, "resultats");
+  const card = page.locator("#balance-card");
+  ok(/Encore 1 séances?/.test(await txt(card)), "moins de 6 séances : aucun constat", await txt(card)); await ctx.close();
+  workout("Full", -18, SPLIT);
+  ({ ctx, page } = await open("sport.html")); await tab(page, "resultats");
+  ok(/Ischios : seulement/.test(await page.locator("#balance-card").innerText()), "ischios repérés", await txt(page.locator("#balance-card"))); await shot(page, "muscles-carte");
+  await page.click("#balance-card .ok"); await dlg(page).locator("[data-ok]").waitFor(); await shot(page, "muscles-ajout"); await page.click("[data-ok]"); await page.waitForTimeout(900);
+  const added = db.exercises.filter(e => e.workout_id === next.id).sort((a, b) => a.position - b.position);
+  ok(added.length === 2 && added[1].name === "Leg curl allongé" && added[1].position === 1 && db.workout_sets.filter(x => x.exercise_id === added[1].id).length === 3, "exercice ajouté à la prochaine séance", added);
+  ok(await page.evaluate(w => mbAdd(EXERCISE_LIBRARY.find(e => e.name === "Leg curl allongé"), w), next.id) === "same", "pas deux fois le même exercice");
+  await page.locator(".undo-btn").click(); await page.waitForTimeout(500); ok(db.exercises.filter(e => e.workout_id === next.id).length === 1, "« Annuler » le retire");
+  await page.evaluate(() => mbOpen()); await dlg(page).waitFor(); await shot(page, "muscles-detail"); ok(await dlg(page).locator("li").count() === 10, "détail des 10 muscles");
+  const day = new Date().toLocaleDateString("sv"); db.pain_reports = [{ id: id(), user_id: UID, zone: "Cuisse", intensity: 2, start_date: day, end_date: day, created_at: at(0) }];
+  await ctx.close(); ({ ctx, page } = await open("sport.html")); await tab(page, "resultats");
+  const pain = await page.evaluate(() => [PAIN_ACTIVE.length, mbPicks("Ischios", new Set()).length]); ok(pain.join() === "1,0" && /signalé une douleur/.test(await page.locator("#balance-card").innerText()), "muscle douloureux : rien de proposé", pain);
+  await ctx.close();
+};
+
+// ---------- programme recalculé ----------
+parts.recalcul = async () => {
+  reset();
+  // 3 séances par semaine ; les 3 dernières ratées
+  const wd = d => (new Date(at(d)).getDay() + 6) % 7, days = []; for (let i = -7; i < 21; i++) if ([0, 2, 4].includes(wd(i))) days.push(i);
+  workout("Prog. Muscle — Push A", -12, SPLIT.slice(0, 2), {});
+  const ws = days.map((d, i) => workout("Prog. Muscle — Séance " + (i + 1), d, [["Squat", 3, 8, 80]], { completed: false })), other = workout("Yoga", days.find(d => d > 0), [["Crunch", 1, 10, null]], { completed: false });
+  const before = JSON.stringify(ws.map(w => [w.id, w.scheduled_at]));
+  let { ctx, page } = await open("sport.html"); await page.waitForTimeout(600);
+  const missed = ws.filter(w => key(w.scheduled_at) < key(at(0))).length;
+  ok(/Adapter la suite/.test(await page.locator("#adapt-card").innerText()) && !await page.locator("#missed-card").isVisible(), "proposé sur la page Sport, sans doubler la carte « séance manquée »", [missed, await page.locator("#adapt-card").innerText()]);
+  await shot(page, "recalcul-carte"); await page.click("#adapt-card .ok"); await dlg(page).locator("[data-ok]").waitFor(); await shot(page, "recalcul"); await page.click("[data-ok]"); await page.waitForTimeout(1500);
+  const now = ws.map(w => db.workouts.find(x => x.id === w.id)), ks = now.map(w => key(w.scheduled_at));
+  ok(ks.every((k, i) => (!i || k > ks[i - 1]) && k >= key(at(0))) && now.every(w => [1, 3, 5].includes(new Date(w.scheduled_at).getDay())), "même ordre, jours habituels, à partir d'aujourd'hui", ks);
+  ok(!ks.includes(key(other.scheduled_at)) && key(db.workouts.find(w => w.id === other.id).scheduled_at) === key(at(days.find(d => d > 0))), "autre séance prévue : intacte, jamais le même jour");
+  ok(db.workouts.length === ws.length + 2 && now.some(w => w.is_deload) && !now[now.length - 1].is_deload, "10 jours d'arrêt : reprise allégée, rien supprimé", now.map(w => w.is_deload));
+  await page.click("#adapt-card button"); await page.waitForTimeout(1500);
+  ok(JSON.stringify(ws.map(w => [w.id, new Date(db.workouts.find(x => x.id === w.id).scheduled_at).toISOString()])) === before && db.workouts.every(w => !w.is_deload), "retour en arrière complet"); await ctx.close();
+  // à jour, puis fatigue
+  reset(); [2, 4, 6, 9].forEach((d, i) => workout("Prog. Muscle — S" + i, d, [["Squat", 3, 8, 80]], { completed: false }));
+  ({ ctx, page } = await open("sport.html")); ok(!(await page.locator("#adapt-card").innerText()), "à jour : aucune carte"); await page.evaluate(() => paOpen()); await page.waitForTimeout(500); ok(/à jour/.test(await dlg(page).innerText()), "« rien à recalculer »"); await ctx.close();
+  db.readiness_logs = [-1, -3].map(d => ({ id: id(), user_id: UID, sleep: 1, energy: 1, soreness: 5, logged_at: at(d) }));
+  ({ ctx, page } = await open("sport.html")); await page.waitForTimeout(500); ok(/forme est basse/.test(await page.locator("#adapt-card").innerText()), "forme basse deux fois : semaine allégée proposée");
+  await page.evaluate(() => paOpen()); await dlg(page).locator("[data-ok]").click(); await page.waitForTimeout(900); ok(db.workouts.filter(w => w.is_deload).length === 3, "7 jours allégés, dates inchangées", db.workouts.map(w => w.is_deload)); await ctx.close();
+  db.profiles[0].pause_periods = [{ start: key(at(-1)), end: key(at(3)) }]; db.workouts.forEach(w => { w.is_deload = false; });
+  ({ ctx, page } = await open("sport.html")); await page.waitForTimeout(500); ok(!(await page.locator("#adapt-card").innerText()), "rien pendant une pause"); await ctx.close();
+};
+
+// ---------- programme de course ----------
+parts.course = async () => {
+  reset(); const { ctx, page } = await open("sport.html?tab=programmes");
+  const c = await page.evaluate(() => [5, 10].map(g => Array.from({ length: 24 }, (_, i) => { const s = rpgSteps(g, Math.floor(i / 3) + 1, i % 3 + 1); return { min: rpgSec(s) / 60, run: s.filter(x => x.k !== "warm" && x.k !== "cool" && x.k !== "w").reduce((n, x) => n + x.sec, 0) / 60, last: s[s.length - 2].k }; })));
+  ok(c[0].every((x, i) => i < 3 || x.run <= c[0][i - 3].run * 1.75) && c[0][0].run === 8 && c[0][23].run === 35 && c.flat().every(x => x.min >= 25 && x.min <= 85 && x.last !== "w"), "progression douce sur 8 semaines", c.map(l => l.map(x => x.run + "/" + x.min + x.last).join()));
+  await page.click("#rpg-btn"); await dlg(page).waitFor(); await shot(page, "course");
+  await dlg(page).locator("[data-day='0']").click(); ok(await dlg(page).locator("[data-ok]").isDisabled(), "3 jours obligatoires"); await dlg(page).locator("[data-day='0']").click();
+  await dlg(page).locator("summary").click(); ok(await dlg(page).locator("li").count() === 24, "24 séances visibles");
+  await dlg(page).locator("[data-ok]").click(); await page.waitForTimeout(1200);
+  ok(db.workouts.length === 24 && db.exercises.length === 24 && db.workout_sets.length === 24 && db.workouts.every(w => [1, 3, 5].includes(new Date(w.scheduled_at).getDay()) && w.notes) && db.workout_sets[0].duration_sec === 1920 + 0 * 1, "24 séances placées dans le calendrier", [db.workouts.length, db.workouts[0], db.workout_sets[0]]);
+  await page.locator(".undo-btn").click(); await page.waitForTimeout(600); ok(!db.workouts.length, "« Annuler » retire tout"); await ctx.close();
+  // séance guidée
+  reset(); const w = workout("Course 5 km — S1 · séance 1", 0, [["Tapis de course", 1, null, null]], { completed: false }); db.workout_sets[0].duration_sec = 1920;
+  const o = await open("sport.html"), p = o.page; await p.evaluate(() => { launchLiveSession(); }); await p.waitForTimeout(700); if (await p.locator("dialog[open] button", { hasText: "Passer" }).count()) await p.locator("dialog[open] button", { hasText: "Passer" }).first().click();
+  await p.waitForTimeout(400); await shot(p, "course-seance"); await p.click(".rpg-live button"); await shot(p, "course-chrono"); await p.click(".it-start"); await p.click(".it-actions button:last-child"); await p.waitForTimeout(300);
+  ok(/Échauffement/.test(await p.locator("#it-phase").innerText()), "commence par l'échauffement"); await p.click(".it-actions button:last-child"); await p.waitForTimeout(200); ok(await p.locator("#it-phase").innerText() === "Course" && /Tour 1\/8/.test(await p.locator("#it-round").innerText()), "puis course, 1 sur 8", await p.locator("#it-round").innerText()); await shot(p, "course-tour");
+  await p.evaluate(() => { it.idx = it.segs.length - 1; it.workDone = 1900; it.segEndAt = Date.now(); itTick(); }); ok(/Noter/.test(await p.locator(".it-start").innerText()), "durée à noter dans la séance"); await o.ctx.close();
+};
+
+// ---------- comparer ----------
+parts.comparer = async () => {
+  reset(); workout("Push", -9, [["Développé couché", 3, 8, 60], ["Dips", 3, 10, null]]); workout("Jambes", -5, [["Squat", 3, 8, 80]]); workout("Push", -2, [["Développé couché", 4, 8, 65], ["Crunch", 3, 20, null]], { w: { name: "Push" } });
+  const now = new Date(), m = n => { const d = new Date(now.getFullYear(), now.getMonth() - n, 10, 12); return Math.round((d - now) / 864e5); };
+  meal(m(1), "dejeuner", 2000); meal(m(1) + 1, "dejeuner", 1000); meal(m(2), "dejeuner", 2200); workout("A", m(2), [["Squat", 2, 8, 70]]); db.weight_logs = [{ id: id(), user_id: UID, weight_kg: 76, logged_at: at(m(2)) }, { id: id(), user_id: UID, weight_kg: 75, logged_at: at(m(1)) }];
+  const { ctx, page } = await open("progress.html?tab=sport"); await page.click("#cmp-btn"); await dlg(page).locator("table").first().waitFor(); await shot(page, "comparer-seances");
+  const x = await txt(dlg(page)); ok(/Développé couché/.test(x) && /\+ 5 kg/.test(x) && !/Squat/.test(x), "dernière séance comparée à la précédente du même nom", x);
+  await dlg(page).locator("[data-mode=m]").click(); await page.waitForTimeout(700); const a = new Date(now.getFullYear(), now.getMonth() - 2, 15), k = d => d.toLocaleDateString("sv").slice(0, 7);
+  await dlg(page).locator("[data-k=ma]").selectOption(k(a)); await page.waitForTimeout(400); await dlg(page).locator("[data-k=mb]").selectOption(k(new Date(now.getFullYear(), now.getMonth() - 1, 15))); await page.waitForTimeout(700); await shot(page, "comparer-mois");
+  const y = await txt(dlg(page)); ok(/1\s?500 kcal/.test(y) && /− 1 kg/.test(y) && /Jours avec repas notés 1 2/.test(y), "deux mois : moyennes et écarts justes", y);
+  ok(!writes.some(w => !["profiles", "award_xp"].includes(w.table)), "lecture seule", writes); await ctx.close();
+};
+
+// ---------- gratuit : verrous ----------
+parts.verrous = async () => {
+  reset(); workout("Full", 0, DAY, { completed: false }); for (let i = 1; i <= 7; i++) workout("Full", -i * 2, SPLIT);
+  const asked = async (url, fns) => { const { ctx, page } = await open(url, { st: FREE });
+    for (const f of fns){ await page.evaluate(f => { window._a = null; window._l = plusLocked; eval(f); }, f).catch(e => console.log("INFO ", f, e.message)); await page.waitForTimeout(250);
+      const own = await dlg(page).count(), any = await page.locator("dialog[open], .plus-ask, [role=dialog]:visible").count(); ok(!own && any > 0, "gratuit, " + f + " : présentation de Calosport+", [own, any]); await page.keyboard.press("Escape"); await page.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); }
+    return { ctx, page }; };
+  let o = await asked("sport.html", ["ssOpen()", "paOpen()", "rpgOpen()", "mbOpen()"]); await tab(o.page, "resultats"); ok(/Aucun muscle oublié/.test(await o.page.locator("#balance-card").innerText()), "carte fermée expliquée"); await o.ctx.close();
+  o = await asked("calories.html", ["rsOpenResto()"]); await o.ctx.close(); o = await asked("progress.html", ["cmpOpen()"]); await o.ctx.close();
+  o = await asked("recettes.html", ["bcOpen()"]); await o.page.evaluate(() => openRecipe("poulet-curry")); await o.page.evaluate(() => { swapOpen(0); }); await o.page.waitForTimeout(250); ok(!await dlg(o.page).count(), "gratuit : remplacement fermé"); await o.ctx.close();
+  const p = await open("sport.html", { st: { launched: false, active: false } }); await p.page.evaluate(() => { rpgOpen(); }); ok(await dlg(p.page).count() === 1 && !await p.page.locator(".plus-tag:visible").count(), "pas lancé : tout ouvert, aucun signe"); await p.ctx.close();
+};
+
+// ---------- écrans et langue ----------
+const VIEWS = { "sport.html": ["ssOpen()", "rpgOpen()", "mbOpen()", "mbOpen('add')", "paOpen()"], "calories.html": ["rsOpenResto()"], "progress.html": ["cmpOpen()", "cmpOpen('m')"], "recettes.html": ["bcOpen()", "openRecipe('poulet-curry');swapOpen(0)"] };
+async function screens(w, h, o = {}){
+  reset(); workout("Full", 0, DAY, { completed: false }); workout("Full", 2, DAY, { completed: false }); for (let i = 1; i <= 7; i++) workout("Full", -i * 2, SPLIT);
+  for (const [url, fns] of Object.entries(VIEWS)){
+    const { ctx, page } = await open(url, { w, h, ...o }); if (url === "sport.html") await tab(page, "resultats");
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(wide <= 1, `${w} px, ${url} : rien ne dépasse`, wide);
+    for (const f of fns){
+      await page.evaluate(f => { const d = document.querySelector("dialog.pd"); if (d) d.close(); eval(f); }, f); await page.waitForTimeout(500); if (!await dlg(page).count()){ ok(false, f + " ne s'ouvre pas"); continue; }
+      const r = await page.evaluate(() => { const d = document.querySelector("dialog.pd"), b = d.getBoundingClientRect(); return { over: d.scrollWidth - d.clientWidth, out: b.right > innerWidth + 1 || b.left < -1 || b.bottom > innerHeight + 1, small: [...d.querySelectorAll("button, select, input:not([type=checkbox])")].filter(e => e.offsetParent && e.getBoundingClientRect().height < 35).map(e => e.outerHTML.slice(0, 80)),
+        noname: [...d.querySelectorAll("button, select, input")].filter(e => !(e.textContent.trim() || e.getAttribute("aria-label") || (e.labels && e.labels.length))).length,
+        fr: [...new Set([...d.querySelectorAll("*:not(option):not(script):not(style)")].flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue.trim())))].filter(x => /[éèàçêù]|\b(le|la|les|des|une|ton|ta|tes|pour|dans|séance|avec|jours?)\b/i.test(x)) }; });
+      ok(r.over <= 1 && !r.out && !r.small.length && !r.noname, `${w} px, ${f} : tient dans l'écran, boutons assez grands`, r); if (o.lang) ok(!r.fr.length, "anglais, " + f + " : aucun texte français", r.fr); await shot(page, `e${w}${o.lang || ""}${o.theme || ""}-${f.replace(/\W/g, "")}`);
+    }
+    await ctx.close();
+  }
+}
+parts.ecrans = async () => { await screens(320, 640); await screens(1280, 800, { theme: "dark" }); };
+parts.anglais = async () => { await screens(390, 844, { lang: "en" }); };
+
 // ---------- lancement ----------
 (async () => {
   const names = Object.keys(parts);

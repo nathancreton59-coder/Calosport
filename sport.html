@@ -154,6 +154,8 @@
     </div>
 
     <div class="ptab-panel" role="tabpanel" id="sport-seance" aria-labelledby="sport-tab-seance">
+    <div id="adapt-card" class="only-sport"></div>
+
     <div id="missed-card" class="only-sport"></div>
 
     <div id="deload-card"></div>
@@ -214,6 +216,16 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
 
+    <button class="programs-btn" id="rpg-btn" onclick="rpgOpen()">
+      <div>🏃 Programme de course<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span><small>De 0 à 5 km, puis jusqu'à 10 km, semaine par semaine</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+
+    <button class="programs-btn" id="pa-btn" onclick="paOpen()">
+      <div>🔁 Recalculer mon programme<span class="plus-tag plus-free-only" role="img" aria-label="Calosport+">✦</span><small>Séances ratées ou fatigue : la suite s'adapte</small></div>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+
     <button class="programs-btn" onclick="openProgramsOverlay()">
       <div>📋 Programmes préconstruits<small>PPL, 5×5, Full body, Upper / Lower — une séance prête en un clic</small></div>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
@@ -235,6 +247,8 @@
       <div>🏆 Mes records<small>Charge max, 1RM estimé, volume et meilleur poids de 1 à 12 répétitions</small></div>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
+
+    <div id="balance-card" class="only-sport"></div>
 
     <div id="strength-goals-card"></div>
 
@@ -503,6 +517,9 @@
 <script src="pause.js?v=20270101b"></script>
 <script src="reschedule.js?v=20270101b"></script>
 <script src="redo-workout.js?v=20270101b"></script>
+<script src="program-adapt.js?v=20270101b"></script>
+<script src="muscle-balance.js?v=20270101b"></script>
+<script src="run-program.js?v=20270101b"></script>
 <script src="friend-view.js?v=20270101b"></script>
 <script src="sport-main.js?v=20270101b"></script>
 <script src="readiness.js?v=20270101b"></script>

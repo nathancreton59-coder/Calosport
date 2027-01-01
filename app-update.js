@@ -19,7 +19,7 @@
   document.addEventListener("input", () => { typed = true; }, true);
 
   // Séance, repos, tempo, chrono, test ou étirement en cours : ne jamais toucher à la page
-  const inSession = () => !!document.querySelector("#live-overlay.open, #it-overlay, #mob-overlay, #tempo-overlay, #ft-overlay");
+  const inSession = () => !!document.querySelector("#live-overlay.open, #it-overlay, #mob-overlay, #tempo-overlay, #ft-overlay, dialog.bc[open]");
   const open = () => inSession() || !!document.querySelector("dialog[open], .modal-overlay.open, .more-overlay.open, .quick-overlay.open, .undo-bar:not(.off), .tuto-intro, .tuto-bubble")
     || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
   const busy = () => typed || open();

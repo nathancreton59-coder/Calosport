@@ -1520,3 +1520,8 @@ body:has(#mob-overlay.open) .offline-banner{ bottom:calc(10px + env(safe-area-in
 .eg-listen[hidden]{ display:none; }
 .flex-set{ display:block; width:100%; padding:10px 0; color: var(--lime); font-weight:700; text-align:left; }
 .flex-line{ color: var(--text); font-weight:600; }
+
+/* Calosport+ : programme recalculé, équilibre des muscles, programme de course (une seule carte à la fois pour les séances ratées) */
+#adapt-card:not(:empty) + #missed-card{ display:none; }
+.mb-list i{ display:block; height:6px; min-width:3px; margin-top:6px; border-radius:99px; background:var(--lime); } .mb-list i.low{ background:var(--flame); }
+.rpg-days .pd-chip{ flex:1 1 42px; padding:8px 4px; } .rpg-live .pd-btn{ width:100%; }

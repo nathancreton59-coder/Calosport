@@ -679,7 +679,8 @@ button.food-result-item{ width:100%; min-height:44px; background:none; border-wi
 .db-meal{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; font-size:12px; }
 .db-meal select{ background: var(--surface); color: var(--text); border:1px solid var(--line); border-radius:10px; padding:7px 8px; font:600 13px 'Work Sans'; }
 .db-warn{ margin-top:8px; font-size:12px; line-height:1.45; }
-.day-past .suggest-card, .day-past #protein-gap{ display:none; }
+.rs-box{ display:flex; align-items:center; justify-content:space-between; gap:12px; } .rs-box p{ margin-bottom:0; }
+.day-past .suggest-card, .day-past #protein-gap, .day-past #resto-box{ display:none; }
 .day-water-top{ display:flex; align-items:baseline; justify-content:space-between; }
 .day-water-top b{ font-family:'Fraunces'; font-size:15px; color: var(--volt); }
 .day-water-track{ height:10px; border-radius:6px; background: var(--line); overflow:hidden; margin:12px 0; }

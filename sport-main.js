@@ -332,6 +332,7 @@ async function loadSport(){
   if (typeof ftLoad === "function") ftLoad(user); // tests de forme (fitness-tests.js), après les douleurs
   renderRecovery(user);
   renderDeloadCard(user);
+  paRender(); mbTab(); // programme recalculé, équilibre des muscles (program-adapt.js, muscle-balance.js)
   rsRenderMissed(user); // séance manquée à reporter (reschedule.js)
 }
 

@@ -58,6 +58,7 @@ function closeIntervalTimer(){
 
 // ---------- réglage ----------
 function itTotal(){
+  if (it.fixed) return it.fixed.reduce((n, s) => n + s.dur, 0);
   return it.rounds * it.work + Math.max(0, it.rounds - 1) * it.rest;
 }
 
@@ -73,7 +74,8 @@ function itRenderSetup(){
         <button type="button" class="it-step" aria-label="${t("Augmenter")}" onclick="itStep('${key}', ${step}, ${min}, ${max})">+</button>
       </div>
     </div>`;
-  const hint = it.mode === "emom"
+  // Séance toute faite (programme de course, run-program.js) : rien à régler
+  const hint = it.fixed ? "" : it.mode === "emom"
     ? "Chaque minute : fais tes répétitions, puis récupère jusqu'à la minute suivante."
     : it.mode === "tabata" ? "Tabata : 20 s d'effort à fond, 10 s de repos, 8 tours." : "Règle l'effort, le repos et le nombre de tours.";
   ov.innerHTML = `
@@ -85,11 +87,11 @@ function itRenderSetup(){
     </div>
     <div class="it-setup">
       ${it.exoName ? `<div class="it-exo" translate="no">${escHtml(nameEn(it.exoName))}</div>` : ""}
-      <div class="it-chips">${chip("tabata", "Tabata")}${chip("emom", "EMOM")}${chip("hiit", "HIIT")}${chip("perso", "Personnalisé")}</div>
+      ${it.fixed ? `<div class="it-exo" translate="no">${escHtml(it.title)}</div><p class="it-hint" translate="no">${escHtml(it.intro)}</p><p class="it-hint">Garde l'écran allumé : un signal t'annonce chaque étape.</p>` : `<div class="it-chips">${chip("tabata", "Tabata")}${chip("emom", "EMOM")}${chip("hiit", "HIIT")}${chip("perso", "Personnalisé")}</div>
       <p class="it-hint">${hint}</p>
       ${it.mode === "emom"
         ? field("rounds", "Minutes", 1, 1, 60)
-        : field("work", "Effort (s)", 5, 5, 600) + field("rest", "Repos (s)", 5, 0, 600) + field("rounds", "Tours", 1, 1, 50)}
+        : field("work", "Effort (s)", 5, 5, 600) + field("rest", "Repos (s)", 5, 0, 600) + field("rounds", "Tours", 1, 1, 50)}`}
       <div class="it-total">${t("Durée totale : {x}", { x: itFmt(itTotal()) })}</div>
       <button type="button" class="it-start" onclick="itStart()">▶ Démarrer</button>
     </div>`;
@@ -110,9 +112,12 @@ function itStep(key, delta, min, max){
 }
 
 // ---------- déroulé ----------
+// Temps compté : l'effort ; pour une séance toute faite, tout sauf la préparation
+const itCounts = seg => seg.kind === "work" || (!!it.fixed && seg.kind !== "prep");
 // Liste des étapes : préparation, puis effort / repos par tour (pas de repos après le dernier tour)
 function itBuildSegments(){
   const segs = [{ kind: "prep", dur: IT_PREP, round: 0 }];
+  if (it.fixed) return [...segs, ...it.fixed];
   for (let r = 1; r <= it.rounds; r++){
     segs.push({ kind: "work", dur: it.work, round: r });
     if (it.rest > 0 && r < it.rounds) segs.push({ kind: "rest", dur: it.rest, round: r });
@@ -146,6 +151,7 @@ function itStop(){
 }
 
 function itPhaseLabel(seg){
+  if (seg.label) return seg.label;
   if (it.mode === "emom" && seg.kind === "work") return t("Minute {n}", { n: seg.round });
   return seg.kind === "prep" ? t("Prépare-toi") : seg.kind === "work" ? t("Effort") : t("Repos");
 }
@@ -183,7 +189,7 @@ function itUpdateUI(){
   document.getElementById("it-phase").textContent = itPhaseLabel(seg);
   document.getElementById("it-time").textContent = itFmt(Math.ceil(left));
   document.getElementById("it-bar").style.width = Math.max(0, Math.min(100, (1 - left / seg.dur) * 100)) + "%";
-  document.getElementById("it-round").textContent = seg.round ? t("Tour {a}/{b}", { a: seg.round, b: it.rounds }) : t("Chrono d'intervalles");
+  document.getElementById("it-round").textContent = seg.round ? t("Tour {a}/{b}", { a: seg.round, b: it.rounds }) : it.title || t("Chrono d'intervalles");
   const remainAll = left + it.segs.slice(it.idx + 1).reduce((s, x) => s + x.dur, 0);
   document.getElementById("it-left").textContent = t("Reste {x}", { x: itFmt(Math.ceil(remainAll)) });
   document.getElementById("it-pause").textContent = it.paused ? "▶ " + t("Reprendre") : "⏸ " + t("Pause");
@@ -195,7 +201,7 @@ function itTick(){
   // Plusieurs étapes peuvent être passées si la page a été ralentie en arrière-plan
   let changed = false;
   while (now >= it.segEndAt){
-    if (it.segs[it.idx].kind === "work") it.workDone += it.segs[it.idx].dur;
+    if (itCounts(it.segs[it.idx])) it.workDone += it.segs[it.idx].dur;
     if (it.idx >= it.segs.length - 1){ itFinish(); return; }
     it.idx++;
     it.segEndAt += it.segs[it.idx].dur * 1000;
@@ -233,7 +239,7 @@ function itSkip(){
   if (!it || !it.segs) return;
   const seg = it.segs[it.idx];
   const left = it.paused ? it.pauseLeft : Math.max(0, (it.segEndAt - Date.now()) / 1000);
-  if (seg.kind === "work") it.workDone += Math.max(0, seg.dur - left);
+  if (itCounts(seg)) it.workDone += Math.max(0, seg.dur - left);
   if (it.idx >= it.segs.length - 1){ itFinish(); return; }
   it.idx++;
   if (it.paused) it.pauseLeft = it.segs[it.idx].dur;
@@ -314,7 +320,7 @@ function itEndText(){
 function itWorkLeft(){
   if (!it || !it.segs) return 0;
   let s = 0;
-  for (let i = it.idx; i < it.segs.length; i++) if (it.segs[i].kind === "work") s += it.segs[i].dur;
+  for (let i = it.idx; i < it.segs.length; i++) if (itCounts(it.segs[i])) s += it.segs[i].dur;
   return s;
 }
 async function itNotifySchedule(){
