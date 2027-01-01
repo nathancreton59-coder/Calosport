@@ -63,8 +63,8 @@ window.AIDE = [
   { id: "nutrition", icon: "🍽️", name: "Nutrition", en: "Nutrition", mode: "nutrition", list: [
     { id: "aliment-introuvable", go: "ajouter-aliment",
       q: "Un aliment n'est pas dans la liste", qe: "A food isn't in the list",
-      a: "Dans Nutrition → « Ajouter un aliment », tu peux scanner le code-barres d'un produit, ou créer l'aliment toi-même avec les valeurs de l'étiquette : il est gardé dans ta bibliothèque.\nPressé ? « Ajout rapide » permet de noter seulement les calories.",
-      ae: "In Nutrition → “Add a food”, you can scan a product's barcode, or create the food yourself with the values on the label: it is kept in your library.\nIn a hurry? “Quick add” lets you log just the calories." },
+      a: "Dans Nutrition → « Ajouter un aliment », tu peux scanner le code-barres d'un produit : indique la quantité, appuie sur « Ajouter », et il est noté dans ton repas. Produit introuvable ? Crée l'aliment toi-même avec les valeurs de l'étiquette. Dans les deux cas, il est gardé dans ta bibliothèque.\nPressé ? « Ajout rapide » permet de noter seulement les calories.",
+      ae: "In Nutrition → “Add a food”, you can scan a product's barcode: enter the amount, tap “Add”, and it is logged in your meal. Product not found? Create the food yourself with the values on the label. Either way, it is kept in your library.\nIn a hurry? “Quick add” lets you log just the calories." },
     { id: "valeur-fausse",
       q: "Les valeurs d'un aliment me semblent fausses", qe: "A food's values look wrong to me",
       a: "Pour un aliment de la liste commune : choisis-le dans « Ajouter un aliment », puis touche « Signaler une erreur ». Le signalement est relu par une personne, la valeur ne change pas toute seule.\nPour un aliment que tu as créé : corrige-le dans Bibliothèques.",

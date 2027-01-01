@@ -338,6 +338,7 @@ button.food-result-item{ width:100%; min-height:44px; background:none; border-wi
 .quick-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
 .quick-title{ font-family:'Fraunces'; font-weight:700; font-size:15px; }
 .quick-section .modal-row .modal-field{ min-width:0; }
+.scan-wait{ font-size:13px; color: var(--text-muted); padding:12px 2px; }
 .cf-barcode-msg{ font-size:11.5px; color: var(--volt); margin: -6px 0 12px; }
 /* ---------- compléments ---------- */
 .supp-header-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
@@ -605,6 +606,8 @@ button.food-result-item{ width:100%; min-height:44px; background:none; border-wi
 .food-result-main{ min-width:0; }
 .food-result-pscore{ margin-top:3px; }
 .selected-food-pscore:not(:empty){ margin-top:4px; }
+.selected-food-pscore > *{ white-space:normal; }   /* petit écran : « Changer » ne sort plus de la fenêtre */
+.selected-food-info{ min-width:0; overflow-wrap:anywhere; }
 .cf-pscore:not(:empty){ margin:-4px 0 10px; }
 
 /* ---------- Stock de compléments (chantier 41, supp-stock.js) ---------- */

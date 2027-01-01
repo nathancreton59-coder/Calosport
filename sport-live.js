@@ -621,7 +621,7 @@ async function restNotifyNow(){
     const next = live.exercises[live.nextExoIdx];
     await reg.showNotification(t("Repos terminé") + " 💪", {
       body: next ? t("C'est reparti : {x}", { x: next.name }) : t("C'est reparti !"),
-      icon: "calosport-icon-192.png", badge: "calosport-badge-96.png", tag: "calosport-rest",
+      icon: "calosport-icon-192.png?v=4", badge: "calosport-badge-96.png?v=4", tag: "calosport-rest",
       renotify: false, silent: already, // déjà affichée par le service worker : pas de deuxième sonnerie
       vibrate: [250, 120, 250, 120, 400], requireInteraction: true, data: { url: "sport.html" },
     });
