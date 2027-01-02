@@ -143,7 +143,8 @@ const ACTIVE = 2 + 38; // aujourd'hui, hier, jours 3 à 40
     const cls = async k => page.evaluate(k => (document.querySelector(`#reg-weeks [data-day="${k}"]`) || {}).className || "", k);
     ok(r.count.includes(String(ACTIVE)), `${tag} jours actifs = ${ACTIVE} (« ${r.count} »)`);
     ok(await lv(key(ago(0))) === 3, `${tag} aujourd'hui = 3 habitudes`);
-    ok(await lv(key(ago(1))) === 1, `${tag} hier (repas à 0 h 30) = 1`);
+    ok(await lv(key(ago(1))) === 2, `${tag} hier (repas à 0 h 30) = 2 : la pesée d'il y a 3 jours compte encore`);
+    ok(await lv(key(ago(4))) === 1, `${tag} veille de la pesée : pas comptée`);
     ok(await lv(key(ago(2))) === 0, `${tag} séance non terminée / autre utilisateur ignorées`);
     ok(await lv(key(ago(3))) === 3, `${tag} il y a 3 jours = 3`);
     ok(await lv(key(ago(40))) === 1 && await lv(key(ago(41))) === 0, `${tag} repas lus au-delà de 1 000 lignes (jour 40)`);
@@ -156,7 +157,23 @@ const ACTIVE = 2 + 38; // aujourd'hui, hier, jours 3 à 40
     await page.locator(`#reg-weeks [data-day="${key(ago(1))}"]`).click();
     const det = await page.locator("#reg-detail").innerText();
     ok(lang === "en" ? /✓ Meals logged/.test(det) && /— Workout/.test(det) : /✓ Repas notés/.test(det) && /— Séance/.test(det), `${tag} détail du jour (${det.replace(/\n/g, " / ")})`);
+    ok(lang === "en" ? /✓ Weigh-in this week/.test(det) : /✓ Pesée de la semaine/.test(det), `${tag} détail : pesée de la semaine`);
     if (vw.width === 390) await page.locator("#reg-card").screenshot({ path: process.env.SHOT || "/tmp/reg.png" });
+    // Accueil : rappel de pesée après 7 jours, « × » le cache une semaine (pas seulement jusqu'à demain)
+    if (vw.width !== 280){
+      const keep = db.weight_logs, keepMeals = db.meals, seen = async () => { await page.goto(BASE + "index.html", { waitUntil: "domcontentloaded" }); await page.waitForSelector(".reminder-row"); await page.waitForTimeout(300); return page.locator("#reminder-weighin").count(); };
+      db.meals = db.meals.filter(m => m.name !== "Riz" || new Date(m.logged_at) < ago(1, 0)); // garde un autre rappel affiché (repas ou eau)
+      db.weight_logs = [{ id: uuid(), user_id: UID, weight_kg: 75, logged_at: ago(5).toISOString() }];
+      ok(await seen() === 0, `${tag} accueil : pesé il y a 5 jours, rien demandé`);
+      db.weight_logs[0].logged_at = ago(9).toISOString();
+      ok(await seen() === 1, `${tag} accueil : 9 jours sans pesée, rappel`);
+      await page.locator("#reminder-weighin .rx").click();
+      const k = `calosport-reminder:weighin:${UID}`, back = d => page.evaluate(([k, d]) => localStorage.setItem(k, String(Date.now() - d * 86400000)), [k, d]);
+      ok(await seen() === 0, `${tag} accueil : rappel fermé`);
+      await back(3); ok(await seen() === 0, `${tag} accueil : toujours fermé 3 jours après`);
+      await back(7); ok(await seen() === 1, `${tag} accueil : revient une semaine après`);
+      db.weight_logs = keep; db.meals = keepMeals;
+    }
     await ctx.close();
   }
   ok(!errors.length, "aucune erreur JS" + (errors.length ? " : " + errors.join(" | ") : ""));

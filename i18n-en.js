@@ -400,7 +400,7 @@ i18nAdd({
   "Coupé": "Off",
   "Rappel {x}": "Reminder {x}",
   "Heure de Paris. Un rappel ne part que si tu n'as pas encore fait la chose, jamais deux fois le même jour, et au plus 3 rappels par jour (hors bilan, compléments et encouragements).": "Paris time. A reminder is only sent if you haven't done the thing yet, never twice the same day, and at most 3 reminders a day (not counting the recap, supplements and cheers).",
-  "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged, protein reached). The recap is sent on Sundays only, the photo on the first Sunday of the month (unless you've taken one in the last 25 days). Supplements follow their intake times.",
+  "Heure de Paris. Chaque rappel part à l'heure choisie, sauf si c'est déjà fait (repas noté, eau bue, séance faite, pesée notée, protéines atteintes). Le rappel de pesée part le lundi, seulement si tu ne t'es pas pesé depuis une semaine. Le bilan part le dimanche seulement, la photo le premier dimanche du mois (sauf si tu en as pris une depuis 25 jours). Les compléments suivent leurs horaires de prise.": "Paris time. Each reminder is sent at the chosen time, unless it's already done (meal logged, water drunk, workout done, weight logged, protein reached). The weigh-in reminder is sent on Mondays, only if you haven't weighed yourself for a week. The recap is sent on Sundays only, the photo on the first Sunday of the month (unless you've taken one in the last 25 days). Supplements follow their intake times.",
   "Photo du mois": "Monthly photo",
   "le premier dimanche du mois à 11 h, si tu prends des photos de progression et pas depuis 25 jours": "first Sunday of the month at 11 am, if you take progress photos and haven't for 25 days",
   "à chaque horaire de prise, si elle n'est pas cochée": "at each intake time, if it isn't ticked",
@@ -1820,8 +1820,9 @@ i18nAdd({
   "Participer": "Join",
   // Calendrier de régularité (chantier 39)
   "Calendrier de régularité": "Consistency calendar", "{n} jours actifs": "{n} active days", "— jours actifs": "— active days",
-  "sur les 12 derniers mois": "over the last 12 months", "Pause": "Pause", "3 habitudes": "3 habits",
-  "Chaque case est un jour : séance terminée, repas notés, pesée. Plus c'est foncé, plus tu as tenu d'habitudes.": "Each square is a day: workout done, meals logged, weigh-in. The darker it is, the more habits you kept.",
+  "sur les 12 derniers mois": "over the last 12 months", "Pause": "Pause", "3 habitudes": "3 habits", "Pesée de la semaine": "Weigh-in this week",
+  "Masquer pour une semaine": "Hide for a week",
+  "Chaque case est un jour : séance terminée, repas notés, pesée. Plus c'est foncé, plus tu as tenu d'habitudes. Une pesée compte pour 7 jours.": "Each square is a day: workout done, meals logged, weigh-in. The darker it is, the more habits you kept. One weigh-in counts for 7 days.",
   "Touche un jour pour voir le détail.": "Tap a day to see the details.", "des jours": "of days", "jours parfaits": "perfect days",
   "meilleure série": "best streak", "série en cours": "current streak", "Repas notés": "Meals logged",
   // Score protéines des aliments (chantier 40)

@@ -474,8 +474,8 @@ async function runCron() {
       if (!modeAllows(p.app_mode, k)) return false;     // choix de l'usage (schema_v67)
       if (k === "weekly" && weekday !== 0) return false; // bilan : le dimanche seulement
       if (k === "photo" && (weekday !== 0 || Number(today.slice(8, 10)) > 7)) return false; // photo : 1er dimanche du mois
+      if (k === "weighin" && weekday !== 1) return false; // pesée : une fois par semaine, dans les deux modes
       if (st.mode === "custom") return st.hours[k] === hour;
-      if (k === "weighin" && weekday !== 1) return false;
       return SMART_HOURS[k] === hour;
     });
     if (keys.length) due.set(p.id, keys);
@@ -515,6 +515,7 @@ async function runCron() {
   const isMeal = (m: Row & { meal_type?: string }, type: string, fromHour: number, toHour = 24) =>
     m.meal_type ? m.meal_type === type : parisHour(m.logged_at) >= fromHour && parisHour(m.logged_at) < toHour;
 
+  const weekAgo = new Date(Date.parse(`${today}T12:00:00Z`) - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
   let total = suppSent + cheersSent + startSent;
   for (const [uid, keys] of due) {
     if (unknown(uid)) continue;
@@ -526,9 +527,8 @@ async function runCron() {
 
     // La chose est-elle déjà faite ? (true = rappel utile)
     const useful: Record<Key, () => boolean> = {
-      weighin: () => smart
-        ? !userWeights.some((w) => now.getTime() - new Date(w.logged_at).getTime() < 7 * 24 * 3600 * 1000)
-        : !ofToday(userWeights).length,
+      // en jours de Paris : pesé lundi dernier, même plus tard dans la matinée = rappel ce lundi
+      weighin: () => !userWeights.some((w) => parisDay(w.logged_at) > weekAgo),
       breakfast: () => {
         const isBreakfast = (m: Row & { meal_type?: string }) => isMeal(m, "petit-dejeuner", 0, 11);
         if (mealsToday.some(isBreakfast)) return false;

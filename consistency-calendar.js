@@ -1,6 +1,7 @@
 // Calendrier de régularité (chantier 39). Chargé par progress.html (carte #reg-card).
 // Grille des 12 derniers mois (une colonne par semaine, lundi en haut), chaque jour coloré
 // selon le nombre d'habitudes tenues : séance terminée, au moins un repas noté, pesée (0 à 3).
+// On ne se pèse pas tous les jours : une pesée compte pour 7 jours (le jour même et les 6 suivants), mais seule elle ne rend actif que son jour.
 // Jours de pause (pause.js) marqués à part. Rien d'enregistré : lecture seule de
 // workouts (completed), meals et weight_logs.
 const REG_WEEKS = 53;          // ≈ 1 an
@@ -54,13 +55,17 @@ async function loadRegularityCalendar(){
     meals.forEach(r => r.logged_at && mark(regKey(r.logged_at), "m"));
     weights.forEach(r => r.logged_at && mark(regKey(r.logged_at), "p"));
   } catch (e) {}
+  Object.keys(regDays).filter(k => regDays[k].p).forEach(k => {
+    const d = new Date(k + "T12:00:00");
+    for (let i = 1; i < 7; i++){ d.setDate(d.getDate() + 1); mark(localISODate(d), "pw"); }
+  });
   if (typeof loadPausePeriods === "function"){
     try { await loadPausePeriods(currentUser.id); } catch (e) {}
   }
   renderRegularityCalendar();
 }
 
-function regScore(key){ const d = regDays[key]; return d ? d.w + d.m + d.p : 0; }
+function regScore(key){ const d = regDays[key]; return d ? d.w + d.m + (d.p || (d.pw && (d.w || d.m)) ? 1 : 0) : 0; }
 function regIsPause(key){ return typeof pauseIsDay === "function" && pauseIsDay(key); }
 
 function renderRegularityCalendar(){
@@ -146,6 +151,6 @@ function renderRegDetail(){
   box.classList.add("on");
   box.innerHTML = `<b class="notranslate">${escHtml(date)}</b>` +
     (regIsPause(regSelected) ? ` <span class="reg-item">⏸️ ${t("Pause")}</span>` : "") +
-    `<div class="reg-items">${item(d.w, "Séance")}${item(d.m, "Repas notés")}${item(d.p, "Pesée")}</div>` +
+    `<div class="reg-items">${item(d.w, "Séance")}${item(d.m, "Repas notés")}${item(d.p || d.pw, d.pw && !d.p ? "Pesée de la semaine" : "Pesée")}</div>` +
     `<a class="reg-day-link only-nut" href="calories.html?jour=${encodeURIComponent(regSelected)}">${t("🍎 Voir ou compléter la nutrition de ce jour")}</a>`;
 }
