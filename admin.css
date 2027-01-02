@@ -45,6 +45,8 @@ button{ font:600 14px 'Work Sans',sans-serif; cursor:pointer; min-height:44px; b
 button:focus-visible, summary:focus-visible, input:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
 .ghost{ border:1px solid currentColor; background:none; color:inherit; padding:0 16px; }
 .main-btn{ width:100%; border:0; background:var(--lime); color:var(--on-accent); font-size:16px; min-height:50px; margin-top:20px; }
+.mailbox{ display:inline-flex; align-items:center; min-height:44px; padding:0 16px; margin:4px 8px 4px 0; border:1px solid currentColor; border-radius:999px; color:var(--lime); font-weight:600; text-decoration:none; }
+.mailbox:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
 .main-btn:disabled{ opacity:.6; }
 .msg{ color:var(--flame); font-size:14px; } .msg:not(:empty){ margin-top:14px; }
 
