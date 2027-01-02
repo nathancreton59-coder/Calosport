@@ -24,9 +24,9 @@ globalThis.__fake = { createClient: () => ({ from: q, rpc: async n => ({ data: n
   webpush: { setVapidDetails(){}, async sendNotification(s, b, o){ sent.push({ ...JSON.parse(b), o }); } } };
 let handler; globalThis.Deno = { env: { get: () => "x" }, serve: h => { handler = h; } };
 await import("./sr.ts");
-const Real = Date, DAY = "2026-12-22"; let bad = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) bad++; };
+const Real = Date, DAY0 = "2026-12-22"; let DAY = DAY0, WH = null; let bad = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) bad++; };
 const run = async (hour, tables, br = "", mode = "custom") => {
-  const hours = { breakfast: null, lunch: null, dinner: null, water: null, workout: null, weighin: null, weekly: null, protein: null, photo: null, cheers: null, supplements: 1, lunch: 14, workout: 18 };
+  const hours = { breakfast: null, lunch: null, dinner: null, water: null, workout: null, weighin: WH, weekly: null, protein: null, photo: null, cheers: null, supplements: 1, lunch: 14, workout: 18 };
   db = { profiles: [{ id: "u", notifications_enabled: true, health_consent_at: "x", lang: "fr", pause_periods: [], app_mode: "both", created_at: "2026-01-01", notif_settings: { mode, hours } }],
     push_subscriptions: [{ id: "s", user_id: "u", endpoint: "https://fcm.googleapis.com/u" }], reminder_sends: [], ...tables }; broken = br; sent = [];
   const iso = DAY + "T" + String(hour - 1).padStart(2, "0") + ":05:00Z";
@@ -41,6 +41,13 @@ ok((await run(18, wk(false, false))).length === 1, "séance prévue : rappel"); 
 const su = { user_supplements: [{ id: "a", user_id: "u", name: "Fer", times: ["08:00"] }, { id: "b", user_id: "u", name: "Zinc", times: ["08:00"] }], supplement_logs: [{ user_id: "u", supplement_id: "a", scheduled_time: "08:00", log_date: DAY }] };
 s = await run(8, su); ok(s.length === 1 && s[0].need.join() === "supp:b|08:00" && !/Fer/.test(s[0].body), "compléments : seulement ceux pas encore pris");
 ok(!(await run(8, su, "supplement_logs")).length, "lecture des prises en panne : pas de rappel");
+// Pesée : une fois par semaine (le lundi), dans les deux modes
+const w = d => ({ weight_logs: d ? [{ user_id: "u", logged_at: d + "T09:00:00Z" }] : [] }); WH = 8;
+for (const mode of ["custom", "smart"]){ let n = 0;
+  for (let d = 21; d < 28; d++){ DAY = "2026-12-" + d; n += (await run(8, w(""), "", mode)).filter(x => x.tag === "weighin").length; }
+  ok(n === 1, mode + " : un seul rappel de pesée sur 7 jours sans pesée"); DAY = "2026-12-21";
+  ok((await run(8, w("2026-12-14"), "", mode)).length === 1, mode + " : pesé lundi dernier un peu plus tard, rappel ce lundi");
+  ok(!(await run(8, w("2026-12-17"), "", mode)).length, mode + " : pesé jeudi, pas de rappel le lundi"); }
 process.exit(bad ? 1 : 0);`);
   try { execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", path.join(dir, "run.mjs")], { stdio: "inherit", timeout: 60000 }); }
   catch (e){ bad++; } finally { fs.rmSync(dir, { recursive: true, force: true }); }
