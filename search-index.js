@@ -69,6 +69,7 @@ window.SEARCH_INDEX = [
   { id: "poids", name: "Mon poids : noter une pesée", en: "My weight: log a weigh-in", words: "balance kg peser courbe scale weigh", kind: "page", page: "progress.html", show: "#weight-input", mi: "scale", short: "Noter une pesée", shortEn: "Log a weigh-in", top: true },
   { id: "poids-habitudes", name: "Ton poids et tes habitudes", en: "Your weight and your habits", words: "lien comparer semaines constat analyse compare weeks insight", kind: "page", page: "progress.html", show: "#habit-card" },
   { id: "mesures", name: "Mesures corporelles", en: "Body measurements", words: "tour de taille bras hanches cou mensurations waist arm hips", kind: "page", page: "progress.html", show: "#measure-chips" },
+  { id: "balance", name: "Valeurs de ma balance", en: "Values from my scale", words: "muscle musculaire eau os osseuse masse grasse impedance composition body water bone fat", kind: "page", page: "progress.html", show: "#scale-grid" },
   { id: "masse-grasse", name: "Masse grasse estimée", en: "Estimated body fat", words: "graisse pourcentage img percentage", kind: "page", page: "progress.html", show: "#bf-card" },
   { id: "lettre", name: "Lettre à moi-même", en: "Letter to myself", words: "message ecrire courrier enveloppe motivation futur write envelope future mail", kind: "page", page: "progress.html", show: "#letter-card" },
   { id: "photos", name: "Photos de progression", en: "Progress photos", words: "avant apres image before after picture", kind: "page", page: "progress.html", show: "#photos" },
