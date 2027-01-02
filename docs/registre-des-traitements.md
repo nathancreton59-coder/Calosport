@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 30 décembre 2026 (identité du responsable, localisation et garanties de l'hébergeur) ; 29 décembre 2026 (mails de conseils, à partir de leur mise en service) ; 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 2 janvier 2027 (espace administrateur, à partir de sa mise en service) ; 30 décembre 2026 (identité du responsable, localisation et garanties de l'hébergeur) ; 29 décembre 2026 (mails de conseils, à partir de leur mise en service) ; 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
@@ -196,6 +196,18 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Destinataires** | Brevo (sous-traitant, UE) : adresse et texte du mail. Aucun suivi ajouté par Calosport ; suivi des ouvertures et des clics à couper dans Brevo |
 | **Durée** | Tant que le compte existe ; refus gardé pour ne plus écrire ; effacement avec le compte |
 | **Sécurité** | Tables fermées à l'appli, lecture par le serveur seulement ; désinscription par jeton aléatoire, sans connexion ; 100 mails par 24 h au plus |
+
+## Traitement n° 10 — Espace administrateur (`schema_v92`)
+
+| | |
+|---|---|
+| **Finalité** | Gérer les comptes (voir les inscriptions) et améliorer l'application grâce à des chiffres d'ensemble (inscriptions, personnes actives, nombre de personnes par fonctionnalité) |
+| **Base légale** | Intérêt légitime de l'éditeur à gérer et améliorer l'application |
+| **Personnes concernées** | Tous les utilisateurs |
+| **Données** | Aucune nouvelle collecte : calcul à la demande sur les données existantes. Chiffres d'ensemble ; pour les 100 derniers inscrits : prénom, adresse e-mail en partie masquée, connexion Google ou non, date d'inscription, avancement de l'inscription, jour de la dernière visite. Jamais de repas, poids, mesure, séance, photo ou message. Fonctions liées à la santé ou très personnelles : nombre inférieur à 5 jamais transmis |
+| **Destinataires** | L'éditeur seul |
+| **Durée** | Rien n'est enregistré : les chiffres sont recalculés à chaque ouverture |
+| **Sécurité** | Droit vérifié par la base (table `private.admins`, fermée à l'appli), lecture seule, session limitée à l'onglet, page non référencée |
 
 ---
 

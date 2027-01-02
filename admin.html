@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- Espace administrateur. Cette page ne contient aucune donnée : tout vient de get_admin_stats (schema_v92), qui refuse tout autre compte -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://chudgiyvesnjftggbpyx.supabase.co; font-src 'self'; connect-src 'self' https://chudgiyvesnjftggbpyx.supabase.co; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<style id="af">html{display:none!important}</style><script>if(self===top){document.getElementById("af").remove()}</script><noscript><style>html{display:block!important}</style></noscript>
+<script>(function(){try{var t=localStorage.getItem("calosport-theme-resolved")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>Administration — Calosport</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20270102a">
+<meta name="theme-color" content="#2F5A3E">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="admin.css?v=20270102a">
+<script src="display-prefs.js?v=20270102a"></script>
+</head>
+<body>
+<header class="head">
+  <div class="brand"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-dasharray="295.6 94" transform="rotate(42 100 100)"/><g transform="translate(124,99) scale(2.25)" fill="#E9C46A"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g></svg><span>Calosport <small>Administration</small></span></div>
+  <button type="button" class="ghost" id="out" hidden>Se déconnecter</button>
+</header>
+
+<main>
+  <form class="card login" id="login" hidden>
+    <h1>Espace administrateur</h1>
+    <p class="muted">Réservé au compte de gestion de Calosport. Ton compte personnel reste connecté dans l'appli.</p>
+    <label for="mail">Adresse e-mail</label>
+    <input id="mail" type="email" autocomplete="username" required>
+    <label for="pass">Mot de passe</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <button type="submit" class="main-btn" id="go">Se connecter</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+
+  <div id="wait" class="muted" role="status" hidden>Chargement…</div>
+
+  <div id="board" hidden>
+    <div class="bar">
+      <h1>Tableau de bord</h1>
+      <div class="period" role="group" aria-label="Période">
+        <button type="button" data-days="7">7 jours</button>
+        <button type="button" data-days="30">30 jours</button>
+        <button type="button" data-days="90">90 jours</button>
+      </div>
+    </div>
+    <p class="msg" id="err" role="alert"></p>
+    <section class="tiles" id="tiles" aria-label="Chiffres clés"></section>
+    <div class="two">
+      <section class="card"><h2>Nouveaux inscrits</h2><div id="chart-new"></div></section>
+      <section class="card"><h2 id="active-title">Personnes actives</h2><div id="chart-active"></div></section>
+    </div>
+    <section class="card">
+      <h2>Fonctionnalités</h2>
+      <p class="muted" id="feat-sub"></p>
+      <div class="two inner">
+        <div><h3>Les plus utilisées</h3><ol class="feats" id="top"></ol></div>
+        <div><h3>Les moins utilisées</h3><ol class="feats" id="low"></ol></div>
+      </div>
+      <details><summary>Voir toutes les fonctionnalités</summary><div class="scroll"><table id="all"></table></div></details>
+      <p class="note">« Moins de 5 » : pour les fonctions liées à la santé ou très personnelles, le chiffre exact reste caché tant qu'il pourrait désigner quelqu'un. Ce qui reste sur le téléphone (chrono, étirements, frigo, suivi du cycle…) ne peut pas être compté.</p>
+    </section>
+    <section class="card">
+      <h2>Derniers inscrits</h2>
+      <div class="scroll"><table id="people"></table></div>
+      <button type="button" class="ghost" id="more" hidden>Voir plus</button>
+    </section>
+    <div class="two">
+      <section class="card"><h2>Parcours depuis l'inscription</h2><ol class="feats" id="steps"></ol></section>
+      <section class="card"><h2>Réglages choisis</h2><dl id="settings"></dl></section>
+    </div>
+    <p class="note" id="foot"></p>
+  </div>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="charts.js?v=20270102a"></script>
+<script src="admin.js?v=20270102a"></script>
+</body>
+</html>

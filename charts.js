@@ -2,7 +2,7 @@
 // lineChartSvg(points, color, bands, opts) et barChartSvg(points, color, goal, opts) rendent du HTML à poser dans la page.
 //   points : [{ label, value, at }] — at (date ISO) facultatif : la distance entre deux points suit alors le temps écoulé.
 //   bands  : [[début, fin], …] en positions sur les points (0 → n-1), voir cycleBands() de cycle.js
-//   opts   : { unit, goal, digits, height }
+//   opts   : { unit, goal, digits, height, whole } — whole : nombres entiers (personnes), jamais de repère à 0,5
 // Le dessin se fait à la taille réelle de la page (texte lisible sur téléphone) et se refait si elle change,
 // y compris quand un graphique caché (onglet, volet) devient visible.
 (function(){
@@ -56,7 +56,7 @@
       if (goal){ lo = Math.min(lo, goal); hi = Math.max(hi, goal); }
       if (hi === lo){ lo -= span / 2; hi += span / 2; }
     }
-    const step = niceStep(hi - lo, 3), y0 = bar ? 0 : Math.floor(lo / step + 1e-9) * step, y1 = Math.ceil(hi / step - 1e-9) * step;
+    const step = Math.max(niceStep(hi - lo, 3), c.whole ? 1 : 0), y0 = bar ? 0 : Math.floor(lo / step + 1e-9) * step, y1 = Math.ceil(hi / step - 1e-9) * step;
     const ticks = []; for (let v = y0; v <= y1 + step / 1e6; v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v);
     const tickTxt = ticks.map(v => num(v, step % 1 ? 2 : 0));
     const L = Math.max(...tickTxt.map(s => s.length)) * 7 + 10, R = 14, top = 34, base = H - 28;

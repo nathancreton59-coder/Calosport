@@ -1,0 +1,118 @@
+// Espace administrateur (admin.html, schema_v92) : vraie migration dans un Postgres local jetable, puis vraie page dans un navigateur
+// nourrie par la vraie réponse de la fonction. Aucun accès à la vraie base.
+// Lancer : node tests/simulation/admin-check.js (Node 22+, PostgreSQL installé). SHOTS=dossier pour les captures.
+const fs = require("fs"), path = require("path"), os = require("os"), http = require("http");
+const { execFileSync, spawnSync } = require("child_process");
+const ROOT = path.join(__dirname, "../.."), read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+let bad = 0; const ok = (c, m) => { console.log((c ? "OK    " : "ÉCHEC ") + m); if (!c) bad++; };
+
+const bins = fs.existsSync("/usr/lib/postgresql") ? fs.readdirSync("/usr/lib/postgresql").sort().map(v => `/usr/lib/postgresql/${v}/bin`) : [];
+if (!bins.length){ console.log("PostgreSQL absent : test impossible ici."); process.exit(2); }
+const BIN = bins.pop(), dir = fs.mkdtempSync(path.join(os.tmpdir(), "admin-")), data = path.join(dir, "d");
+fs.chmodSync(dir, 0o777);
+const as = (cmd, args) => process.getuid() === 0 ? execFileSync("setpriv", ["--reuid=postgres", "--regid=postgres", "--clear-groups", cmd, ...args], { stdio: "ignore", cwd: dir }) : execFileSync(cmd, args, { stdio: "ignore", cwd: dir });
+process.on("exit", () => { try { as(BIN + "/pg_ctl", ["-D", data, "-m", "immediate", "stop"]); } catch (e){} fs.rmSync(dir, { recursive: true, force: true }); });
+as(BIN + "/initdb", ["-D", data, "-U", "postgres", "-A", "trust", "-E", "UTF8", "--locale=C.UTF-8"]);
+as(BIN + "/pg_ctl", ["-D", data, "-o", `-c listen_addresses='' -k ${dir}`, "-l", path.join(dir, "log"), "-w", "start"]);
+const raw = s => spawnSync(BIN + "/psql", ["-h", dir, "-U", "postgres", "-d", "postgres", "-qAtX", "-v", "ON_ERROR_STOP=1"], { input: s, encoding: "utf8" });
+const sql = s => { const r = raw(s); if (r.status) throw new Error(r.stderr + "\n" + s.slice(0, 300)); return r.stdout.trim(); };
+
+// ---------- base : seulement les colonnes lues par la fonction ----------
+const T = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at", readiness_logs: "logged_at", sleep_logs: "created_at", step_logs: "updated_at", mood_logs: "updated_at",
+  pain_reports: "created_at", body_measurements: "measured_at", progress_photos: "created_at", self_letters: "created_at", supplement_logs: "taken_at", fitness_tests: "created_at",
+  strength_goals: "created_at", machine_notes: "updated_at", favorite_exercises: "created_at", exercise_library: "created_at", favorite_meals: "created_at", food_library: "created_at",
+  recurring_meals: "created_at", prepared_meals: "created_at", meal_plans: "updated_at", workout_comments: "created_at", workout_reactions: "created_at" };
+const W = { shopping_shares: "owner_id", friendships: "requested_by", cheers: "sender_id", challenges: "creator_id", duo_sessions: "host_id", shared_workouts: "sender_id", shared_recipes: "sender_id" };
+sql(`create role anon; create role authenticated; create schema auth; create schema private; grant usage on schema public, auth to anon, authenticated;
+create table auth.users (id uuid primary key, email text, created_at timestamptz, last_sign_in_at timestamptz, email_confirmed_at timestamptz, raw_app_meta_data jsonb default '{"provider":"email"}');
+create table auth.sessions (user_id uuid, refreshed_at timestamp);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
+create table profiles (id uuid primary key, full_name text, app_mode text default 'both', lang text default 'fr', onboarding_completed boolean, health_consent_at timestamptz, calorie_cycling boolean default false);
+${Object.entries(T).map(([t, c]) => `create table ${t} (user_id uuid, ${c} timestamptz default now());`).join("\n")}
+${Object.entries(W).map(([t, c]) => `create table ${t} (${c} uuid, created_at timestamptz default now());`).join("\n")}
+create table workouts (user_id uuid, scheduled_at timestamptz, completed boolean, created_at timestamptz);
+create table recipes (user_id uuid, kind text, created_at timestamptz); create table xp_events (user_id uuid, source text, created_at timestamptz);
+create table push_subscriptions (user_id uuid); create table mail_subscribers (user_id uuid, stopped_at timestamptz);
+create table food_reports (handled_at timestamptz); create table reports (created_at timestamptz default now(), sent_at timestamptz);
+alter default privileges in schema public revoke execute on functions from public;`);
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const user = (n, mail, ago, o = {}) => `insert into auth.users values ('${id(n)}', '${mail}', now() - interval '${ago} days', now() - interval '${ago} days', ${o.unconfirmed ? "null" : "now()"}, '{"provider":"${n % 2 ? "google" : "email"}"}');
+  insert into profiles values ('${id(n)}', $q$${o.name || "Prénom" + n + " Nomsecret"}$q$, '${n % 3 ? "both" : "sport"}', 'fr', ${o.onboarded !== false}, ${o.onboarded === false ? "null" : "now()"});`;
+sql(user(99, "Contact@calosport.fr", 1));
+sql(read("supabase/migrations/schema_v92.sql")); ok(true, "la migration passe");
+
+// 12 personnes, de 1 à 89 jours d'ancienneté
+sql(Array.from({ length: 12 }, (_, i) => user(i + 1, `personne${i + 1}@exemple.test`, 1 + i * 8, { name: i === 2 ? "<img/src=x/onerror=window.PWNED=1> X" : "", onboarded: i !== 0 })).join("\n"));
+sql(`insert into meals select ('00000000-0000-4000-8000-' || lpad(u::text, 12, '0'))::uuid, now() - d * interval '1 day' from generate_series(2, 9) u, generate_series(0, 60) d;
+insert into water_logs select user_id, logged_at from meals where extract(day from logged_at)::int % 2 = 0 and user_id <> '${id(9)}';
+insert into workouts select ('00000000-0000-4000-8000-' || lpad(u::text, 12, '0'))::uuid, now() - d * interval '3 day', true, now() - d * interval '3 day' from generate_series(5, 10) u, generate_series(0, 12) d;
+insert into workouts values ('${id(11)}', now() + interval '3 days', false, now()), ('${id(11)}', now() + interval '3 days', true, now() - interval '400 days');
+insert into mood_logs values ('${id(4)}'), ('${id(5)}'); insert into sleep_logs select ('00000000-0000-4000-8000-' || lpad(u::text, 12, '0'))::uuid from generate_series(2, 7) u;
+insert into cheers values ('${id(6)}'); insert into food_library values (null), ('${id(3)}'); insert into food_reports values (null), (now());
+insert into meals values ('${id(99)}'); insert into auth.sessions values ('${id(12)}', now() at time zone 'utc');`);
+
+const call = (who, days = 30, role = "authenticated") => { const r = raw(`set app.uid = '${who || ""}'; set role ${role}; select public.get_admin_stats(${days});`); return r.status ? { err: r.stderr } : JSON.parse(r.stdout); };
+ok(/Accès refusé/.test(call(id(1)).err) && /Accès refusé/.test(call("").err), "compte ordinaire ou sans compte : refusé");
+ok(/permission denied/.test(call(id(99), 30, "anon").err), "visiteur non connecté : fonction fermée");
+const no = s => raw(`set app.uid = '${id(1)}'; set role authenticated; ${s}`).status !== 0;
+ok(no("select * from private.admins") && no(`insert into private.admins values ('${id(1)}')`), "liste des administrateurs : ni lisible ni modifiable depuis l'appli");
+sql(`update auth.users set email = 'contact@calosport.fr' where id = '${id(1)}'`);
+ok(/Accès refusé/.test(call(id(1)).err), "la même adresse sur un autre compte ne donne aucun droit");
+sql(`update auth.users set email = 'personne1@exemple.test' where id = '${id(1)}'`);
+
+const s = call(id(99)), f = k => s.features.find(x => x.k === k), S7 = call(id(99), 7), S90 = call(id(99), 90);
+ok(s.total === 12 && s.new === 4 && s.new_before === 4, `comptes ${s.total}, nouveaux ${s.new}, période d'avant ${s.new_before} (administrateur non compté)`);
+ok(s.active === 10 && f("meals").people === 8 && f("meals").ever === 8, `actives ${s.active}, repas ${f("meals").people}`);
+ok(f("workouts").people === 6 && f("planned").people === 1 && f("cheers").people === 1 && f("own_foods").people === 1, "séances, séances prévues, encouragements, aliments créés");
+ok(f("mood").people === null && f("mood").uses === null && f("mood").ever === null && f("pain").people === 0 && f("sleep").people === 6, "fonction délicate sous 5 personnes : chiffre non transmis ; 0 et 6 affichés");
+ok(s.chart.length === 30 && S7.chart.length === 7 && S90.unit === "week" && S90.chart.length >= 13 && S90.chart.length <= 14 && s.chart.reduce((a, c) => a + c.new, 0) === s.new, "graphiques : 7 et 30 jours, 13 ou 14 semaines, total exact");
+ok(call(id(99), 100000).days === 30 && call(id(99), "null").days === 30, "période inconnue : 30 jours");
+ok(s.steps.onboarded === 11 && s.steps.old === 11 && s.steps.first === 9 && s.todo.foods === 1, "parcours et aliments à vérifier " + JSON.stringify(s.steps));
+ok(s.people.length === 12 && s.people[0].mail === "pe…@exemple.test" && s.people[0].step === "created" && s.people[1].step === "used" && s.people[11].seen > s.people[10].since.slice(0, 10), "inscrits : du plus récent au plus ancien, adresse masquée, dernière visite");
+ok(!/Nomsecret|personne\d|00000000-0000/.test(JSON.stringify(s)), "ni nom de famille, ni adresse complète, ni identifiant dans la réponse");
+const names = [...read("admin.js").match(/const FEATURES = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+): "/g)].map(m => m[1]).sort();
+ok(names.join() === s.features.map(x => x.k).sort().join(), `chaque fonctionnalité a son nom (${names.length})`);
+
+// ---------- page ----------
+(async () => {
+  const server = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p)) return r.writeHead(404).end();
+    r.setHeader("content-type", { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2" }[path.extname(p)] || "application/octet-stream"); r.end(fs.readFileSync(p)); });
+  await new Promise(r => server.listen(0, r)); const url = `http://localhost:${server.address().port}/admin.html`;
+  const b = await require("playwright").chromium.launch(), SH = process.env.SHOTS;
+  const jwt = "x." + Buffer.from(JSON.stringify({ sub: id(99), exp: 4e9 })).toString("base64url") + ".x";
+  for (const [name, w, theme] of [["ordinateur", 1280, "light"], ["telephone", 390, "dark"], ["petit", 320, "light"]]){
+    const ctx = await b.newContext({ viewport: { width: w, height: 850 }, deviceScaleFactor: SH ? 2 : 1, locale: "fr-FR" }), p = await ctx.newPage();
+    const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/status of 40/.test(m.text()) && errs.push(m.text()));
+    let admin = false;
+    await ctx.addInitScript(t => { localStorage.setItem("calosport-theme-resolved", t); localStorage.setItem("sb-chudgiyvesnjftggbpyx-auth-token", "perso"); }, theme);
+    await ctx.route("https://chudgiyvesnjftggbpyx.supabase.co/**", r => { const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+      const send = (status, j) => r.fulfill({ status, headers: cors, contentType: "application/json", body: JSON.stringify(j) });
+      if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
+      if (/\/token/.test(u)) return /faux/.test(r.request().postData()) ? send(400, { code: "invalid_credentials", error_code: "invalid_credentials", msg: "Invalid login credentials" })
+        : send(200, { access_token: jwt, refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: 4e9, user: { id: id(99), email: "contact@calosport.fr" } });
+      if (/get_admin_stats/.test(u)) return admin ? send(200, { 7: S7, 30: s, 90: S90 }[JSON.parse(r.request().postData()).p_days]) : send(403, { code: "42501", message: "Accès refusé" });
+      return send(200, {}); });
+    await p.goto(url); await p.waitForSelector("#login:not([hidden])");
+    const enter = async pw => { await p.fill("#mail", "contact@calosport.fr"); await p.fill("#pass", pw); await p.click("#go"); };
+    if (name === "ordinateur"){
+      await enter("faux"); await p.waitForFunction(() => /incorrect/.test(document.getElementById("msg").textContent)); ok(true, "mauvais mot de passe : message clair");
+      await enter("bon"); await p.waitForFunction(() => /pas accès/.test(document.getElementById("msg").textContent));
+      ok(await p.isHidden("#board") && !(await p.evaluate(() => sessionStorage.getItem("calosport-admin-auth"))), "compte sans droit : rien d'affiché, déconnecté de cette page");
+    }
+    admin = true; await enter("bon"); await p.waitForSelector("#board:not([hidden])"); await p.waitForSelector("#chart-new svg");
+    const over = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    ok(await over() <= 0, `${name} : rien ne déborde`);
+    ok(await p.evaluate(() => localStorage.getItem("sb-chudgiyvesnjftggbpyx-auth-token")) === "perso", `${name} : compte personnel de l'appli intact`);
+    if (SH) await p.screenshot({ path: path.join(SH, name + ".png"), fullPage: true });
+    if (name === "ordinateur"){
+      ok((await p.textContent("#top li")).startsWith("Repas notés") && /0 personne/.test(await p.textContent("#low li")) && /moins de 5/.test(await p.textContent("#all")), "classement : plus utilisées, moins utilisées, chiffre caché");
+      ok(!(await p.evaluate(() => window.PWNED)) && /<img/.test(await p.textContent("#people")), "prénom piégé affiché comme du texte");
+      await p.click("[data-days='90']"); await p.waitForFunction(() => /90 derniers/.test(document.getElementById("feat-sub").textContent)); ok(await p.getAttribute("[data-days='90']", "aria-pressed") === "true", "changement de période");
+      await p.click("#more"); ok(await p.locator("#people tbody tr").count() === 12 && await p.isHidden("#more"), "voir plus");
+      await p.reload(); await p.waitForSelector("#board:not([hidden])"); ok(true, "toujours connecté après un rechargement");
+      await p.click("#out"); await p.waitForSelector("#login:not([hidden])"); ok(await p.locator("#people tr").count() === 0, "déconnexion : tableau effacé");
+    }
+    ok(!errs.length, `${name} : aucune erreur ${errs.join(" | ")}`); await ctx.close();
+  }
+  await b.close(); server.close(); console.log(bad ? `\n${bad} échec(s)` : "\nTout est bon"); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
