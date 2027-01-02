@@ -27,7 +27,8 @@ sql(`create schema storage; create schema cron; create schema net; create table 
 create table cron.job_run_details (jobid int, status text, start_time timestamptz); create table net._http_response (status_code int); create table reminder_sends (sent_at timestamptz); create table mail_sends (sent_at timestamptz);
 create role anon; create role authenticated; create schema auth; create schema private; grant usage on schema public, auth to anon, authenticated;
 create table auth.users (id uuid primary key, email text, created_at timestamptz, last_sign_in_at timestamptz, email_confirmed_at timestamptz, raw_app_meta_data jsonb default '{"provider":"email"}');
-create table auth.sessions (user_id uuid, refreshed_at timestamp);
+create table auth.sessions (id uuid default gen_random_uuid(), user_id uuid, refreshed_at timestamp, aal text default 'aal2', created_at timestamptz default now());
+create function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('app.jwt', true), '')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
 create table profiles (id uuid primary key, full_name text, app_mode text default 'both', lang text default 'fr', onboarding_completed boolean, health_consent_at timestamptz, calorie_cycling boolean default false);
 ${Object.entries(T).map(([t, c]) => `create table ${t} (user_id uuid, ${c} timestamptz default now());`).join("\n")}
@@ -56,13 +57,19 @@ insert into cheers values ('${id(6)}'); insert into food_library values (null), 
 insert into reports (kind, message, sent_at) values ('bug', 'message-prive', now()), ('idea', 'message-prive', now()); insert into storage.objects values ('{"size": 3145728}');
 insert into cron.job values (1, 'calosport-send-reminders'), (2, 'calosport-send-reports'), (3, 'calosport-send-mails'), (4, 'autre'); insert into cron.job_run_details values (1, 'succeeded', now()), (2, 'succeeded', now() - interval '3 hours'), (2, 'failed', now());
 insert into net._http_response values (200), (500);
-insert into meals values ('${id(99)}'); insert into auth.sessions values ('${id(12)}', now() at time zone 'utc');`);
+insert into meals values ('${id(99)}'); insert into auth.sessions (user_id, refreshed_at) values ('${id(12)}', now() at time zone 'utc');`);
 
-const call = (who, days = 30, role = "authenticated") => { const r = raw(`set app.uid = '${who || ""}'; set role ${role}; select public.get_admin_stats(${days});`); return r.status ? { err: r.stderr } : JSON.parse(r.stdout); };
+const S = n => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`, jwtOf = (aal, sid) => `set app.jwt = '${JSON.stringify({ aal, session_id: S(sid) })}';`;
+const call = (who, days = 30, role = "authenticated", aal = "aal2", fn = `get_admin_stats(${days})`, sid = 1) => { const r = raw(`set app.uid = '${who || ""}'; set request.headers = '{"user-agent":"Mozilla/5.0 (Linux; Android 15) Chrome/140.0"}'; ${jwtOf(aal, sid)} set role ${role}; select public.${fn};`); return r.status ? { err: r.stderr } : JSON.parse(r.stdout); };
 ok(/Accès refusé/.test(call(id(1)).err) && /Accès refusé/.test(call("").err), "compte ordinaire ou sans compte : refusé");
 ok(/permission denied/.test(call(id(99), 30, "anon").err), "visiteur non connecté : fonction fermée");
+ok(/Code requis/.test(call(id(99), 30, "authenticated", "aal1").err) && /Code requis/.test(call(id(99), 30, "authenticated", "aal1", "admin_open()").err), "mot de passe sans le code à usage unique : rien n'est renvoyé");
+ok(/Accès refusé/.test(call(id(1), 30, "authenticated", "aal1").err) && /Accès refusé/.test(call(id(1), 30, "authenticated", "aal2", "admin_open()").err), "compte ordinaire : refusé sans lui demander de code");
+sql(`insert into auth.sessions (id, user_id, aal) values ('${S(1)}', '${id(99)}', 'aal2'), ('${S(2)}', '${id(99)}', 'aal1')`);
+call(id(99), 30, "authenticated", "aal2", "admin_open()", 3); call(id(99), 30, "authenticated", "aal2", "admin_open()"); const o = call(id(99), 30, "authenticated", "aal2", "admin_open()");
+ok(o.logins.length === 2 && o.logins.filter(l => l.here).length === 1 && /Android/.test(o.logins[0].agent) && o.others === 1 && o.no_code === 1, "historique : une ligne par connexion, connexion sans code repérée");
 const no = s => raw(`set app.uid = '${id(1)}'; set role authenticated; ${s}`).status !== 0;
-ok(no("select * from private.admins") && no(`insert into private.admins values ('${id(1)}')`), "liste des administrateurs : ni lisible ni modifiable depuis l'appli");
+ok(no("select * from private.admin_logins") && no("select private.require_admin()") && no("select * from private.admins") && no(`insert into private.admins values ('${id(1)}')`), "liste des administrateurs : ni lisible ni modifiable depuis l'appli");
 sql(`update auth.users set email = 'contact@calosport.fr' where id = '${id(1)}'`);
 ok(/Accès refusé/.test(call(id(1)).err), "la même adresse sur un autre compte ne donne aucun droit");
 sql(`update auth.users set email = 'personne1@exemple.test' where id = '${id(1)}'`);
@@ -94,15 +101,25 @@ ok(names.join() === s.features.map(x => x.k).sort().join(), `chaque fonctionnali
   const jwt = "x." + Buffer.from(JSON.stringify({ sub: id(99), exp: 4e9 })).toString("base64url") + ".x";
   for (const [name, w, theme] of [["ordinateur", 1280, "light"], ["telephone", 390, "dark"], ["petit", 320, "light"]]){
     const ctx = await b.newContext({ viewport: { width: w, height: 850 }, deviceScaleFactor: SH ? 2 : 1, locale: "fr-FR" }), p = await ctx.newPage();
-    const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/status of 40/.test(m.text()) && errs.push(m.text()));
-    let admin = false;
+    const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/status of 4[02]/.test(m.text()) && errs.push(m.text()));
+    let admin = false, coded = false, enrolled = name !== "ordinateur", wrong = 0;
+    const fac = () => ({ id: id(77), factor_type: "totp", status: enrolled ? "verified" : "unverified", friendly_name: "x" });
+    const userNow = () => ({ id: id(99), email: "contact@calosport.fr", factors: enrolled ? [fac()] : [] });
     await ctx.addInitScript(t => { localStorage.setItem("calosport-theme-resolved", t); localStorage.setItem("sb-chudgiyvesnjftggbpyx-auth-token", "perso"); }, theme);
     await ctx.route("https://chudgiyvesnjftggbpyx.supabase.co/**", r => { const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
       const send = (status, j) => r.fulfill({ status, headers: cors, contentType: "application/json", body: JSON.stringify(j) });
       if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
+      const grant = { access_token: jwt, refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: 4e9, user: userNow() };
+      if (/\/challenge/.test(u)) return send(200, { id: id(78), type: "totp", expires_at: 4e9 });
+      if (/\/verify/.test(u)){ if (!/123456/.test(r.request().postData())){ wrong++; return send(422, { code: "mfa_verification_failed", error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" }); }
+        enrolled = coded = true; return send(200, { ...grant, user: userNow() }); }
+      if (/\/factors/.test(u)) return send(200, { ...fac(), type: "totp", totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M0 0h9v9H0z"/></svg>', secret: "CLESECRETE", uri: "otpauth://x" } });
+      if (/\/logout/.test(u)) return send(200, {});
+      if (/\/user/.test(u)) return send(200, userNow());
+      if (/admin_open/.test(u)) return send(200, o);
       if (/\/token/.test(u)) return /faux/.test(r.request().postData()) ? send(400, { code: "invalid_credentials", error_code: "invalid_credentials", msg: "Invalid login credentials" })
-        : send(200, { access_token: jwt, refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: 4e9, user: { id: id(99), email: "contact@calosport.fr" } });
-      if (/get_admin_stats/.test(u)) return admin ? send(200, { 7: S7, 30: s, 90: S90 }[JSON.parse(r.request().postData()).p_days]) : send(403, { code: "42501", message: "Accès refusé" });
+        : send(200, { access_token: jwt, refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: 4e9, user: userNow() });
+      if (/get_admin_stats/.test(u)) return admin && !coded ? send(403, { code: "42501", message: "Code requis" }) : admin ? send(200, { 7: S7, 30: s, 90: S90 }[JSON.parse(r.request().postData()).p_days]) : send(403, { code: "42501", message: "Accès refusé" });
       return send(200, {}); });
     await p.goto(url); await p.waitForSelector("#login:not([hidden])");
     const enter = async pw => { await p.fill("#mail", "contact@calosport.fr"); await p.fill("#pass", pw); await p.click("#go"); };
@@ -111,18 +128,35 @@ ok(names.join() === s.features.map(x => x.k).sort().join(), `chaque fonctionnali
       await enter("bon"); await p.waitForFunction(() => /pas accès/.test(document.getElementById("msg").textContent));
       ok(await p.isHidden("#board") && !(await p.evaluate(() => sessionStorage.getItem("calosport-admin-auth"))), "compte sans droit : rien d'affiché, déconnecté de cette page");
     }
-    admin = true; await enter("bon"); await p.waitForSelector("#board:not([hidden])"); await p.waitForSelector("#chart-new svg");
+    admin = true; await enter("bon"); await p.waitForSelector("#code:not([hidden])");
     const over = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    ok(await over() <= 0, `${name} : rien ne déborde`);
+    if (name === "ordinateur"){
+      ok(await p.isVisible("#qr") && await p.evaluate(() => document.getElementById("qr").naturalWidth > 0) && await p.textContent("#secret") === "CLESECRETE", "première fois : QR code et clé affichés");
+      if (SH) await p.screenshot({ path: path.join(SH, "code.png") });
+      await p.fill("#otp", "000000"); await p.click("#go2"); await p.waitForFunction(() => /pas bon/.test(document.getElementById("msg2").textContent)); ok(wrong === 1 && await p.isHidden("#board"), "mauvais code : refusé");
+    } else ok(await p.isHidden("#enroll") && await over() <= 0, `${name} : ensuite, seulement le code`);
+    await p.fill("#otp", "123 456"); await p.click("#go2");
+    await p.waitForSelector("#board:not([hidden])"); await p.waitForFunction(() => document.querySelectorAll("#logins div").length === 2); await p.waitForSelector("#chart-new svg");
+    const tab = t => p.click(`.tabs [data-tab="${t}"]`);
+    for (const t of ["resume", "inscrits", "fonctions", "messages", "securite"]){ await tab(t); await p.waitForTimeout(150);
+      ok(await over() <= 0 && await p.locator("[data-panel]:visible").count() === 1, `${name} : ${t}, rien ne déborde`);
+      if (SH) await p.screenshot({ path: path.join(SH, `${name}-${t}.png`), fullPage: true }); }
     ok(await p.evaluate(() => localStorage.getItem("sb-chudgiyvesnjftggbpyx-auth-token")) === "perso", `${name} : compte personnel de l'appli intact`);
-    if (SH) await p.screenshot({ path: path.join(SH, name + ".png"), fullPage: true });
     if (name === "ordinateur"){
       ok((await p.textContent("#top li")).startsWith("Repas notés") && /0 personne/.test(await p.textContent("#low li")) && /moins de 5/.test(await p.textContent("#all")), "classement : plus utilisées, moins utilisées, chiffre caché");
       ok(!(await p.evaluate(() => window.PWNED)) && /<img/.test(await p.textContent("#people")), "prénom piégé affiché comme du texte");
       ok(/Riz blanc cuit.*<b>Riz/.test(await p.textContent("#foods")) && await p.locator("#foods b").count() === 0, "aliment signalé affiché comme du texte");
       ok(await p.locator("#state .bad").count() === 3, "tâche en retard, tâche jamais passée et envoi refusé signalés");
+      const rows = () => p.locator("#people tbody tr").count();
+      await tab("inscrits"); await p.fill("#q", "PRENOM4"); ok(await rows() === 1, "recherche d'un prénom, sans accent ni majuscule");
+      await p.fill("#q", "personne7@exemple.test"); ok(await rows() === 10 && /^12 comptes/.test(await p.textContent("#found")), "recherche d'une adresse entière : comptes possibles");
+      await p.fill("#q", "zz@ailleurs.fr"); ok(await rows() === 0 && /Aucun compte/.test(await p.textContent("#found")), "recherche sans résultat");
+      await p.fill("#q", ""); await p.selectOption("#who", "unfinished"); ok(await rows() === 1, "filtre : inscription pas terminée"); await p.selectOption("#who", "");
+      await tab("resume"); ok(await p.locator("#todo li").count() === 4, "à regarder : " + await p.textContent("#todo")); await p.click("#todo button"); ok(await p.isVisible("#logins"), "une alerte ouvre sa rubrique");
+      ok(/Chrome sur Android \(maintenant\)/.test(await p.textContent("#logins")) && /sans le code/.test(await p.textContent("#sec-note")), "historique lisible");
+      await p.click("#close-others"); await p.waitForFunction(() => /C'est fait/.test(document.getElementById("sec-msg").textContent)); ok(await p.isHidden("#close-others"), "autres connexions fermées"); await tab("fonctions");
       await p.click("[data-days='90']"); await p.waitForFunction(() => /90 derniers/.test(document.getElementById("feat-sub").textContent)); ok(await p.getAttribute("[data-days='90']", "aria-pressed") === "true", "changement de période");
-      await p.click("#more"); ok(await p.locator("#people tbody tr").count() === 12 && await p.isHidden("#more"), "voir plus");
+      await tab("inscrits"); await p.click("#more"); ok(await p.locator("#people tbody tr").count() === 12 && await p.isHidden("#more"), "voir plus");
       await p.reload(); await p.waitForSelector("#board:not([hidden])"); ok(true, "toujours connecté après un rechargement");
       await p.click("#out"); await p.waitForSelector("#login:not([hidden])"); ok(await p.locator("#people tr").count() === 0, "déconnexion : tableau effacé");
     }

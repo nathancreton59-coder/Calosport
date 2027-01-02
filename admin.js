@@ -1,4 +1,5 @@
-// Calosport — espace administrateur. Lecture seule : un seul appel, get_admin_stats (schema_v92), qui vérifie le compte côté serveur.
+// Calosport — espace administrateur. Lecture seule : get_admin_stats (les chiffres) et admin_open (note l'entrée, rend l'historique),
+// schema_v92. Les deux vérifient côté serveur le compte ET le code à usage unique (erreur « Code requis » → écran du code).
 // Connexion à part de l'appli : session gardée dans cet onglet seulement (sessionStorage), jamais mélangée au compte personnel
 // connecté sur le même appareil. Rien n'est copié hors ligne. Textes venus de la base : toujours textContent.
 const $ = id => document.getElementById(id);
@@ -26,8 +27,17 @@ const nb = (n, one, many) => `${n.toLocaleString("fr-FR")} ${n > 1 ? many : one}
 function el(tag, text, cls){ const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 function fill(id, items){ $(id).replaceChildren(...items); }
 
-let days = 30, shown = 10, last = null, ask = 0;
-function show(what){ for (const id of ["login", "wait", "board"]) $(id).hidden = id !== what; $("out").hidden = what === "login"; }
+const TABS = { resume: "Tableau de bord", inscrits: "Inscrits", fonctions: "Fonctions", messages: "Messages", securite: "État et sécurité" };
+let days = 30, shown = 10, last = null, ask = 0, factor = null, sec = null, alerts = [];
+function show(what){ for (const id of ["login", "code", "wait", "board"]) $(id).hidden = id !== what; $("out").hidden = what === "login"; }
+
+function openTab(name, top){
+  const t = TABS[name] ? name : "resume";
+  for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== t;
+  for (const b of document.querySelectorAll("[data-tab]")) b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  $("title").textContent = TABS[t]; document.querySelector(".period").hidden = t === "inscrits" || t === "securite";
+  history.replaceState(null, "", "#" + t); if (top) scrollTo(0, 0);
+}
 
 function barRow(name, value, share){
   const li = el("li"), d = el("div"); d.append(el("span", name), el("b", value)); li.append(d);
@@ -48,7 +58,7 @@ function render(s){
     tile("Comptes", s.total, "au total"),
     tile("Nouveaux inscrits", s.new, before(s.new, s.new_before)),
     tile("Personnes actives", s.active, before(s.active, s.active_before)),
-    tile("Actives aujourd'hui", s.today, "personnes ayant noté quelque chose"),
+    tile("Actives aujourd'hui", s.today, `personnes · ${s.new_today ? nb(s.new_today, "inscription", "inscriptions") : "aucune inscription"}`),
     tile("Devenues inactives", s.away, "plus venues depuis 14 jours"),
     tile("Messages reçus", s.todo.messages, "avec « Signaler », sur la période"),
     tile("Aliments signalés", s.todo.foods, "à vérifier"),
@@ -103,20 +113,77 @@ function render(s){
     ["Dernier passage des mails de conseils", ...job("calosport-send-mails")], ["Envois en erreur (6 dernières heures)", s.state.refused, s.state.refused > 0],
     ["Rappels envoyés en 7 jours", s.state.reminders], ["Mails de conseils envoyés en 7 jours", s.state.mails],
     ["Base de données", mo(s.state.db, "500 Mo"), s.state.db > 400 * 1048576], ["Photos", mo(s.state.files, "1 Go"), s.state.files > 800 * 1048576]]);
+  alerts = [
+    s.state.refused ? ["Des envois de rappels ou de mails ont échoué", "securite"] : 0,
+    Object.keys(late).some(k => job(k)[1]) ? ["Une tâche automatique est en retard", "securite"] : 0,
+    s.state.db > 400 * 1048576 || s.state.files > 800 * 1048576 ? ["La place gratuite sera bientôt pleine", "securite"] : 0,
+    s.todo.unsent ? [nb(s.todo.unsent, "message « Signaler » pas encore parti par mail", "messages « Signaler » pas encore partis par mail"), "messages"] : 0,
+    s.todo.foods ? [nb(s.todo.foods, "aliment signalé à vérifier", "aliments signalés à vérifier"), "messages"] : 0,
+  ].filter(Boolean);
+  renderTodo();
   const c = s.settings;
   list("settings", [["Nutrition et sport", c.both], ["Calories seulement", c.nutrition], ["Sport seulement", c.sport], 
     ["Mails de conseils acceptés", c.mails], ["Calories selon le jour", c.cycling], ["Appli en anglais", c.english], ["Compte Google", c.google]]);
-  $("foot").textContent = `Chiffres du ${new Date(s.at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}. Les comptes supprimés et ton compte administrateur ne sont pas comptés.`
-    + (s.todo.unsent ? ` Attention : ${nb(s.todo.unsent, "message « Signaler » n'a", "messages « Signaler » n'ont")} pas encore pu partir par mail.` : "");
+  $("foot").textContent = `Chiffres du ${new Date(s.at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}. Les comptes supprimés et ton compte administrateur ne sont pas comptés.`;
   for (const b of document.querySelectorAll(".period button")) b.setAttribute("aria-pressed", String(+b.dataset.days === s.days));
 }
+// À regarder : chaque ligne ouvre la bonne rubrique
+function renderTodo(){
+  const all = sec && sec.no_code ? [["Quelqu'un a donné ton mot de passe sans le code", "securite"], ...alerts] : alerts;
+  fill("todo", all.length ? all.map(([text, tab]) => { const li = el("li"), b = el("button", "⚠️ " + text); b.type = "button"; b.dataset.tab = tab; li.append(b); return li; })
+    : [el("li", "Rien à signaler.", "muted")]);
+}
+const plain = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+// Recherche faite dans la page. L'adresse entière n'est jamais reçue : celle qui est tapée est masquée de la même façon, puis comparée.
+function matches(p, q){
+  if (!q) return true;
+  const at = q.indexOf("@");
+  return plain(p.name).includes(q) || plain(p.mail).includes(at > 0 ? q.slice(0, 2) + "…" + q.slice(at) : q);
+}
 function renderPeople(s){
-  table("people", ["Prénom", "Inscription", "Dernière visite", "Où en est la personne", "E-mail"], s.people.slice(0, shown).map(p =>
+  const q = plain($("q").value), who = $("who").value, old = new Date(s.at) - 14 * 86400000;
+  const list = s.people.filter(p => matches(p, q) && (!who || (who === "unfinished" ? p.step === "created" || p.step === "consent"
+    : who === "away" ? p.seen && new Date(p.seen + "T12:00:00Z") < old : p.step === who)));
+  table("people", ["Prénom", "Inscription", "Dernière visite", "Où en est la personne", "E-mail"], list.slice(0, shown).map(p =>
     [p.name || "–", day(p.since), p.seen ? day(p.seen + "T12:00:00Z") : "–", STEP[p.step] || "", p.mail + (p.google ? " (Google)" : "")]), []);
-  $("more").hidden = s.people.length <= shown;
+  $("found").textContent = list.length ? nb(list.length, "compte", "comptes") : "Aucun compte ne correspond.";
+  $("people").hidden = !list.length; $("more").hidden = list.length <= shown;
+}
+// « Chrome sur Android », lu dans la description du navigateur
+function device(a){
+  const nav = /Edg/.test(a) ? "Edge" : /SamsungBrowser/.test(a) ? "Samsung Internet" : /Firefox|FxiOS/.test(a) ? "Firefox" : /Chrome|CriOS/.test(a) ? "Chrome" : /Safari/.test(a) ? "Safari" : "Navigateur inconnu";
+  const os = /iPhone|iPad/.test(a) ? "iPhone ou iPad" : /Android/.test(a) ? "Android" : /Windows/.test(a) ? "Windows" : /Mac OS/.test(a) ? "Mac" : /Linux/.test(a) ? "Linux" : "";
+  return nav + (os ? " sur " + os : "");
+}
+function renderSec(){
+  list("logins", sec ? sec.logins.map(l => [new Date(l.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium", timeStyle: "short" }), device(l.agent) + (l.here ? " (maintenant)" : "")]) : []);
+  $("sec-note").textContent = !sec ? "L'historique n'a pas pu être lu."
+    : (sec.no_code ? `⚠️ En 30 jours, ${nb(sec.no_code, "connexion", "connexions")} à ton compte avec le bon mot de passe mais sans le code. Normal si tu as ouvert l'appli avec ce compte ; sinon, change ton mot de passe. ` : "")
+      + "Un appareil ou une heure que tu ne reconnais pas ? Ferme les autres connexions et change ton mot de passe.";
+  $("close-others").hidden = !sec || !sec.others;
+  renderTodo();
 }
 
-async function signOut(text){ ask++; last = null; await client.auth.signOut({ scope: "local" }).catch(() => {}); fill("people", []); show("login"); $("msg").textContent = text || ""; }
+async function signOut(text){
+  ask++; last = sec = factor = null; await client.auth.signOut({ scope: "local" }).catch(() => {});
+  fill("people", []); fill("logins", []); $("q").value = ""; $("who").value = ""; $("qr").removeAttribute("src"); $("secret").textContent = "";
+  show("login"); $("msg").textContent = text || "";
+}
+// Code à usage unique : la première fois, on relie une appli d'authentification ; ensuite on demande seulement le code
+async function askCode(){
+  const fail = () => signOut("Le code n'a pas pu être demandé. Vérifie ta connexion et recommence.");
+  const mfa = client.auth.mfa, { data, error } = await mfa.listFactors();
+  if (error) return fail();
+  const known = data.totp.find(f => f.status === "verified");
+  if (known) factor = known.id;
+  else {
+    for (const f of data.all.filter(f => f.factor_type === "totp")) await mfa.unenroll({ factorId: f.id });   // essai abandonné
+    const r = await mfa.enroll({ factorType: "totp", friendlyName: "Espace administrateur", issuer: "Calosport" });
+    if (r.error) return fail();
+    factor = r.data.id; $("qr").src = r.data.totp.qr_code; $("secret").textContent = r.data.totp.secret;
+  }
+  $("enroll").hidden = !!known; $("otp").value = ""; $("msg2").textContent = ""; show("code"); $("otp").focus({ preventScroll: true });
+}
 async function load(){
   const mine = ++ask;
   $("err").textContent = "";
@@ -125,11 +192,16 @@ async function load(){
   if (mine !== ask) return;
   $("board").classList.remove("busy");
   if (error){
+    if (error.code === "42501" && /Code requis/.test(error.message)) return askCode();
     if (error.code === "42501") return signOut("Ce compte n'a pas accès à l'espace administrateur.");
     if (/JWT|PGRST30/.test((error.code || "") + (error.message || ""))) return signOut("Ta session est terminée. Reconnecte-toi.");
     show("board"); $("err").textContent = "Les chiffres n'ont pas pu être lus. Vérifie ta connexion, puis choisis une période pour réessayer."; return;
   }
   last = data; show("board"); render(data);
+  if (sec) return;
+  const r = await client.rpc("admin_open").then(x => x, () => ({}));
+  if (mine !== ask && !last) return;   // déconnecté entre-temps
+  sec = r.data || null; renderSec();
 }
 
 $("login").addEventListener("submit", async e => {
@@ -140,7 +212,23 @@ $("login").addEventListener("submit", async e => {
     : /rate limit/i.test(error.message) ? "Trop d'essais. Attends quelques minutes." : "Connexion impossible. Vérifie ta connexion Internet et réessaie.";
   else load();
 });
+$("code").addEventListener("submit", async e => {
+  e.preventDefault(); $("msg2").textContent = ""; $("go2").disabled = true;
+  const { error } = await client.auth.mfa.challengeAndVerify({ factorId: factor, code: $("otp").value.replace(/\s/g, "") }).then(r => r, x => ({ error: x }));
+  $("go2").disabled = false;
+  if (error){ $("otp").value = ""; $("msg2").textContent = /rate limit/i.test(error.message) ? "Trop d'essais. Attends quelques minutes."
+    : /invalid|expired/i.test(error.message) ? "Ce code n'est pas bon. Attends le suivant et réessaie." : "Vérification impossible. Vérifie ta connexion Internet et réessaie."; return; }
+  $("qr").removeAttribute("src"); $("secret").textContent = ""; load();
+});
+document.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) openTab(b.dataset.tab, true); });
+for (const ev of ["q", "who"]) $(ev).addEventListener("input", () => { shown = 10; if (last) renderPeople(last); });
+$("close-others").addEventListener("click", async () => {
+  const { error } = await client.auth.signOut({ scope: "others" }).then(r => r, x => ({ error: x }));
+  $("sec-msg").textContent = error ? "Ça n'a pas marché. Vérifie ta connexion et réessaie." : "C'est fait : seule cette connexion reste ouverte.";
+  if (!error && sec){ sec.others = sec.no_code = 0; renderSec(); }
+});
 $("out").addEventListener("click", () => signOut());
 $("more").addEventListener("click", () => { shown += 30; if (last) renderPeople(last); });
 document.querySelector(".period").addEventListener("click", e => { const b = e.target.closest("[data-days]"); if (b){ days = +b.dataset.days; load(); } });
+openTab(location.hash.slice(1));
 client.auth.getSession().then(({ data }) => data.session ? load() : show("login"), () => show("login"));

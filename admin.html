@@ -34,57 +34,112 @@
     <p class="msg" id="msg" role="alert"></p>
   </form>
 
+  <form class="card login" id="code" hidden>
+    <h1>Code à usage unique</h1>
+    <div id="enroll" hidden>
+      <p class="muted">Une seule fois : ouvre une appli d'authentification (Google Authenticator, Microsoft Authenticator, Mots de passe sur iPhone…) et scanne ce dessin.</p>
+      <img id="qr" alt="QR code à scanner avec l'appli d'authentification" width="200" height="200">
+      <p class="muted">Sur ce même téléphone, recopie plutôt cette clé dans l'appli :</p>
+      <p class="key" id="secret"></p>
+    </div>
+    <label for="otp">Code à 6 chiffres affiché par l'appli</label>
+    <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+    <button type="submit" class="main-btn" id="go2">Valider</button>
+    <p class="msg" id="msg2" role="alert"></p>
+  </form>
+
   <div id="wait" class="muted" role="status" hidden>Chargement…</div>
 
   <div id="board" hidden>
+    <nav class="tabs" aria-label="Rubriques">
+      <button type="button" data-tab="resume">Résumé</button>
+      <button type="button" data-tab="inscrits">Inscrits</button>
+      <button type="button" data-tab="fonctions">Fonctions</button>
+      <button type="button" data-tab="messages">Messages</button>
+      <button type="button" data-tab="securite">État et sécurité</button>
+    </nav>
     <div class="bar">
-      <h1>Tableau de bord</h1>
+      <h1 id="title"></h1>
       <div class="period" role="group" aria-label="Période">
         <button type="button" data-days="7">7 jours</button>
         <button type="button" data-days="30">30 jours</button>
         <button type="button" data-days="90">90 jours</button>
       </div>
     </div>
-    <p><a class="mailbox" href="https://www.ovhcloud.com/fr/mail/" target="_blank" rel="noopener noreferrer">Ouvrir la boîte mail</a> <span class="muted">contact@calosport.fr, chez OVH (nouvel onglet)</span></p>
     <p class="msg" id="err" role="alert"></p>
-    <section class="tiles" id="tiles" aria-label="Chiffres clés"></section>
-    <div class="two">
-      <section class="card"><h2>Nouveaux inscrits</h2><div id="chart-new"></div></section>
-      <section class="card"><h2 id="active-title">Personnes actives</h2><div id="chart-active"></div></section>
-    </div>
-    <section class="card">
-      <h2>Fonctionnalités</h2>
-      <p class="muted" id="feat-sub"></p>
-      <div class="two inner">
-        <div><h3>Les plus utilisées</h3><ol class="feats" id="top"></ol></div>
-        <div><h3>Les moins utilisées</h3><ol class="feats" id="low"></ol></div>
+
+    <div data-panel="resume">
+      <section class="card" id="todo-card"><h2>À regarder</h2><ul class="todo" id="todo"></ul></section>
+      <section class="tiles" id="tiles" aria-label="Chiffres clés"></section>
+      <div class="two">
+        <section class="card"><h2>Nouveaux inscrits</h2><div id="chart-new"></div></section>
+        <section class="card"><h2 id="active-title">Personnes actives</h2><div id="chart-active"></div></section>
       </div>
-      <details><summary>Voir toutes les fonctionnalités</summary><div class="scroll"><table id="all"></table></div></details>
-      <p class="note">« Moins de 5 » : pour les fonctions liées à la santé ou très personnelles, le chiffre exact reste caché tant qu'il pourrait désigner quelqu'un. Ce qui reste sur le téléphone (chrono, étirements, frigo, suivi du cycle…) ne peut pas être compté.</p>
-    </section>
-    <div class="two">
-      <section class="card"><h2>Jours d'utilisation</h2><div id="chart-week"></div></section>
-      <section class="card"><h2>Heures d'utilisation</h2><div id="chart-hours"></div></section>
+      <section class="card"><h2>Depuis le début</h2><dl id="totals"></dl></section>
     </div>
-    <section class="card">
-      <h2>Derniers inscrits</h2>
-      <div class="scroll"><table id="people"></table></div>
-      <button type="button" class="ghost" id="more" hidden>Voir plus</button>
-    </section>
-    <div class="two">
-      <section class="card"><h2>Parcours depuis l'inscription</h2><ol class="feats" id="steps"></ol>
-        <h3 class="gap">Où en sont les comptes</h3><dl id="stages"></dl></section>
-      <section class="card"><h2>Réglages choisis</h2><dl id="settings"></dl></section>
+
+    <div data-panel="inscrits" hidden>
+      <section class="card">
+        <h2>Tous les inscrits</h2>
+        <div class="find">
+          <div><label for="q">Chercher un prénom ou une adresse e-mail</label><input id="q" type="search" autocomplete="off" maxlength="100"></div>
+          <div><label for="who">Afficher</label><select id="who">
+            <option value="">Tout le monde</option>
+            <option value="used">A utilisé l'appli</option>
+            <option value="ready">Inscription terminée, rien noté</option>
+            <option value="unfinished">Inscription pas terminée</option>
+            <option value="away">Pas venus depuis 14 jours</option>
+          </select></div>
+        </div>
+        <p class="muted" id="found" role="status"></p>
+        <div class="scroll"><table id="people"></table></div>
+        <button type="button" class="ghost" id="more" hidden>Voir plus</button>
+        <p class="note">Les adresses restent en partie cachées. Tu peux quand même chercher une adresse entière : la page montre les comptes qui peuvent correspondre.</p>
+      </section>
+      <div class="two">
+        <section class="card"><h2>Parcours depuis l'inscription</h2><ol class="feats" id="steps"></ol>
+          <h3 class="gap">Où en sont les comptes</h3><dl id="stages"></dl></section>
+        <section class="card"><h2>Réglages choisis</h2><dl id="settings"></dl></section>
+      </div>
     </div>
-    <section class="card">
-      <h2>Aliments signalés à vérifier</h2>
-      <div class="scroll"><table id="foods"></table></div>
-      <p class="muted" id="foods-none">Aucun aliment à vérifier.</p>
-    </section>
-    <div class="two">
-      <section class="card"><h2>Depuis le début</h2><dl id="totals"></dl>
+
+    <div data-panel="fonctions" hidden>
+      <section class="card">
+        <h2>Fonctionnalités</h2>
+        <p class="muted" id="feat-sub"></p>
+        <div class="two inner">
+          <div><h3>Les plus utilisées</h3><ol class="feats" id="top"></ol></div>
+          <div><h3>Les moins utilisées</h3><ol class="feats" id="low"></ol></div>
+        </div>
+        <details><summary>Voir toutes les fonctionnalités</summary><div class="scroll"><table id="all"></table></div></details>
+        <p class="note">« Moins de 5 » : pour les fonctions liées à la santé ou très personnelles, le chiffre exact reste caché tant qu'il pourrait désigner quelqu'un. Ce qui reste sur le téléphone (chrono, étirements, frigo, suivi du cycle…) ne peut pas être compté.</p>
+      </section>
+      <div class="two">
+        <section class="card"><h2>Jours d'utilisation</h2><div id="chart-week"></div></section>
+        <section class="card"><h2>Heures d'utilisation</h2><div id="chart-hours"></div></section>
+      </div>
+    </div>
+
+    <div data-panel="messages" hidden>
+      <section class="card"><h2>Boîte mail</h2>
+        <p><a class="mailbox" href="https://www.ovhcloud.com/fr/mail/" target="_blank" rel="noopener noreferrer">Ouvrir la boîte mail</a></p>
+        <p class="muted">contact@calosport.fr, chez OVH (nouvel onglet). Les messages « Signaler » y arrivent aussi.</p>
         <h3 class="gap">Messages « Signaler » sur la période</h3><dl id="kinds"></dl></section>
+      <section class="card">
+        <h2>Aliments signalés à vérifier</h2>
+        <div class="scroll"><table id="foods"></table></div>
+        <p class="muted" id="foods-none">Aucun aliment à vérifier.</p>
+      </section>
+    </div>
+
+    <div data-panel="securite" hidden>
       <section class="card"><h2>État de l'appli</h2><dl id="state"></dl></section>
+      <section class="card"><h2>Tes connexions à cette page</h2>
+        <p class="muted" id="sec-note"></p>
+        <dl id="logins"></dl>
+        <button type="button" class="ghost" id="close-others">Fermer mes autres connexions</button>
+        <p class="muted" id="sec-msg" role="status"></p>
+      </section>
     </div>
     <p class="note" id="foot"></p>
   </div>

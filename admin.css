@@ -54,8 +54,17 @@ button:focus-visible, summary:focus-visible, input:focus-visible{ outline:2px so
 .card > h2{ margin-bottom:10px; }
 .login{ max-width:420px; margin:6vh auto 0; }
 .login .muted{ margin-top:8px; } .login label{ display:block; font-weight:600; font-size:14px; margin:16px 0 6px; }
-.login input{ width:100%; font:400 16px 'Work Sans',sans-serif; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+.login input, .find input, .find select{ width:100%; font:400 16px 'Work Sans',sans-serif; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
 
+.tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+.tabs button{ border:1px solid var(--line); background:var(--surface); color:var(--text); padding:0 16px; }
+.tabs button[aria-current="page"]{ background:var(--hero); border-color:var(--hero); color:var(--hero-text); }
+#qr{ display:block; background:#fff; padding:8px; border-radius:14px; margin:14px auto; }
+.key{ font:600 15px/1.5 monospace; overflow-wrap:anywhere; user-select:all; margin-top:6px; }
+.todo{ list-style:none; margin:0; padding:0; } .todo li{ padding:4px 0; }
+.todo button{ border:0; background:none; color:var(--lime); padding:0; text-align:left; text-decoration:underline; }
+.find{ display:grid; grid-template-columns:2fr 1fr; gap:12px; margin:12px 0; } .find label{ display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+select:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
 .bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
 .period{ display:flex; background:var(--surface-2); border-radius:999px; padding:3px; }
 .period button{ border:0; background:none; color:var(--text-muted); padding:0 14px; }
@@ -85,7 +94,8 @@ dd{ margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
 
 @media (max-width: 760px){
   .two, .two.inner{ grid-template-columns:minmax(0, 1fr); gap:0; } .two.inner{ gap:20px; }
-  .tiles{ grid-template-columns:1fr 1fr; }
+  .tiles{ grid-template-columns:1fr 1fr; } .find{ grid-template-columns:minmax(0, 1fr); }
+  .tabs button{ padding:0 13px; }
   .period{ width:100%; } .period button{ flex:1; padding:0 6px; }
   .card{ padding:16px; } .tile{ padding:14px; } .tile b{ font-size:28px; }
 }

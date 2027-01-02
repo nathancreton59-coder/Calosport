@@ -6,6 +6,8 @@
 -- private.admins, une table que ni l'appli ni l'API ne peuvent lire ou écrire. Lecture seule : rien ne permet de
 -- modifier, supprimer ou ouvrir le compte de quelqu'un.
 -- Jamais renvoyé : repas, poids, mesures, photos, messages, identifiant de compte, adresse e-mail complète.
+-- Le mot de passe ne suffit pas : il faut aussi le code à 6 chiffres d'une appli d'authentification (session « aal2 »).
+-- Chaque entrée dans la page est notée (date et appareil, un an), pour que l'administrateur repère une connexion inconnue.
 -- Aliments signalés : ce qui est faux et la valeur proposée, jamais l'auteur. Messages : leur nombre par type, jamais le texte.
 -- Fonctions délicates (humeur, douleurs, sommeil…) : en dessous de 5 personnes, seul « moins de 5 » est renvoyé.
 
@@ -21,6 +23,51 @@ insert into private.admins (user_id)
   select id from auth.users where lower(email) = 'contact@calosport.fr' and email_confirmed_at is not null
   on conflict do nothing;
 
+-- Entrées dans la page : seulement celles de l'administrateur, jamais celles des utilisateurs
+create table private.admin_logins (
+  session_id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  at timestamptz not null default now(),
+  agent text check (char_length(agent) <= 300)
+);
+create index admin_logins_user_at on private.admin_logins (user_id, at desc);
+alter table private.admin_logins enable row level security;
+revoke all on private.admin_logins from public, anon, authenticated;
+
+-- Seule porte d'entrée : administrateur ET code à usage unique donné pour cette session
+create function private.require_admin() returns void
+language plpgsql stable security definer set search_path to '' as $$
+begin
+  if auth.uid() is null or not exists (select 1 from private.admins a where a.user_id = auth.uid()) then
+    raise exception 'Accès refusé' using errcode = '42501';
+  end if;
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+    raise exception 'Code requis' using errcode = '42501';
+  end if;
+end; $$;
+revoke all on function private.require_admin() from public, anon, authenticated;
+
+-- Note l'entrée (une fois par session) et rend l'historique
+create function public.admin_open() returns json
+language plpgsql security definer set search_path to '' as $$
+declare v_session uuid := (auth.jwt() ->> 'session_id')::uuid;
+begin
+  perform private.require_admin();
+  delete from private.admin_logins where at < now() - interval '1 year';
+  insert into private.admin_logins (session_id, user_id, agent)
+    values (v_session, auth.uid(), left(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'user-agent', ''), 300))
+    on conflict do nothing;
+  return json_build_object(
+    'logins', (select coalesce(json_agg(json_build_object('at', x.at, 'agent', x.agent, 'here', x.session_id = v_session) order by x.at desc), '[]'::json)
+                 from (select * from private.admin_logins l where l.user_id = auth.uid() order by l.at desc limit 20) x),
+    'others', (select count(*) from auth.sessions s where s.user_id = auth.uid() and s.id <> v_session),
+    -- mot de passe juste mais code jamais donné, depuis 30 jours
+    'no_code', (select count(*) from auth.sessions s where s.user_id = auth.uid() and s.id <> v_session
+                  and s.aal::text = 'aal1' and s.created_at > now() - interval '30 days'));
+end; $$;
+revoke all on function public.admin_open() from public, anon;
+grant execute on function public.admin_open() to authenticated;
+
 create function public.get_admin_stats(p_days int default 30) returns json
 language plpgsql stable security definer set search_path to '' as $$
 declare
@@ -28,9 +75,7 @@ declare
   v_unit text; v_today date := (now() at time zone 'Europe/Paris')::date;
   v_from timestamptz; v_prev timestamptz; v_out json;
 begin
-  if auth.uid() is null or not exists (select 1 from private.admins a where a.user_id = auth.uid()) then
-    raise exception 'Accès refusé' using errcode = '42501';
-  end if;
+  perform private.require_admin();
   v_unit := case when v_days = 90 then 'week' else 'day' end;
   v_from := (v_today - v_days + 1)::timestamp at time zone 'Europe/Paris';      -- jours entiers, aujourd'hui compris
   v_prev := (v_today - 2 * v_days + 1)::timestamp at time zone 'Europe/Paris';
@@ -116,6 +161,7 @@ begin
     'days', v_days, 'unit', v_unit, 'at', now(),
     'total', (select count(*) from people),
     'new', (select count(*) from people where created_at >= v_from),
+    'new_today', (select count(*) from people where created_at >= v_today::timestamp at time zone 'Europe/Paris'),
     'new_before', (select count(*) from people where created_at >= v_prev and created_at < v_from),
     'active', (select count(distinct uid) from ev where at >= v_from),
     'active_before', (select count(distinct uid) from ev where at >= v_prev and at < v_from),
@@ -179,7 +225,7 @@ begin
           'step', g.step,
           'seen', (s.at at time zone 'Europe/Paris')::date) as j
           from people p join seen s on s.id = p.id join stage g on g.id = p.id
-         order by p.created_at desc limit 100) x)
+         order by p.created_at desc limit 1000) x)
   ) into v_out;
   return v_out;
 end; $$;
