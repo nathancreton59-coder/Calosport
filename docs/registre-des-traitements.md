@@ -204,10 +204,10 @@ Aucune donnée n'est vendue, louée ou cédée. Aucun outil de publicité ni de 
 | **Finalité** | Gérer les comptes (voir les inscriptions) et améliorer l'application grâce à des chiffres d'ensemble (inscriptions, personnes actives, nombre de personnes par fonctionnalité) |
 | **Base légale** | Intérêt légitime de l'éditeur à gérer et améliorer l'application |
 | **Personnes concernées** | Tous les utilisateurs |
-| **Données** | Aucune nouvelle collecte : calcul à la demande sur les données existantes. Chiffres d'ensemble (dont jours et heures d'utilisation), nombre de messages « Signaler » par type et erreurs signalées sur les aliments, sans leur auteur ; pour les 100 derniers inscrits : prénom, adresse e-mail en partie masquée, connexion Google ou non, date d'inscription, avancement de l'inscription, jour de la dernière visite. Jamais de repas, poids, mesure, séance, photo ou message. Fonctions liées à la santé ou très personnelles : nombre inférieur à 5 jamais transmis |
+| **Données** | Aucune nouvelle collecte : calcul à la demande sur les données existantes. Chiffres d'ensemble (dont jours et heures d'utilisation), nombre de messages « Signaler » par type et erreurs signalées sur les aliments, sans leur auteur ; pour chaque compte (1 000 derniers au plus) : prénom, adresse e-mail en partie masquée, connexion Google ou non, date d'inscription, avancement de l'inscription, jour de la dernière visite. Jamais de repas, poids, mesure, séance, photo ou message. Fonctions liées à la santé ou très personnelles : nombre inférieur à 5 jamais transmis |
 | **Destinataires** | L'éditeur seul |
-| **Durée** | Rien n'est enregistré : les chiffres sont recalculés à chaque ouverture |
-| **Sécurité** | Droit vérifié par la base (table `private.admins`, fermée à l'appli), lecture seule, session limitée à l'onglet, page non référencée |
+| **Durée** | Rien n'est enregistré sur les utilisateurs : les chiffres sont recalculés à chaque ouverture. Connexions de l'administrateur à la page (date, appareil) : un an |
+| **Sécurité** | Droit vérifié par la base (table `private.admins`, fermée à l'appli), code à usage unique obligatoire, historique des connexions, lecture seule, session limitée à l'onglet, page non référencée |
 
 ---
 

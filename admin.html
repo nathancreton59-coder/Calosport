@@ -55,6 +55,7 @@
       <button type="button" data-tab="resume">Résumé</button>
       <button type="button" data-tab="inscrits">Inscrits</button>
       <button type="button" data-tab="fonctions">Fonctions</button>
+      <button type="button" data-tab="paiements">Paiements</button>
       <button type="button" data-tab="messages">Messages</button>
       <button type="button" data-tab="securite">État et sécurité</button>
     </nav>
@@ -120,6 +121,45 @@
       </div>
     </div>
 
+    <div data-panel="paiements" hidden>
+      <p class="card" id="pay-note" role="status"></p>
+      <div id="pay" hidden>
+        <section class="tiles" id="pay-tiles" aria-label="Chiffres de Calosport+"></section>
+        <section class="card"><h2>Offrir Calosport+</h2>
+          <div class="find one"><div><label for="pq">Chercher un prénom ou une adresse e-mail</label><input id="pq" type="search" autocomplete="off" maxlength="100"></div></div>
+          <ul class="rows" id="pay-people"></ul>
+          <button type="button" class="ghost" id="pay-more" hidden>Voir plus</button>
+        </section>
+        <section class="card"><h2>Codes promo</h2>
+          <form class="form" id="code-form">
+            <div><label for="c-code">Code</label><div class="with"><input id="c-code" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="button" class="ghost" id="c-gen">Générer</button></div></div>
+            <div><label for="c-months">Ce qu'il offre</label><select id="c-months"><option value="1">1 mois</option><option value="2">2 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="9">9 mois</option><option value="12">12 mois</option><option value="18">18 mois</option><option value="24">24 mois</option><option value="">À vie</option></select></div>
+            <div><label for="c-max">Nombre de personnes (vide : sans limite)</label><input id="c-max" type="number" inputmode="numeric" min="1" max="100000"></div>
+            <div><label for="c-ends">Dernier jour (vide : sans fin)</label><input id="c-ends" type="date"></div>
+            <button type="submit" class="main-btn">Créer le code</button>
+          </form>
+          <p class="msg" id="code-msg" role="alert"></p>
+          <ul class="rows" id="codes"></ul>
+        </section>
+        <section class="card"><h2>Offre aux premiers inscrits</h2>
+          <p class="muted" id="early-now"></p>
+          <form class="form" id="early-form">
+            <div><label for="e-places">Nombre de places, membres fondateurs compris</label><input id="e-places" type="number" inputmode="numeric" min="1" max="100000" required></div>
+            <div><label for="e-months">Ce qu'elle offre</label><select id="e-months"><option value="1">1 mois</option><option value="2">2 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="9">9 mois</option><option value="12">12 mois</option><option value="18">18 mois</option><option value="24">24 mois</option><option value="">À vie</option></select></div>
+            <button type="submit" class="main-btn" id="e-on"></button>
+            <button type="button" class="ghost" id="e-off">Arrêter l'offre</button>
+          </form>
+          <p class="msg" id="early-msg" role="alert"></p>
+        </section>
+        <div class="two">
+          <section class="card"><h2>Comptes par formule</h2><dl id="plans"></dl>
+            <p><a class="mailbox" href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer">Ouvrir Stripe</a></p>
+            <p class="muted">Paiements, factures et remboursements se gèrent dans Stripe (nouvel onglet).</p></section>
+          <section class="card"><h2>Historique de tes actions</h2><dl id="actions"></dl></section>
+        </div>
+      </div>
+    </div>
+
     <div data-panel="messages" hidden>
       <section class="card"><h2>Boîte mail</h2>
         <p><a class="mailbox" href="https://www.ovhcloud.com/fr/mail/" target="_blank" rel="noopener noreferrer">Ouvrir la boîte mail</a></p>
@@ -143,9 +183,15 @@
     </div>
     <p class="note" id="foot"></p>
   </div>
+  <dialog id="dlg" aria-labelledby="dlg-title"><form method="dialog">
+    <h2 id="dlg-title"></h2><p class="muted" id="dlg-text"></p>
+    <div id="dlg-len"><label for="dlg-months">Pour combien de temps ?</label><select id="dlg-months"><option value="1">1 mois</option><option value="2">2 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="9">9 mois</option><option value="12">12 mois</option><option value="18">18 mois</option><option value="24">24 mois</option><option value="">À vie</option></select></div>
+    <div class="with"><button type="submit" class="ghost" value="">Annuler</button><button type="submit" class="main-btn" value="ok" id="dlg-ok"></button></div>
+  </form></dialog>
 </main>
 <script src="vendor/supabase.js"></script>
 <script src="charts.js?v=20270102a"></script>
 <script src="admin.js?v=20270102a"></script>
+<script src="admin-plus.js?v=20270102a"></script>
 </body>
 </html>

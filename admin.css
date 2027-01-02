@@ -54,7 +54,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible{ outline:2px so
 .card > h2{ margin-bottom:10px; }
 .login{ max-width:420px; margin:6vh auto 0; }
 .login .muted{ margin-top:8px; } .login label{ display:block; font-weight:600; font-size:14px; margin:16px 0 6px; }
-.login input, .find input, .find select{ width:100%; font:400 16px 'Work Sans',sans-serif; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+.login input, .find input, .find select, .form input, .form select, dialog select{ width:100%; font:400 16px 'Work Sans',sans-serif; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
 
 .tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
 .tabs button{ border:1px solid var(--line); background:var(--surface); color:var(--text); padding:0 16px; }
@@ -65,6 +65,15 @@ button:focus-visible, summary:focus-visible, input:focus-visible{ outline:2px so
 .todo button{ border:0; background:none; color:var(--lime); padding:0; text-align:left; text-decoration:underline; }
 .find{ display:grid; grid-template-columns:2fr 1fr; gap:12px; margin:12px 0; } .find label{ display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
 select:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
+.find.one{ grid-template-columns:minmax(0, 1fr); }
+.form{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:12px; align-items:end; } .form label, dialog label{ display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+.form .main-btn, .form > .ghost{ margin:0; grid-column:1; } .form .main-btn:last-child{ grid-column:1 / -1; } .form > .ghost{ grid-column:2; min-height:50px; }
+.with{ display:flex; gap:8px; } .with input{ min-width:0; text-transform:uppercase; }
+.rows{ list-style:none; margin:8px 0 0; padding:0; } .rows li{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 0; border-bottom:1px solid var(--line); } .rows li:last-child{ border:0; }
+.rows li > div{ flex:1 1 200px; min-width:0; overflow-wrap:anywhere; } .rows small{ display:block; color:var(--text-muted); font-size:13px; } .rows .ghost{ color:var(--lime); }
+dialog{ border:1px solid var(--line); border-radius:20px; background:var(--surface); color:var(--text); padding:22px; width:min(420px, calc(100% - 32px)); } dialog::backdrop{ background:var(--overlay); }
+dialog p{ margin:8px 0 14px; } dialog .with{ margin-top:18px; } dialog .with .main-btn{ margin:0; } dialog .with .ghost{ min-height:50px; }
+#actions div{ display:block; } #actions dd{ font-weight:400; } #actions dt{ color:var(--text-muted); font-size:13px; }
 .bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
 .period{ display:flex; background:var(--surface-2); border-radius:999px; padding:3px; }
 .period button{ border:0; background:none; color:var(--text-muted); padding:0 14px; }
@@ -94,7 +103,7 @@ dd{ margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
 
 @media (max-width: 760px){
   .two, .two.inner{ grid-template-columns:minmax(0, 1fr); gap:0; } .two.inner{ gap:20px; }
-  .tiles{ grid-template-columns:1fr 1fr; } .find{ grid-template-columns:minmax(0, 1fr); }
+  .tiles{ grid-template-columns:1fr 1fr; } .find, .form{ grid-template-columns:minmax(0, 1fr); } .form > .ghost{ grid-column:1; }
   .tabs button{ padding:0 13px; }
   .period{ width:100%; } .period button{ flex:1; padding:0 6px; }
   .card{ padding:16px; } .tile{ padding:14px; } .tile b{ font-size:28px; }

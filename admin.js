@@ -27,7 +27,7 @@ const nb = (n, one, many) => `${n.toLocaleString("fr-FR")} ${n > 1 ? many : one}
 function el(tag, text, cls){ const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 function fill(id, items){ $(id).replaceChildren(...items); }
 
-const TABS = { resume: "Tableau de bord", inscrits: "Inscrits", fonctions: "Fonctions", messages: "Messages", securite: "État et sécurité" };
+const TABS = { resume: "Tableau de bord", inscrits: "Inscrits", fonctions: "Fonctions", paiements: "Paiements", messages: "Messages", securite: "État et sécurité" };
 let days = 30, shown = 10, last = null, ask = 0, factor = null, sec = null, alerts = [];
 function show(what){ for (const id of ["login", "code", "wait", "board"]) $(id).hidden = id !== what; $("out").hidden = what === "login"; }
 
@@ -35,7 +35,8 @@ function openTab(name, top){
   const t = TABS[name] ? name : "resume";
   for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== t;
   for (const b of document.querySelectorAll("[data-tab]")) b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  $("title").textContent = TABS[t]; document.querySelector(".period").hidden = t === "inscrits" || t === "securite";
+  $("title").textContent = TABS[t]; document.querySelector(".period").hidden = t === "inscrits" || t === "securite" || t === "paiements";
+  if (t === "paiements" && last) payLoad();   // admin-plus.js
   history.replaceState(null, "", "#" + t); if (top) scrollTo(0, 0);
 }
 
@@ -166,7 +167,7 @@ function renderSec(){
 
 async function signOut(text){
   ask++; last = sec = factor = null; await client.auth.signOut({ scope: "local" }).catch(() => {});
-  fill("people", []); fill("logins", []); $("q").value = ""; $("who").value = ""; $("qr").removeAttribute("src"); $("secret").textContent = "";
+  fill("people", []); fill("logins", []); payClear(); $("q").value = ""; $("who").value = ""; $("qr").removeAttribute("src"); $("secret").textContent = "";
   show("login"); $("msg").textContent = text || "";
 }
 // Code à usage unique : la première fois, on relie une appli d'authentification ; ensuite on demande seulement le code
@@ -198,6 +199,7 @@ async function load(){
     show("board"); $("err").textContent = "Les chiffres n'ont pas pu être lus. Vérifie ta connexion, puis choisis une période pour réessayer."; return;
   }
   last = data; show("board"); render(data);
+  if (!$("board").querySelector('[data-panel="paiements"]').hidden) payLoad();
   if (sec) return;
   const r = await client.rpc("admin_open").then(x => x, () => ({}));
   if (mine !== ask && !last) return;   // déconnecté entre-temps
@@ -230,5 +232,5 @@ $("close-others").addEventListener("click", async () => {
 $("out").addEventListener("click", () => signOut());
 $("more").addEventListener("click", () => { shown += 30; if (last) renderPeople(last); });
 document.querySelector(".period").addEventListener("click", e => { const b = e.target.closest("[data-days]"); if (b){ days = +b.dataset.days; load(); } });
-openTab(location.hash.slice(1));
+addEventListener("DOMContentLoaded", () => openTab(location.hash.slice(1)));
 client.auth.getSession().then(({ data }) => data.session ? load() : show("login"), () => show("login"));
