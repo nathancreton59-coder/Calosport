@@ -23,7 +23,9 @@ const T = { meals: "logged_at", water_logs: "logged_at", weight_logs: "logged_at
   strength_goals: "created_at", machine_notes: "updated_at", favorite_exercises: "created_at", exercise_library: "created_at", favorite_meals: "created_at", food_library: "created_at",
   recurring_meals: "created_at", prepared_meals: "created_at", meal_plans: "updated_at", workout_comments: "created_at", workout_reactions: "created_at" };
 const W = { shopping_shares: "owner_id", friendships: "requested_by", cheers: "sender_id", challenges: "creator_id", duo_sessions: "host_id", shared_workouts: "sender_id", shared_recipes: "sender_id" };
-sql(`create role anon; create role authenticated; create schema auth; create schema private; grant usage on schema public, auth to anon, authenticated;
+sql(`create schema storage; create schema cron; create schema net; create table storage.objects (metadata jsonb); create table cron.job (jobid int, jobname text);
+create table cron.job_run_details (jobid int, status text, start_time timestamptz); create table net._http_response (status_code int); create table reminder_sends (sent_at timestamptz); create table mail_sends (sent_at timestamptz);
+create role anon; create role authenticated; create schema auth; create schema private; grant usage on schema public, auth to anon, authenticated;
 create table auth.users (id uuid primary key, email text, created_at timestamptz, last_sign_in_at timestamptz, email_confirmed_at timestamptz, raw_app_meta_data jsonb default '{"provider":"email"}');
 create table auth.sessions (user_id uuid, refreshed_at timestamp);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
@@ -33,7 +35,9 @@ ${Object.entries(W).map(([t, c]) => `create table ${t} (${c} uuid, created_at ti
 create table workouts (user_id uuid, scheduled_at timestamptz, completed boolean, created_at timestamptz);
 create table recipes (user_id uuid, kind text, created_at timestamptz); create table xp_events (user_id uuid, source text, created_at timestamptz);
 create table push_subscriptions (user_id uuid); create table mail_subscribers (user_id uuid, stopped_at timestamptz);
-create table food_reports (handled_at timestamptz); create table reports (created_at timestamptz default now(), sent_at timestamptz);
+alter table food_library add id uuid, add name text; alter table water_logs add amount_ml int default 250; alter table friendships add status text default 'accepted';
+create table food_reports (handled_at timestamptz, food_id uuid, wrong text[], calories numeric, protein_g numeric, carbs_g numeric, fat_g numeric, name text, unit_label text, unit_g numeric, created_at timestamptz default now(), user_id uuid);
+create table reports (kind text, message text, created_at timestamptz default now(), sent_at timestamptz);
 alter default privileges in schema public revoke execute on functions from public;`);
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const user = (n, mail, ago, o = {}) => `insert into auth.users values ('${id(n)}', '${mail}', now() - interval '${ago} days', now() - interval '${ago} days', ${o.unconfirmed ? "null" : "now()"}, '{"provider":"${n % 2 ? "google" : "email"}"}');
@@ -48,7 +52,10 @@ insert into water_logs select user_id, logged_at from meals where extract(day fr
 insert into workouts select ('00000000-0000-4000-8000-' || lpad(u::text, 12, '0'))::uuid, now() - d * interval '3 day', true, now() - d * interval '3 day' from generate_series(5, 10) u, generate_series(0, 12) d;
 insert into workouts values ('${id(11)}', now() + interval '3 days', false, now()), ('${id(11)}', now() + interval '3 days', true, now() - interval '400 days');
 insert into mood_logs values ('${id(4)}'), ('${id(5)}'); insert into sleep_logs select ('00000000-0000-4000-8000-' || lpad(u::text, 12, '0'))::uuid from generate_series(2, 7) u;
-insert into cheers values ('${id(6)}'); insert into food_library values (null), ('${id(3)}'); insert into food_reports values (null), (now());
+insert into cheers values ('${id(6)}'); insert into food_library values (null), ('${id(3)}'); insert into food_library (id, name) values ('${id(500)}', 'Riz blanc cuit'); insert into food_reports (handled_at, food_id, wrong, calories, name, user_id) values (null, '${id(500)}', '{calories,nom}', 130, '<b>Riz</b>', '${id(3)}'), (now(), '${id(500)}', '{nom}', null, null, '${id(3)}');
+insert into reports (kind, message, sent_at) values ('bug', 'message-prive', now()), ('idea', 'message-prive', now()); insert into storage.objects values ('{"size": 3145728}');
+insert into cron.job values (1, 'calosport-send-reminders'), (2, 'calosport-send-reports'), (3, 'calosport-send-mails'), (4, 'autre'); insert into cron.job_run_details values (1, 'succeeded', now()), (2, 'succeeded', now() - interval '3 hours'), (2, 'failed', now());
+insert into net._http_response values (200), (500);
 insert into meals values ('${id(99)}'); insert into auth.sessions values ('${id(12)}', now() at time zone 'utc');`);
 
 const call = (who, days = 30, role = "authenticated") => { const r = raw(`set app.uid = '${who || ""}'; set role ${role}; select public.get_admin_stats(${days});`); return r.status ? { err: r.stderr } : JSON.parse(r.stdout); };
@@ -69,6 +76,11 @@ ok(s.chart.length === 30 && S7.chart.length === 7 && S90.unit === "week" && S90.
 ok(call(id(99), 100000).days === 30 && call(id(99), "null").days === 30, "période inconnue : 30 jours");
 ok(s.steps.onboarded === 11 && s.steps.old === 11 && s.steps.first === 9 && s.todo.foods === 1, "parcours et aliments à vérifier " + JSON.stringify(s.steps));
 ok(s.people.length === 12 && s.people[0].mail === "pe…@exemple.test" && s.people[0].step === "created" && s.people[1].step === "used" && s.people[11].seen > s.people[10].since.slice(0, 10), "inscrits : du plus récent au plus ancien, adresse masquée, dernière visite");
+ok(s.steps.back30 >= 7 && s.steps.old30 === 8 && JSON.stringify(Object.entries(s.stages).sort()) === '[["created",1],["ready",2],["used",9]]', "retour après un mois, étape de chaque compte " + JSON.stringify([s.steps, s.stages]));
+ok(s.week.length === 7 && s.hours.length === 8 && s.hours.reduce((a, b) => a + b) >= s.week.reduce((a, b) => a + b) && s.today === 10, `jours et heures d'utilisation, actives aujourd'hui ${s.today}, inactives ${s.away}`);
+ok(f("mood").before === 0 && f("meals").before === 5 && s.totals.workouts > 0 && s.totals.litres > 0, "période d'avant et totaux");
+ok(s.todo.food_list.length === 1 && s.todo.food_list[0].food === "Riz blanc cuit" && s.todo.kinds.bug === 1 && !/message-prive|user_id/.test(JSON.stringify(s)), "aliment signalé sans son auteur, messages comptés sans leur texte");
+ok(s.state.files === 3145728 && s.state.jobs.length === 3 && s.state.refused === 1 && s.state.db > 0, "état de l'appli");
 ok(!/Nomsecret|personne\d|00000000-0000/.test(JSON.stringify(s)), "ni nom de famille, ni adresse complète, ni identifiant dans la réponse");
 const names = [...read("admin.js").match(/const FEATURES = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+): "/g)].map(m => m[1]).sort();
 ok(names.join() === s.features.map(x => x.k).sort().join(), `chaque fonctionnalité a son nom (${names.length})`);
@@ -107,6 +119,8 @@ ok(names.join() === s.features.map(x => x.k).sort().join(), `chaque fonctionnali
     if (name === "ordinateur"){
       ok((await p.textContent("#top li")).startsWith("Repas notés") && /0 personne/.test(await p.textContent("#low li")) && /moins de 5/.test(await p.textContent("#all")), "classement : plus utilisées, moins utilisées, chiffre caché");
       ok(!(await p.evaluate(() => window.PWNED)) && /<img/.test(await p.textContent("#people")), "prénom piégé affiché comme du texte");
+      ok(/Riz blanc cuit.*<b>Riz/.test(await p.textContent("#foods")) && await p.locator("#foods b").count() === 0, "aliment signalé affiché comme du texte");
+      ok(await p.locator("#state .bad").count() === 3, "tâche en retard, tâche jamais passée et envoi refusé signalés");
       await p.click("[data-days='90']"); await p.waitForFunction(() => /90 derniers/.test(document.getElementById("feat-sub").textContent)); ok(await p.getAttribute("[data-days='90']", "aria-pressed") === "true", "changement de période");
       await p.click("#more"); ok(await p.locator("#people tbody tr").count() === 12 && await p.isHidden("#more"), "voir plus");
       await p.reload(); await p.waitForSelector("#board:not([hidden])"); ok(true, "toujours connecté après un rechargement");

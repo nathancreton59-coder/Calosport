@@ -9,10 +9,10 @@
 <title>Progression — Calosport</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="gate.js?v=20270102a"></script>
-<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20270102a">
-<link rel="alternate icon" href="calosport-icon-32.png?v=20270102a">
-<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20270102a">
+<script src="gate.js?v=20270102b"></script>
+<link rel="icon" type="image/svg+xml" href="calosport-icon.svg?v=20270102b">
+<link rel="alternate icon" href="calosport-icon-32.png?v=20270102b">
+<link rel="apple-touch-icon" href="calosport-icon-192.png?v=20270102b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5A3E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,16 +21,16 @@
 <link rel="preload" href="vendor/fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<script src="i18n.js?v=20270102a"></script>
-<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20270102a"><\/script>')</script>
-<script src="app-mode.js?v=20270102a"></script>
-<script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20270102a"><\/script>')</script>
-<link rel="stylesheet" href="progress.css?v=20270102a">
-<link rel="stylesheet" href="self-letter.css?v=20270102a">
-<script src="display-prefs.js?v=20270102a"></script>
-<script src="side-menu.js?v=20270102a"></script>
-<script src="page-tabs.js?v=20270102a"></script>
-<script src="picker.js?v=20270102a"></script>
+<script src="i18n.js?v=20270102b"></script>
+<script>/* Dictionnaire anglais : seulement si l'anglais est choisi (sw.js le garde quand même pour le hors ligne) */if(window.i18nLang==="en")document.write('<script src="i18n-en.js?v=20270102b"><\/script>')</script>
+<script src="app-mode.js?v=20270102b"></script>
+<script>if(window.i18nLang==="en")document.write('<script src="names-en.js?v=20270102b"><\/script>')</script>
+<link rel="stylesheet" href="progress.css?v=20270102b">
+<link rel="stylesheet" href="self-letter.css?v=20270102b">
+<script src="display-prefs.js?v=20270102b"></script>
+<script src="side-menu.js?v=20270102b"></script>
+<script src="page-tabs.js?v=20270102b"></script>
+<script src="picker.js?v=20270102b"></script>
 </head>
 <body>
 
@@ -159,6 +159,13 @@
         <button onclick="logWeight()">Enregistrer</button>
       </div>
       <label class="log-day">Pesée du <input type="date" id="weight-date"></label>
+      <!-- Valeurs données par une balance à impédance, rangées dans body_measurements avec la pesée -->
+      <details class="fold scale-box" id="scale-box" data-keep="balance">
+        <summary><span>Valeurs de ma balance (facultatif)</span></summary>
+        <div class="scale-grid" id="scale-grid"></div>
+        <button type="button" class="scale-save" onclick="logWeight()">Enregistrer ma pesée</button>
+        <p class="bf-note">Ces chiffres sont des estimations de ta balance. Pour suivre leur évolution, pèse-toi toujours sur la même, au même moment de la journée.</p>
+      </details>
       <div class="forecast-box">
         <div class="forecast-main" id="forecast-main">🎯 Prévision d'objectif</div>
         <div class="forecast-sub" id="forecast-sub">Indique ton poids objectif pour estimer la date à laquelle tu l'atteindras.</div>
@@ -506,26 +513,26 @@
 </div>
 
 <script src="vendor/supabase.js"></script>
-<script src="offline.js?v=20270102a"></script>
-<script src="config.js?v=20270102a"></script>
-<script src="pwa.js?v=20270102a"></script>
-<script src="app-update.js?v=20270102a"></script>
-<script src="auth-guard.js?v=20270102a"></script>
-<script src="menu-icons.js?v=20270102a"></script>
-<script src="search-index.js?v=20270102a"></script>
-<script src="search.js?v=20270102a"></script>
-<script src="nutrition-calc.js?v=20270102a"></script>
-<script src="pause.js?v=20270102a"></script>
-<script src="goal-auto.js?v=20270102a"></script>
-<script src="weight-forecast.js?v=20270102a"></script>
-<script src="streaks.js?v=20270102a"></script>
-<script src="charts.js?v=20270102a"></script>
-<script src="readiness.js?v=20270102a"></script>
-<script src="consistency-calendar.js?v=20270102a"></script>
-<script src="body-fat.js?v=20270102a"></script>
-<script src="self-letter.js?v=20270102a"></script>
-<script src="habit-link.js?v=20270102a"></script>
-<script src="cycle.js?v=20270102a"></script>
+<script src="offline.js?v=20270102b"></script>
+<script src="config.js?v=20270102b"></script>
+<script src="pwa.js?v=20270102b"></script>
+<script src="app-update.js?v=20270102b"></script>
+<script src="auth-guard.js?v=20270102b"></script>
+<script src="menu-icons.js?v=20270102b"></script>
+<script src="search-index.js?v=20270102b"></script>
+<script src="search.js?v=20270102b"></script>
+<script src="nutrition-calc.js?v=20270102b"></script>
+<script src="pause.js?v=20270102b"></script>
+<script src="goal-auto.js?v=20270102b"></script>
+<script src="weight-forecast.js?v=20270102b"></script>
+<script src="streaks.js?v=20270102b"></script>
+<script src="charts.js?v=20270102b"></script>
+<script src="readiness.js?v=20270102b"></script>
+<script src="consistency-calendar.js?v=20270102b"></script>
+<script src="body-fat.js?v=20270102b"></script>
+<script src="self-letter.js?v=20270102b"></script>
+<script src="habit-link.js?v=20270102b"></script>
+<script src="cycle.js?v=20270102b"></script>
 <script>
   function openMoreMenu(){ document.getElementById("more-overlay").classList.add("open"); }
   function closeMoreMenu(){ document.getElementById("more-overlay").classList.remove("open"); }
@@ -635,8 +642,42 @@
     { key: "hips", label: "Hanches", unit: "cm" },
     { key: "thigh", label: "Cuisse", unit: "cm" },
     { key: "calf", label: "Mollet", unit: "cm" },
-    { key: "body_fat", label: "Masse grasse", unit: "%" },
+    { key: "body_fat", label: "Masse grasse", unit: "%", min: 2, max: 75, scale: true },
+    // Muscle et os : enregistrés en kg, affichés dans l'unité de poids choisie. « Eau du corps » n'a rien à voir avec l'eau bue.
+    { key: "muscle_mass", label: "Muscle", unit: "kg", min: 5, max: 150, scale: true },
+    { key: "body_water", label: "Eau du corps", unit: "%", min: 20, max: 80, scale: true },
+    { key: "bone_mass", label: "Os", unit: "kg", min: 0.5, max: 10, scale: true },
   ];
+  const measureUnit = type => type.unit === "kg" ? weightUnitLabel() : type.unit;
+  const measureShown = (type, v) => type.unit === "kg" ? kgToDisplayWeight(parseFloat(v)) : parseFloat(v);
+  const measureStored = (type, v) => type.unit === "kg" ? displayWeightToKg(v) : v;
+  // Valeur impossible (souvent des kg notés à la place des %) : message, rien n'est enregistré
+  function measureRefused(type, stored, bodyKg){
+    const max = type.unit === "kg" && bodyKg ? Math.min(type.max, bodyKg) : type.max;
+    if (!type.scale || (stored >= type.min && stored <= max)) return false;
+    appAlert(t("Vérifie la valeur « {x} » : elle se note en {y}.", { x: t(type.label), y: measureUnit(type) }));
+    return true;
+  }
+
+  function renderScaleInputs(){
+    const grid = document.getElementById("scale-grid");
+    if (grid.dataset.unit === weightUnitLabel()) return; // ne pas effacer une saisie en cours
+    grid.dataset.unit = weightUnitLabel();
+    grid.innerHTML = MEASURE_TYPES.filter(m => m.scale).map(m =>
+      `<label><span>${m.label} (${measureUnit(m)})</span><input type="number" id="scale-${m.key}" step="any" min="0" inputmode="decimal"></label>`).join("");
+  }
+  // Valeurs remplies, prêtes à enregistrer ; null si l'une est impossible
+  function readScale(bodyKg){
+    const out = [];
+    for (const type of MEASURE_TYPES.filter(m => m.scale)){
+      const el = document.getElementById("scale-" + type.key), raw = el ? el.value.trim() : "";
+      if (!raw) continue;
+      const value = measureStored(type, parseFloat(raw));
+      if (measureRefused(type, value, bodyKg)){ el.focus(); return null; }
+      out.push({ measure_type: type.key, value });
+    }
+    return out;
+  }
   let measureLogs = [];
   let measureAvailable = true;
   let currentMeasure = "waist";
@@ -654,28 +695,29 @@
   function selectMeasure(key){ currentMeasure = key; renderMeasures(); }
 
   function renderMeasures(){
+    renderScaleInputs();
     const fmt = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR");
     const byType = {};
     measureLogs.forEach(m => { (byType[m.measure_type] = byType[m.measure_type] || []).push(m); });
 
     document.getElementById("measure-chips").innerHTML = MEASURE_TYPES.map(t => {
       const list = byType[t.key] || [];
-      const lastV = list.length ? parseFloat(list[list.length - 1].value) : null;
+      const lastV = list.length ? measureShown(t, list[list.length - 1].value) : null;
       let delta = "";
       if (list.length > 1){
-        const d = lastV - parseFloat(list[0].value);
-        delta = `${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${t.unit}`;
+        const d = lastV - measureShown(t, list[0].value);
+        delta = `${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${measureUnit(t)}`;
       }
       return `<button type="button" class="measure-chip btn-reset ${t.key === currentMeasure ? "active" : ""}" onclick="selectMeasure('${t.key}')">
         <div class="l">${t.label}</div>
-        <div class="v">${lastV != null ? fmt(lastV) + " " + t.unit : "—"}</div>
+        <div class="v">${lastV != null ? fmt(lastV) + " " + measureUnit(t) : "—"}</div>
         <div class="d">${delta || "&nbsp;"}</div>
       </button>`;
     }).join("");
 
     const type = MEASURE_TYPES.find(t => t.key === currentMeasure);
     const list = byType[currentMeasure] || [];
-    document.getElementById("measure-input").placeholder = `${type.label} (${type.unit})`;
+    document.getElementById("measure-input").placeholder = `${type.label} (${measureUnit(type)})`;
     document.getElementById("measure-undo").style.display = list.length ? "inline-block" : "none";
 
     if (!measureAvailable){
@@ -690,14 +732,14 @@
       document.getElementById("measure-chart").innerHTML = "";
       return;
     }
-    const lastV = parseFloat(list[list.length - 1].value);
-    document.getElementById("measure-current").textContent = `${fmt(lastV)} ${type.unit}`;
+    const lastV = measureShown(type, list[list.length - 1].value);
+    document.getElementById("measure-current").textContent = `${fmt(lastV)} ${measureUnit(type)}`;
     if (list.length > 1){
-      const d = lastV - parseFloat(list[0].value);
+      const d = lastV - measureShown(type, list[0].value);
       document.getElementById("measure-delta").textContent =
-        `${type.label} · ${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${type.unit} depuis le ${shortDate(list[0].measured_at)}`;
+        `${type.label} · ${d > 0 ? "+" : d < 0 ? "−" : ""}${fmt(Math.abs(d))} ${measureUnit(type)} depuis le ${shortDate(list[0].measured_at)}`;
       document.getElementById("measure-chart").innerHTML =
-        lineChartSvg(list.map(m => ({ label: shortDate(m.measured_at), at: m.measured_at, value: parseFloat(m.value) })), themeColor("volt"), [], { unit: "cm" });
+        lineChartSvg(list.map(m => ({ label: shortDate(m.measured_at), at: m.measured_at, value: measureShown(type, m.value) })), themeColor("volt"), [], { unit: measureUnit(type) });
     } else {
       document.getElementById("measure-delta").textContent = `${type.label} · première mesure le ${shortDate(list[0].measured_at)}`;
       document.getElementById("measure-chart").innerHTML = "";
@@ -712,10 +754,12 @@
   async function logMeasure(){
     const val = parseFloat(document.getElementById("measure-input").value);
     if (!val || val <= 0) return;
+    const type = MEASURE_TYPES.find(m => m.key === currentMeasure), value = measureStored(type, val);
+    if (measureRefused(type, value)) return;
     const at = logDayStamp("measure-date");
     if (at === undefined) return;
     const { error } = await supabaseClient.from("body_measurements")
-      .insert({ user_id: currentUser.id, measure_type: currentMeasure, value: val, ...(at ? { measured_at: at } : {}) });
+      .insert({ user_id: currentUser.id, measure_type: currentMeasure, value, ...(at ? { measured_at: at } : {}) });
     if (error){ alert("Impossible d'enregistrer la mesure (schema_v22.sql a-t-il été exécuté dans Supabase ?) : " + error.message); return; }
     document.getElementById("measure-input").value = "";
     resetLogDay("measure-date");
@@ -727,7 +771,7 @@
     if (!list.length) return;
     const last = list[list.length - 1];
     const type = MEASURE_TYPES.find(t => t.key === currentMeasure);
-    if (!await appConfirm(`Supprimer la dernière mesure « ${type.label} » (${last.value} ${type.unit}) ?`, { ok: "Supprimer", danger: true })) return;
+    if (!await appConfirm(`Supprimer la dernière mesure « ${type.label} » (${(Math.round(measureShown(type, last.value) * 10) / 10).toLocaleString("fr-FR")} ${measureUnit(type)}) ?`, { ok: "Supprimer", danger: true })) return;
     const { error } = await supabaseClient.from("body_measurements").delete().eq("id", last.id);
     if (error){ alert("Erreur : " + error.message); return; }
     await loadMeasures();
@@ -934,18 +978,40 @@
     await loadProgressPhotos(false);
   }
 
+  // Muscle, eau, os, masse grasse lus sur la balance : une seule insertion. Échec = saisie gardée à l'écran.
+  async function saveScale(rows, at, afterWeight){
+    if (!rows.length) return true;
+    const { error } = await supabaseClient.from("body_measurements")
+      .insert(rows.map(r => ({ ...r, user_id: currentUser.id, ...(at ? { measured_at: at } : {}) })));
+    if (error){
+      await appAlert(t(afterWeight ? "Ton poids est enregistré, mais pas les valeurs de ta balance. Elles restent affichées : réessaie avec du réseau."
+        : "Les valeurs de ta balance ne sont pas enregistrées. Elles restent affichées : réessaie avec du réseau."));
+      return false;
+    }
+    rows.forEach(r => { document.getElementById("scale-" + r.measure_type).value = ""; });
+    currentMeasure = rows[0].measure_type;
+    await loadMeasures();
+    if (!afterWeight) appAlert(t("Valeurs enregistrées. Retrouve leur évolution dans « Mesures corporelles »."));
+    return true;
+  }
+
   async function logWeight(){
     const val = parseFloat(document.getElementById("weight-input").value);
-    if (!val || val <= 0) return;
-    const kg = displayWeightToKg(val);
+    const hasWeight = val > 0, kg = hasWeight ? displayWeightToKg(val) : null;
+    const scale = readScale(kg);
+    if (!scale || (!hasWeight && !scale.length)) return;
     const at = logDayStamp("weight-date");
     if (at === undefined) return;
+    if (!hasWeight){ // seulement les valeurs de la balance
+      if (await saveScale(scale, at)) resetLogDay("weight-date");
+      return;
+    }
     // Pesée oubliée plus ancienne que la dernière : elle complète la courbe sans changer le poids ni l'objectif actuels
     const older = !!at && weightLogsCache.some(l => new Date(l.logged_at) > new Date(at));
     const { error } = await supabaseClient.from("weight_logs").insert({ user_id: currentUser.id, weight_kg: kg, ...(at ? { logged_at: at } : {}) });
     if (error){ appAlert("Pesée non enregistrée : " + error.message); return; }
     document.getElementById("weight-input").value = "";
-    resetLogDay("weight-date");
+    if (await saveScale(scale, at, true)) resetLogDay("weight-date"); // sinon la date reste pour réessayer
     await loadWeightChart();
     habitLinkRefresh(); // habit-link.js
     letterRefresh(); // objectif atteint : la lettre à moi-même est prête

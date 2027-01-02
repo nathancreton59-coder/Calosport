@@ -61,14 +61,29 @@
       <details><summary>Voir toutes les fonctionnalités</summary><div class="scroll"><table id="all"></table></div></details>
       <p class="note">« Moins de 5 » : pour les fonctions liées à la santé ou très personnelles, le chiffre exact reste caché tant qu'il pourrait désigner quelqu'un. Ce qui reste sur le téléphone (chrono, étirements, frigo, suivi du cycle…) ne peut pas être compté.</p>
     </section>
+    <div class="two">
+      <section class="card"><h2>Jours d'utilisation</h2><div id="chart-week"></div></section>
+      <section class="card"><h2>Heures d'utilisation</h2><div id="chart-hours"></div></section>
+    </div>
     <section class="card">
       <h2>Derniers inscrits</h2>
       <div class="scroll"><table id="people"></table></div>
       <button type="button" class="ghost" id="more" hidden>Voir plus</button>
     </section>
     <div class="two">
-      <section class="card"><h2>Parcours depuis l'inscription</h2><ol class="feats" id="steps"></ol></section>
+      <section class="card"><h2>Parcours depuis l'inscription</h2><ol class="feats" id="steps"></ol>
+        <h3 class="gap">Où en sont les comptes</h3><dl id="stages"></dl></section>
       <section class="card"><h2>Réglages choisis</h2><dl id="settings"></dl></section>
+    </div>
+    <section class="card">
+      <h2>Aliments signalés à vérifier</h2>
+      <div class="scroll"><table id="foods"></table></div>
+      <p class="muted" id="foods-none">Aucun aliment à vérifier.</p>
+    </section>
+    <div class="two">
+      <section class="card"><h2>Depuis le début</h2><dl id="totals"></dl>
+        <h3 class="gap">Messages « Signaler » sur la période</h3><dl id="kinds"></dl></section>
+      <section class="card"><h2>État de l'appli</h2><dl id="state"></dl></section>
     </div>
     <p class="note" id="foot"></p>
   </div>

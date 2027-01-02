@@ -446,6 +446,13 @@ body{ display:flex; min-height:100vh; }
 /* Date d'une pesée ou d'une mesure oubliée (chantier 57) ; lien vers la nutrition d'un jour */
 .log-day{ display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; font-weight:600; color: var(--text-muted); }
 .log-day input{ background: var(--bg); color: var(--text); border:1px solid var(--line); border-radius:11px; padding:8px 10px; min-height:40px; font:600 13px 'Work Sans'; }
+/* valeurs de la balance (muscle, eau, os, masse grasse) */
+.scale-box{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.scale-box > summary{ font-size:13px; font-weight:600; }
+.scale-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin-top:12px; }
+.scale-grid label{ display:flex; flex-direction:column; justify-content:flex-end; gap:5px; font-size:12px; font-weight:600; color: var(--text-muted); }
+.scale-grid input{ width:100%; box-sizing:border-box; background: var(--bg); color: var(--text); border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-height:44px; font:600 14px 'Work Sans'; }
+.scale-save{ width:100%; margin-top:12px; min-height:44px; background: var(--lime); color: var(--on-accent); border:none; border-radius:999px; font:700 13px 'Work Sans'; cursor:pointer; }
 .reg-day-link{ display:inline-flex; align-items:center; min-height:44px; color: var(--lime); font-weight:700; }
 
 /* ---------- ton poids et tes habitudes (habit-link.js) ---------- */
