@@ -5,7 +5,7 @@ Il n'est pas publié dans l'application : il doit pouvoir être présenté à la
 À mettre à jour à chaque nouvelle fonction qui touche aux données personnelles.
 
 - **Créé le** : 1er décembre 2026
-- **Dernière mise à jour** : 30 décembre 2026 (identité du responsable, localisation et garanties de l'hébergeur) ; 29 décembre 2026 (mails de conseils, à partir de leur mise en service) ; 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
+- **Dernière mise à jour** : 2 janvier 2027 (valeurs de la balance : muscle, eau du corps, os) ; 30 décembre 2026 (identité du responsable, localisation et garanties de l'hébergeur) ; 29 décembre 2026 (mails de conseils, à partir de leur mise en service) ; 28 décembre 2026 (objectif d'étirements par semaine) ; 27 décembre 2026 (messages « Signaler » écrits dans l'appli, à partir de leur mise en service) ; 26 décembre 2026 (nouvelle adresse de contact hébergée par OVHcloud) ; 24 décembre 2026 (messages reçus par e-mail, envoi des e-mails par Brevo, signalement d'aliment, pas, lettre à soi-même, humeur, cycle sur l'appareil, encouragements, défi d'équipe, choix de ce que voient les amis)
 
 ## Responsable du traitement
 
