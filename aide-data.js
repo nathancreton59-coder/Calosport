@@ -35,8 +35,8 @@ window.AIDE = [
   { id: "connexion", icon: "🔑", name: "Connexion et mails", en: "Signing in and emails", list: [
     { id: "mail-non-recu",
       q: "Je n'ai pas reçu le mail de confirmation", qe: "I didn't get the confirmation email",
-      a: "Attends quelques minutes et regarde dans les indésirables (spams). Vérifie aussi que l'adresse tapée est la bonne.\nToujours rien ? Refais « Créer un compte » avec la même adresse. Si tu avais déjà un compte, essaie plutôt « Se connecter », ou « Continuer avec Google » si tu l'avais créé avec Google.",
-      ae: "Wait a few minutes and check your spam folder. Also make sure the address you typed is correct.\nStill nothing? Use “Create an account” again with the same address. If you already had an account, try “Sign in” instead, or “Continue with Google” if you created it with Google." },
+      a: "Attends quelques minutes et regarde dans les indésirables (spams). Vérifie aussi que l'adresse tapée est la bonne.\nToujours rien ? Touche « Renvoyer le mail », ou refais « Créer un compte » avec la même adresse. Si tu avais déjà un compte, essaie plutôt « Se connecter », ou « Continuer avec Google » si tu l'avais créé avec Google.",
+      ae: "Wait a few minutes and check your spam folder. Also make sure the address you typed is correct.\nStill nothing? Tap “Send the email again”, or use “Create an account” again with the same address. If you already had an account, try “Sign in” instead, or “Continue with Google” if you created it with Google." },
     { id: "lien-expire",
       q: "Le lien du mail ne marche plus", qe: "The link in the email no longer works",
       a: "Il a expiré ou il a déjà servi. Essaie d'abord de te connecter : ton adresse est peut-être déjà confirmée. Sinon, refais « Créer un compte » avec la même adresse.",

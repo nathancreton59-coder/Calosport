@@ -26,9 +26,30 @@ let bad = 0; const ok = (c, m) => { console.log(c ? "OK   " : "ÉCHEC", m); if (
     answer = { s: 200, b: { id: "1", email: "test@exemple.fr", confirmation_sent_at: "2026-12-24T12:00:00Z" } };
     await signup();
     ok(sent && new URL(sent).searchParams.get("redirect_to") === BASE + "login.html", lang + " : le lien ramène sur login.html");
-    ok((await msg()).startsWith(lang === "fr" ? "Compte créé !" : "Account created!"), lang + " : message « Compte créé » visible");
+    const sentText = await p.innerText("#mail-sent");
+    ok(await p.isVisible("#sent-title") && !(await p.isVisible("#auth-form")) && !(await p.isVisible("#google-btn")), lang + " : écran « mail envoyé » à la place du formulaire");
+    ok(sentText.includes(lang === "fr" ? "Un mail de validation t'a été envoyé" : "We've sent you a confirmation email") && sentText.includes("test@exemple.fr"), lang + " : mail annoncé, avec l'adresse");
+    ok(lang === "fr" || !/Ensuite|Rien reçu|indésirables|Renvoyer|Changer/.test(sentText), lang + " : écran traduit");
+    ok(await p.isDisabled("#again-btn"), lang + " : renvoi bloqué pendant une minute");
+    for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]){
+      await p.setViewportSize({ width: w, height: h });
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} : rien ne dépasse (${w})`);
+      if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/mail-${lang}-${w}.png` });
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    answer = { s: 400, b: { code: 400, error_code: "email_not_confirmed", msg: "Email not confirmed" } };
+    await p.click("#sent-login"); await p.waitForTimeout(700);
+    ok(await p.isVisible("#sent-title") && /pas encore|isn't confirmed/.test(await p.innerText("#sent-msg")), lang + " : pas encore validée, l'écran reste et le dit");
+    answer = { s: 200, b: { id: "1", email: "test@exemple.fr", confirmation_sent_at: "2026-12-24T12:00:00Z" } };
+    sent = null; await p.evaluate(() => { clearInterval(againTimer); document.getElementById("again-btn").disabled = false; });
+    await p.click("#again-btn"); await p.waitForTimeout(500);
+    ok(sent && body.email === "test@exemple.fr" && await p.isDisabled("#again-btn"), lang + " : mail renvoyé");
+    await p.click(".sent-more button:last-child");
+    ok(await p.isVisible("#name-field") && !(await p.isVisible("#mail-sent")), lang + " : « Changer d'adresse » rouvre l'inscription");
+    await p.evaluate(() => switchTab("login"));
     ok(!("news_mail" in body.data), lang + " : pas cochée, rien de noté");
     ok(!(await p.isVisible("#news-check")), lang + " : case masquée sur « Se connecter »");
+    answer = { s: 200, b: { id: "1", email: "test@exemple.fr", confirmation_sent_at: "2026-12-24T12:00:00Z" } };
     await signup(true); ok(body.data.news_mail === true, lang + " : cochée, choix gardé avec le compte");
     answer = { s: 500, b: { code: 500, error_code: "unexpected_failure", msg: "Error sending confirmation email" } };
     await signup();

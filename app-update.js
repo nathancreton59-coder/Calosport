@@ -6,7 +6,7 @@
 //  - pendant une séance, un repos ou un chrono : rien, la mise à jour attend la fin. Jamais plus d'un rechargement seul par version.
 // Les appareils comparent le numéro ?v= de ce fichier ; la version lisible (V1.0.1) ne sert qu'à l'affichage. Les deux : node outils/version.js
 (function(){
-  const APP_VERSION = "1.4.11";   // affichée dans les Réglages ; augmentée par outils/version.js à chaque mise en ligne
+  const APP_VERSION = "1.4.13";   // affichée dans les Réglages ; augmentée par outils/version.js à chaque mise en ligne
   const MINE = (document.currentScript.src.match(/\?v=(\w+)/) || [])[1] || "", DONE = "calosport-update-tried";
   const T = s => (typeof window.t === "function" ? window.t(s) : s);
   const AWAY_MS = 5 * 60000, EVERY_MS = 30 * 60000, QUIET_MS = 10000;
